@@ -1,6 +1,20 @@
 /**
  * Bumped on any breaking change to the types or `BeviApi` below.
  *
+ * 3.11.0, over 3.10.0's label reads: `CategoryId` gains `'hard_seltzer'`
+ * and `'cider'`, two alcoholic roots (TICKET-23). `hard_seltzer` was a leaf
+ * under `beer` and is promoted in place (20261130000200), so every Bev that
+ * was on the leaf now has it as its `categoryId`; `cider` is new. `BeviApi` is
+ * unchanged. Additive, but an older binary is served the two ids in
+ * `categories.list()`, `stats.getCategoryProgress()`, `getTasteProfile()` and
+ * on every Bev filed under them. `categoryIcon` and `bevArtForCategory` fall
+ * back for an id they do not know, and every caller of `categoryById` either
+ * checks for undefined or passes only an id from the app's own table (app/
+ * at 3.9.0), so it shows such a Bev with no category label and the generic
+ * art, and a taste bar with the raw id; it does not crash. The age gate is
+ * the server's, read from `categories.is_alcoholic`, so an under-21 account on
+ * any binary is served neither. NOT a reason to raise `min_contract_version`.
+ *
  * 3.10.0, over 3.9.0's go-to categories: a nutrition snapshot no longer has
  * to come from a barcode. `NutritionPreview` gains `source` (`NutritionSource`:
  * `'openfoodfacts' | 'label-ocr'`), and `barcode` and `sourceUrl` widen to
@@ -163,7 +177,8 @@
 // 3.8.0: push notifications: settings, post subscriptions, device tokens (T-31 Release 2), additive.
 // 3.9.0: profile.getCategoryPicks / setCategoryPicks, the go-to categories picked in onboarding (DELIVERABLE-44), additive.
 // 3.10.0: NutritionPreview.source; a snapshot read from a label photo on the device, with no barcode (BEV-13), additive.
-export const CONTRACT_VERSION = '3.10.0';
+// 3.11.0: CategoryId gains 'hard_seltzer' and 'cider', both alcoholic (TICKET-23), additive.
+export const CONTRACT_VERSION = '3.11.0';
 
 export * from './enums';
 export * from './errors';

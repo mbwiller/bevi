@@ -16,14 +16,15 @@ export const BEVS_CSV_PATH = join(CATALOG_DIR, "bevs.csv");
 export const FLAVOR_PROFILES_CSV_PATH = join(CATALOG_DIR, "flavor-profiles.csv");
 
 /**
- * One row of data/catalog/categories.json: the 15 roots and, since A-13, the 60
- * leaves under them (D-04, `design/taxonomy/`).
+ * One row of data/catalog/categories.json: the roots and, since A-13, D-04's
+ * leaves under them (`design/taxonomy/`); 17 roots and 59 leaves since TICKET-23
+ * promoted `hard_seltzer` to a root and added `cider`.
  *
  * `parentId` is null on a root and a root's id on a leaf; the tree is exactly
  * two levels deep, which `validate.ts` enforces and the database enforces with
  * `categories_depth_guard`.
  *
- * `sortOrder` is the order among SIBLINGS, not a global rank: 1..15 across the
+ * `sortOrder` is the order among SIBLINGS, not a global rank: 1..17 across the
  * roots and 1..8 within each root's leaves. `emoji` is a root's, so it is null
  * on every leaf -- the app draws a leaf with its root's emoji and icon.
  */
@@ -41,7 +42,7 @@ export interface BevRow {
   name: string;
   brand: string;
   flavor: string;
-  /** The ROOT category, one of the 15. Never a leaf; this is what `bevs.category_id` stores. */
+  /** The ROOT category, one of the 17. Never a leaf; this is what `bevs.category_id` stores. */
   category: string;
   price_tier: string;
   price_estimated: string;
