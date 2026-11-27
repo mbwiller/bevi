@@ -22,6 +22,7 @@ import {
   mapBevLeaf,
   mapBevSimilarity,
   mapBevSummary,
+  mapNutrition,
   mapProfile,
   type GeneratedBevIconRow,
   type BevLeafRow,
@@ -217,7 +218,7 @@ export function createBevsApi(client: SupabaseClient, snapshots: SnapshotCache):
       friends,
       flavorProfile: profileRes.data as FlavorProfileRow | null,
       prediction: myRanking ? null : await prediction,
-    }), nutrition: (nutritionRes.data?.nutrition as import('@bevi/shared').NutritionPreview | undefined) ?? null };
+    }), nutrition: mapNutrition(nutritionRes.data?.nutrition) };
   }
 
   // The contract's `Bev.prediction`: null when the caller ranked the Bev or has
