@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { renderRouter, screen as routerScreen } from 'expo-router/testing-library';
 import { Dimensions, StyleSheet } from 'react-native';
-import { State } from 'react-native-gesture-handler';
+import { type GestureTouchEvent, State } from 'react-native-gesture-handler';
 import { fireGestureHandler, getByGestureTestId } from 'react-native-gesture-handler/jest-utils';
 
 import ImageScreen from '@/app/image/[url]';
@@ -284,6 +284,19 @@ describe('zooming, and tapping off the picture', () => {
     await pinch(4);
     await tapAt('image-viewer-tap', 4, 4);
     expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('a tap or a double tap fails once a second finger is down, so a quick pinch neither closes nor zooms', async () => {
+    await render(<ImageViewer url={URL} onClose={jest.fn()} />);
+    for (const id of ['image-viewer-tap', 'image-viewer-double-tap']) {
+      const onTouchesDown = getByGestureTestId(id).handlers.onTouchesDown!;
+      const manager = { handlerTag: 1, fail: jest.fn(), activate: jest.fn(), begin: jest.fn(), end: jest.fn() };
+      const touches = (numberOfTouches: number) => ({ numberOfTouches }) as unknown as GestureTouchEvent;
+      onTouchesDown(touches(1), manager);
+      expect(manager.fail).not.toHaveBeenCalled();
+      onTouchesDown(touches(2), manager);
+      expect(manager.fail).toHaveBeenCalledTimes(1);
+    }
   });
 
   it('pinched out past fitted, it settles back to fitted', async () => {

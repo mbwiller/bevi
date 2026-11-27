@@ -1,7 +1,7 @@
 import { Image } from 'expo-image';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { type LayoutChangeEvent, Platform, StyleSheet, useWindowDimensions, View } from 'react-native';
-import { Gesture, GestureDetector, GestureHandlerRootView } from 'react-native-gesture-handler';
+import { Gesture, GestureDetector, GestureHandlerRootView, type GestureStateManager, type GestureTouchEvent } from 'react-native-gesture-handler';
 import Animated, { Easing, runOnJS, useAnimatedStyle, useReducedMotion, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -242,10 +242,18 @@ export function ImageViewer({ url, onClose, round = false }: ImageViewerProps) {
       zoomTo(zoom.value, zoomX.value, zoomY.value);
     });
 
+  // A tap counts only with one finger: a quick pinch keeps the point between the fingers still, so
+  // without this it would end as a tap (closing the viewer off the picture) or a double tap.
+  const oneFinger = (e: GestureTouchEvent, manager: GestureStateManager) => {
+    'worklet';
+    if (e.numberOfTouches > 1) manager.fail();
+  };
+
   const doubleTap = Gesture.Tap()
     .withTestId('image-viewer-double-tap')
     .numberOfTaps(2)
     .maxDistance(TAP_SLOP)
+    .onTouchesDown(oneFinger)
     .onEnd((e) => {
       if (closing.value) return;
       if (zoom.value > MIN_ZOOM) {
@@ -261,6 +269,7 @@ export function ImageViewer({ url, onClose, round = false }: ImageViewerProps) {
   const tap = Gesture.Tap()
     .withTestId('image-viewer-tap')
     .maxDistance(TAP_SLOP)
+    .onTouchesDown(oneFinger)
     .onEnd((e) => {
       const { cx, cy } = fromCentre(e.x, e.y);
       // A round photo is clipped to its circle however far it is zoomed: off the circle is off it.
