@@ -173,8 +173,11 @@ export function DetailsStep({ form, errors, onChange, onOpenCategories, label, o
         <View style={styles.labelRow}>
           <BevImage size={size.scoreBubbleLg} src={label.photo?.uri} alt={hasLabel ? 'Nutrition label photo' : 'No label photo'} />
           <View style={styles.labelActions}>
-            <Button variant="outlined" icon="file-text" onPress={() => onPickLabel('library')} accessibilityLabel={hasLabel ? 'Replace label photo' : 'Add label photo'}>
-              {hasLabel ? 'Replace' : 'Add label'}
+            <Button variant="outlined" icon="camera" onPress={() => onPickLabel('camera')} accessibilityLabel={hasLabel ? 'Retake label photo' : 'Take label photo'}>
+              {hasLabel ? 'Retake' : 'Take photo'}
+            </Button>
+            <Button variant="outlined" icon="image" onPress={() => onPickLabel('library')} accessibilityLabel={hasLabel ? 'Replace label photo' : 'Add label photo'}>
+              {hasLabel ? 'Replace' : 'Choose'}
             </Button>
             {label.phase !== 'empty' ? (
               <Button variant="ghost" onPress={label.clear} accessibilityLabel="Remove label photo">
