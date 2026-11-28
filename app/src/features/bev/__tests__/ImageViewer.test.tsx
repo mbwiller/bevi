@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { renderRouter, screen as routerScreen } from 'expo-router/testing-library';
 import { Dimensions, StyleSheet } from 'react-native';
-import { State } from 'react-native-gesture-handler';
+import { type GestureTouchEvent, State } from 'react-native-gesture-handler';
 import { fireGestureHandler, getByGestureTestId } from 'react-native-gesture-handler/jest-utils';
 
 import ImageScreen from '@/app/image/[url]';
@@ -208,5 +208,148 @@ describe('the route\'s shape', () => {
     await open(query);
     expect(await routerScreen.findByLabelText('Full-screen image')).toBeTruthy();
     expect(routerScreen.queryByLabelText('Profile photo')).toBeNull();
+  });
+});
+
+describe('zooming, and tapping off the picture', () => {
+  // The body is laid out 400×800, so the picture's box is that inside its padding.
+  const layOut = () => fireEvent(screen.getByTestId('image-viewer-body'), 'layout', { nativeEvent: { layout: { x: 0, y: 0, width: 400, height: 800 } } });
+  // A 400×400 photo, fitted to that box: a square band across its middle.
+  const load = () => fireEvent(screen.getByLabelText('Full-screen image'), 'load', { nativeEvent: { source: { width: 400, height: 400 } } });
+  const tapAt = (id: string, x: number, y: number) =>
+    act(() =>
+      fireGestureHandler(getByGestureTestId(id), [
+        { state: State.BEGAN, x, y },
+        { state: State.ACTIVE, x, y },
+        { state: State.END, x, y },
+      ]),
+    );
+  const pinch = (scale: number) =>
+    act(() =>
+      fireGestureHandler(getByGestureTestId('image-viewer-pinch'), [
+        { state: State.BEGAN, scale: 1, focalX: 200, focalY: 400 },
+        { state: State.ACTIVE, scale: 1, focalX: 200, focalY: 400 },
+        { state: State.ACTIVE, scale, focalX: 200, focalY: 400 },
+        { state: State.END, scale, focalX: 200, focalY: 400 },
+      ]),
+    );
+
+  it('closes on a tap above or below the picture', async () => {
+    const onClose = jest.fn();
+    await render(<ImageViewer url={URL} onClose={onClose} />);
+    await layOut();
+    await load();
+    await tapAt('image-viewer-tap', 200, 60);
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('stays on a tap on the picture itself', async () => {
+    const onClose = jest.fn();
+    await render(<ImageViewer url={URL} onClose={onClose} />);
+    await layOut();
+    await load();
+    await tapAt('image-viewer-tap', 200, 400);
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it('pinched in, the picture covers more of the screen, so a tap there no longer closes it', async () => {
+    const onClose = jest.fn();
+    await render(<ImageViewer url={URL} onClose={onClose} />);
+    await layOut();
+    await load();
+    await pinch(3);
+    await tapAt('image-viewer-tap', 200, 60);
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it('zoomed, a drag down moves the picture instead of closing the viewer; fitted again, it closes', async () => {
+    const onClose = jest.fn();
+    await render(<ImageViewer url={URL} onClose={onClose} />);
+    await layOut();
+    await load();
+    await pinch(2);
+    await swipe(HEIGHT * 0.5, 2000);
+    expect(onClose).not.toHaveBeenCalled();
+    // A double tap fits it again.
+    await tapAt('image-viewer-double-tap', 200, 400);
+    await swipe(HEIGHT * 0.5, 2000);
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('zoomed, a tap in the margin around the picture still closes it (the picture is clipped to its box)', async () => {
+    const onClose = jest.fn();
+    await render(<ImageViewer url={URL} onClose={onClose} />);
+    await layOut();
+    await load();
+    await pinch(4);
+    await tapAt('image-viewer-tap', 4, 4);
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('a tap or a double tap fails once a second finger is down, so a quick pinch neither closes nor zooms', async () => {
+    await render(<ImageViewer url={URL} onClose={jest.fn()} />);
+    for (const id of ['image-viewer-tap', 'image-viewer-double-tap']) {
+      const onTouchesDown = getByGestureTestId(id).handlers.onTouchesDown!;
+      const manager = { handlerTag: 1, fail: jest.fn(), activate: jest.fn(), begin: jest.fn(), end: jest.fn() };
+      const touches = (numberOfTouches: number) => ({ numberOfTouches }) as unknown as GestureTouchEvent;
+      onTouchesDown(touches(1), manager);
+      expect(manager.fail).not.toHaveBeenCalled();
+      onTouchesDown(touches(2), manager);
+      expect(manager.fail).toHaveBeenCalledTimes(1);
+    }
+  });
+
+  it('pinched out past fitted, it settles back to fitted', async () => {
+    const onClose = jest.fn();
+    await render(<ImageViewer url={URL} onClose={onClose} />);
+    await layOut();
+    await load();
+    await pinch(0.5);
+    await tapAt('image-viewer-tap', 200, 60);
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  // Round, the body 400×800 holds a circle of diameter 400 - 2 × gutter, centred at (200, 400).
+  describe('a round profile photo', () => {
+    const r = (400 - 2 * spacing.gutter) / 2;
+    // The first layout sets the diameter, which renders again; jest's reanimated mock makes new
+    // shared values on every render (a device keeps them), so the box is laid out once more.
+    const layOutRound = async () => {
+      await layOut();
+      await layOut();
+    };
+
+    it('stays on a tap on the circle, and closes on a tap off it, even in the corner of its square', async () => {
+      const onClose = jest.fn();
+      await render(<ImageViewer url={URL} onClose={onClose} round />);
+      await layOutRound();
+      await tapAt('image-viewer-tap', 200, 400);
+      expect(onClose).not.toHaveBeenCalled();
+      await tapAt('image-viewer-tap', 200 + r * 0.6, 400 + r * 0.6);
+      expect(onClose).not.toHaveBeenCalled();
+      await tapAt('image-viewer-tap', 200 + r * 0.8, 400 + r * 0.8);
+      expect(onClose).toHaveBeenCalledTimes(1);
+    });
+
+    it('zoomed, it stays clipped to its circle: a tap off the circle still closes', async () => {
+      const onClose = jest.fn();
+      await render(<ImageViewer url={URL} onClose={onClose} round />);
+      await layOutRound();
+      await pinch(4);
+      await tapAt('image-viewer-tap', 200, 400 - r - 20);
+      expect(onClose).toHaveBeenCalledTimes(1);
+    });
+
+    it('zoomed by a double tap, a drag down moves the photo instead of closing; fitted again, it closes', async () => {
+      const onClose = jest.fn();
+      await render(<ImageViewer url={URL} onClose={onClose} round />);
+      await layOutRound();
+      await tapAt('image-viewer-double-tap', 200, 400);
+      await swipe(HEIGHT * 0.5, 2000);
+      expect(onClose).not.toHaveBeenCalled();
+      await tapAt('image-viewer-double-tap', 200, 400);
+      await swipe(HEIGHT * 0.5, 2000);
+      expect(onClose).toHaveBeenCalledTimes(1);
+    });
   });
 });
