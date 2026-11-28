@@ -96,7 +96,7 @@ module — it cannot reach a phone through the web deploy.
   with main on 2026-11-26).
 - `nutrition.live.test.ts` against a local stack: a label read created and read
   back through `get_bev_nutrition`.
-- The parser: 16 tests over the eight real panels and the refusal rules.
+- The parser: 48 tests over the eight real panels and the refusal rules.
 
 **What the recogniser is given.** The prepared photo, not the original: the
 JPEG `preparePhoto` writes, quality 0.85, longest edge at most 1,600 px
@@ -116,9 +116,11 @@ kinds through `get_bev_nutrition()` (`20261130000100_nutrition_label_ocr.sql`,
 section 3). An old build shows a label-read Bev with no nutrition. Widening the
 policy back is a deprecation-ledger row (`DEVELOPMENT-ARJUN.md` section 15).
 
-**The native module has never been compiled.** The machine this was written on
-has Command Line Tools but no Xcode, so there is no simulator and no way to
-build it here. The Swift was validated only as Swift; Apple's recogniser was
+**The native module has been compiled, never run.** On 2026-11-27 it built
+for the simulator with Xcode 27.2 (`expo prebuild`, `pod install`, then
+`xcodebuild -scheme BeviTextRecognition -sdk iphonesimulator`, arm64 and
+x86_64, no warnings in its Swift). The app target that registers it was not
+built and nothing was run. Apple's recogniser was
 exercised through a standalone command-line harness on the same eight photos,
 which is how we know the engine reads these panels — but not that the module
 wiring, the permission prompts or the picker work inside the app.
