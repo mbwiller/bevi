@@ -6,7 +6,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createBeviApi } from '../src/index.ts';
 import type { AuthStorageAdapter } from '../src/client.ts';
-import { randomTestUsername, TEST_INVITE_CODE } from './testUsername.ts';
+import { randomTestUsername } from './testUsername.ts';
 
 const url = process.env.SUPABASE_URL;
 const publishableKey = process.env.SUPABASE_PUBLISHABLE_KEY;
@@ -67,7 +67,7 @@ describe.skipIf(!url || !publishableKey || !serviceKey)('where a Bev was had, ag
 
   it('search: the nearest first, accents folded, and a venue outside New York is a venue', async () => {
     const api = make();
-    await api.signUp({ username: randomTestUsername(), password, inviteCode: TEST_INVITE_CODE });
+    await api.signUp({ username: randomTestUsername(), password });
     try {
       const near = await api.venues.search({ query: '', near: HERE, limit: 2 });
       expect(near.map((m) => m.venue.id)).toEqual([nearId, farId]);
@@ -88,8 +88,8 @@ describe.skipIf(!url || !publishableKey || !serviceKey)('where a Bev was had, ag
   it('a place is saved with the ranking, shown on the post and the map, kept by a re-rank and dropped with the ranking', async () => {
     const friend = make();
     const api = make();
-    const { userId: friendId } = await friend.signUp({ username: randomTestUsername(), password, inviteCode: TEST_INVITE_CODE });
-    const { userId: myId } = await api.signUp({ username: randomTestUsername(), password, inviteCode: TEST_INVITE_CODE });
+    const { userId: friendId } = await friend.signUp({ username: randomTestUsername(), password });
+    const { userId: myId } = await api.signUp({ username: randomTestUsername(), password });
     // Onboarded first: a ranking made before onboarding ends is not a post (20261128000100).
     await friend.profile.updateMe({ onboarded: true });
     await api.profile.updateMe({ onboarded: true });

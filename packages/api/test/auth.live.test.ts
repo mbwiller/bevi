@@ -6,7 +6,7 @@
 import { describe, expect, it } from 'vitest';
 import { createBeviApi } from '../src/index.ts';
 import type { AuthStorageAdapter } from '../src/client.ts';
-import { randomTestUsername, TEST_INVITE_CODE } from './testUsername.ts';
+import { randomTestUsername } from './testUsername.ts';
 
 const url = process.env.SUPABASE_URL;
 const publishableKey = process.env.SUPABASE_PUBLISHABLE_KEY;
@@ -23,10 +23,9 @@ function memoryStorage(): AuthStorageAdapter {
 describe.skipIf(!url || !publishableKey)('auth, against a live local stack', () => {
   it('signs up, is signed in, signs out, and the account can be deleted', async () => {
     const api = createBeviApi({ url: url!, publishableKey: publishableKey!, authStorage: memoryStorage() });
-    // Matches seed.sql's local-only invite_code row -- see supabase/seed.sql.
     const username = randomTestUsername();
 
-    const signedUp = await api.signUp({ username, password: 'correct-horse-battery-staple', inviteCode: TEST_INVITE_CODE });
+    const signedUp = await api.signUp({ username, password: 'correct-horse-battery-staple' });
     expect(signedUp.handle).toBe(username);
 
     const session = await api.getSession();
@@ -40,11 +39,25 @@ describe.skipIf(!url || !publishableKey)('auth, against a live local stack', () 
     expect(await api.getSession()).toBeNull();
   });
 
-  it('rejects a bad invite code as validation, not a generic error', async () => {
+  it('signs up with no invite code, and ignores one an old caller still sends', async () => {
+    const api = createBeviApi({ url: url!, publishableKey: publishableKey!, authStorage: memoryStorage() });
+    const fresh = await api.signUp({ username: randomTestUsername(), password: 'correct-horse-battery-staple' });
+    expect(fresh.userId).toBeTruthy();
+    await api.deleteAccount();
+
+    const legacy = await api.signUp({ username: randomTestUsername(), password: 'correct-horse-battery-staple', inviteCode: 'wrong-code' });
+    expect(legacy.userId).toBeTruthy();
+    await api.deleteAccount();
+  });
+
+  it('rejects a taken username as conflict, not a generic error', async () => {
     const api = createBeviApi({ url: url!, publishableKey: publishableKey!, authStorage: memoryStorage() });
     const username = randomTestUsername();
-    await expect(api.signUp({ username, password: 'correct-horse-battery-staple', inviteCode: 'wrong-code' })).rejects.toMatchObject({
-      code: 'validation',
-    });
+    await api.signUp({ username, password: 'correct-horse-battery-staple' });
+    await api.signOut();
+    const other = createBeviApi({ url: url!, publishableKey: publishableKey!, authStorage: memoryStorage() });
+    await expect(other.signUp({ username, password: 'correct-horse-battery-staple' })).rejects.toMatchObject({ code: 'conflict' });
+    await api.signIn({ username, password: 'correct-horse-battery-staple' });
+    await api.deleteAccount();
   });
 });

@@ -89,8 +89,8 @@ export function createAuthApi(client: SupabaseClient): AuthApi {
       // Pre-validated here, not left to handle_new_user's raise, because
       // GoTrue doesn't pass a trigger's raised message through to the
       // client -- confirmed against a live local stack, where a bad
-      // invite code surfaced as a generic "Database error saving new
-      // user", not BEVI_VALIDATION. The trigger itself stays as the race
+      // username surfaced as a generic "Database error saving new user",
+      // not BEVI_VALIDATION. The trigger itself stays as the race
       // backstop its own comment already says it is.
       if (!HANDLE_PATTERN.test(input.username) || RESERVED_HANDLES.includes(input.username)) {
         throw new ApiError('validation', `Invalid username: ${input.username}`, { field: 'username' });
@@ -106,20 +106,9 @@ export function createAuthApi(client: SupabaseClient): AuthApi {
         throw new ApiError('validation', `Invalid username: ${input.username}`, { field: 'username' });
       }
 
-      const { data: inviteOk, error: inviteError } = await client.rpc('check_invite_code', { p_code: input.inviteCode });
-      if (inviteError) throw mapError(inviteError);
-      if (!inviteOk) {
-        throw new ApiError('validation', 'Invalid invite code', { field: 'inviteCode' });
-      }
-
       const { data, error } = await client.auth.signUp({
         email: usernameToEmail(input.username),
         password: input.password,
-        // handle_new_user (an AFTER INSERT trigger on auth.users) still
-        // reads this back out as raw_user_meta_data->>'invite_code' and
-        // re-checks everything above -- redundant on the happy path,
-        // but the only thing that actually blocks a concurrent race.
-        options: { data: { invite_code: input.inviteCode } },
       });
       if (error) throw mapError(error);
       // With "Confirm email" on, GoTrue creates the user but returns no session (it waits for an

@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { isApiError } from '@bevi/shared';
 import { createBeviApi } from '../src/index.ts';
 import type { AuthStorageAdapter } from '../src/client.ts';
-import { randomTestUsername, TEST_INVITE_CODE } from './testUsername.ts';
+import { randomTestUsername } from './testUsername.ts';
 
 const url = process.env.SUPABASE_URL;
 const publishableKey = process.env.SUPABASE_PUBLISHABLE_KEY;
@@ -26,7 +26,6 @@ describe.skipIf(!url || !publishableKey)('post likes, against a live local stack
     await api.signUp({
       username: randomTestUsername(),
       password: 'correct-horse-battery-staple',
-      inviteCode: TEST_INVITE_CODE,
     });
     await api.profile.setBirthDate('1990-01-01');
     // Onboarded first: a ranking made before onboarding ends is not a post (20261128000100).

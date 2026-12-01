@@ -37,7 +37,7 @@ const SQLSTATE_CODE_MAP: Record<string, ApiErrorCode> = {
 };
 
 // Validation errors raise with `detail = '<field name>'` (a bare string,
-// e.g. 'inviteCode', 'handle', 'note') -- see every `BEVI_VALIDATION`/
+// e.g. 'username', 'handle', 'note') -- see every `BEVI_VALIDATION`/
 // `BEVI_BAD_INDEX` raise across the migrations -- or `'<field>:<reason>'`
 // (e.g. 'photoAssetId:unknown_asset', create_bev in 20261012000200). Wrap
 // it into the shape `ValidationErrorDetail` promises.

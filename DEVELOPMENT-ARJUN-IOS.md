@@ -406,13 +406,13 @@ loosening its restrictions to make it work would expose it.
 
 ### IA-8 — What App Review needs from the backend
 
-Review is a stranger with no invite code, on a device we cannot see, and they
-reject rather than ask.
+Review is a stranger on a device we cannot see, and they reject rather than
+ask.
 
-- **A demo account.** Sign-up is gated by a shared invite code
-  (`SignUpInput.inviteCode`), so a reviewer cannot get in unaided. Provide, in
-  the review notes, a username, a password and a live invite code — and do not
-  rotate that code mid-review. Needed at **G3** too if any tester is external
+- **A demo account.** Sign-up is open since contract 3.12.0, so a reviewer
+  can make an account, but a new one lands on empty screens. Provide, in the
+  review notes, the seeded demo username and password. A binary cut before
+  3.12.0 still shows an invite-code field: any text in it is accepted. Needed at **G3** too if any tester is external
   (IA-9).
 - **Seeded demo data.** The account must show a populated feed, lists and
   leaderboard on first open; an empty app looks broken and gets rejected under

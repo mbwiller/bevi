@@ -15,20 +15,17 @@ import { spacing, type, useTheme } from '@/theme';
 
 const CHECK_DEBOUNCE_MS = 400;
 const PASSWORD_ID = 'sign-up-password';
-const INVITE_ID = 'sign-up-invite';
 const TAKEN = 'That username is taken. Try another.';
-const INVITE_WRONG = "That invite code isn't right. Check it with whoever invited you.";
 
-type Field = 'username' | 'password' | 'inviteCode';
+type Field = 'username' | 'password';
 
-/** §6.1 Sign up: username (the handle, checked as you type), password, invite code. */
+/** §6.1 Sign up: username (the handle, checked as you type) and password. */
 export default function SignUpScreen() {
   const { colors } = useTheme();
   const back = useBack();
   const signUp = useSignUp();
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
-  const [inviteCode, setInviteCode] = useState('');
   const [submitted, setSubmitted] = useState(false);
   // A server error stays on its field until that field changes.
   const [serverErrors, setServerErrors] = useState<Partial<Record<Field, string>>>({});
@@ -61,20 +58,18 @@ export default function SignUpScreen() {
   const passwordError =
     serverErrors.password ??
     (submitted && password.length < PASSWORD_MIN_LENGTH ? `Use at least ${PASSWORD_MIN_LENGTH} characters` : undefined);
-  const inviteError = serverErrors.inviteCode ?? (submitted && !inviteCode.trim() ? 'Enter your invite code' : undefined);
 
   const submit = () => {
     if (signUp.isPending || signUp.isSuccess) return;
     setSubmitted(true);
-    if (local !== null || (checked && !checked.available) || password.length < PASSWORD_MIN_LENGTH || !inviteCode.trim()) return;
+    if (local !== null || (checked && !checked.available) || password.length < PASSWORD_MIN_LENGTH) return;
     signUp.mutate(
-      { username: handle, password, inviteCode: inviteCode.trim() },
+      { username: handle, password },
       {
         onError: (e) => {
           if (isApiError(e) && e.code === 'conflict') return setServerErrors({ username: TAKEN });
           const field = errorField(e);
-          if (field === 'inviteCode') setServerErrors({ inviteCode: INVITE_WRONG });
-          else if (field === 'username' || field === 'password') setServerErrors({ [field]: e.message });
+          if (field === 'username' || field === 'password') setServerErrors({ [field]: e.message });
         },
       },
     );
@@ -111,22 +106,10 @@ export default function SignUpScreen() {
         type="password"
         value={password}
         onChange={change('password', setPassword)}
-        onSubmit={() => focusField(INVITE_ID)}
+        onSubmit={submit}
         hint={`At least ${PASSWORD_MIN_LENGTH} characters`}
         error={passwordError}
         autoComplete="new-password"
-        enterKeyHint="next"
-      />
-      <TextField
-        label="Invite code"
-        id={INVITE_ID}
-        value={inviteCode}
-        onChange={change('inviteCode', setInviteCode)}
-        onSubmit={submit}
-        hint="Bevi is invite only for now. Ask whoever invited you for the code."
-        error={inviteError}
-        autoComplete="off"
-        autoCapitalize="none"
         enterKeyHint="go"
       />
       <FormError>{formError}</FormError>

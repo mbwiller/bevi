@@ -5,4 +5,4 @@ export { FakeApi, type FakeApiOptions } from './FakeApi';
 export { getFakeApi } from './instance';
 export { controls, type FakeControls } from './controls';
 export { userIdFor } from './fixtures';
-export { ALCOHOLIC_BEV_ID, FAKE_INVITE_CODE, FRIEND, ME, MINOR } from './people';
+export { ALCOHOLIC_BEV_ID, FRIEND, ME, MINOR } from './people';

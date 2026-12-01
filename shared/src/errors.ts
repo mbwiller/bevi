@@ -20,7 +20,7 @@ export type ApiErrorCode =
 
 /**
  * `detail` shape for `validation` errors where a form field is at fault, e.g.
- * `{ field: 'inviteCode' }` on sign-up. Other codes may carry other details
+ * `{ field: 'username' }` on sign-up. Other codes may carry other details
  * (documented on the method).
  */
 export interface ValidationErrorDetail {

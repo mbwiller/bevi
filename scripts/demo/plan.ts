@@ -1,8 +1,8 @@
 /**
  * IA-8: the demo world a store reviewer sees, as data.
  *
- * `DEVELOPMENT-ARJUN-IOS.md` IA-8: App Review is a stranger with no invite
- * code who rejects rather than asks, and an app that opens onto empty screens
+ * `DEVELOPMENT-ARJUN-IOS.md` IA-8: App Review is a stranger who rejects
+ * rather than asks, and an app that opens onto empty screens
  * is a Guideline 2.1 rejection. So the demo account has to land on a populated
  * Feed, non-empty lists, a leaderboard with qualifying rows, a profile with a
  * live streak, and enough ranked Bevs for Recommended -- all of it produced by

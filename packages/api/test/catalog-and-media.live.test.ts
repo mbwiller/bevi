@@ -6,11 +6,10 @@ import { isApiError } from '@bevi/shared';
 import { describe, expect, it } from 'vitest';
 import { createBeviApi } from '../src/index.ts';
 import { usernameToEmail, type AuthStorageAdapter } from '../src/client.ts';
-import { AGAINST_SHARED_PROJECT, randomTestUsername, TEST_INVITE_CODE } from './testUsername.ts';
+import { AGAINST_SHARED_PROJECT, randomTestUsername } from './testUsername.ts';
 
 const url = process.env.SUPABASE_URL;
 const publishableKey = process.env.SUPABASE_PUBLISHABLE_KEY;
-const INVITE = TEST_INVITE_CODE;
 const PASSWORD = 'correct-horse-battery-staple';
 
 function memoryStorage(): AuthStorageAdapter {
@@ -31,7 +30,7 @@ const PNG = Uint8Array.from(
 async function newUser(birthDate: string) {
   const api = createBeviApi({ url: url!, publishableKey: publishableKey!, authStorage: memoryStorage() });
   const username = randomTestUsername();
-  const session = await api.signUp({ username, password: PASSWORD, inviteCode: INVITE });
+  const session = await api.signUp({ username, password: PASSWORD });
   try {
     await api.profile.setBirthDate(birthDate);
   } catch (e) {

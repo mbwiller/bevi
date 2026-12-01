@@ -32,9 +32,6 @@ export const MINOR = { handle: 'minor_user', displayName: 'Minor User' } as cons
 /** A user ME follows. */
 export const FRIEND = { handle: 'friend_a', displayName: 'Friend A' } as const;
 
-/** The invite code the FakeApi accepts on sign-up. */
-export const FAKE_INVITE_CODE = 'test-invite';
-
 const PASSWORD = 'test-pass-1';
 
 export const FIXTURE_USERS: readonly FixtureUser[] = [

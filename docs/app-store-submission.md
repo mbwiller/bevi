@@ -24,7 +24,7 @@ repository can do it.
 | 5 | Who reads `content_reports`, and how fast | Both | Guideline 1.2 expects reports to be acted on, in practice within 24 hours. Today a report is a row nobody is told about (§6) |
 | 6 | Screenshots | Matt (needs a simulator or a phone) | §3 |
 | 7 | The privacy policy's two stale lines | Both | §5: "no analytics" once crash reporting is on, and "ask the person who invited you" as the only contact |
-| 8 | Seed the demo account on the hosted project and note its credentials in App Store Connect | Arjun | §8. Review cannot get past the invite code alone |
+| 8 | Seed the demo account on the hosted project and note its credentials in App Store Connect | Arjun | §8. Sign-up is open, but a new account starts empty |
 
 ## 2. App information
 
@@ -69,7 +69,6 @@ repository can do it.
 > - "We think you'd rate this" predictions for drinks you haven't tried.
 > - Can't find a drink? Add it with a photo, or scan its barcode.
 >
-> Bevi is invite-only for now: you need a code from someone already on it.
 > No ads and no tracking.
 
 **Keywords** (100 characters, comma-separated, no spaces after commas):
@@ -178,14 +177,13 @@ TestFlight build shows in App Store Connect".
 Paste into App Store Connect > App Review Information. **The demo credentials
 are typed there and nowhere else: this repository is public.**
 
-> Bevi is an invite-only app for ranking drinks among friends. Sign-up needs
-> an invite code from an existing member, so please use the demo account
-> below; it has a week of activity, a ranked list, follows and comments.
+> Bevi is an app for ranking drinks among friends. Anyone can sign up with a
+> username and password, but a new account starts with no friends and no
+> rankings, so please use the demo account below; it has a week of activity,
+> a ranked list, follows and comments.
 >
 > Username: (from the demo seed)
 > Password: (from the demo seed)
-> Invite code, if you would like to try sign-up: (a live code; it will not be
-> rotated during review)
 >
 > User-generated content: people post rankings, notes, photos and comments.
 > Any post, comment or profile can be reported from its "More actions"
