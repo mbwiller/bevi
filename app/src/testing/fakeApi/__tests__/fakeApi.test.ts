@@ -21,7 +21,7 @@ import { STORAGE_KEY, type FakeDb, type StorageLike } from '../db';
 import { buildFixtures, userIdFor } from '../fixtures';
 import { FakeApi } from '../FakeApi';
 import { getFakeApi } from '../instance';
-import { ALCOHOLIC_BEV_ID, FAKE_INVITE_CODE, FRIEND, ME, MINOR } from '../people';
+import { ALCOHOLIC_BEV_ID, FRIEND, ME, MINOR } from '../people';
 
 const memoryStorage = (): StorageLike & { data: Map<string, string> } => {
   const data = new Map<string, string>();
@@ -172,7 +172,7 @@ describe('persistence', () => {
   it('persists to storage and restores, including the session', async () => {
     const storage = memoryStorage();
     const a = make(storage);
-    await a.signUp({ username: 'persisted', password: 'password1', inviteCode: FAKE_INVITE_CODE });
+    await a.signUp({ username: 'persisted', password: 'password1' });
     expect(storage.data.has(STORAGE_KEY)).toBe(true);
     const b = make(storage);
     expect(await b.getSession()).toMatchObject({ handle: 'persisted' });
@@ -307,7 +307,7 @@ describe('dev controls', () => {
 
   it('resetToFixtures signs out (firing onAuthChange) and restores data', async () => {
     const api = make();
-    await api.signUp({ username: 'temp_user', password: 'password1', inviteCode: FAKE_INVITE_CODE });
+    await api.signUp({ username: 'temp_user', password: 'password1' });
     const events: (Session | null)[] = [];
     api.onAuthChange((s) => events.push(s));
     api.resetToFixtures();
@@ -357,7 +357,7 @@ describe('@bevi/ranking-backed predictions, recommendations, streaks and points'
 
   it('prediction is null below MIN_N_USER rankings and appears once the user reaches it', async () => {
     const { api } = clocked(NOW);
-    await api.signUp({ username: 'predictor', password: 'password1', inviteCode: FAKE_INVITE_CODE });
+    await api.signUp({ username: 'predictor', password: 'password1' });
     const ids = (await api.bevs.getStarterCandidates()).map((b) => b.id);
     const target = ids[MIN_N_USER]!;
     for (let i = 0; i < MIN_N_USER; i++) {
@@ -384,7 +384,7 @@ describe('@bevi/ranking-backed predictions, recommendations, streaks and points'
 
   it('streaks count local days in the profile timezone and break after a missed day', async () => {
     const { api, clock } = clocked('2026-10-12T03:00:00Z'); // 2026-10-11 23:00 in New York
-    await api.signUp({ username: 'streaker', password: 'password1', inviteCode: FAKE_INVITE_CODE });
+    await api.signUp({ username: 'streaker', password: 'password1' });
     await api.profile.updateMe({ timezone: 'America/New_York' });
     const ids = (await api.bevs.getStarterCandidates()).map((b) => b.id);
     await rankInto(api, ids[0]!, 0);
@@ -403,7 +403,7 @@ describe('@bevi/ranking-backed predictions, recommendations, streaks and points'
 
   it('removing today\'s ranking does not break the streak', async () => {
     const { api } = clocked(NOW);
-    await api.signUp({ username: 'remover', password: 'password1', inviteCode: FAKE_INVITE_CODE });
+    await api.signUp({ username: 'remover', password: 'password1' });
     const [id] = (await api.bevs.getStarterCandidates()).map((b) => b.id);
     await rankInto(api, id!, 0);
     await api.rankings.removeRanking(id!);
@@ -441,8 +441,8 @@ describe('rankings made before onboarding ends (DELIVERABLE-44)', () => {
 
   it('are saved, counted and kept in the streak, but post nothing, even to a follower', async () => {
     const api = make();
-    const fan = await api.signUp({ username: 'starterfan', password: 'password1', inviteCode: FAKE_INVITE_CODE });
-    const me = await api.signUp({ username: 'starter', password: 'password1', inviteCode: FAKE_INVITE_CODE });
+    const fan = await api.signUp({ username: 'starterfan', password: 'password1' });
+    const me = await api.signUp({ username: 'starter', password: 'password1' });
     expect((await api.profile.getMe()).onboarded).toBe(false);
     const [a, b] = (await api.bevs.getStarterCandidates()).map((x) => x.id);
     await rankFirst(api, a!, 'LOVED');
@@ -468,8 +468,8 @@ describe('rankings made before onboarding ends (DELIVERABLE-44)', () => {
 
   it('queue no post push for a subscriber until the profile is onboarded', async () => {
     const api = make();
-    const fan = await api.signUp({ username: 'pushfan', password: 'password1', inviteCode: FAKE_INVITE_CODE });
-    const me = await api.signUp({ username: 'pushstarter', password: 'password1', inviteCode: FAKE_INVITE_CODE });
+    const fan = await api.signUp({ username: 'pushfan', password: 'password1' });
+    const me = await api.signUp({ username: 'pushstarter', password: 'password1' });
     await api.signOut();
     await api.signIn({ username: 'pushfan', password: 'password1' });
     await api.follows.follow(me.userId);
@@ -490,7 +490,7 @@ describe('rankings made before onboarding ends (DELIVERABLE-44)', () => {
 
   it('once the profile is onboarded, the next ranking posts; an onboarded fixture user posts as before', async () => {
     const api = make();
-    const me = await api.signUp({ username: 'graduate', password: 'password1', inviteCode: FAKE_INVITE_CODE });
+    const me = await api.signUp({ username: 'graduate', password: 'password1' });
     const [a, b] = (await api.bevs.getStarterCandidates()).map((x) => x.id);
     await rankFirst(api, a!, 'LOVED');
     await api.profile.updateMe({ onboarded: true });
@@ -683,7 +683,7 @@ describe('feed.getExplore (S-04 + A-04)', () => {
   const PW = 'explore-pass-1';
   /** Signs up and finishes onboarding: a ranking made before that is not a post (DELIVERABLE-44). */
   const join = async (api: FakeApi, username: string) => {
-    const session = await api.signUp({ username, password: PW, inviteCode: FAKE_INVITE_CODE });
+    const session = await api.signUp({ username, password: PW });
     await api.profile.updateMe({ onboarded: true });
     return session;
   };
@@ -817,7 +817,7 @@ describe('feed.getBevOfPeriod', () => {
   const setup = async () => {
     const clock = { now: new Date('2026-10-11T16:00:00Z') };
     const api = new FakeApi({ storage: null, latency: 0, now: () => clock.now });
-    await api.signUp({ username: 'periodic', password: 'password1', inviteCode: FAKE_INVITE_CODE });
+    await api.signUp({ username: 'periodic', password: 'password1' });
     await api.profile.setBirthDate('1990-05-05');
     return { api, clock };
   };

@@ -10,7 +10,7 @@ import PeopleRoute from '@/app/(tabs)/people/index';
 import { BOARD_EMPTY, pointsRules } from '@/features/leaderboard/copy';
 import { pointsMeta } from '@/features/leaderboard/PeopleBoard';
 import { usePointsScope } from '@/features/leaderboard/pointsScope';
-import { FAKE_INVITE_CODE, ME, controls, userIdFor } from '@/testing/fakeApi';
+import { ME, controls, userIdFor } from '@/testing/fakeApi';
 
 import { followedByContext } from '../copy';
 import { PEOPLE_PLACEHOLDER, SUGGESTED_PREVIEW, SUGGESTED_TITLE } from '../FindPeopleScreen';
@@ -519,7 +519,7 @@ const settled = () => waitFor(() => expect(client.isMutating() + client.isFetchi
 
 /** Signs up someone who has ranked nothing, and signs back in as the tester. */
 async function newcomer(handle: string): Promise<string> {
-  const { userId } = await api.signUp({ username: handle, password: 'newcomer-pass-1', inviteCode: FAKE_INVITE_CODE });
+  const { userId } = await api.signUp({ username: handle, password: 'newcomer-pass-1' });
   controls.signInAs(ME.handle);
   return userId;
 }

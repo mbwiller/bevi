@@ -1,7 +1,7 @@
 import { defineConfig } from 'vitest/config';
 
 // The *.live tests make many sequential calls to a real Supabase project; against a hosted one
-// (BEVI_INVITE_CODE smoke runs) vitest's 5 s default is too short.
+// (a hosted smoke run) vitest's 5 s default is too short.
 // `fileParallelism: false` because these files share one database. S-07's
 // test in recs-and-stats.live.test.ts reads `categories.list().bevCount` and
 // `getCategoryProgress().total` in two round trips and expects them equal,

@@ -4,7 +4,7 @@
 import { describe, expect, it } from 'vitest';
 import { createBeviApi } from '../src/index.ts';
 import type { AuthStorageAdapter } from '../src/client.ts';
-import { randomTestUsername, TEST_INVITE_CODE } from './testUsername.ts';
+import { randomTestUsername } from './testUsername.ts';
 
 const url = process.env.SUPABASE_URL;
 const publishableKey = process.env.SUPABASE_PUBLISHABLE_KEY;
@@ -21,7 +21,7 @@ function memoryStorage(): AuthStorageAdapter {
 describe.skipIf(!url || !publishableKey)('comments, against a live local stack', () => {
   it('add, list (paged), inline on the feed, remove own', async () => {
     const api = createBeviApi({ url: url!, publishableKey: publishableKey!, authStorage: memoryStorage() });
-    await api.signUp({ username: randomTestUsername(), password: 'correct-horse-battery-staple', inviteCode: TEST_INVITE_CODE });
+    await api.signUp({ username: randomTestUsername(), password: 'correct-horse-battery-staple' });
     await api.profile.setBirthDate('1990-01-01');
     // Onboarded first: a ranking made before onboarding ends is not a post (20261128000100).
     await api.profile.updateMe({ onboarded: true });

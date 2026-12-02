@@ -2,7 +2,7 @@
 // codes its contract doc comment documents (shared/src/api.ts). The FakeApi runs it in
 // src/testing/fakeApi/__tests__/conformance.test.ts; packages/api can run the same suite against a real backend:
 //
-//   runConformance(() => createBeviApi({ ... }), { inviteCode: process.env.INVITE_CODE!, alcoholicBevId: '...' });
+//   runConformance(() => createBeviApi({ ... }), { alcoholicBevId: '...' });
 //
 // It only relies on what the contract promises, never on fixture data: it creates its own users
 // (unique usernames) and finds Bevs through `getStarterCandidates` (≥ 30 promised). Uses Jest globals.
@@ -25,8 +25,6 @@ import {
 } from '@bevi/shared';
 
 export interface ConformanceOptions {
-  /** The shared invite code the implementation accepts. */
-  inviteCode: string;
   /** Id of a Bev in an alcoholic category (for `age_restricted`). */
   alcoholicBevId: string;
   /** Unique usernames matching HANDLE_PATTERN. Default: 'c' + timestamp/counter. */
@@ -97,7 +95,7 @@ export function runConformance(makeApi: () => BeviApi | Promise<BeviApi>, option
    */
   async function newUser(opts: { birthdate?: string | null; onboarded?: boolean } = {}): Promise<Session & { password: string }> {
     const username = makeUsername();
-    const session = await api.signUp({ username, password, inviteCode: options.inviteCode });
+    const session = await api.signUp({ username, password });
     const birthdate = opts.birthdate === undefined ? ADULT_BIRTHDATE : opts.birthdate;
     if (birthdate) await api.profile.setBirthDate(birthdate);
     if (opts.onboarded ?? true) await api.profile.updateMe({ onboarded: true });
@@ -175,31 +173,32 @@ export function runConformance(makeApi: () => BeviApi | Promise<BeviApi>, option
   describe('auth', () => {
     it('signUp creates the profile (handle = username) and signs in', async () => {
       const username = makeUsername();
-      const session = await api.signUp({ username, password, inviteCode: options.inviteCode });
+      const session = await api.signUp({ username, password });
       expect(session.handle).toBe(username);
       expect(await api.getSession()).toEqual(session);
       const me = await api.profile.getMe();
       expect(me).toMatchObject({ id: session.userId, handle: username, birthdate: null, canSeeAlcohol: false, onboarded: false });
     });
 
-    it('signUp rejects a wrong invite code with validation (field inviteCode)', async () => {
-      const e = await expectCode(api.signUp({ username: makeUsername(), password, inviteCode: 'nope' }), 'validation');
-      expect(e.detail).toMatchObject({ field: 'inviteCode' });
+    it('signUp needs no invite code, and ignores one an older caller still sends', async () => {
+      const username = makeUsername();
+      const session = await api.signUp({ username, password, inviteCode: 'nope' });
+      expect(session.handle).toBe(username);
     });
 
     it('signUp rejects malformed and reserved usernames and weak passwords with validation', async () => {
-      const bad = await expectCode(api.signUp({ username: 'Bad Name', password, inviteCode: options.inviteCode }), 'validation');
+      const bad = await expectCode(api.signUp({ username: 'Bad Name', password }), 'validation');
       expect(bad.detail).toMatchObject({ field: 'username' });
-      const reserved = await expectCode(api.signUp({ username: 'admin', password, inviteCode: options.inviteCode }), 'validation');
+      const reserved = await expectCode(api.signUp({ username: 'admin', password }), 'validation');
       expect(reserved.detail).toMatchObject({ field: 'username' });
-      const weak = await expectCode(api.signUp({ username: makeUsername(), password: '1', inviteCode: options.inviteCode }), 'validation');
+      const weak = await expectCode(api.signUp({ username: makeUsername(), password: '1' }), 'validation');
       expect(weak.detail).toMatchObject({ field: 'password' });
     });
 
     it('signUp with a taken username is a conflict', async () => {
       const user = await newUser();
       await api.signOut();
-      await expectCode(api.signUp({ username: user.handle, password, inviteCode: options.inviteCode }), 'conflict');
+      await expectCode(api.signUp({ username: user.handle, password }), 'conflict');
     });
 
     it('signIn: wrong password or unknown user is unauthorized; right credentials sign in', async () => {

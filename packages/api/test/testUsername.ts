@@ -8,11 +8,9 @@ export function randomTestUsername(): string {
   return `vitest${crypto.randomUUID().replace(/-/g, '').slice(0, 12)}`;
 }
 
-// The live suites sign up with this. seed.sql's local-only code by default;
-// set BEVI_INVITE_CODE to run them against another project (a hosted smoke
-// test), where they clean up their own accounts.
-export const TEST_INVITE_CODE = process.env.BEVI_INVITE_CODE ?? 'local-test-invite-code';
-
-// Against another project, skip tests that leave catalog content behind (a
-// created Bev outlives its creator's account, and its photo stays in storage).
-export const AGAINST_SHARED_PROJECT = process.env.BEVI_INVITE_CODE !== undefined;
+// Against another project than the local stack (a hosted smoke test, where
+// the suites clean up their own accounts), skip tests that leave catalog
+// content behind (a created Bev outlives its creator's account, and its photo
+// stays in storage).
+export const AGAINST_SHARED_PROJECT =
+  process.env.SUPABASE_URL !== undefined && !/^https?:\/\/(127\.0\.0\.1|localhost)(:|\/|$)/.test(process.env.SUPABASE_URL);

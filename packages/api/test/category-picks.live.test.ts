@@ -7,7 +7,7 @@
 import { describe, expect, it } from 'vitest';
 import { createBeviApi } from '../src/index.ts';
 import type { AuthStorageAdapter } from '../src/client.ts';
-import { randomTestUsername, TEST_INVITE_CODE } from './testUsername.ts';
+import { randomTestUsername } from './testUsername.ts';
 
 const url = process.env.SUPABASE_URL;
 const publishableKey = process.env.SUPABASE_PUBLISHABLE_KEY;
@@ -30,7 +30,7 @@ const PASSWORD = 'correct-horse-battery-staple';
 describe.skipIf(!url || !publishableKey)('category picks, against a live local stack', () => {
   it('set, read back, replace, clear; validation and the age gate', async () => {
     const api = newApi();
-    await api.signUp({ username: randomTestUsername(), password: PASSWORD, inviteCode: TEST_INVITE_CODE });
+    await api.signUp({ username: randomTestUsername(), password: PASSWORD });
     try {
       // No birthdate yet: the caller cannot see alcohol.
       expect(await api.profile.getCategoryPicks()).toEqual([]);
@@ -71,8 +71,8 @@ describe.skipIf(!url || !publishableKey)('category picks, against a live local s
   it("nobody else reads a user's picks", async () => {
     const owner = newApi();
     const reader = newApi();
-    await owner.signUp({ username: randomTestUsername(), password: PASSWORD, inviteCode: TEST_INVITE_CODE });
-    await reader.signUp({ username: randomTestUsername(), password: PASSWORD, inviteCode: TEST_INVITE_CODE });
+    await owner.signUp({ username: randomTestUsername(), password: PASSWORD });
+    await reader.signUp({ username: randomTestUsername(), password: PASSWORD });
     try {
       await owner.profile.setCategoryPicks(['juice', 'boba']);
       expect(await reader.profile.getCategoryPicks()).toEqual([]);

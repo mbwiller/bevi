@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { createBeviApi } from '../src/index';
 import type { AuthStorageAdapter } from '../src/client';
 import type { NutritionPreview } from '@bevi/shared';
-import { AGAINST_SHARED_PROJECT, randomTestUsername, TEST_INVITE_CODE } from './testUsername';
+import { AGAINST_SHARED_PROJECT, randomTestUsername } from './testUsername';
 const url = process.env.SUPABASE_URL;
 const publishableKey = process.env.SUPABASE_PUBLISHABLE_KEY;
 const PNG = Uint8Array.from(atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=='), (c) => c.charCodeAt(0));
@@ -17,7 +17,7 @@ describe.skipIf(!url || !publishableKey || AGAINST_SHARED_PROJECT)('nutrition pe
     const api = createBeviApi({ url: url!, publishableKey: publishableKey!, authStorage });
     const username = randomTestUsername();
     const password = 'correct-horse-battery-staple';
-    await api.signUp({ username, password, inviteCode: TEST_INVITE_CODE });
+    await api.signUp({ username, password });
     const nutrition: NutritionPreview = {
       barcode: '012345678901', productName: 'Test water', basis: 'Per serving (355 ml)',
       calories: 0, fatGrams: null, carbohydrateGrams: 0, sugarGrams: 0, proteinGrams: null,
@@ -47,7 +47,7 @@ describe.skipIf(!url || !publishableKey || AGAINST_SHARED_PROJECT)('nutrition pe
     const authStorage = storage();
     const api = createBeviApi({ url: url!, publishableKey: publishableKey!, authStorage });
     const username = randomTestUsername();
-    await api.signUp({ username, password: 'correct-horse-battery-staple', inviteCode: TEST_INVITE_CODE });
+    await api.signUp({ username, password: 'correct-horse-battery-staple' });
     const nutrition: NutritionPreview = {
       barcode: null, productName: 'Mountain Dew', basis: 'Per serving (12 fl oz (355 mL))',
       calories: 170, fatGrams: 0, carbohydrateGrams: 46, sugarGrams: 46,

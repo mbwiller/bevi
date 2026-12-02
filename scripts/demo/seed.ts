@@ -11,8 +11,8 @@
  * `add_want_to_try`, `like_post`, `add_comment`, `set_birth_date`, and the
  * `profiles` own-row update `updateMe` uses. Nothing is inserted into a
  * content table directly. The only service-role writes are: creating the
- * auth users (GoTrue admin API, with the invite code in their metadata, so
- * `handle_new_user`'s gate is passed the normal way), resetting a seeded
+ * auth users (GoTrue admin API; `handle_new_user` makes the profile the normal
+ * way), resetting a seeded
  * account's password when it no longer matches, and BACKDATING the rows a
  * submission, like or comment just created, so the feed reads as a week of
  * activity and the streak is a real run of days. Backdating happens one
@@ -52,9 +52,6 @@
  *
  * For the local stack, `npx supabase status -o env` prints the URL and the
  * (well-known, local-only) service-role key.
- *
- * The invite code is not configured here: it is read from `app_secrets`, the
- * row `handle_new_user` checks, and printed only for a local target.
  */
 
 import {
@@ -78,7 +75,7 @@ const EMAIL_DOMAIN = "users.bevi.app";
 /**
  * The password a LOCAL run gives the seeded accounts when BEVI_DEMO_PASSWORD
  * is unset. Local stack only -- a hosted run refuses without the env var --
- * in the same spirit as seed.sql's 'local-test-invite-code'. Not one of
+ * in the same spirit as seed.sql's local-only rows. Not one of
  * check-bundle.mjs's forbidden strings.
  */
 const LOCAL_PASSWORD = "local-review-seed-pw";
@@ -199,12 +196,10 @@ class Http {
     await this.send(`/rest/v1/${path}`, { method: "PATCH", body: JSON.stringify(body), headers: { prefer: "return=minimal" } }, token, `PATCH ${path.split("?")[0]}`);
   }
 
-  adminCreateUser(email: string, password: string, inviteCode: string): Promise<{ id: string }> {
+  adminCreateUser(email: string, password: string): Promise<{ id: string }> {
     return this.send(
       "/auth/v1/admin/users",
-      // user_metadata lands in raw_user_meta_data, where handle_new_user reads
-      // invite_code: exactly what packages/api's signUp passes.
-      { method: "POST", body: JSON.stringify({ email, password, email_confirm: true, user_metadata: { invite_code: inviteCode } }) },
+      { method: "POST", body: JSON.stringify({ email, password, email_confirm: true }) },
       null,
       "auth admin create user",
     ) as Promise<{ id: string }>;
@@ -269,16 +264,8 @@ class Tally {
   }
 }
 
-async function readInviteCode(http: Http): Promise<string> {
-  const rows = await http.select<{ value: string }>("app_secrets?key=eq.invite_code&select=value");
-  const code = rows[0]?.value;
-  if (!code) die("app_secrets has no invite_code row, so nobody can sign up; set one first");
-  return code;
-}
-
 /** Accounts: create the missing ones, sign everyone in, fix profile fields. */
 async function ensureAccounts(http: Http, plan: Plan, target: Target, tally: Tally): Promise<Map<string, Account>> {
-  const inviteCode = await readInviteCode(http);
   const handles = plan.people.map((p) => p.handle);
   const existing = new Map(
     (await http.select<ProfileRow>(`profiles?handle=${inList(handles)}&select=id,handle,display_name,onboarded,timezone,birth_date`)).map((r) => [r.handle, r]),
@@ -289,7 +276,7 @@ async function ensureAccounts(http: Http, plan: Plan, target: Target, tally: Tal
     const email = `${person.handle}@${EMAIL_DOMAIN}`;
     let id = existing.get(person.handle)?.id;
     if (id === undefined) {
-      id = (await http.adminCreateUser(email, target.password, inviteCode)).id;
+      id = (await http.adminCreateUser(email, target.password)).id;
       tally.add("accounts", true);
     } else {
       tally.add("accounts", false);
@@ -699,9 +686,8 @@ async function main(argv: readonly string[]): Promise<void> {
   console.log(`  demo account: @${plan.demoHandle}`);
   if (!target.hosted) {
     console.log(`  local password: ${target.password === LOCAL_PASSWORD ? LOCAL_PASSWORD : "(BEVI_DEMO_PASSWORD)"}`);
-    console.log(`  local invite code: ${await readInviteCode(http)}`);
   } else {
-    console.log("  password: BEVI_DEMO_PASSWORD; invite code: the app_secrets row (neither is printed for a hosted project)");
+    console.log("  password: BEVI_DEMO_PASSWORD (not printed for a hosted project)");
   }
 
   if (!(await verify(http, plan, target))) process.exit(1);

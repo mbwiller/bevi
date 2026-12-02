@@ -4,7 +4,7 @@
 import { describe, expect, it } from 'vitest';
 import { createBeviApi } from '../src/index.ts';
 import type { AuthStorageAdapter } from '../src/client.ts';
-import { randomTestUsername, TEST_INVITE_CODE } from './testUsername.ts';
+import { randomTestUsername } from './testUsername.ts';
 
 const url = process.env.SUPABASE_URL;
 const publishableKey = process.env.SUPABASE_PUBLISHABLE_KEY;
@@ -23,8 +23,8 @@ describe.skipIf(!url || !publishableKey)('feed, against a live local stack', () 
     const other = createBeviApi({ url: url!, publishableKey: publishableKey!, authStorage: memoryStorage() });
     const api = createBeviApi({ url: url!, publishableKey: publishableKey!, authStorage: memoryStorage() });
     const password = 'correct-horse-battery-staple';
-    const { userId: otherId } = await other.signUp({ username: randomTestUsername(), password, inviteCode: TEST_INVITE_CODE });
-    await api.signUp({ username: randomTestUsername(), password, inviteCode: TEST_INVITE_CODE });
+    const { userId: otherId } = await other.signUp({ username: randomTestUsername(), password });
+    await api.signUp({ username: randomTestUsername(), password });
     // Onboarded first: a ranking made before onboarding ends is not a post (20261128000100).
     await api.profile.updateMe({ onboarded: true });
 
@@ -53,7 +53,7 @@ describe.skipIf(!url || !publishableKey)('feed, against a live local stack', () 
   // the current periods, not which Bev wins.
   it('getBevOfPeriod: ranking a Bev now makes both periods current', async () => {
     const api = createBeviApi({ url: url!, publishableKey: publishableKey!, authStorage: memoryStorage() });
-    await api.signUp({ username: randomTestUsername(), password: 'correct-horse-battery-staple', inviteCode: TEST_INVITE_CODE });
+    await api.signUp({ username: randomTestUsername(), password: 'correct-horse-battery-staple' });
 
     try {
       const [bev] = await api.bevs.getStarterCandidates();
@@ -79,9 +79,9 @@ describe.skipIf(!url || !publishableKey)('feed, against a live local stack', () 
     const follower = createBeviApi({ url: url!, publishableKey: publishableKey!, authStorage: memoryStorage() });
     const stranger = createBeviApi({ url: url!, publishableKey: publishableKey!, authStorage: memoryStorage() });
     const password = 'correct-horse-battery-staple';
-    const { userId: authorId } = await author.signUp({ username: randomTestUsername(), password, inviteCode: TEST_INVITE_CODE });
-    await follower.signUp({ username: randomTestUsername(), password, inviteCode: TEST_INVITE_CODE });
-    await stranger.signUp({ username: randomTestUsername(), password, inviteCode: TEST_INVITE_CODE });
+    const { userId: authorId } = await author.signUp({ username: randomTestUsername(), password });
+    await follower.signUp({ username: randomTestUsername(), password });
+    await stranger.signUp({ username: randomTestUsername(), password });
     // Onboarded first: a ranking made before onboarding ends is not a post (20261128000100).
     await author.profile.updateMe({ onboarded: true });
 
@@ -120,9 +120,9 @@ describe.skipIf(!url || !publishableKey)('feed, against a live local stack', () 
     const friend = createBeviApi({ url: url!, publishableKey: publishableKey!, authStorage: memoryStorage() });
     const viewer = createBeviApi({ url: url!, publishableKey: publishableKey!, authStorage: memoryStorage() });
     const password = 'correct-horse-battery-staple';
-    const { userId: authorId } = await author.signUp({ username: randomTestUsername(), password, inviteCode: TEST_INVITE_CODE });
-    const { userId: friendId } = await friend.signUp({ username: randomTestUsername(), password, inviteCode: TEST_INVITE_CODE });
-    await viewer.signUp({ username: randomTestUsername(), password, inviteCode: TEST_INVITE_CODE });
+    const { userId: authorId } = await author.signUp({ username: randomTestUsername(), password });
+    const { userId: friendId } = await friend.signUp({ username: randomTestUsername(), password });
+    await viewer.signUp({ username: randomTestUsername(), password });
     // Onboarded first: a ranking made before onboarding ends is not a post (20261128000100).
     await author.profile.updateMe({ onboarded: true });
     await friend.profile.updateMe({ onboarded: true });

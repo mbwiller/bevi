@@ -178,7 +178,8 @@
 // 3.9.0: profile.getCategoryPicks / setCategoryPicks, the go-to categories picked in onboarding (DELIVERABLE-44), additive.
 // 3.10.0: NutritionPreview.source; a snapshot read from a label photo on the device, with no barcode (BEV-13), additive.
 // 3.11.0: CategoryId gains 'hard_seltzer' and 'cider', both alcoholic (TICKET-23), additive.
-export const CONTRACT_VERSION = '3.11.0';
+// 3.12.0: sign-up is open; SignUpInput.inviteCode is optional, deprecated and ignored, additive.
+export const CONTRACT_VERSION = '3.12.0';
 
 export * from './enums';
 export * from './errors';

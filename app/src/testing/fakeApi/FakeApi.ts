@@ -9,7 +9,7 @@
 // data. Starter selection is the app's job (`selectStarterSet`, per the contract), so
 // `getStarterCandidates` only returns the candidates.
 //
-// Fixture people, passwords and the invite code are in ./people.ts.
+// Fixture people and passwords are in ./people.ts.
 
 import {
   BAYES_C,
@@ -154,7 +154,7 @@ import {
 import { CATALOG_CATEGORY_NODES, type CatalogCategoryNode } from './catalog';
 import { ALCOHOLIC, CATEGORIES, buildFixtures, isAdult } from './fixtures';
 import { buildEdgeMirror, type EdgeMirror } from './graph';
-import { FAKE_INVITE_CODE, FRIEND, ME } from './people';
+import { FRIEND, ME } from './people';
 
 /**
  * Code-point string order, the tie-break every id order in the SQL uses
@@ -1443,7 +1443,6 @@ export class FakeApi implements BeviApi {
     this.call(
       'signUp',
       () => {
-        if ((input.inviteCode ?? '').trim() !== FAKE_INVITE_CODE) invalid('inviteCode', 'That invite code is not valid');
         const username = input.username ?? '';
         if (!HANDLE_PATTERN.test(username)) {
           invalid('username', 'Use 3–20 lowercase letters, numbers or _', 'invalid');

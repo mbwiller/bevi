@@ -18,7 +18,6 @@ const FORBIDDEN = [
   'bevi.fake.db',
   'fake-asset://',
   'tester-pass-1',
-  'test-invite',
   'Featured test Bev',
   // packages/conformance (@bevi/conformance): the BeviApi conformance suite's default password
   'conformance-pass-1',

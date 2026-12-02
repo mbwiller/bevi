@@ -63,7 +63,8 @@ export interface PageParams {
 }
 
 // ---------------------------------------------------------------------------
-// Auth: username + password with a shared invite code (decided 2026-10-11).
+// Auth: username + password (decided 2026-10-11). Sign-up is open: the shared
+// invite code that once gated it was retired in 3.12.0.
 // No OAuth, no emails. `packages/api` maps the username to an internal
 // synthetic email and keeps the session (tokens) in the `authStorage` adapter
 // (localStorage on web). Exposed at the top level of `BeviApi` (`api.signIn`).
@@ -73,7 +74,11 @@ export interface SignUpInput {
   /** Becomes the profile handle; must match `HANDLE_PATTERN` and not be reserved. */
   username: string;
   password: string;
-  inviteCode: string;
+  /**
+   * @deprecated Since 3.12.0 sign-up is open and the code is ignored. Kept
+   * optional so a caller written against an earlier contract still compiles.
+   */
+  inviteCode?: string;
 }
 
 export interface SignInInput {
@@ -84,8 +89,8 @@ export interface SignInInput {
 export interface AuthApi {
   /**
    * Creates the account and its profile (`handle = username`) and signs in.
-   * @throws 'validation' — wrong invite code (`detail.field = 'inviteCode'`),
-   *   malformed or reserved username (`'username'`), weak password (`'password'`);
+   * @throws 'validation' — malformed or reserved username (`detail.field = 'username'`),
+   *   weak password (`'password'`);
    *   'conflict' — username taken; 'rate_limited'.
    */
   signUp(input: SignUpInput): Promise<Session>;
