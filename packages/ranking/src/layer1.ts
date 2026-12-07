@@ -1,8 +1,8 @@
 // Layer 1 (§8.5, §8.6, §8.8): category affinity + content similarity + the Bev's global score.
 
 import { CONF1_MASS, CONF1_USER_N, K_G, LAYER1_WEIGHTS, SIM_MIN } from './constants.ts';
-import { edgeLookup, nOf, snapshotContext } from './context.ts';
-import { contentSimilarity } from './similarity.ts';
+import { categoryEvidenceOf, edgeLookup, nOf, snapshotContext, type SnapshotContext } from './context.ts';
+import { prepareContentFeatures, preparedContentSimilarity, type PreparedContentFeatures } from './similarity.ts';
 import { categoryAffinityFromSum, categoryPickPrior } from './stats.ts';
 import type { BevFeatures, BevId, BevSimilarityKind, Layer1Result, PredictionSnapshot, PredictOptions, UserId } from './types.ts';
 
@@ -40,10 +40,21 @@ export function effectiveBevSimilarity(snapshot: PredictionSnapshot, opts?: Pred
  * including the target user if they ranked b, as the doc's formula says.
  */
 export function globalScore(snapshot: PredictionSnapshot, bevId: BevId): number {
-  const raters = snapshotContext(snapshot).raters.get(bevId) ?? [];
+  const ctx = snapshotContext(snapshot);
+  const hit = ctx.globalScores.get(bevId);
+  if (hit !== undefined) return hit;
+  const raters = ctx.raters.get(bevId) ?? [];
   let sum = 0;
   for (const r of raters) sum += r.z;
-  return sum / (raters.length + K_G);
+  const score = sum / (raters.length + K_G);
+  ctx.globalScores.set(bevId, score);
+  return score;
+}
+
+function prepared(ctx: SnapshotContext, id: BevId, bev: BevFeatures): PreparedContentFeatures {
+  let features = ctx.contentFeatures.get(id);
+  if (!features) ctx.contentFeatures.set(id, (features = prepareContentFeatures(bev)));
+  return features;
 }
 
 /**
@@ -71,20 +82,15 @@ export function layer1(snapshot: PredictionSnapshot, userId: UserId, bevId: BevI
   const zu = ctx.z.get(userId) ?? new Map<BevId, number>();
   const edges = effectiveBevSimilarity(snapshot, opts) === 'edges' ? (edgeLookup(snapshot) as Map<BevId, Map<BevId, number>>) : null;
   const linked = edges ? edges.get(bevId) : undefined;
-
-  let catSum = 0;
-  let catN = 0;
+  const candidate = edges ? null : prepared(ctx, bevId, bev);
+  const { sum: catSum, n: catN } = categoryEvidenceOf(snapshot, userId).get(bev.categoryId) ?? { sum: 0, n: 0 };
   let simZ = 0;
   let simMass = 0;
   for (const [other, z] of zu) {
     const o = snapshot.bevs[other];
     if (!o) continue;
-    if (o.categoryId === bev.categoryId) {
-      catSum += z;
-      catN++;
-    }
     if (other === bevId) continue;
-    const sim = edges ? (linked?.get(other) ?? 0) : contentSimilarity(bev, o);
+    const sim = edges ? (linked?.get(other) ?? 0) : preparedContentSimilarity(candidate!, prepared(ctx, other, o));
     if (sim < SIM_MIN) continue;
     simZ += sim * z;
     simMass += sim;
