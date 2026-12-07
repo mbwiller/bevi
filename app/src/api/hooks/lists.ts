@@ -1,5 +1,5 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
-import type { Bev, FeedItem, ProfileStats, WantToTryItem } from '@bevi/shared';
+import type { Bev, CategoryId, FeedItem, ProfileStats, WantToTryItem } from '@bevi/shared';
 
 import { api } from '../client';
 import { keys } from '../keys';
@@ -15,8 +15,8 @@ export function useWantToTry() {
 }
 
 /** Empty `items` below 3 rankings. */
-export function useRecommendations(limit = 20) {
-  return useQuery({ queryKey: keys.recommendations(limit), queryFn: () => api.recs.getRecommendations({ limit }) });
+export function useRecommendations(limit = 20, categoryId?: CategoryId) {
+  return useQuery({ queryKey: keys.recommendations(limit, categoryId), queryFn: () => api.recs.getRecommendations({ limit, categoryId }) });
 }
 
 export function useRefreshRecommendations() {

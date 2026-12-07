@@ -162,6 +162,6 @@ export const keys = {
     chosenCount: () => [...root, 'notifications', 'chosenCount'] as const,
   },
 
-  recommendations: (limit?: number) => [...root, 'recommendations', limit ?? null] as const,
+  recommendations: (limit?: number, categoryId?: CategoryId) => [...root, 'recommendations', limit ?? null, categoryId ?? null] as const,
   recommendationsAll: [...root, 'recommendations'] as const,
 } as const;

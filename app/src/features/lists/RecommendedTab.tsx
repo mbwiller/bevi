@@ -30,14 +30,15 @@ export function basedOnLine(basedOnCount: number, generatedAt: string, now?: Dat
 
 /**
  * Recommended (§6.7): predicted bubbles (locked below `MIN_CONFIDENCE`), the reason in the meta
- * line, Rank it and Want to Try. Locked below `MIN_N_USER` rankings. The result has no category
- * filter or saved flag, so the scope filters client-side and "saved" comes from the loaded Want to Try.
+ * line, Rank it and Want to Try. Locked below `MIN_N_USER` rankings. The result has no
+ * saved flag, so "saved" comes from the loaded Want to Try. Category scope is applied before
+ * recommendation selection by the API; the UI also checks visible categories for cached data.
  */
 export function RecommendedTab({ categoryId, categories, onCategory, onCategoryPress }: RecommendedTabProps) {
   const router = useRouter();
   const { colors } = useTheme();
   const [filtersOpen, setFiltersOpen] = useState(false);
-  const query = useRecommendations();
+  const query = useRecommendations(20, categoryId);
   const want = useWantToTry();
   const add = useAddWantToTry();
   const remove = useRemoveWantToTry();
@@ -96,7 +97,7 @@ export function RecommendedTab({ categoryId, categories, onCategory, onCategoryP
       action="Add a Bev"
       onAction={() => router.push({ pathname: '/add', params: { focus: '1' } })}
     />
-  ) : categoryId && (result?.items.length ?? 0) > 0 ? (
+  ) : categoryId ? (
     <EmptyState
       icon="list-filter"
       title="No Bevs match these filters"

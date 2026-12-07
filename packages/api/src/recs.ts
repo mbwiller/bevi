@@ -36,7 +36,7 @@ export function createRecsApi(client: SupabaseClient, snapshots: SnapshotCache):
       if (viewer.rankingCount < MIN_N_USER) return { ...base, items: [] };
       const limit = Math.min(50, Math.max(1, Math.floor(params.limit ?? RECOMMEND_N)));
       const seed = `${uid}:${seedDay(generatedAt, viewer.timezone)}`;
-      const items: Recommendation[] = recommend(snapshot, uid, { n: limit, seed }).flatMap((r) => {
+      const items: Recommendation[] = recommend(snapshot, uid, { n: limit, seed, categoryId: params.categoryId }).flatMap((r) => {
         const bev = summaries.get(r.bevId);
         if (!bev) return [];
         return [{ bev, predictedScore: round2(r.score), confidence: r.confidence, reason: r.reason, isExploration: r.isExploration, generatedAt }];

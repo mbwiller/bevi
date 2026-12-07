@@ -62,6 +62,13 @@ describe.skipIf(!url || !publishableKey)('recommendations, predictions and stats
         expect(item.predictedScore).toBeLessThanOrEqual(10);
       }
 
+      const candidate = starters.find(b => !ranked.includes(b.id))!;
+      const scoped = await api.recs.getRecommendations({ limit: 1, categoryId: candidate.categoryId });
+      expect(scoped.items).toHaveLength(1);
+      expect(scoped.items[0]!.bev.categoryId).toBe(candidate.categoryId);
+      expect(ranked).not.toContain(scoped.items[0]!.bev.id);
+      expect(scoped.basedOnCount).toBe(ranked.length);
+
       // A prediction on an unranked Bev, none on a ranked one.
       const unranked = await api.bevs.get(recs.items[0]!.bev.id);
       expect(unranked.prediction).toMatchObject({ rankingVersion: RANKING_VERSION });

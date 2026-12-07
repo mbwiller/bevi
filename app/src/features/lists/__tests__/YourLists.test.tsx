@@ -45,6 +45,33 @@ beforeEach(() => {
 
 afterEach(() => client.clear());
 
+it('requests category recommendations after scope changes instead of filtering the global top 20', async () => {
+  const base = await api.recs.getRecommendations();
+  const globalBev = base.items.find(r => r.bev.categoryId !== 'coffee')!.bev;
+  const coffeeBev = (await api.bevs.search({ q: '', categoryId: 'coffee', limit: 25 })).items[0]!;
+  const coffee = { ...base.items[0]!, bev: coffeeBev };
+  const read = jest.spyOn(api.recs, 'getRecommendations').mockImplementation(async params => ({
+    ...base, items: params?.categoryId === 'coffee' ? [coffee] : params?.categoryId === 'water' ? [] : [{ ...base.items[0]!, bev: globalBev }],
+  }));
+  try {
+    await start('/lists?tab=recommended');
+    await screen.findByRole('button', { name: globalBev.name });
+    await fireEvent.press(screen.getByLabelText('All, choose a category'));
+    await fireEvent.press(await screen.findByRole('button', { name: 'Coffee' }));
+    expect(await screen.findByRole('button', { name: coffeeBev.name })).toBeTruthy();
+    expect(read).toHaveBeenLastCalledWith({ limit: 20, categoryId: 'coffee' });
+    expect(screen.queryByRole('button', { name: globalBev.name })).toBeNull();
+
+    await fireEvent.press(screen.getByLabelText('Coffee, choose a category'));
+    await fireEvent.press(await screen.findByRole('button', { name: 'Water' }));
+    expect(await screen.findByText('No Bevs match these filters')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Clear filters' })).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Clear filters' }));
+    expect(await screen.findByRole('button', { name: globalBev.name })).toBeTruthy();
+    expect(screen.getByLabelText('All, choose a category')).toBeTruthy();
+  } finally { read.mockRestore(); }
+});
+
 it("Bev'd lists the user's rankings numbered across buckets", async () => {
   const first = (await api.rankings.listMine()).items[0]!;
   await start();
