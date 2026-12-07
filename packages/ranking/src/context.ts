@@ -5,7 +5,10 @@
 
 import { RANKING_VERSION } from './constants.ts';
 import { effectiveGlobalStats, effectiveUserStats, populationStats, zScore } from './stats.ts';
-import type { BevGraphStats, BevId, MeanStd, PredictionSnapshot, Stats, UserId, UserNeighbour } from './types.ts';
+import type { PreparedContentFeatures } from './similarity.ts';
+import type { BevGraphStats, BevId, CategoryId, MeanStd, PredictionSnapshot, Stats, UserId, UserNeighbour } from './types.ts';
+
+export interface CategoryEvidence { sum: number; n: number }
 
 /**
  * A Bev's place in the similarity graph as `recommend` reads it (`bevGraphLookup`). `community` is a
@@ -30,6 +33,12 @@ export interface SnapshotContext {
   z: Map<UserId, Map<BevId, number>>;
   /** Users who ranked each Bev, with their z. */
   raters: Map<BevId, Array<{ userId: UserId; z: number }>>;
+  /** Lazy O(catalog) feature cache; never stores all Bev pairs. */
+  contentFeatures: Map<BevId, PreparedContentFeatures>;
+  /** Lazy category sums in the original ranking iteration order, per user. */
+  categoryEvidence: Map<UserId, Map<CategoryId, CategoryEvidence>>;
+  /** Lazy g_b, summed in the original rater order. */
+  globalScores: Map<BevId, number>;
   /** Lazily filled: u → (v → sim'(u, v)), the cosine of §8.9 (the default). */
   userSims: Map<UserId, Map<UserId, number>>;
   /** Lazily filled: u → (v → Pearson · min(1, |common| / 5)), for `userSimilarity: 'pearson'`. */
@@ -114,9 +123,31 @@ export function snapshotContext(snapshot: PredictionSnapshot): SnapshotContext {
     z.set(u, zu);
   }
 
-  const ctx: SnapshotContext = { globalEffective, userStats, userEffective, z, raters, userSims: new Map(), userSimsPearson: new Map(), userSimsStored: new Map() };
+  const ctx: SnapshotContext = {
+    globalEffective, userStats, userEffective, z, raters,
+    contentFeatures: new Map(), categoryEvidence: new Map(), globalScores: new Map(),
+    userSims: new Map(), userSimsPearson: new Map(), userSimsStored: new Map(),
+  };
   cache.set(snapshot, ctx);
   return ctx;
+}
+
+/** Same category accumulation as Layer 1, shared by every candidate for this user. */
+export function categoryEvidenceOf(snapshot: PredictionSnapshot, userId: UserId): ReadonlyMap<CategoryId, CategoryEvidence> {
+  const ctx = snapshotContext(snapshot);
+  const hit = ctx.categoryEvidence.get(userId);
+  if (hit) return hit;
+  const categories = new Map<CategoryId, CategoryEvidence>();
+  for (const [id, z] of ctx.z.get(userId) ?? []) {
+    const bev = snapshot.bevs[id];
+    if (!bev) continue;
+    let category = categories.get(bev.categoryId);
+    if (!category) categories.set(bev.categoryId, (category = { sum: 0, n: 0 }));
+    category.sum += z;
+    category.n++;
+  }
+  ctx.categoryEvidence.set(userId, categories);
+  return categories;
 }
 
 /**
