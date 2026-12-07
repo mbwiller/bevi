@@ -57,6 +57,7 @@ export function RecommendedTab({ categoryId, categories, onCategory, onCategoryP
       return (
         <BevRow
           bev={item.bev}
+        showImage
           score={item.predictedScore}
           scoreVariant={item.confidence < MIN_CONFIDENCE ? 'locked' : 'predicted'}
           meta={reasonText(item)}

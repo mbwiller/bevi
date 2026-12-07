@@ -95,6 +95,19 @@ export const DONE = 'Done';
 export const BACKFILL_LOADING = 'Finding your Bevs…';
 export const BACKFILL_NONE = 'Every Bev you have has a place.';
 
+export const BATCH_TAG = 'Tag several';
+export const BATCH_SINGLE = 'One at a time';
+export const BATCH_SELECT = 'Choose the Bevs you had here.';
+export const BATCH_CHANGE_PLACE = 'Change place';
+export const SAVE = 'Save';
+export const UNDO = 'Undo';
+export const tagBevLabel = (name: string): string => `Tag ${name}`;
+export const batchSelected = (n: number): string => `${n} selected`;
+export const batchSuccess = (n: number, place: string): string => `Tagged ${bevCount(n)} at ${place}`;
+export const batchPartial = (n: number, total: number): string => `Tagged ${n} of ${total}. Couldn't tag the rest`;
+export const batchUndone = (n: number): string => `Removed the place from ${bevCount(n)}`;
+export const batchUndoPartial = (n: number, total: number): string => `Undid ${n} of ${total}. Couldn't undo the rest`;
+
 /** "3 of 24": where the sheet is in the Bevs it is walking through. */
 export const backfillProgress = (index: number, total: number): string => `${index + 1} of ${total}`;
 

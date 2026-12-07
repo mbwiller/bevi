@@ -7,17 +7,21 @@ const catalog: { id: string; parentId: string | null; isAlcoholic: boolean; sort
   readFileSync(join(__dirname, '../../../../data/catalog/categories.json'), 'utf8'),
 );
 
-// Since A-13 the catalog carries 75 nodes: the 15 roots and D-04's 60 leaves.
+// The catalog carries roots and leaves; the app presents roots in its own UI order.
 // `CATEGORIES` is the app's table of the ROOTS -- the ids `CategoryId` is a
 // closed union of, the ones that have an icon and an emoji, and the only ones
 // `Bev.categoryId` ever holds. A leaf reaches the app through
 // `categories.tree()` and `bevs.leaves()`, never through this table.
 const roots = catalog.filter((c) => c.parentId === null);
 
-it('matches the catalog root ids, order and alcohol flags', () => {
-  const sorted = [...roots].sort((a, b) => a.sortOrder - b.sortOrder);
-  expect(CATEGORIES.map((c) => c.id)).toEqual(sorted.map((c) => c.id));
-  expect(CATEGORIES.map((c) => c.isAlcoholic)).toEqual(sorted.map((c) => c.isAlcoholic));
+it('matches catalog roots and flags while placing Milk after Smoothie in the UI', () => {
+  expect(CATEGORIES.map(c => c.id).sort()).toEqual(roots.map(c => c.id).sort());
+  for (const c of CATEGORIES) expect(c.isAlcoholic).toBe(roots.find(r => r.id === c.id)?.isAlcoholic);
+  const ids = CATEGORIES.map(c => c.id);
+  expect(ids.slice(ids.indexOf('smoothie'), ids.indexOf('smoothie') + 3)).toEqual(['smoothie', 'milk', 'beer']);
+  // Database ordering is append-only: the new UI position must not renumber existing roots.
+  expect(roots.find(c => c.id === 'milk')?.sortOrder).toBe(18);
+  expect(roots.find(c => c.id === 'beer')?.sortOrder).toBe(12);
 });
 
 it('has no leaf in the app table, and every leaf inherits its root alcohol flag', () => {
@@ -45,6 +49,6 @@ it('matches the design system icons', () => {
 
 it('hides the alcoholic categories for under-21 users', () => {
   expect(visibleCategories(false).map((c) => c.id)).not.toEqual(expect.arrayContaining(['beer']));
-  expect(visibleCategories(false)).toHaveLength(12);
-  expect(visibleCategories(true)).toHaveLength(17);
+  expect(visibleCategories(false)).toHaveLength(13);
+  expect(visibleCategories(true)).toHaveLength(18);
 });

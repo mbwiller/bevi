@@ -15,12 +15,14 @@ import { MAX_FONT_SCALE_DENSE, spacing, type, useTheme } from '@/theme';
 import {
   ADD_LOCATIONS,
   BACKFILL_NONE,
+  BATCH_TAG,
   DONE,
   SKIP,
   backfillProgress,
   backfillSummary,
   placedAnnouncement,
 } from './copy';
+import { BatchPlaceBody } from './BatchPlaceBody';
 import { PlacePickerBody } from './PlacePicker';
 
 export interface PlaceBevsSheetProps {
@@ -47,6 +49,7 @@ export function PlaceBevsSheet({ open, onClose }: PlaceBevsSheetProps) {
   const [placed, setPlaced] = useState(0);
   const [skipped, setSkipped] = useState(0);
   const [said, setSaid] = useState<string | null>(null);
+  const [batchMode, setBatchMode] = useState(false);
 
   // Take the list once it is fresh for this opening (a cached answer from an earlier opening is
   // being refetched while `isFetching`).
@@ -60,6 +63,7 @@ export function PlaceBevsSheet({ open, onClose }: PlaceBevsSheetProps) {
     setPlaced(0);
     setSkipped(0);
     setSaid(null);
+    setBatchMode(false);
     setVenue.reset();
   };
 
@@ -147,9 +151,28 @@ export function PlaceBevsSheet({ open, onClose }: PlaceBevsSheetProps) {
   }
 
   return (
-    <Sheet open={open} title={ADD_LOCATIONS} snap={90} onClose={onClose} onClosed={reset}>
+    <Sheet open={open} title={ADD_LOCATIONS} snap={90} scroll={!batchMode} onClose={onClose} onClosed={reset}>
       <Announce text={said} />
-      {body}
+      {batchMode ? (
+        <BatchPlaceBody
+          active={open}
+          rankings={unplaced.data ?? []}
+          onBack={() => {
+            // Batch saves changed the frozen one-at-a-time queue. Start it again from fresh rows.
+            reset();
+          }}
+          onClose={onClose}
+        />
+      ) : (
+        <>
+          {queue && queue.length > 0 ? (
+            <View style={styles.pad}>
+              <Button variant="outlined" disabled={setVenue.isPending} onPress={() => setBatchMode(true)}>{BATCH_TAG}</Button>
+            </View>
+          ) : null}
+          {body}
+        </>
+      )}
     </Sheet>
   );
 }

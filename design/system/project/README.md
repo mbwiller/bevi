@@ -55,7 +55,7 @@ Use the tokens by name; never paste hex values.
 - Lucide outline icons (ISC), bundled as the `Icon` component; the same names exist in lucide-react-native for the app. 28pt with stroke 1.6 in headers and action rows, 24pt in profile rows and stat cards, 16pt with stroke 2 inside meta lines.
 - Icons take `text`; `primary` when active, saved or liked (a saved bookmark and a liked heart are `filled`); `textSecondary` for chevrons and recents.
 - Actions: `circle-plus` = Rank it, `bookmark` = Want to Try, `circle-check` = Bev'd, `heart` = Recommended (in a post's action row, `heart` = Like: filled grape once you've liked it), `message-circle` = Comment (right after the heart; it never turns grape), `trophy` = rank, `flame` = streak, `lock` = hidden score.
-- One icon per category, always from `Bevi.categories`: soda `cup-soda`, diet soda `candy-off`, juice `citrus`, water `glass-water`, sparkling water `droplets`, energy `zap`, coffee `coffee`, tea `leaf`, boba `milk`, sports `dumbbell`, smoothie `banana`, beer `beer`, wine `wine`, spirits & cocktails `martini`, other `globe`. The three alcoholic categories are hidden from under-21 users everywhere.
+- One icon per category, always from `Bevi.categories`: soda `cup-soda`, diet soda `candy-off`, juice `citrus`, water `glass-water`, sparkling water `droplets`, energy `zap`, coffee `coffee`, tea `leaf`, boba `bubbles`, sports `dumbbell`, smoothie `banana`, milk `milk`, beer `beer`, wine `wine`, spirits & cocktails `martini`, hard seltzer `sparkle`, cider `apple`, other `globe`. The alcoholic categories are hidden from under-21 users everywhere.
 
 ## Motion
 
