@@ -19,5 +19,6 @@ it('gives every category default art', () => {
     expect(art.color).toMatch(/^#/);
   }
   expect(bevArtForCategory('boba').kind).toBe('boba');
+  expect(bevArtForCategory('milk').kind).toBe('carton');
   expect(bevArtForCategory('beer').kind).toBe('pint');
 });

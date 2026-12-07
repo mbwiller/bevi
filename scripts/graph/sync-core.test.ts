@@ -276,7 +276,7 @@ test("the fixture is the whole catalog plus its three extra Bevs", () => {
   assert.equal(source.bevs.length, catalogCount + 3);
   assert.equal(p.counts.nodes.Bev, catalogCount + 2);
   // Every node of categories.json, each leaf CHILD_OF its root, and the roots at depth 1. Read
-  // from the catalog, as the Bev count is, so a taxonomy change (TICKET-23 made 17 roots and 59
+  // from the catalog, as the Bev count is, so a taxonomy change (TICKET-35 made 18 roots and 62
   // leaves) does not have to be copied here.
   const categories = loadCategories();
   const roots = categories.filter((c) => c.parentId === null).length;

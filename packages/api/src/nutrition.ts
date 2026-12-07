@@ -66,6 +66,7 @@ const CATEGORY_RULES: ReadonlyArray<readonly [CategoryId, readonly string[]]> = 
   ['other', ['en:kombuchas']],
   ['tea', ['en:tea-based-beverages', 'en:iced-teas', 'en:teas']],
   ['smoothie', ['en:smoothies']],
+  ['milk', ['en:milks', 'en:flavoured-milks', 'en:plant-based-milk-alternatives']],
   ['juice', ['en:juices-and-nectars', 'en:fruit-juices', 'en:lemonades']],
 ];
 
