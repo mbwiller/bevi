@@ -275,7 +275,7 @@ export interface Prediction {
   layer2: Layer2Result;
 }
 
-export type RecommendationReason = 'CATEGORY' | 'SIMILAR' | 'NEIGHBOURS' | 'POPULAR';
+export type RecommendationReason = 'CATEGORY' | 'SIMILAR' | 'NEIGHBOURS' | 'POPULAR' | 'DISCOVER';
 
 export interface Recommendation {
   bevId: BevId;
@@ -343,6 +343,8 @@ export interface RecommendOptions extends PredictOptions {
   /** Exploration share; default EPSILON. */
   epsilon?: number;
   excludeBevIds?: BevId[];
+  /** Optional root category, applied before predictions, top-N and exploration. */
+  categoryId?: CategoryId;
   /** How the normal (non-exploration) list is diversified. Default 'none' (today's order). */
   diversity?: DiversityKind;
   /** How the exploration pool is defined. Default 'category' (today's rule). */

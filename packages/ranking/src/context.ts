@@ -5,10 +5,11 @@
 
 import { RANKING_VERSION } from './constants.ts';
 import { effectiveGlobalStats, effectiveUserStats, populationStats, zScore } from './stats.ts';
+import { bucketForScore } from './score.ts';
 import type { PreparedContentFeatures } from './similarity.ts';
 import type { BevGraphStats, BevId, CategoryId, MeanStd, PredictionSnapshot, Stats, UserId, UserNeighbour } from './types.ts';
 
-export interface CategoryEvidence { sum: number; n: number }
+export interface CategoryEvidence { sum: number; n: number; disliked: number }
 
 /**
  * A Bev's place in the similarity graph as `recommend` reads it (`bevGraphLookup`). `community` is a
@@ -37,6 +38,8 @@ export interface SnapshotContext {
   contentFeatures: Map<BevId, PreparedContentFeatures>;
   /** Lazy category sums in the original ranking iteration order, per user. */
   categoryEvidence: Map<UserId, Map<CategoryId, CategoryEvidence>>;
+  /** Explicit DISLIKED counts from deduplicated raw scores, not relative z-scores. */
+  categoryDislikes: Map<UserId, Map<CategoryId, number>>;
   /** Lazy g_b, summed in the original rater order. */
   globalScores: Map<BevId, number>;
   /** Lazily filled: u → (v → sim'(u, v)), the cosine of §8.9 (the default). */
@@ -110,10 +113,17 @@ export function snapshotContext(snapshot: PredictionSnapshot): SnapshotContext {
 
   const z = new Map<UserId, Map<BevId, number>>();
   const raters = new Map<BevId, Array<{ userId: UserId; z: number }>>();
+  const categoryDislikes = new Map<UserId, Map<CategoryId, number>>();
   for (const u of [...scores.keys()].sort()) {
     const eff = userEffective.get(u) as MeanStd;
     const zu = new Map<BevId, number>();
     for (const [b, s] of scores.get(u) as Map<BevId, number>) {
+      const category = snapshot.bevs[b]?.categoryId;
+      if (category !== undefined && bucketForScore(s) === 'DISLIKED') {
+        let counts = categoryDislikes.get(u);
+        if (!counts) categoryDislikes.set(u, (counts = new Map()));
+        counts.set(category, (counts.get(category) ?? 0) + 1);
+      }
       const zv = zScore(s, eff);
       zu.set(b, zv);
       let list = raters.get(b);
@@ -125,7 +135,7 @@ export function snapshotContext(snapshot: PredictionSnapshot): SnapshotContext {
 
   const ctx: SnapshotContext = {
     globalEffective, userStats, userEffective, z, raters,
-    contentFeatures: new Map(), categoryEvidence: new Map(), globalScores: new Map(),
+    contentFeatures: new Map(), categoryEvidence: new Map(), categoryDislikes, globalScores: new Map(),
     userSims: new Map(), userSimsPearson: new Map(), userSimsStored: new Map(),
   };
   cache.set(snapshot, ctx);
@@ -142,7 +152,9 @@ export function categoryEvidenceOf(snapshot: PredictionSnapshot, userId: UserId)
     const bev = snapshot.bevs[id];
     if (!bev) continue;
     let category = categories.get(bev.categoryId);
-    if (!category) categories.set(bev.categoryId, (category = { sum: 0, n: 0 }));
+    if (!category) categories.set(bev.categoryId, (category = {
+      sum: 0, n: 0, disliked: ctx.categoryDislikes.get(userId)?.get(bev.categoryId) ?? 0,
+    }));
     category.sum += z;
     category.n++;
   }

@@ -1,7 +1,7 @@
-// recommend() with the 1.8.0 options omitted, explicitly 'none' / 'category', or set to 'community'
-// over a snapshot without bevGraph, is byte-identical to 1.7.0 (the promise of the options, proved the
-// way placement-compat proves anchored placement's): test/recommend-1.7.0.ts is a verbatim copy of
-// the 1.7.0 source, and both run on generated inputs, compared as JSON text. The default runs also
+// Community options without graph data still fall back to the current default policy.
+// Ranking 1.10 changes explanations and exploration, so complete lists intentionally no longer
+// match 1.7.0. Normal ordering with exploration disabled remains pinned to that reference.
+// The default runs also
 // carry a bevGraph that is present, absent, null or malformed, which the default must never read.
 // The count printed at the end is what the PR reports. Deterministic (fixed seed).
 import fc from 'fast-check';
@@ -35,7 +35,7 @@ const VARIANTS: Array<{ opts: Partial<cur.RecommendOptions>; graphs: GraphVarian
 let compared = 0;
 let differences = 0;
 
-describe('recommend() is byte-identical to 1.7.0 unless a community option runs on a provided bevGraph', () => {
+describe('community option fallbacks preserve the current recommendation policy', () => {
   it('generated users, lengths, seeds, ε, exclusions and Layer options', () => {
     fc.assert(
       fc.property(
@@ -55,7 +55,11 @@ describe('recommend() is byte-identical to 1.7.0 unless a community option runs 
           const base: cur.RecommendOptions = { n, seed, excludeBevIds: exclude.map((i) => `bev-${String(i).padStart(2, '0')}`) };
           if (epsilon !== undefined) base.epsilon = epsilon;
           if (userSimilarity !== undefined) base.userSimilarity = userSimilarity;
-          const ref = JSON.stringify(old.recommend(s, user, base));
+          const ref = JSON.stringify(cur.recommend(s, user, base));
+          // Score/order are unchanged with exploration disabled; reasons are the intentional change.
+          const withoutReason = (rows: cur.Recommendation[]) => rows.map(({ reason: _reason, ...row }) => row);
+          expect(withoutReason(cur.recommend(s, user, { ...base, epsilon: 0 })))
+            .toEqual(withoutReason(old.recommend(s, user, { ...base, epsilon: 0 })));
           for (const { opts, graphs } of VARIANTS) {
             for (const g of graphs) {
               const got = JSON.stringify(cur.recommend(withGraph(s, g), user, { ...base, ...opts }));
@@ -71,6 +75,6 @@ describe('recommend() is byte-identical to 1.7.0 unless a community option runs 
   });
 
   afterAll(() => {
-    console.log(`recommend-compat: ${compared} recommend() lists compared against 1.7.0, ${differences} differences`);
+    console.log(`recommend-compat: ${compared} current-policy fallback lists compared, ${differences} differences; normal ordering also checked against 1.7.0`);
   });
 });

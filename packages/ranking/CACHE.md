@@ -8,7 +8,7 @@ Additional storage is linear in the prepared catalog/token count plus the catego
 
 ## Correctness
 
-`test/feature-cache.test.ts` checks 7,200 exact prediction results (cold and warm, multiple users, content/edges and cosine/Pearson/stored modes), 108 complete lists with an uncached predictor, new snapshot invalidation, and mutation isolation. The reference Layer 1 loops in `test/layer1-1.9.0.ts` are from `3fc7ffa`. All committed vectors remain unchanged and `vectors -- --check` passes. No formula/constants change, so ranking version stays **1.9.0**.
+`test/feature-cache.test.ts` checks 7,200 exact prediction results (cold and warm, multiple users, content/edges and cosine/Pearson/stored modes), 108 complete lists with an uncached predictor, new snapshot invalidation, and mutation isolation. The reference Layer 1 loops in `test/layer1-1.9.0.ts` are from `3fc7ffa`. The cache-only revision `a9698e5` kept all vectors unchanged and ranking version **1.9.0**. Later recommendation-policy changes separately bump to 1.10.0; these cache parity checks still apply to its unchanged scorer.
 
 ## Synthetic benchmark
 
@@ -23,7 +23,7 @@ Node 24.22.3 on the development machine; baseline is the actual pure ranking sou
 
 No user evaluation export is available. These timings demonstrate compute savings on synthetic inputs, not measured mobile latency or improved recommendation quality. No learned model or confidence calibration is introduced.
 
-Reproduce from this revision (baseline and current must have the same ranking version):
+Reproduce from the cache-only revision `a9698e5` (baseline and current must have the same ranking version and policy):
 
 ```sh
 mkdir -p /tmp/bevi-cache-baseline

@@ -1,7 +1,7 @@
 {
-  "version": "1.9.0",
+  "version": "1.10.0",
   "constants": {
-    "version": "1.9.0",
+    "version": "1.10.0",
     "bands": {
       "DISLIKED": [
         0,
@@ -113,6 +113,7 @@
     "louvainTieEpsilon": 1e-12,
     "diversityPenalty": 0.2,
     "exploreBridgeWeight": 1,
+    "exploreDislikeMin": 2,
     "storedScoreRule": "cents = floor((2N + D) / (2D)) with D = n + 1, N = 100*(hi*D - (hi - lo)*(index + 1)); capped at hi*100 - 1 for FINE and DISLIKED; storedScore = cents / 100",
     "stddev": "population (stddev_pop)",
     "nameOrder": "Unicode code point, not UTF-16 code unit (SQL collate \"C\" on UTF-8), then bevId the same way",
@@ -3263,7 +3264,7 @@
       "fn": "layer2",
       "input": {
         "snapshot": {
-          "version": "1.9.0",
+          "version": "1.10.0",
           "generatedAt": "2026-10-31T00:00:00Z",
           "global": {
             "mean": 5.863636363636363,
@@ -3633,7 +3634,7 @@
       "fn": "layer2",
       "input": {
         "snapshot": {
-          "version": "1.9.0",
+          "version": "1.10.0",
           "generatedAt": "2026-10-31T00:00:00Z",
           "global": {
             "mean": 5.863636363636363,
@@ -4002,7 +4003,7 @@
       "fn": "layer2",
       "input": {
         "snapshot": {
-          "version": "1.9.0",
+          "version": "1.10.0",
           "generatedAt": "2026-10-31T00:00:00Z",
           "global": {
             "mean": 5.863636363636363,
@@ -4354,7 +4355,7 @@
       "fn": "layer2",
       "input": {
         "snapshot": {
-          "version": "1.9.0",
+          "version": "1.10.0",
           "generatedAt": "2026-10-31T00:00:00Z",
           "global": {
             "mean": 5.863636363636363,
@@ -4711,7 +4712,7 @@
       "fn": "layer2",
       "input": {
         "snapshot": {
-          "version": "1.9.0",
+          "version": "1.10.0",
           "generatedAt": "2026-10-31T00:00:00Z",
           "global": {
             "mean": 5.863636363636363,
@@ -5056,7 +5057,7 @@
       "fn": "layer2",
       "input": {
         "snapshot": {
-          "version": "1.9.0",
+          "version": "1.10.0",
           "generatedAt": "2026-10-31T00:00:00Z",
           "global": {
             "mean": 5.863636363636363,
@@ -5402,7 +5403,7 @@
       "fn": "layer2",
       "input": {
         "snapshot": {
-          "version": "1.9.0",
+          "version": "1.10.0",
           "generatedAt": "2026-10-31T00:00:00Z",
           "global": {
             "mean": 5.863636363636363,
@@ -5762,7 +5763,7 @@
       "fn": "layer2",
       "input": {
         "snapshot": {
-          "version": "1.9.0",
+          "version": "1.10.0",
           "generatedAt": "2026-10-31T00:00:00Z",
           "global": {
             "mean": 5.863636363636363,
@@ -6121,7 +6122,7 @@
       "fn": "layer2",
       "input": {
         "snapshot": {
-          "version": "1.9.0",
+          "version": "1.10.0",
           "generatedAt": "2026-10-31T00:00:00Z",
           "global": {
             "mean": 5.863636363636363,
@@ -6492,7 +6493,7 @@
       "fn": "layer2",
       "input": {
         "snapshot": {
-          "version": "1.9.0",
+          "version": "1.10.0",
           "generatedAt": "2026-10-31T00:00:00Z",
           "global": {
             "mean": 5.863636363636363,
@@ -6849,7 +6850,7 @@
       "fn": "predictScore",
       "input": {
         "snapshot": {
-          "version": "1.9.0",
+          "version": "1.10.0",
           "generatedAt": "2026-10-31T00:00:00Z",
           "global": {
             "mean": 5.863636363636363,
@@ -7235,7 +7236,7 @@
       "fn": "predictScore",
       "input": {
         "snapshot": {
-          "version": "1.9.0",
+          "version": "1.10.0",
           "generatedAt": "2026-10-31T00:00:00Z",
           "global": {
             "mean": 5.863636363636363,

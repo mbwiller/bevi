@@ -1,7 +1,7 @@
 import type { Bucket, TasteAttributeKind } from './types.ts';
 
 /** Bumped with any formula or constant change; equals the `version` field of every vectors file. */
-export const RANKING_VERSION = '1.9.0';
+export const RANKING_VERSION = '1.10.0';
 
 /**
  * Score band per bucket as integer [lo, hi] edges on the 0–10 scale (Beli-style 7 / 4, decided 2026-10-09).
@@ -123,6 +123,8 @@ export const CONFIDENCE_LOCK = 0.25;
 
 /** Share of the list given to exploration picks: round(EPSILON · n) slots. */
 export const EPSILON = 0.15;
+/** Repeated explicit dislikes, with a strict majority in the category, suppress reserved exploration only. */
+export const EXPLORE_DISLIKE_MIN = 2;
 /** Standard deviation of the ordering-only jitter added to ẑ. */
 export const JITTER_SD = 0.15;
 /** Default recommendation list length. */
@@ -325,4 +327,5 @@ export const RANKING_CONSTANTS = {
   louvainTieEpsilon: LOUVAIN_TIE_EPSILON,
   diversityPenalty: DIVERSITY_PENALTY,
   exploreBridgeWeight: EXPLORE_BRIDGE_WEIGHT,
+  exploreDislikeMin: EXPLORE_DISLIKE_MIN,
 } as const;

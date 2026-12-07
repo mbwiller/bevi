@@ -51,6 +51,8 @@ import {
   placementTiers,
   populationStats,
   predictScore,
+  recommend,
+  recommendationReason,
   profileSimilarity,
   randomInt,
   rankPoints,
@@ -99,6 +101,7 @@ import {
   type UserNeighbour,
   type WeightedGraph,
 } from '../src/index.ts';
+import { negativeExplorationSnapshot, reasonPrediction } from '../test/recommendation-policy-fixture.ts';
 
 const OUT_DIR = fileURLToPath(new URL('../../../shared/fixtures/', import.meta.url));
 const BUCKETS: Bucket[] = ['LOVED', 'FINE', 'DISLIKED'];
@@ -254,6 +257,34 @@ function picksPriorCases(): Case[] {
     for (const prior of [0, 0.5, 0.3, 0.15]) {
       cases.push({ name: `category n=${n}, prior=${prior}`, fn: 'categoryAffinity', input: { zs, prior }, expected: categoryAffinity(zs, prior) });
     }
+  }
+  return cases;
+}
+
+function recommendationPolicyCases(): Case[] {
+  const cases: Case[] = [];
+  const reasons = [
+    ['no positive evidence', reasonPrediction({ affinity: -1, content: -1, global: -1 })],
+    ['no signals', reasonPrediction({ affinity: 0, content: 0, global: 0 })],
+    ['missing edges are not similar evidence', reasonPrediction({ affinity: -1, content: 0, global: -1 })],
+    ['category wins positive tie', reasonPrediction({ affinity: 1, content: 1, global: 1 })],
+    ['content is largest', reasonPrediction({ affinity: 0.1, content: 0.8, global: 1 })],
+    ['positive global evidence', reasonPrediction({ affinity: 0, content: 0, global: 1 })],
+    ['supported neighbours', reasonPrediction({ affinity: 0, content: 0, global: 0 }, { z: 1, support: 1, neighbours: ['v'] }, 0.5)],
+    ['no actual neighbours', reasonPrediction({ affinity: 0, content: 0, global: 0 }, { z: 1, support: 1, neighbours: [] }, 0.5)],
+  ] as const;
+  for (const [name, prediction] of reasons) cases.push({ name, fn: 'recommendationReason', input: prediction, expected: recommendationReason(prediction) });
+  for (const dislikes of [1, 2]) {
+    for (const exploration of ['category', 'community'] as const) {
+      const snapshot = negativeExplorationSnapshot(dislikes);
+      const opts = { n: 2, seed: 'policy-vectors', epsilon: 1, exploration };
+      cases.push({ name: `${dislikes} explicit dislikes, ${exploration} exploration`, fn: 'recommend', input: { snapshot, userId: 'u', opts }, expected: recommend(snapshot, 'u', opts) });
+    }
+  }
+  const snapshot = negativeExplorationSnapshot();
+  for (const categoryId of ['coffee', 'water', 'no-such-category']) {
+    const opts = { n: 20, seed: 'policy-scope', categoryId };
+    cases.push({ name: `scope ${categoryId} before selection`, fn: 'recommend', input: { snapshot, userId: 'u', opts }, expected: recommend(snapshot, 'u', opts) });
   }
   return cases;
 }
@@ -1220,6 +1251,7 @@ const files: Record<string, Case[]> = {
   'graph.vectors.json': graphCases(),
   'network.vectors.json': networkCases(),
   'picks-prior.vectors.json': picksPriorCases(),
+  'recommendation-policy.vectors.json': recommendationPolicyCases(),
 };
 
 const check = process.argv.includes('--check');
