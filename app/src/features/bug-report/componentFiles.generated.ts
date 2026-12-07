@@ -128,6 +128,7 @@ export const COMPONENT_FILES: Readonly<Record<string, string>> = {
   MoveView: 'app/src/components/MoveScene.tsx',
   NewBevScreen: 'app/src/app/add/new.tsx',
   NotFoundScreen: 'app/src/app/+not-found.tsx',
+  NoteEditor: 'app/src/features/ranking/NoteEditor.tsx',
   NoteField: 'app/src/features/bug-report/ReportNote.tsx',
   NoteMenu: 'app/src/features/bug-report/ReportNote.tsx',
   NotePanel: 'app/src/features/bug-report/ReportNote.tsx',
