@@ -341,7 +341,7 @@ const S = {
 
 - **Bev'd:** the FilterPill row, the ProgressStrip ("All Bevs · 37 of 378 tried · 9%"), SortToggle, then your numbered BevRows sorted by score. Each row's foot carries its overflow menu (Bev it again, add a note, remove) where other lists have Rank it and Want to Try.
 - **Want to Try:** rows show the global score and a filled bookmark, with when or from whom you saved it in the meta line.
-- **For you:** the list is Recommended for you; only the tab is shortened. Rows show predicted bubbles and a reason in the meta line.
+- **For you:** the list is Recommended for you; only the tab is shortened. Rows show predicted bubbles and a reason in the meta line. Describe the evidence without assuming a Loved ranking: "Based on your coffee tastes", "Based on similar Bevs", "People who rank like you", or "Based on Bevi ratings". With no positive evidence use "Something to try"; exploration uses "Something different". Confidence is a heuristic, not a probability.
 - **Top:** the Bevs leaderboard, scoped by the same category dropdown: numbered BevRows with the Bev's image (\`showImage\`) and the Bayesian score, and "Your score 7.6" (or "Not ranked yet") in the meta line, with no rating count. Only Bevs with enough rankings are on it.
 - Rows are the compact BevRow, so about two more Bevs fit on a screen than before.`,
   ScreenSearchResults: `Add Bev while typing: the same Header, bar and "Snap it", with the results under them and a ghost **Cancel** beside the bar.

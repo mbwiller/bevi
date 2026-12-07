@@ -27,6 +27,7 @@ if (/<\/script|<!--/i.test(js)) throw new Error('bundle contains </script or <!-
 const header = '/* @ds-bundle: ' + JSON.stringify({ format: 4, namespace: 'Bevi', components: names.map((name) => ({ name })) }) + ' */\n';
 fs.mkdirSync(P('project/components'), { recursive: true });
 fs.writeFileSync(P('project/components/bundle.js'), header + '/* Icons: Lucide 0.460.0 (ISC). Wordmark outlined from Fredoka (OFL). */\n' + js);
+fs.copyFileSync(P('src/README.md'), P('project/README.md'));
 fs.copyFileSync(P('src/bundle.css'), P('project/components/bundle.css'));
 fs.copyFileSync(P('src/index.d.ts'), P('project/components/index.d.ts'));
 
