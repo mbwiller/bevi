@@ -336,8 +336,22 @@ describe('venues.bevdMap and bevdAt', () => {
     const pins = await api.bevdMap();
     expect(calls.rpc).toEqual([['bevd_map', { p_scope: 'all' }]]);
     expect(pins).toEqual([
-      expect.objectContaining({ bevCount: 3, mineCount: 1, latestAt: '2026-11-19T12:00:00Z', venue: expect.objectContaining({ id: VENUE_ID }) }),
+      expect.objectContaining({ bevCount: 3, mineCount: 1, latestAt: '2026-11-19T12:00:00Z', people: [], venue: expect.objectContaining({ id: VENUE_ID }) }),
     ]);
+  });
+
+  it('maps people in server order, using public avatar URLs and null for no photo', async () => {
+    const calls: Calls = { rpc: [], invoke: [], from: [] };
+    const api = createVenuesApi(fakeClient({ rpc: { bevd_map: { data: [{
+      venue: venueJson, bev_count: 4, mine_count: 0, latest_at: '2026-11-19T12:00:00Z',
+      people: [{ id: ANA, handle: 'ana', avatar_path: 'ana/photo.jpg' }, { id: 'ben', handle: 'ben', avatar_path: null }],
+    }] } } }, calls));
+    expect((await api.bevdMap({ scope: 'friends' }))[0]?.people).toEqual([
+      { id: ANA, handle: 'ana', avatarUrl: 'https://x/ana/photo.jpg' },
+      { id: 'ben', handle: 'ben', avatarUrl: null },
+    ]);
+    expect(calls.rpc).toEqual([['bevd_map', { p_scope: 'friends' }]]);
+    expect(calls.from).toEqual([]);
   });
 
   it('bevdAt is not_found for an id that is not a uuid, without a round trip', async () => {
