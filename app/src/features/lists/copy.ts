@@ -25,14 +25,17 @@ export function reasonText(rec: Pick<Recommendation, 'reason' | 'isExploration' 
   switch (rec.reason) {
     case 'CATEGORY': {
       const cat = categoryById(rec.bev.categoryId);
-      return cat && cat.id !== 'other' ? `You love ${cat.label.toLowerCase()}` : 'Like Bevs you love';
+      return cat && cat.id !== 'other' ? `Based on your ${cat.label.toLowerCase()} tastes` : 'Based on your tastes';
     }
     case 'SIMILAR':
-      return 'Like Bevs you love';
+      return 'Based on similar Bevs';
     case 'NEIGHBOURS':
       return 'People who rank like you';
     case 'POPULAR':
-      return 'Popular on Bevi';
+      return 'Based on Bevi ratings';
+    default:
+      // A neutral/future reason must not invent personal or social evidence.
+      return 'Something to try';
   }
 }
 
