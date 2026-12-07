@@ -698,8 +698,15 @@ export interface LeaderboardApi {
 }
 
 export interface RecsApi {
-  /** Empty `items` below 3 rankings. @throws 'unauthorized'. */
-  getRecommendations(params?: { limit?: number }): Promise<RecommendationsResult>;
+  /**
+   * Empty `items` below 3 rankings. Optional root-category scope is applied to
+   * eligible candidates before scoring/top-N and exploration, not to a global
+   * limited result. Omitted scope keeps all eligible categories. A scope with no
+   * untried visible candidates returns an empty list; age restrictions still apply.
+   * `basedOnCount` remains the viewer's total ranking count, not this category's.
+   * @throws 'unauthorized'.
+   */
+  getRecommendations(params?: { limit?: number; categoryId?: CategoryId }): Promise<RecommendationsResult>;
 
   /** @throws 'unauthorized', 'rate_limited'. */
   refresh(): Promise<void>;
