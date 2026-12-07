@@ -46,6 +46,7 @@ export function WantToTryTab({ categoryId, categories, onCategory, onCategoryPre
     ({ item }: { item: WantToTryItem }) => (
       <BevRow
         bev={item.bev}
+        showImage
         score={item.bev.bayesScore}
         meta={savedMeta(item)}
         saved
