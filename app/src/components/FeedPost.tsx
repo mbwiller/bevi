@@ -357,7 +357,7 @@ export function FeedPost({
           {/* Top-aligned and no taller than the picture, so the burst stays centred on it when the note runs long. */}
           <View style={styles.picture}>
             <FeedbackPressable onPress={onOpen} accessibilityRole="button" accessibilityLabel={`Open ${bev.name}`} testID="post-picture">
-              <BevImage size={POST_PICTURE} src={image.src} art={image.art} alt={bev.name} status={image.status} />
+              <BevImage size={POST_PICTURE} {...image} />
             </FeedbackPressable>
             {burst ? <LikeBurst key={burst} /> : null}
           </View>
