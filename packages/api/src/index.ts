@@ -43,8 +43,8 @@ export function createBeviApi(config: BeviApiConfig): BeviApi {
   const auth = createAuthApi(client);
   // The caller's PredictionSnapshot for recommendations and predicted scores.
   // Dropped on ranking and Bev writes (rankings.ts, bevs.ts), on any change of
-  // signed-in user, and when the birthdate or timezone changes (which change
-  // what the snapshot may contain and the recommendation seed).
+  // signed-in user, and when birthdate, timezone or category picks change
+  // (which change eligibility, the recommendation seed or category priors).
   const snapshots = createSnapshotCache(client);
   client.auth.onAuthStateChange((event) => {
     if (event !== 'TOKEN_REFRESHED' && event !== 'INITIAL_SESSION') snapshots.invalidate();
@@ -68,6 +68,11 @@ export function createBeviApi(config: BeviApiConfig): BeviApi {
         const me = await profile.updateMe(patch);
         if (patch.timezone !== undefined) snapshots.invalidate();
         return me;
+      },
+      async setCategoryPicks(categoryIds) {
+        const picks = await profile.setCategoryPicks(categoryIds);
+        snapshots.invalidate();
+        return picks;
       },
     },
     stats: createStatsApi(client),

@@ -1,8 +1,9 @@
 // Layer 1 (§8.5, §8.6, §8.8): category affinity + content similarity + the Bev's global score.
 
-import { CONF1_MASS, CONF1_USER_N, K_AFF, K_G, LAYER1_WEIGHTS, SIM_MIN } from './constants.ts';
+import { CONF1_MASS, CONF1_USER_N, K_G, LAYER1_WEIGHTS, SIM_MIN } from './constants.ts';
 import { edgeLookup, nOf, snapshotContext } from './context.ts';
 import { contentSimilarity } from './similarity.ts';
+import { categoryAffinityFromSum, categoryPickPrior } from './stats.ts';
 import type { BevFeatures, BevId, BevSimilarityKind, Layer1Result, PredictionSnapshot, PredictOptions, UserId } from './types.ts';
 
 export function bevOf(snapshot: PredictionSnapshot, bevId: BevId): BevFeatures {
@@ -49,8 +50,8 @@ export function globalScore(snapshot: PredictionSnapshot, bevId: BevId): number 
  * ẑ1 = 0.40·affinity_{u,cat(b)} + 0.40·content_{u,b} + 0.20·g_b and
  * conf1 = min(1, n_u / 10) · min(1, (n_{u,cat(b)} + Σ sim(b, b')) / 4).
  *
- * - affinity = Σ z over u's rankings in cat(b) / (n_{u,c} + K_AFF), z against u's OVERALL
- *   effective stats; n_{u,c} counts those rankings (b included if u ranked it, per §8.5).
+ * - affinity = categoryAffinityFromSum over u's rankings in cat(b), with the viewer's go-to prior
+ *   while n_{u,c} < PICK_PRIOR_MAX_RANKINGS. z uses OVERALL effective stats; b counts if ranked.
  * - content = Σ_{b' ranked by u, b' ≠ b} sim·z_{u,b'} / (Σ sim + 1), pairs with sim < SIM_MIN dropped
  *   from both sums; ranked Bevs missing from `snapshot.bevs` are skipped.
  * - n_u is `users[u].stats.n` (all the user's rankings).
@@ -89,7 +90,8 @@ export function layer1(snapshot: PredictionSnapshot, userId: UserId, bevId: BevI
     simMass += sim;
   }
 
-  const affinity = catSum / (catN + K_AFF);
+  const picks = snapshot.viewer?.id === userId ? snapshot.viewer.picks : [];
+  const affinity = categoryAffinityFromSum(catSum, catN, categoryPickPrior(bev.categoryId, picks));
   const content = simZ / (simMass + 1);
   const global = globalScore(snapshot, bevId);
   const z = LAYER1_WEIGHTS.affinity * affinity + LAYER1_WEIGHTS.content * content + LAYER1_WEIGHTS.global * global;

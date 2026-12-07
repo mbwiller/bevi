@@ -17,6 +17,7 @@ import {
   blendUserSimilarity,
   BAYES_C,
   categoryAffinity,
+  categoryPickPrior,
   categoryPrior,
   communityHubs,
   computeStreak,
@@ -239,6 +240,22 @@ function userCase(name: string, rankings: ScoredRanking[], global: Stats): Case 
     affinity[cat] = categoryAffinity(rankings.filter((r) => r.categoryId === cat).map((r) => z[r.bevId] as number));
   }
   return { name, fn: 'userStats', input: { rankings, global }, expected: { overall: u.overall, effective, byCategory, z, affinity } };
+}
+
+function picksPriorCases(): Case[] {
+  const cases: Case[] = [];
+  for (const picks of [[], ['coffee', 'energy', 'tea']]) {
+    for (const categoryId of ['coffee', 'energy', 'tea', 'water']) {
+      cases.push({ name: `${categoryId}: picks ${picks.join(',') || 'absent'}`, fn: 'categoryPickPrior', input: { categoryId, picks }, expected: categoryPickPrior(categoryId, picks) });
+    }
+  }
+  for (const n of [0, 1, 3, 9, 10, 11]) {
+    const zs = Array.from({ length: n }, (_, i) => i % 2 === 0 ? -1 : 0.5);
+    for (const prior of [0, 0.5, 0.3, 0.15]) {
+      cases.push({ name: `category n=${n}, prior=${prior}`, fn: 'categoryAffinity', input: { zs, prior }, expected: categoryAffinity(zs, prior) });
+    }
+  }
+  return cases;
 }
 
 function userStatsCases(): Case[] {
@@ -1202,6 +1219,7 @@ const files: Record<string, Case[]> = {
   'edges.vectors.json': edgeCases(),
   'graph.vectors.json': graphCases(),
   'network.vectors.json': networkCases(),
+  'picks-prior.vectors.json': picksPriorCases(),
 };
 
 const check = process.argv.includes('--check');

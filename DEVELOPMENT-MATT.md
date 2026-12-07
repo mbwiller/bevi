@@ -653,6 +653,15 @@ bayes_b = (C · m + n_b · μ_b) / (C + n_b)
 
 ### 8.8 Layer 1: category affinity + content similarity
 
+The viewer's ordered go-to categories supply weak affinity priors in ranking 1.9.0:
+`PICK_PRIOR_Z = [0.5, 0.3, 0.15]`. While a picked category has
+`n_c < PICK_PRIOR_MAX_RANKINGS = 10`, its affinity is
+`(Σz + K_AFF · prior)/(n_c + K_AFF)`; at 10 rankings the prior stops counting.
+A picked category with no rankings has affinity equal to its prior. Unpicked
+categories and snapshots without picks keep the previous formula exactly.
+Prediction and category exploration use the same affinity; exploration's median
+is still over ranked categories, with prior entries added for unranked picks.
+
 Content similarity between Bevs `b` and `b'`:
 
 ```

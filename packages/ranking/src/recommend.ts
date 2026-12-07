@@ -1,14 +1,14 @@
 // Recommendations (§8.8 Layer 1 list, §8.10 blend, §8.11 exploration; community diversity and
 // exploration, LaTeX §7, 1.8.0, off by default).
 
-import { EPSILON, EXPLORE_BRIDGE_WEIGHT, JITTER_SD, LAYER1_WEIGHTS } from './constants.ts';
+import { EPSILON, EXPLORE_BRIDGE_WEIGHT, JITTER_SD, LAYER1_WEIGHTS, PICK_PRIOR_Z } from './constants.ts';
 import { bevGraphLookup, communityKeyOf, snapshotContext, type BevGraphNode } from './context.ts';
 import { predictScore } from './blend.ts';
 import { diversifyByCommunity, explorationSlots, gaussian, weightedSample } from './explore.ts';
 import { bevSimilarityKind } from './layer1.ts';
 import { userSimilarityKind } from './layer2.ts';
 import { createPrng } from './prng.ts';
-import { categoryAffinity } from './stats.ts';
+import { categoryAffinity, categoryPickPrior } from './stats.ts';
 import type { BevId, CategoryId, DiversityKind, ExplorationKind, Prediction, PredictionSnapshot, Recommendation, RecommendationReason, RecommendOptions, UserId } from './types.ts';
 
 const cmp = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
@@ -173,8 +173,14 @@ export function recommend(snapshot: PredictionSnapshot, userId: UserId, opts: Re
       else catZ.set(c, [z]);
     }
     const affinity = new Map<CategoryId, number>();
-    for (const [c, zs] of catZ) affinity.set(c, categoryAffinity(zs));
+    const picks = snapshot.viewer?.id === userId ? snapshot.viewer.picks : [];
+    for (const [c, zs] of catZ) affinity.set(c, categoryAffinity(zs, categoryPickPrior(c, picks)));
+    // The reference median still describes ranked categories. A picked but unranked category
+    // gets its prior below, so it is no longer treated as a completely unknown preference.
     const med = affinity.size > 0 ? median([...affinity.values()]) : 0;
+    for (const c of picks.slice(0, PICK_PRIOR_Z.length)) {
+      if (!affinity.has(c)) affinity.set(c, categoryAffinity([], categoryPickPrior(c, picks)));
+    }
     pool = candidates.filter((id) => {
       const p = preds.get(id) as Prediction;
       const a = affinity.get((snapshot.bevs[id] as { categoryId: CategoryId }).categoryId);

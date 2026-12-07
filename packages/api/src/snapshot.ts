@@ -28,7 +28,7 @@ type BevTuple = [string, string, string | null, string | null, string, number, b
 
 interface SnapshotJson {
   generatedAt: string;
-  viewer: { id: string; timezone: string | null; canSeeAlcohol: boolean; rankingCount: number };
+  viewer: { id: string; timezone: string | null; canSeeAlcohol: boolean; rankingCount: number; picks?: string[] | null };
   global: { n: number; mean: Num; stddev: Num; byCategoryMean: Record<string, Num> };
   users: Array<[string, number, Num, Num]>;
   categoryStats: Array<[string, string, number, Num, Num]>;
@@ -107,6 +107,7 @@ export function toViewerSnapshot(client: SupabaseClient, json: SnapshotJson): Vi
   const snapshot: PredictionSnapshot = {
     version: RANKING_VERSION,
     generatedAt: json.generatedAt,
+    viewer: { id: viewer.id, picks: [...(json.viewer.picks ?? [])] },
     global: { mean: num(json.global.mean), stddev: num(json.global.stddev), byCategoryMean },
     bevs,
     users,

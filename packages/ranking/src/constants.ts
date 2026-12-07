@@ -1,7 +1,7 @@
 import type { Bucket, TasteAttributeKind } from './types.ts';
 
 /** Bumped with any formula or constant change; equals the `version` field of every vectors file. */
-export const RANKING_VERSION = '1.8.0';
+export const RANKING_VERSION = '1.9.0';
 
 /**
  * Score band per bucket as integer [lo, hi] edges on the 0–10 scale (Beli-style 7 / 4, decided 2026-10-09).
@@ -48,6 +48,11 @@ export const PLACEMENT_TIER: Readonly<{ sameLeaf: 1; sameRoot: 2; edge: 3 }> = {
 
 /** Shrinkage for category affinity: Σz / (n + K_AFF). */
 export const K_AFF = 2;
+
+/** Category affinity priors for the viewer's first, second and third go-to picks. */
+export const PICK_PRIOR_Z = [0.5, 0.3, 0.15] as const;
+/** The prior stops contributing once this many drinks in that category have been ranked. */
+export const PICK_PRIOR_MAX_RANKINGS = 10;
 
 /** Bayesian leaderboard prior weight, in equivalent ratings. Raise to 5 once the median rating_count passes 10. */
 export const BAYES_C = 3;
@@ -279,6 +284,8 @@ export const RANKING_CONSTANTS = {
   globalFallback: GLOBAL_FALLBACK,
   placementTier: PLACEMENT_TIER,
   kAff: K_AFF,
+  pickPriorZ: PICK_PRIOR_Z,
+  pickPriorMaxRankings: PICK_PRIOR_MAX_RANKINGS,
   bayesC: BAYES_C,
   bayesCategoryPriorMin: BAYES_CATEGORY_PRIOR_MIN,
   minRaters: MIN_RATERS,

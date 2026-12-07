@@ -181,6 +181,8 @@ export interface PredictionSnapshot {
   version: string;
   /** ISO; informational only. */
   generatedAt: string;
+  /** Optional personal context. Picks belong only to this viewer, never to other users in the snapshot. */
+  viewer?: { id: UserId; picks: readonly CategoryId[] };
   /**
    * `byCategoryMean` (the mean stored score per category) is read by no prediction formula: Layer 1
    * uses affinity in z-units, and `categoryPrior` needs the category's n as well as its mean. It is

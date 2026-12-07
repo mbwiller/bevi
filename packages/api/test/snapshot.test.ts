@@ -10,6 +10,7 @@
 import { describe, expect, it } from 'vitest';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { toViewerSnapshot } from '../src/snapshot.ts';
+import { predictScore } from '@bevi/ranking';
 
 type SnapshotJson = Parameters<typeof toViewerSnapshot>[1];
 
@@ -45,6 +46,38 @@ function baseJson(): SnapshotJson {
     ],
   };
 }
+
+describe('toViewerSnapshot: viewer category picks', () => {
+  it.each([undefined, null, []])('maps missing or empty picks to [] (%s)', picks => {
+    const json = baseJson();
+    if (picks !== undefined) json.viewer.picks = picks;
+    expect(toViewerSnapshot(client, json).snapshot.viewer).toEqual({ id: VIEWER, picks: [] });
+  });
+
+  it('preserves pick order for the viewer only, including a viewer without rankings', () => {
+    const json = baseJson();
+    json.viewer.picks = ['coffee', 'energy', 'tea'];
+    json.viewer.rankingCount = 0;
+    json.users = [];
+    json.rankings = [];
+    const { snapshot } = toViewerSnapshot(client, json);
+    expect(snapshot.viewer).toEqual({ id: VIEWER, picks: ['coffee', 'energy', 'tea'] });
+    expect(snapshot.users).toEqual({});
+    json.viewer.picks.reverse();
+    expect(snapshot.viewer?.picks).toEqual(['coffee', 'energy', 'tea']);
+  });
+
+  it('passes picks into the actual predictor without altering other users\' inputs', () => {
+    const json = baseJson();
+    json.bevs[1]![4] = 'coffee';
+    const before = toViewerSnapshot(client, json).snapshot;
+    const after = toViewerSnapshot(client, { ...json, viewer: { ...json.viewer, picks: ['coffee'] } }).snapshot;
+    expect(after.users).toEqual(before.users);
+    expect(after.rankings).toEqual(before.rankings);
+    expect(predictScore(after, VIEWER, BEV_B).score).toBeGreaterThan(predictScore(before, VIEWER, BEV_B).score);
+    expect(predictScore(after, 'u2', BEV_B)).toEqual(predictScore(before, 'u2', BEV_B));
+  });
+});
 
 describe('toViewerSnapshot: edges and userNeighbors', () => {
   it('sets neither field when the keys are absent (a pre-S-21 payload)', () => {
