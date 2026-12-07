@@ -25,6 +25,8 @@ export const COMPONENT_FILES: Readonly<Record<string, string>> = {
   AvatarPicker: 'app/src/components/AvatarPicker.tsx',
   AvatarStack: 'app/src/components/AvatarStack.tsx',
   BarcodeCamera: 'app/src/features/create-bev/BarcodeCamera.web.tsx',
+  BatchPlaceBody: 'app/src/features/places/BatchPlaceBody.tsx',
+  BatchPlaceRow: 'app/src/features/places/BatchPlaceBody.tsx',
   BelowOfflineNotice: 'app/src/components/BelowOfflineNotice.web.tsx',
   BevActions: 'app/src/components/BevParts.tsx',
   BevArt: 'app/src/components/BevArt.tsx',
