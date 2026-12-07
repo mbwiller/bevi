@@ -192,6 +192,7 @@
 // 3.11.0: CategoryId gains 'hard_seltzer' and 'cider', both alcoholic (TICKET-23), additive.
 // 3.12.0: sign-up is open; SignUpInput.inviteCode is optional, deprecated and ignored, additive.
 // 3.13.0: CategoryId gains the non-alcoholic 'milk' root (TICKET-35), additive.
+// 3.14.0: BevdPin.people, up to three other people per map pin (IDEA-50), additive.
 export const CONTRACT_VERSION = '3.14.0';
 
 export * from './enums';

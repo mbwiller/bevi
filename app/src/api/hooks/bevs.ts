@@ -1,6 +1,6 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useRef } from 'react';
-import type { CategoryId, CreateBevInput, FindDuplicatesInput, IconStatus, UploadMediaInput } from '@bevi/shared';
+import { useEffect, useRef } from 'react';
+import type { BevSummary, CategoryId, CreateBevInput, FindDuplicatesInput, IconStatus, UploadMediaInput } from '@bevi/shared';
 
 import { api } from '../client';
 import { keys } from '../keys';
@@ -42,11 +42,13 @@ export function bevIconRefetchInterval(
  * screen waits for `createdBy` rather than spending this lookup on every catalog Bev.
  */
 export function useBevIcon(id: string | undefined, opts: { enabled?: boolean } = {}) {
+  const qc = useQueryClient();
   const pollingStartedAt = useRef<number | null>(null);
-  return useQuery({
+  const enabled = !!id && (opts.enabled ?? true);
+  const query = useQuery({
     queryKey: keys.bevs.icon(id ?? ''),
     queryFn: async () => (await api.bevs.icons([id!])).find((icon) => icon.bevId === id) ?? null,
-    enabled: !!id && (opts.enabled ?? true),
+    enabled,
     refetchInterval: (query) => {
       const state = { status: query.state.data?.iconStatus, errored: query.state.status === 'error' };
       // The clock survives the deadline so a re-evaluation cannot restart the window;
@@ -59,6 +61,19 @@ export function useBevIcon(id: string | undefined, opts: { enabled?: boolean } =
       return bevIconRefetchInterval(state, Date.now() - pollingStartedAt.current);
     },
   });
+  const status = query.data?.iconStatus;
+  const url = query.data?.generatedIconUrl;
+  useEffect(() => {
+    if (!enabled || status !== 'completed' || !url) return;
+    const detailKey = keys.bevs.detail(id!);
+    const detail = qc.getQueryData<BevSummary>(detailKey);
+    // The hero reads the detail, not the polling query. Refresh it once when the
+    // illustration arrives; the API still owns decorating summaries with icons.
+    if (detail && detail.iconUrl !== url) {
+      void qc.invalidateQueries({ queryKey: detailKey, exact: true });
+    }
+  }, [enabled, id, status, url, qc]);
+  return query;
 }
 
 /**

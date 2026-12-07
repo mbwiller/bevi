@@ -1,7 +1,7 @@
 import { CONFIDENCE_LOCK } from '@bevi/ranking';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Slot } from 'expo-router';
-import { fireEvent, renderRouter, screen } from 'expo-router/testing-library';
+import { fireEvent, renderRouter, screen, waitFor } from 'expo-router/testing-library';
 
 import { api } from '@/api/client';
 import { controls } from '@/testing/fakeApi';
@@ -110,14 +110,17 @@ it('not_found shows an empty state', async () => {
 
 it('an alcoholic Bev is "Not available" to an under-21 user', async () => {
   const beer = (await api.bevs.search({ q: 'a', categoryId: 'beer' })).items[0]!;
+  controls.setIconStatus(beer.id, 'completed');
   controls.signInAs('minor_user');
+  expect(await api.bevs.icons([beer.id])).toEqual([]);
   await open(beer.id);
   expect(await screen.findByText('Not available')).toBeTruthy();
+  expect(screen.queryByRole('image', { name: beer.name, includeHiddenElements: true })).toBeNull();
 });
 
 // `ICON_JOB_STATE_VISIBLE` is off until the worker is enabled, so a queued job -- which
 // is every photo-backed Bev while generation is disabled -- tells its creator nothing.
-it('keeps queued generation state off the screen while generation is disabled', async () => {
+it.each(['pending', 'processing', 'failed'] as const)('keeps %s generation state off the screen while generation is disabled', async (status) => {
   const bev = await api.bevs.create({
     name: 'Private icon state test',
     brand: 'Test Co',
@@ -125,12 +128,31 @@ it('keeps queued generation state off the screen while generation is disabled', 
     priceTier: 2,
     priceEstimated: false,
   });
-  controls.setIconStatus(bev.id, 'pending');
+  controls.setIconStatus(bev.id, status);
   await open(bev.id);
   expect(await screen.findByRole('header', { name: 'Private icon state test' })).toBeTruthy();
   expect(ICON_JOB_STATE_VISIBLE).toBe(false);
   expect(screen.queryByTestId('generated-icon-panel')).toBeNull();
+  expect(screen.getAllByText('Test Co')).toHaveLength(1);
 });
+
+it('refreshes the hero when the icon completes during the polling window', async () => {
+  const bev = await api.bevs.create({
+    name: 'Polling icon test', brand: 'Polling Co', categoryId: 'soda', priceTier: 2, priceEstimated: false,
+  });
+  controls.setIconStatus(bev.id, 'processing');
+  const get = jest.spyOn(api.bevs, 'get');
+  try {
+    await open(bev.id);
+    await screen.findByRole('header', { name: bev.name });
+    expect(screen.getAllByText('Polling Co')).toHaveLength(1);
+    controls.setIconStatus(bev.id, 'completed');
+    // No user refresh: the existing four-second status poll now refreshes the detail.
+    await waitFor(() => expect(screen.getAllByText('Polling Co')).toHaveLength(2), { timeout: 6500 });
+    expect(get.mock.calls.filter(([id]) => id === bev.id)).toHaveLength(2);
+    expect(screen.queryByTestId('generated-icon-panel')).toBeNull();
+  } finally { get.mockRestore(); }
+}, 10_000);
 
 // Contract 3.0.0: a finished illustration IS the Bev's image, so this screen says nothing
 // about it -- no panel, no second tile, and the wordmark set across the hero from the brand.
