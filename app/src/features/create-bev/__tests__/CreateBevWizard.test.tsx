@@ -317,6 +317,7 @@ it('the category sheet hides alcoholic categories for an under-21 account', asyn
   await fireEvent.press(screen.getByRole('button', { name: 'Next' }));
   await fireEvent.press(screen.getByRole('button', { name: 'Choose a category' }));
   await screen.findByRole('button', { name: 'Soda' });
+  expect(screen.getByRole('button', { name: 'Milk' })).toBeTruthy();
   expect(screen.queryByRole('button', { name: 'Beer' })).toBeNull();
   expect(screen.queryByRole('button', { name: 'Wine' })).toBeNull();
   expect(screen.queryByRole('button', { name: 'Hard seltzer' })).toBeNull();

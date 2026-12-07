@@ -83,7 +83,7 @@ beforeEach(() => {
 it('a 21+ user gets a tile for every category, the alcoholic ones included, and no Other', async () => {
   await open();
   const labels = pickableCategories(true).map((c) => c.label);
-  expect(labels).toHaveLength(16);
+  expect(labels).toHaveLength(17);
   for (const label of labels) expect(await screen.findByRole('button', { name: label })).toBeTruthy();
   expect(screen.queryByRole('button', { name: 'Other' })).toBeNull();
   expect(screen.getByText("Pick up to 3 kinds of Bev, favorite first. We'll start you with a few of each.")).toBeTruthy();

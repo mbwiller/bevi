@@ -2,7 +2,7 @@ import type { CategoryId } from '@bevi/shared';
 
 import type { IconName } from '@/components/Icon';
 
-// The 17 drink categories, mirroring the design system's `Bevi.categories` (design/system/src/core.jsx):
+// The 18 drink categories, mirroring the design system's `Bevi.categories` (design/system/src/core.jsx):
 // labels in the interface's sentence case, one Lucide icon each, and the alcoholic flag. Ids match
 // data/catalog/categories.json (checked by lib/__tests__/categories.test.ts).
 
@@ -24,9 +24,10 @@ export const CATEGORIES: readonly CategoryInfo[] = [
   { id: 'energy', label: 'Energy', icon: 'zap', isAlcoholic: false },
   { id: 'coffee', label: 'Coffee', icon: 'coffee', isAlcoholic: false },
   { id: 'tea', label: 'Tea', icon: 'leaf', isAlcoholic: false },
-  { id: 'boba', label: 'Boba', icon: 'milk', isAlcoholic: false },
+  { id: 'boba', label: 'Boba', icon: 'bubbles', isAlcoholic: false },
   { id: 'sports', label: 'Sports drink', icon: 'dumbbell', isAlcoholic: false },
   { id: 'smoothie', label: 'Smoothie', icon: 'banana', isAlcoholic: false },
+  { id: 'milk', label: 'Milk', icon: 'milk', isAlcoholic: false },
   { id: 'beer', label: 'Beer', icon: 'beer', isAlcoholic: true },
   { id: 'wine', label: 'Wine', icon: 'wine', isAlcoholic: true },
   { id: 'spirits_cocktails', label: 'Spirits & cocktails', icon: 'martini', isAlcoholic: true },
