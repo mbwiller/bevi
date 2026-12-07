@@ -101,6 +101,13 @@ describe('Profile › Taste Profile', () => {
     await bar(/^Diet soda, average 7\.7, 22 ranked$/);
   });
 
+  it('labels a new Milk taste row', async () => {
+    const spy = jest.spyOn(api.stats, 'getTasteProfile').mockResolvedValue([{ categoryId: 'milk', rankingCount: 3, mean: 8, affinity: 0 }]);
+    await open('/profile?tab=taste');
+    await bar(/^Milk, average 8\.0, 3 ranked$/);
+    spy.mockRestore();
+  });
+
   it('shows Skeleton rows while loading', async () => {
     controls.setLatency(300);
     await open('/profile?tab=taste');

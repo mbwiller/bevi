@@ -7,9 +7,24 @@
 // (feed.ts). `bev_locations` has RLS on with no policy, so both reads below
 // are definer RPCs, and the block and the age gate live in them.
 import type { SupabaseClient } from '@supabase/supabase-js';
-import type { Venue } from '@bevi/shared';
+import type { PinPerson, Venue } from '@bevi/shared';
 import { mapError } from './errors';
-import { mapVenue, type VenueJsonRow } from './mappers';
+import { mapVenue, publicUrl, type VenueJsonRow } from './mappers';
+
+export interface PinPersonRow {
+  id: string;
+  handle: string;
+  avatar_path: string | null;
+}
+
+/** An older database has no people column. Avatar paths use the same bucket as every profile. */
+export function mapPinPeople(client: SupabaseClient, rows?: readonly PinPersonRow[] | null): PinPerson[] {
+  return (rows ?? []).slice(0, 3).map((person) => ({
+    id: person.id,
+    handle: person.handle,
+    avatarUrl: publicUrl(client, 'avatars', person.avatar_path),
+  }));
+}
 
 /** PostgREST's "no function matches": the database is older than 20261119193100. */
 const NO_SUCH_FUNCTION = 'PGRST202';

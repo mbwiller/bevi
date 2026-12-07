@@ -24,7 +24,7 @@
 --   ca001  adult (30)   sees the whole tree
 --   ca002  minor (16)   sees neither an alcoholic root nor its leaves
 begin;
-select plan(53);
+select plan(56);
 
 -- ---------------------------------------------------------------------------
 -- People
@@ -139,10 +139,10 @@ select ok(
 -- move and this file should move with them. The STRUCTURAL claims below -- two
 -- levels, inherited flags, roots unchanged -- are the ones that must never move.
 
-select is((select count(*)::int from public.categories where parent_id is null), 17,
-          'the 17 roots (TICKET-23 added cider and promoted hard_seltzer)');
-select is((select count(*)::int from public.categories where parent_id is not null), 59,
-          'D-04''s leaves loaded, less hard_seltzer, now a root');
+select is((select count(*)::int from public.categories where parent_id is null), 18,
+          'the 18 roots, including Milk');
+select is((select count(*)::int from public.categories where parent_id is not null), 62,
+          '62 leaves, including three for Milk');
 
 select is(
   (select count(*)::int
@@ -320,8 +320,8 @@ set local request.jwt.claims = '{"sub": "00000000-0000-4000-8000-0000000ca001", 
 
 select is(
   (select count(*)::int from public.get_category_progress()),
-  17,
-  'get_category_progress returns the 17 roots, not all 76 categories'
+  18,
+  'get_category_progress returns the 18 roots, not all 80 categories'
 );
 select is(
   (select count(*)::int
@@ -341,8 +341,21 @@ reset role;
 set local role authenticated;
 set local request.jwt.claims = '{"sub": "00000000-0000-4000-8000-0000000ca001", "role": "authenticated"}';
 
-select is((select count(*)::int from public.get_category_tree()), 76,
-          'an adult sees all 76 nodes');
+select is((select count(*)::int from public.get_category_tree()), 80,
+          'an adult sees all 80 nodes');
+
+select results_eq(
+  $$ select id, parent_id, sort_order::int, is_alcoholic from public.get_category_tree() where id = 'milk' $$,
+  $$ values ('milk'::text, null::text, 18, false) $$,
+  'Milk is a non-alcoholic root appended at database position 18'
+);
+select results_eq(
+  $$ select id, name, sort_order::int, is_alcoholic from public.get_category_tree() where parent_id = 'milk' order by sort_order $$,
+  $$ values ('plain_milk'::text, 'Plain milk'::text, 1, false),
+            ('flavored_milk', 'Chocolate & flavoured milk', 2, false),
+            ('plant_milk', 'Oat, almond & soy milk', 3, false) $$,
+  'Milk has the three ordered leaves'
+);
 
 -- Root-then-leaf: a client builds the tree in one pass, so no leaf may appear
 -- before its own root. Expressed as "no leaf whose parent comes later".
@@ -371,6 +384,8 @@ select is(
   0,
   'a minor sees no alcoholic node'
 );
+select is((select count(*)::int from public.get_category_tree() where id = 'milk' or parent_id = 'milk'), 4,
+          'a minor sees Milk and all three leaves');
 
 -- The gate is on the ROOT, so a leaf of `beer` has to go with `beer` itself --
 -- the mistake would be filtering on the leaf's own flag and leaking it.

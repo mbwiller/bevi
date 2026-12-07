@@ -4,6 +4,8 @@ import MapView, { Marker } from 'react-native-maps';
 import { useReducedMotion } from 'react-native-reanimated';
 
 import { Icon } from '@/components/Icon';
+import { Avatar } from '@/components/Avatar';
+import { bevdPinPeople } from '@/features/map/pinContent';
 import { MAX_FONT_SCALE_DENSE, radius, useTheme } from '@/theme';
 
 import type { BevdCanvasProps } from './bevdCanvasTypes';
@@ -33,7 +35,7 @@ const CAMERA_MS = 350;
  * the same places are refetched or one is selected, so the map stays where the person left it.
  * BevdCanvas.web.tsx is the list the web build shows instead.
  */
-export function BevdCanvas({ pins, selectedId, onSelect, onClear }: BevdCanvasProps) {
+export function BevdCanvas({ pins, scope, selectedId, onSelect, onClear }: BevdCanvasProps) {
   const { colors, scheme } = useTheme();
   const reduced = useReducedMotion();
   const map = useRef<MapView>(null);
@@ -72,11 +74,12 @@ export function BevdCanvas({ pins, selectedId, onSelect, onClear }: BevdCanvasPr
         const selected = pin.venue.id === selectedId;
         const mine = pin.mineCount > 0;
         const d = selected ? PIN_SELECTED : PIN;
+        const person = bevdPinPeople(pin, scope)[0];
         return (
           <Marker
             // The look is part of the key: a marker is a snapshot (tracksViewChanges off), so a
             // changed disc is a new marker.
-            key={`${pin.venue.id}:${pin.venue.placeType}:${pin.bevCount}:${mine}:${selected}:${scheme}`}
+            key={`${pin.venue.id}:${pin.venue.placeType}:${pin.bevCount}:${mine}:${selected}:${scheme}:${person?.id ?? ''}:${person?.handle ?? ''}:${person?.avatarUrl ?? ''}`}
             coordinate={{ latitude: pin.venue.lat, longitude: pin.venue.lng }}
             anchor={{ x: 0.5, y: 0.5 }}
             tracksViewChanges={false}
@@ -84,7 +87,7 @@ export function BevdCanvas({ pins, selectedId, onSelect, onClear }: BevdCanvasPr
             stopPropagation
             onPress={() => onSelect(pin.venue.id)}
             accessibilityRole="button"
-            accessibilityLabel={`${pin.venue.name}, ${pinSubtitle(pin)}`}
+            accessibilityLabel={`${pin.venue.name}, ${pinSubtitle(pin)}${person ? `, @${person.handle}` : ''}`}
             accessibilityState={{ selected }}
           >
             {/* Filled when some are yours; a ring when they are all friends'. Never colour alone:
@@ -101,12 +104,12 @@ export function BevdCanvas({ pins, selectedId, onSelect, onClear }: BevdCanvasPr
                   },
                 ]}
               >
-                <Icon
+                {person ? <Avatar name={person.handle} src={person.avatarUrl ?? undefined} size={32} /> : <Icon
                   name={placeIcon(pin.venue.placeType)}
                   size={selected ? 24 : 20}
                   strokeWidth={2}
                   color={mine ? colors.onPrimary : colors.primary}
-                />
+                />}
               </View>
               {pin.bevCount > 1 ? (
                 // The disc's colours the other way round, so the count reads on either kind of pin.

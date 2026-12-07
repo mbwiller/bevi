@@ -877,6 +877,13 @@ export interface ExternalPlace {
  */
 export type BevdScope = 'mine' | 'friends' | 'all';
 
+/** A visible person represented on a map pin, with only the fields needed to draw an avatar. */
+export interface PinPerson {
+  id: string;
+  handle: string;
+  avatarUrl: string | null;
+}
+
 /** One pin on the map of where Bevs were had: a venue and how much happened there. */
 export interface BevdPin {
   venue: Venue;
@@ -886,6 +893,8 @@ export interface BevdPin {
   mineCount: number;
   /** When the most recent of them was ranked. */
   latestAt: string;
+  /** Up to three distinct people other than the caller, newest ranking first, then id for ties. */
+  people: PinPerson[];
 }
 
 /** One ranking behind a pin: who had what there. */

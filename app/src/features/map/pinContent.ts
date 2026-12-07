@@ -7,7 +7,7 @@
 // predicted score gets ScoreBubble's predicted treatment (a dotted ring and a "~" prefix), and a
 // venue with no score yet shows "–". The selected pin is raised, larger and on top.
 
-import type { VenuePin } from '@bevi/shared';
+import type { BevdPin, BevdScope, PinPerson, VenuePin } from '@bevi/shared';
 import { __iconData as coffeeIcon } from 'lucide-react-native/icons/coffee';
 import { __iconData as storeIcon } from 'lucide-react-native/icons/store';
 
@@ -16,6 +16,11 @@ import { KIND_LABEL } from '@/lib/venue';
 import { motion, radius, size, spacing, type, type Colors } from '@/theme';
 
 export { KIND_LABEL };
+
+/** Only Friends uses faces. Missing people also covers a persisted cache from an older app. */
+export function bevdPinPeople(pin: Pick<BevdPin, 'people'>, scope: BevdScope): readonly PinPerson[] {
+  return scope === 'friends' ? (pin.people ?? []).slice(0, 3) : [];
+}
 
 type IconData = typeof storeIcon;
 
