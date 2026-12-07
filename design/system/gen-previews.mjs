@@ -114,7 +114,7 @@ h('div', { className: 'pv-narrow' },
   h(B.BevRow, { bev: BEVS.dietCoke, number: 1, score: 9.3, meta: 'Ranked Oct 3' }),
   h(B.BevRow, { bev: BEVS.horchata, number: 2, score: 8.8, meta: 'Ranked Sep 28', saved: false }),
   h(B.BevRow, { bev: BEVS.brownSugar, score: 7.3, count: 5120, saved: true, meta: 'Saved from @acheema5' }),
-  h(B.BevRow, { bev: BEVS.poppi, score: 8.2, scoreVariant: 'predicted', meta: 'You love diet sodas' }),
+  h(B.BevRow, { bev: BEVS.poppi, score: 8.2, scoreVariant: 'predicted', meta: 'Based on your diet soda tastes' }),
   h(B.BevRow, { bev: BEVS.mexicanCoke, score: 8.7, count: 362, showImage: true }))`];
 
 P.ProgressStrip = [{ group: 'Bev', height: 300, width: 393, subtitle: 'Opens your collection' }, `.stack { display: flex; flex-direction: column; gap: 14px; padding: 16px 0; } .cap { margin: 0 16px -8px; font-size: 12px; line-height: 16px; color: var(--textSecondary); }`, `
