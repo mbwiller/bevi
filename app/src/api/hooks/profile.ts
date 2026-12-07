@@ -116,6 +116,8 @@ export function useSetCategoryPicks() {
     mutationFn: (categoryIds: CategoryId[]) => api.profile.setCategoryPicks(categoryIds),
     onSuccess: (picks) => {
       qc.setQueryData(keys.categoryPicks(), picks);
+      void qc.invalidateQueries({ queryKey: keys.recommendationsAll });
+      void qc.invalidateQueries({ queryKey: keys.bevs.all });
     },
   });
 }

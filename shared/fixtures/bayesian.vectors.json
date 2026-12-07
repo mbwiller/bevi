@@ -1,7 +1,7 @@
 {
-  "version": "1.8.0",
+  "version": "1.9.0",
   "constants": {
-    "version": "1.8.0",
+    "version": "1.9.0",
     "bands": {
       "DISLIKED": [
         0,
@@ -39,6 +39,12 @@
       "edge": 3
     },
     "kAff": 2,
+    "pickPriorZ": [
+      0.5,
+      0.3,
+      0.15
+    ],
+    "pickPriorMaxRankings": 10,
     "bayesC": 3,
     "bayesCategoryPriorMin": 30,
     "minRaters": 2,

@@ -1,7 +1,7 @@
 // Per-Bev and per-user statistics, z-scores and category affinity.
 // Every standard deviation is POPULATION (divide by n, SQL stddev_pop): n = 1 gives 0, not NULL.
 
-import { GLOBAL_FALLBACK, K_AFF, MIN_N_CAT, MIN_N_USER, SIGMA_FLOOR } from './constants.ts';
+import { GLOBAL_FALLBACK, K_AFF, MIN_N_CAT, MIN_N_USER, PICK_PRIOR_MAX_RANKINGS, PICK_PRIOR_Z, SIGMA_FLOOR } from './constants.ts';
 import type { CategoryId, MeanStd, ScoredRanking, Stats, UserStats } from './types.ts';
 
 /**
@@ -50,14 +50,23 @@ export function zScore(score: number, stats: MeanStd): number {
 }
 
 /**
- * A user's affinity for a category: the mean of their z-scores there, shrunk toward 0 (neutral):
- * Σz / (n + K_AFF). The z-scores must use the user's OVERALL stats; per-category z-scores would
- * make every affinity 0 by construction.
+ * A user's affinity for a category, with an optional go-to prior until enough category evidence
+ * exists. The z-scores use OVERALL stats; per-category z-scores would sum to 0 by construction.
  */
-export function categoryAffinity(zs: readonly number[]): number {
+export function categoryAffinity(zs: readonly number[], prior = 0): number {
   let sum = 0;
   for (const z of zs) sum += z;
-  return sum / (zs.length + K_AFF);
+  return categoryAffinityFromSum(sum, zs.length, prior);
+}
+
+/** Same formula for callers that already accumulated category evidence. Zero prior preserves the old arithmetic. */
+export function categoryAffinityFromSum(sum: number, n: number, prior = 0): number {
+  return (prior === 0 || n >= PICK_PRIOR_MAX_RANKINGS ? sum : sum + K_AFF * prior) / (n + K_AFF);
+}
+
+/** Picks are ordered, favourite first; absent, unpicked and entries past the first three have no prior. */
+export function categoryPickPrior(categoryId: CategoryId, picks: readonly CategoryId[] = []): number {
+  return PICK_PRIOR_Z[picks.indexOf(categoryId)] ?? 0;
 }
 
 /** A user's overall and per-category stats from their stored scores. */
