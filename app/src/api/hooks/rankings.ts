@@ -88,6 +88,7 @@ export function useUpdateNote() {
     onSuccess: (_d, { bevId }) => {
       void qc.invalidateQueries({ queryKey: keys.rankings.all });
       void qc.invalidateQueries({ queryKey: keys.bevs.detail(bevId) });
+      // The prefix includes Feed, Profile activity (feedUser) and the post page (post).
       void qc.invalidateQueries({ queryKey: keys.feed() });
     },
   });

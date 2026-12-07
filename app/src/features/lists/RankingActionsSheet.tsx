@@ -3,11 +3,11 @@ import { useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { useRemoveRanking, useSetVenue, useUpdateNote } from '@/api/hooks';
+import { useRemoveRanking, useSetVenue } from '@/api/hooks';
 import { Announce } from '@/components/Announce';
 import { Button } from '@/components/Button';
 import { Sheet } from '@/components/Sheet';
-import { TextField } from '@/components/TextField';
+import { NoteEditor } from '@/features/ranking/NoteEditor';
 import { ADD_LOCATION, CHANGE_LOCATION, PICKER_TITLE, shortPlaceName } from '@/features/places/copy';
 import { PlacePickerBody } from '@/features/places/PlacePicker';
 import { actionErrorMessage } from '@/lib/errorCopy';
@@ -15,8 +15,7 @@ import { spacing, type, useTheme } from '@/theme';
 
 import { SheetOption } from './SheetOption';
 
-/** `rankings.updateNote` accepts up to 140 characters (contract `SubmitRankingInput.note`). */
-export const NOTE_MAX = 140;
+export { NOTE_MAX } from '@/features/ranking/NoteEditor';
 /** The Remove confirm: removing a ranking deletes its post, with that post's likes and comments. */
 export const REMOVE_BODY = "It leaves your Bev'd list, with its post, likes and comments.";
 
@@ -31,8 +30,6 @@ export function RankingActionsSheet({ ranked, onClose }: { ranked: RankedBev | n
   const { colors } = useTheme();
   const router = useRouter();
   const [mode, setMode] = useState<Mode>('menu');
-  const [note, setNote] = useState('');
-  const updateNote = useUpdateNote();
   const remove = useRemoveRanking();
   // The ranking flow opens once this sheet has finished closing, not in the same tick: a screen
   // pushed under a Modal that is still presented leaves iOS with a stuck or blank screen.
@@ -43,8 +40,6 @@ export function RankingActionsSheet({ ranked, onClose }: { ranked: RankedBev | n
   useEffect(() => {
     // A new row resets the sheet (deliberately keyed on the Bev only).
     setMode('menu');
-    setNote(ranked?.note ?? '');
-    updateNote.reset();
     remove.reset();
     setVenue.reset();
   }, [bevId]);
@@ -87,33 +82,7 @@ export function RankingActionsSheet({ ranked, onClose }: { ranked: RankedBev | n
       ) : null}
 
       {ranked && mode === 'note' ? (
-        <View style={styles.pad}>
-          <TextField
-            label="Note"
-            value={note}
-            onChange={setNote}
-            placeholder="What stood out?"
-            maxLength={NOTE_MAX}
-            hint={`${note.length}/${NOTE_MAX}`}
-            error={updateNote.error ? actionErrorMessage(updateNote.error) : undefined}
-            autoFocus
-          />
-          <View style={styles.buttons}>
-            <Button variant="outlined" onPress={() => setMode('menu')} style={styles.grow}>
-              Cancel
-            </Button>
-            <Button
-              variant="primary"
-              loading={updateNote.isPending}
-              style={styles.grow}
-              onPress={() =>
-                updateNote.mutate({ bevId: ranked.bevId, note: note.trim() }, { onSuccess: onClose })
-              }
-            >
-              Save note
-            </Button>
-          </View>
-        </View>
+        <NoteEditor key={ranked.bevId} bevId={ranked.bevId} initialNote={ranked.note} onCancel={() => setMode('menu')} onSaved={onClose} />
       ) : null}
 
       {ranked && mode === 'place' ? (
