@@ -59,6 +59,7 @@ const CATEGORY_KIND: Record<CategoryId, BevArtKind> = {
   boba: 'boba',
   sports: 'waterBottle',
   smoothie: 'icedCup',
+  milk: 'carton',
   beer: 'pint',
   wine: 'wine',
   spirits_cocktails: 'bottle',
