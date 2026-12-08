@@ -36,6 +36,21 @@ export interface TasteComparison extends Page<TasteComparisonItem> {
   overlap: number;
 }
 
+export interface NamedBevList {
+  id: string;
+  name: string;
+  createdAt: string;
+  updatedAt: string;
+  canEdit: boolean;
+  /** Only the owner receives the token. Shared viewers use the token from their link. */
+  shareToken: string | null;
+  shared: boolean;
+}
+export interface NamedBevListDetail {
+  list: NamedBevList;
+  items: { bev: BevSummary; position: number }[];
+}
+
 export interface Profile {
   id: string;
   /** = username; lowercase, `HANDLE_PATTERN`. */

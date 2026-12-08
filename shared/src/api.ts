@@ -49,6 +49,8 @@ import type {
   SuggestedProfile,
   TasteProfileRow,
   TasteComparison,
+  NamedBevList,
+  NamedBevListDetail,
   UserLeaderboardRow,
   Venue,
   VenueDetail,
@@ -1362,7 +1364,25 @@ export interface NutritionApi {
   lookupProduct(barcode: string, signal?: AbortSignal): Promise<BarcodeProduct | null>;
 }
 
+/** Private by default; shared links require sign-in, obey blocks and age eligibility.
+ * At most 20 lists per account and 200 drinks per list. Writes are owner-only.
+ * Membership is independent of rankings, Want to Try and tasting posts. */
+export interface NamedListsApi {
+  listMine(): Promise<NamedBevList[]>;
+  create(name: string): Promise<NamedBevList>;
+  rename(id: string, name: string): Promise<NamedBevList>;
+  remove(id: string): Promise<void>;
+  get(id: string, shareToken?: string): Promise<NamedBevListDetail>;
+  addBev(id: string, bevId: string): Promise<void>;
+  removeBev(id: string, bevId: string): Promise<void>;
+  /** Insert before another drink, or append with null. No stale absolute index from the app. */
+  moveBev(id: string, bevId: string, beforeBevId: string | null): Promise<void>;
+  /** Disabling revokes the link; re-enabling creates a new token. */
+  setSharing(id: string, shared: boolean): Promise<NamedBevList>;
+}
+
 export interface BeviApi extends AuthApi {
+  lists?: NamedListsApi;
   /** Optional capability for compatibility with older API implementations. */
   nutrition?: NutritionApi;
   profile: ProfileApi;
