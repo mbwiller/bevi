@@ -1858,6 +1858,25 @@ export class FakeApi implements BeviApi {
   }
 
   bevs: BevsApi = {
+    lookupBarcode: (barcode) => this.call('bevs.lookupBarcode', () => {
+      const me = this.requireUser();
+      const normalize = (code: string) => code.length === 13 && code.startsWith('0') ? code.slice(1) : code;
+      const code = barcode.trim();
+      if (!/^(?:\d{8}|\d{12}|\d{13})$/.test(code)) invalid('barcode', 'Enter an 8, 12 or 13 digit barcode.');
+      const matches = new Map<string, BevSummary>();
+      for (const raw of this.db.bevs) {
+        const stored = raw.barcode ?? raw.nutrition?.barcode;
+        if (!stored || normalize(stored) !== normalize(code)) continue;
+        let bev = raw; let hops = 0;
+        while (bev.status === 'merged') {
+          if (++hops > 8 || !bev.mergedInto) fail('not_found', 'No such Bev');
+          bev = this.bev(bev.mergedInto!);
+        }
+        if (bev.status === 'hidden' || (bev.status === 'pending_photo' && bev.createdById !== me.id) || !this.visible(bev, me)) continue;
+        matches.set(bev.id, this.toSummary(bev));
+      }
+      return [...matches.values()];
+    }),
     search: (params) =>
       this.call('bevs.search', () => {
         const me = this.requireUser();
@@ -1925,6 +1944,23 @@ export class FakeApi implements BeviApi {
         () => {
           const me = this.requireUser();
           const name = (input.name ?? '').trim();
+          const rawCode = input.barcode ?? input.nutrition?.barcode;
+          const code = rawCode?.length === 13 && rawCode.startsWith('0') ? rawCode.slice(1) : rawCode;
+          if (input.barcode !== undefined && !code) invalid('barcode', 'Enter a retail barcode.');
+          const nutritionCode = input.nutrition?.barcode;
+          if (nutritionCode && code && (nutritionCode.length === 13 && nutritionCode.startsWith('0') ? nutritionCode.slice(1) : nutritionCode) !== code) {
+            invalid('barcode', 'The nutrition and barcode must describe the same product.');
+          }
+          if (code && !/^(?:\d{8}|\d{12}|\d{13})$/.test(code)) invalid('barcode', 'Enter a retail barcode.');
+          if (code) {
+            const duplicate = this.db.bevs.find((b) => {
+              const stored = b.barcode ?? b.nutrition?.barcode;
+              const normalized = stored?.length === 13 && stored.startsWith('0') ? stored.slice(1) : stored;
+              return normalized === code && b.status !== 'merged';
+            });
+            if (duplicate) fail('conflict', 'That Bev already exists', this.visible(duplicate, me) && duplicate.status !== 'hidden'
+              ? { existingBevId: duplicate.id } : undefined);
+          }
           if (!name) invalid('name', 'Enter a name');
           if (name.length > NAME_MAX) invalid('name', 'That name is too long');
           const brand = input.brand?.trim() || null;
@@ -2005,6 +2041,8 @@ export class FakeApi implements BeviApi {
             // A snapshot sent by a client older than 3.10.0 carries no `source`;
             // every one of those is an Open Food Facts barcode match.
             ...(input.nutrition ? { nutrition: { ...input.nutrition, source: input.nutrition.source ?? 'openfoodfacts' } } : {}),
+            ...(code ? { barcode: code } : {}),
+            status: photo ? 'active' : 'pending_photo',
             createdById: me.id,
             createdAt: this.nowIso(),
           };

@@ -1,5 +1,6 @@
 import { isApiError, type BarcodeProduct, type CategoryId, type NutritionPreview, type BevSummary, type CreateBevInput, type FindDuplicatesInput, type ValidationErrorDetail } from '@bevi/shared';
 import { useRouter } from 'expo-router';
+import { api } from '@/api/client';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -42,6 +43,7 @@ import { PhotoStep } from './PhotoStep';
 import { isUnsupportedImage, type PhotoSource } from './photo';
 import { CategorySheet, DiscardBevSheet } from './Sheets';
 import { usePhotoUpload } from './usePhotoUpload';
+import { normalizeBarcode } from './barcodeCommon';
 
 /** Duplicate lookups wait this long after the last keystroke. */
 export const DUPLICATES_DEBOUNCE_MS = 400;
@@ -64,6 +66,7 @@ const DETAIL_FIELDS = new Set(['name', 'brand', 'flavor', 'categoryId', 'priceTi
 export interface CreateBevWizardProps {
   /** Prefill from search ("Add a new Bev" with what was typed). */
   initialName?: string;
+  initialBarcode?: string;
 }
 
 /**
@@ -71,7 +74,7 @@ export interface CreateBevWizardProps {
  * mean…?" → create → the ranking flow. The photo uploads in the background as soon as it is
  * chosen; create waits (with backoff) while the server is still processing it.
  */
-export function CreateBevWizard({ initialName = '' }: CreateBevWizardProps) {
+export function CreateBevWizard({ initialName = '', initialBarcode }: CreateBevWizardProps) {
   const router = useRouter();
   const back = useBack();
   const { colors } = useTheme();
@@ -229,6 +232,23 @@ export function CreateBevWizard({ initialName = '' }: CreateBevWizardProps) {
     return true;
   };
 
+  const fillProduct = useRef(fillFromProduct);
+  fillProduct.current = fillFromProduct;
+  useEffect(() => {
+    if (!initialBarcode || !me.data?.id || categoriesQ.isPending) return;
+    const barcode = normalizeBarcode(initialBarcode);
+    if (!barcode) return;
+    const controller = new AbortController();
+    void api.nutrition?.lookupProduct(barcode, controller.signal).then((product) => {
+      if (controller.signal.aborted) return;
+      if (product && fillProduct.current(product)) setScanned(product.nutrition);
+      else setScanNotice('No product details found. Enter the details below.');
+    }).catch(() => {
+      if (!controller.signal.aborted) setScanNotice('Product details are unavailable. Enter the details below.');
+    });
+    return () => controller.abort();
+  }, [initialBarcode, me.data?.id, categoriesQ.isPending]);
+
   const pickPhoto = async (source: PhotoSource) => {
     setErrors((e) => ({ ...e, photo: undefined }));
     await photo.choose(source); // Cancelled: nothing changes, stay on the step.
@@ -358,6 +378,7 @@ export function CreateBevWizard({ initialName = '' }: CreateBevWizardProps) {
         photoAssetId,
         ...(labelAssetId ? { labelAssetId } : {}),
         ...(nutrition ? { nutrition: nutritionWithDraftName(nutrition, form.name) } : {}),
+        ...(initialBarcode && normalizeBarcode(initialBarcode) ? { barcode: normalizeBarcode(initialBarcode)! } : {}),
       };
       try {
         const bev = await createWhenReady(createBev.mutateAsync, input, {

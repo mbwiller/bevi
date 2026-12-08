@@ -169,6 +169,9 @@ export function SearchScreen({ focusRequest, resetRequest = 0 }: SearchScreenPro
         <Pill variant="filled" icon="camera" onPress={() => router.push('/add/new')} accessibilityLabel="Snap it: add a Bev from a photo">
           Snap it
         </Pill>
+        <Pill variant="outlined" icon="scan-barcode" onPress={() => router.push('/add/scan')}>
+          Scan barcode
+        </Pill>
       </View>
       <View testID="search-results" style={[styles.body, { borderTopColor: colors.border }]}>
         <SearchPanel q={q} query={query} />
@@ -189,6 +192,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.gutter,
   },
   bar: { flex: 1 },
-  pills: { flexDirection: 'row', paddingHorizontal: spacing.gutter, paddingBottom: spacing.sm },
+  pills: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, paddingHorizontal: spacing.gutter, paddingBottom: spacing.sm },
   body: { flex: 1, borderTopWidth: 1 },
 });

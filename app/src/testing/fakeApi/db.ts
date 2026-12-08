@@ -56,6 +56,9 @@ export interface FakeBev {
   /** Forced by `controls.setIconStatus`, so a suite can render any state (incl. 'failed'). */
   iconStatusOverride: IconStatus | null;
   nutrition?: import('@bevi/shared').NutritionPreview;
+  barcode?: string;
+  status?: 'active' | 'pending_photo' | 'merged' | 'hidden';
+  mergedInto?: string;
   createdById: string | null;
   createdAt: string;
 }

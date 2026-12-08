@@ -1,0 +1,88 @@
+import { act, fireEvent, renderRouter, screen, waitFor } from 'expo-router/testing-library';
+import { ApiError, type BevSummary } from '@bevi/shared';
+import { api } from '@/api/client';
+import { controls } from '@/testing/fakeApi';
+import { ScanBevScreen } from '../ScanBevScreen';
+
+jest.mock('@/features/create-bev/BarcodeCamera', () => {
+  const React = require('react'); const { Pressable, Text } = require('react-native');
+  function BarcodeCamera({ onBarcode }: { onBarcode: (s: string) => void }) {
+    return <Pressable accessibilityRole="button" accessibilityLabel="Mock camera scan" onPress={() => onBarcode('0123456789012')}><Text>Camera</Text></Pressable>;
+  }
+  return { BarcodeCamera };
+});
+const Stub = () => null;
+async function start() {
+  const result = renderRouter({ 'add/scan': ScanBevScreen, 'add/new': Stub, 'bev/[id]': Stub, 'rank/[bevId]': Stub, add: Stub },
+    { initialUrl: '/add/scan' });
+  await result;
+  return { path: () => result.getPathnameWithParams(), params: () => result.getSearchParams() };
+}
+beforeEach(() => { controls.setLatency(0); controls.resetToFixtures(); controls.signInAs('tester'); });
+afterEach(() => jest.restoreAllMocks());
+async function unranked(): Promise<BevSummary> {
+  const mine = new Set((await api.rankings.listMine()).items.map((r) => r.bevId));
+  return (await api.bevs.search({ q: '', limit: 50 })).items.find((b) => !mine.has(b.id))!;
+}
+it('opens ranking for a catalog match and normalizes the native scan', async () => {
+  const bev = await unranked();
+  const lookup = jest.spyOn(api.bevs, 'lookupBarcode').mockResolvedValue([bev]);
+  const provider = jest.spyOn(api.nutrition!, 'lookupProduct');
+  const route = await start();
+  await fireEvent.press(screen.getByRole('button', { name: 'Mock camera scan' }));
+  await waitFor(() => expect(route.path()).toContain('/rank/'));
+  expect(route.params().bevId).toBe(bev.id);
+  expect(lookup).toHaveBeenCalledWith('123456789012', expect.anything());
+  expect(provider).not.toHaveBeenCalled();
+});
+it('opens detail for an already-ranked match', async () => {
+  const bev = (await api.rankings.listMine()).items[0]!.bev;
+  jest.spyOn(api.bevs, 'lookupBarcode').mockResolvedValue([bev]);
+  const route = await start();
+  await fireEvent.press(screen.getByRole('button', { name: 'Mock camera scan' }));
+  await waitFor(() => expect(route.path()).toContain('/bev/'));
+  expect(route.params().id).toBe(bev.id);
+});
+it('offers creation for no match, carrying the code without requiring outside metadata', async () => {
+  jest.spyOn(api.bevs, 'lookupBarcode').mockResolvedValue([]);
+  const route = await start();
+  await fireEvent.changeText(screen.getByLabelText('Barcode'), '87654321');
+  await fireEvent.press(screen.getByRole('button', { name: 'Find Bev' }));
+  expect(await screen.findByText('No Bev found for this barcode')).toBeTruthy();
+  await fireEvent.press(screen.getByRole('button', { name: 'Add a new Bev' }));
+  await waitFor(() => expect(route.path()).toContain('/add/new'));
+  expect(route.params().barcode).toBe('87654321');
+});
+it('shows ambiguous catalog identities and opens the chosen one', async () => {
+  const a = await unranked(); const b = (await api.rankings.listMine()).items[0]!.bev;
+  jest.spyOn(api.bevs, 'lookupBarcode').mockResolvedValue([a, b]);
+  const route = await start();
+  await fireEvent.press(screen.getByRole('button', { name: 'Mock camera scan' }));
+  await screen.findByText('Choose your Bev');
+  await fireEvent.press(screen.getByRole('button', { name: b.name }));
+  await waitFor(() => expect(route.path()).toContain('/bev/'));
+  expect(route.params().id).toBe(b.id);
+});
+it('rejects unsupported manual codes and permits retry after a network failure', async () => {
+  const lookup = jest.spyOn(api.bevs, 'lookupBarcode').mockRejectedValueOnce(new ApiError('network', 'Offline')).mockResolvedValue([]);
+  await start();
+  await fireEvent.changeText(screen.getByLabelText('Barcode'), '123');
+  await fireEvent.press(screen.getByRole('button', { name: 'Find Bev' }));
+  expect(lookup).not.toHaveBeenCalled();
+  await fireEvent.changeText(screen.getByLabelText('Barcode'), '87654321');
+  await fireEvent.press(screen.getByRole('button', { name: 'Find Bev' }));
+  await fireEvent.press(await screen.findByRole('button', { name: 'Retry' }));
+  expect(await screen.findByText('No Bev found for this barcode')).toBeTruthy();
+  expect(lookup).toHaveBeenCalledTimes(2);
+});
+it('aborts an outstanding lookup and ignores its result after cancellation', async () => {
+  let resolve!: (bevs: BevSummary[]) => void;
+  const lookup = jest.spyOn(api.bevs, 'lookupBarcode').mockImplementation(() => new Promise((r) => { resolve = r; }));
+  await start();
+  await fireEvent.press(screen.getByRole('button', { name: 'Mock camera scan' }));
+  const signal = lookup.mock.calls[0]![1]!;
+  await fireEvent.press(screen.getByRole('button', { name: 'Cancel' }));
+  expect(signal.aborted).toBe(true);
+  await act(async () => resolve([]));
+  expect(screen.queryByText('No Bev found for this barcode')).toBeNull();
+});

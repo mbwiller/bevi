@@ -45,6 +45,7 @@ const JPEG_BYTES = new Uint8Array([0xff, 0xd8, 0xff, 0xd9]);
 const asset = { uri: 'blob:photo', width: 3000, height: 4000, mimeType: 'image/jpeg' } as Awaited<ReturnType<typeof pickImage>>;
 
 beforeEach(() => {
+  (AccessibilityInfo.announceForAccessibility as jest.Mock).mockClear();
   controls.setLatency(0);
   controls.resetToFixtures();
   controls.signInAs('tester');
@@ -69,10 +70,10 @@ afterEach(() => {
   mockPrepare.mockReset();
 });
 
-async function renderWizard(initialName?: string) {
+async function renderWizard(initialName?: string, initialBarcode?: string) {
   await render(
     <QueryClientProvider client={client}>
-      <CreateBevWizard initialName={initialName} />
+      <CreateBevWizard initialName={initialName} initialBarcode={initialBarcode} />
     </QueryClientProvider>,
   );
 }
@@ -141,6 +142,32 @@ it('walks photo → details → "Looks new" → create, uploading in the backgro
     priceEstimated: true,
   });
   expect(mockReplace).toHaveBeenCalledWith({ pathname: '/rank/[bevId]', params: { bevId: made.id, entry: 'created' } });
+});
+
+it('prefills an unknown catalog scan from product metadata without replacing typed fields', async () => {
+  jest.spyOn(api.nutrition!, 'lookupProduct').mockResolvedValue({ barcode: '87654321', name: 'Scan fixture soda',
+    brand: 'Scan fixture brand', categoryId: 'soda', nutrition: null });
+  await renderWizard('', '87654321');
+  await addPhoto();
+  await fireEvent.press(screen.getByRole('button', { name: 'Next' }));
+  await waitFor(() => expect(screen.getByLabelText('Name').props.value).toBe('Scan fixture soda'));
+  expect(screen.getByLabelText('Brand or shop (optional)').props.value).toBe('Scan fixture brand');
+  await fireEvent.changeText(screen.getByLabelText('Name'), 'My corrected name');
+  expect(screen.getByLabelText('Name').props.value).toBe('My corrected name');
+});
+
+it('permits manual creation and retains a scan code when outside metadata is unavailable', async () => {
+  jest.spyOn(api.nutrition!, 'lookupProduct').mockRejectedValue(new Error('Directory unavailable'));
+  const create = jest.spyOn(api.bevs, 'create');
+  await renderWizard('', '87654321');
+  await addPhoto();
+  await fireEvent.press(screen.getByRole('button', { name: 'Next' }));
+  await fillDetails({ name: 'Manual scanned fixture soda', category: 'Soda' });
+  await fireEvent.press(screen.getByRole('button', { name: 'Next' }));
+  await screen.findByText('Looks new');
+  await fireEvent.press(await screen.findByRole('button', { name: 'Add and rank it' }));
+  await waitFor(() => expect(mockReplace).toHaveBeenCalledWith(expect.objectContaining({ pathname: '/rank/[bevId]' })), READY_TIMEOUT);
+  expect(create).toHaveBeenCalledWith(expect.objectContaining({ barcode: '87654321', name: 'Manual scanned fixture soda' }));
 });
 
 it('shows "Processing photo…" and retries create while the photo is not ready', async () => {

@@ -1,0 +1,90 @@
+import { ApiError, type BevSummary } from '@bevi/shared';
+import { useRouter } from 'expo-router';
+import { useEffect, useRef, useState } from 'react';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { api } from '@/api/client';
+import { BevRow } from '@/components/BevRow';
+import { Button } from '@/components/Button';
+import { EmptyState } from '@/components/EmptyState';
+import { ErrorState } from '@/components/ErrorState';
+import { Header } from '@/components/Header';
+import { Skeleton } from '@/components/Skeleton';
+import { TextField } from '@/components/TextField';
+import { BarcodeCamera } from '@/features/create-bev/BarcodeCamera';
+import { normalizeBarcode } from '@/features/create-bev/barcodeCommon';
+import { useBack } from '@/lib/useBack';
+import { spacing, type, useTheme } from '@/theme';
+
+/** Catalog first, external product data only in creation after an explicit no-match action. */
+export function ScanBevScreen() {
+  const router = useRouter(); const back = useBack(); const { colors } = useTheme();
+  const [code, setCode] = useState(''); const [camera, setCamera] = useState(true);
+  const [cameraError, setCameraError] = useState<string | null>(null);
+  const [error, setError] = useState<unknown>(null); const [busy, setBusy] = useState(false);
+  const [matches, setMatches] = useState<BevSummary[] | null>(null);
+  const request = useRef<AbortController | null>(null);
+  const alive = useRef(true); const lastCode = useRef('');
+  useEffect(() => { alive.current = true; return () => { alive.current = false; request.current?.abort(); }; }, []);
+  function reset() {
+    request.current?.abort(); request.current = null; setMatches(null); setError(null); setBusy(false);
+  }
+  async function open(bevId: string, controller = new AbortController()) {
+    request.current?.abort(); request.current = controller;
+    setBusy(true); setError(null);
+    try {
+      const bev = await api.bevs.get(bevId);
+      if (!alive.current || controller.signal.aborted) return;
+      router.replace(bev.myRanking ? { pathname: '/bev/[id]', params: { id: bev.id } }
+        : { pathname: '/rank/[bevId]', params: { bevId: bev.id } });
+    } catch (e) { if (alive.current && !controller.signal.aborted) setError(e); }
+    finally { if (alive.current && !controller.signal.aborted) setBusy(false); }
+  }
+  async function lookup(value: string) {
+    reset(); setCamera(false); setCode(value);
+    const normalized = normalizeBarcode(value);
+    if (!normalized) { setError(new ApiError('validation', 'Enter an 8, 12 or 13 digit barcode.')); return; }
+    setCode(normalized); lastCode.current = normalized;
+    const controller = new AbortController(); request.current = controller;
+    setBusy(true);
+    try {
+      if (!api.bevs.lookupBarcode) throw new ApiError('unknown', 'Barcode search is unavailable. Try again after updating Bevi.');
+      const result = await api.bevs.lookupBarcode(normalized, controller.signal);
+      if (!alive.current || controller.signal.aborted) return;
+      setMatches(result);
+      if (result.length === 1) {
+        // Do not abort the active lookup when handing off to the detail read.
+        request.current = null;
+        await open(result[0]!.id, controller);
+      }
+    } catch (e) { if (alive.current && !controller.signal.aborted) setError(e); }
+    finally { if (alive.current && !controller.signal.aborted) setBusy(false); }
+  }
+  return (
+    <SafeAreaView edges={['top', 'left', 'right', 'bottom']} style={[styles.fill, { backgroundColor: colors.surface }]}>
+      <Header title="Scan barcode" onBack={() => { request.current?.abort(); back(); }} />
+      <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
+        {camera ? <BarcodeCamera onBarcode={(value) => void lookup(value)} onError={(message) => { setCamera(false); setCameraError(message); }} /> : null}
+        {cameraError ? <Text style={[type.body, { color: colors.textSecondary }]}>{cameraError}</Text> : null}
+        <TextField label="Barcode" type="numeric" value={code} maxLength={13} autoCapitalize="none"
+          hint="Enter the 8, 12 or 13 digits under the barcode."
+          onChange={(value) => { reset(); setCode(value); }} onSubmit={(value) => void lookup(value)} />
+        <Button loading={busy} disabled={busy || !code.trim()} onPress={() => void lookup(code)}>Find Bev</Button>
+        {!camera && !busy ? <Button variant="outlined" onPress={() => { reset(); setCameraError(null); setCamera(true); }}>Scan again</Button> : null}
+        {busy ? <View accessibilityLabel="Looking up barcode"><Skeleton variant="row" /></View> : null}
+        {!busy && error ? <ErrorState error={error} onRetry={() => {
+          if (matches?.length === 1) void open(matches[0]!.id); else void lookup(code);
+        }} /> : null}
+        {!busy && !error && matches?.length === 0 ? <EmptyState icon="scan-barcode" title="No Bev found for this barcode"
+          body="Add this drink to Bevi. You can enter its details if the product directory has no match."
+          action="Add a new Bev" onAction={() => router.replace({ pathname: '/add/new', params: { barcode: lastCode.current } })} /> : null}
+        {!busy && matches && matches.length > 1 ? <>
+          <Text style={[type.heading, { color: colors.text }]} accessibilityRole="header">Choose your Bev</Text>
+          {matches.map((bev) => <BevRow key={bev.id} bev={bev} showImage actions={false} onPress={() => void open(bev.id)} />)}
+        </> : null}
+        <Button variant="ghost" onPress={() => { request.current?.abort(); back(); }}>Cancel</Button>
+      </ScrollView>
+    </SafeAreaView>
+  );
+}
+const styles = StyleSheet.create({ fill: { flex: 1 }, body: { padding: spacing.gutter, gap: spacing.md } });
