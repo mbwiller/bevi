@@ -28,21 +28,35 @@ export async function setErrorReportingEnabled(enabled: boolean) {
   await queue.setEnabled(enabled);
 }
 export function startErrorReporting(): () => void {
-  const current = queue ?? (queue = createErrorQueue(send, context()));
-  let active = true, heard = 0;
-  setCrashSink(current.capture);
-  const stopUnhandled = installUnhandledReporting();
-  const stopAuth = api.onAuthChange(session => { heard++; void current.setOwner(session?.userId ?? null); });
-  void current.loadEnabled().then(async () => {
-    const before = heard;
-    const session = await api.getSession();
-    if (active && before === heard) await current.setOwner(session?.userId ?? null);
-  }).catch(() => undefined);
-  const lifecycle = AppState.addEventListener('change', state => { if (state === 'active') void current.flush(); });
-  return () => {
-    active = false; stopUnhandled(); stopAuth(); lifecycle.remove(); setCrashSink(null); current.dispose();
+  const stops: (() => void)[] = [];
+  let active = true;
+  let current: ReturnType<typeof createErrorQueue> | null = null;
+  const cleanup = () => {
+    active = false;
+    for (const stop of stops.splice(0).reverse()) { try { stop(); } catch { /* Best effort. */ } }
+    current?.dispose();
     if (queue === current) queue = null;
   };
+  try {
+    const installed = queue ?? (queue = createErrorQueue(send, context()));
+    current = installed;
+    let heard = 0;
+    setCrashSink(installed.capture);
+    stops.push(() => setCrashSink(null));
+    stops.push(installUnhandledReporting());
+    stops.push(api.onAuthChange(session => { heard++; void installed.setOwner(session?.userId ?? null); }));
+    void installed.loadEnabled().then(async () => {
+      const before = heard;
+      const session = await api.getSession();
+      if (active && before === heard) await installed.setOwner(session?.userId ?? null);
+    }).catch(() => undefined);
+    const lifecycle = AppState.addEventListener('change', state => { if (state === 'active') void installed.flush(); });
+    stops.push(() => lifecycle.remove());
+    return cleanup;
+  } catch {
+    cleanup();
+    return () => {};
+  }
 }
 /** A fixed, scrubbed test payload with a confirmed database receipt. Never throws in the app runtime. */
 export async function sendTestErrorReport(): Promise<string> {
