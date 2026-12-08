@@ -33,6 +33,7 @@ create table public.usage_events (
 );
 create index usage_events_time on public.usage_events(occurred_at);
 create index usage_events_kind_time on public.usage_events(name,occurred_at,user_id);
+create index usage_events_user_kind_time on public.usage_events(user_id,name,occurred_at);
 create index usage_events_bev_time on public.usage_events(user_id,(properties->>'bevId'),occurred_at)
   where name in ('search_open','action');
 create index usage_events_flow on public.usage_events(user_id,flow_id,occurred_at) where flow_id is not null;
