@@ -194,7 +194,8 @@
 // 3.13.0: CategoryId gains the non-alcoholic 'milk' root (TICKET-35), additive.
 // 3.14.0: BevdPin.people, up to three other people per map pin (IDEA-50), additive.
 // 3.15.0: optional recommendation category scope and neutral DISCOVER reason, additive.
-export const CONTRACT_VERSION = '3.15.0';
+// 3.16.0: literal personal-list search, category-filtered Want to Try and optional read cancellation (#357), additive.
+export const CONTRACT_VERSION = '3.16.0';
 
 export * from './enums';
 export * from './errors';
