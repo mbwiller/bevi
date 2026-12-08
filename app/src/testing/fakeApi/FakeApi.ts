@@ -1664,6 +1664,20 @@ export class FakeApi implements BeviApi {
   };
 
   stats: StatsApi = {
+    compareTastes: (userId, page) => this.call('stats.compareTastes', () => {
+      const me = this.requireUser(); this.visibleUser(userId, me);
+      const theirs = new Map(this.db.rankings.filter((r) => r.userId === userId).map((r) => [r.bevId, r]));
+      const priority = { shared_favourite: 0, disagreement: 1, other: 2 } as const;
+      const items = this.db.rankings.filter((r) => r.userId === me.id).flatMap((r) => {
+        const t = theirs.get(r.bevId); const bev = this.bev(r.bevId);
+        if (!t || !this.visible(bev, me) || (bev.status !== undefined && bev.status !== 'active')) return [];
+        const kind: import('@bevi/shared').TasteComparisonItem['kind'] = r.bucket === 'LOVED' && t.bucket === 'LOVED'
+          ? 'shared_favourite' : (r.bucket === 'LOVED' && t.bucket === 'DISLIKED') || (r.bucket === 'DISLIKED' && t.bucket === 'LOVED')
+            ? 'disagreement' : 'other';
+        return [{ bev: this.toSummary(bev), mine: { bucket: r.bucket, score: r.score }, theirs: { bucket: t.bucket, score: t.score }, kind }];
+      }).sort((a, b) => priority[a.kind] - priority[b.kind] || a.bev.name.toLowerCase().localeCompare(b.bev.name.toLowerCase()) || a.bev.id.localeCompare(b.bev.id));
+      return { ...paginate(items, page, 20), overlap: items.length };
+    }),
     getMine: () => this.call('stats.getMine', () => this.statsFor(this.requireUser())),
     getUser: (id: string) =>
       this.call('stats.getUser', () => {

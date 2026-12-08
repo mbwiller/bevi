@@ -46,6 +46,7 @@ export const keys = {
     categoryProgress: () => [...root, 'stats', 'categoryProgress'] as const,
     /** `stats.getTasteProfile(userId)`; also under `stats.all`. */
     tasteProfile: (userId: string) => [...root, 'stats', 'tasteProfile', userId] as const,
+    comparison: (userId: string) => [...root, 'stats', 'comparison', userId] as const,
   },
 
   follows: {
