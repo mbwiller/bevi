@@ -441,6 +441,24 @@ interface UserStreak extends StreakResult {
 }
 
 export class FakeApi implements BeviApi {
+  recovery: NonNullable<AuthApi['recovery']> = {
+    createCode:password=>this.call('recovery.createCode',()=>{
+      const me=this.requireUser();if(me.password!==password)fail('unauthorized','Could not verify your current password');
+      // Deterministic fixture code. Security assertions exercise the real cryptographic Edge handler.
+      const raw=Number(this.nextId('recovery').split('-')[1]).toString(16).padStart(64,'0');
+      const code=`BEVI-${raw.match(/.{8}/g)!.join('-')}`,expiresAt=new Date(this.now().getTime()+365*24*60*60*1000).toISOString();
+      (this.db.recoveryCodes??={})[me.id]={code,expiresAt,used:false};return {code,expiresAt};
+    },true),
+    resetPassword:input=>this.call('recovery.resetPassword',()=>{
+      const user=this.db.users.find(u=>u.handle===input.username.trim().toLowerCase()),saved=user&&this.db.recoveryCodes?.[user.id];
+      const normalized=(s:string)=>s.replace(/[\s-]/g,'').toLowerCase();
+      if(!user||!saved||normalized(saved.code)!==normalized(input.code)||Date.parse(saved.expiresAt)<=this.now().getTime())fail('unauthorized','The username or recovery code is invalid, expired, or already used');
+      if(input.newPassword.length<8||input.newPassword.length>128)invalid('password','Use a password between 8 and 128 characters');
+      if(saved!.used){if(saved!.requestId===input.requestId&&saved!.newPassword===input.newPassword&&Date.parse(saved!.retryUntil??'')>this.now().getTime())return;fail('unauthorized','The username or recovery code is invalid, expired, or already used');}
+      saved!.used=true;saved!.requestId=input.requestId;saved!.newPassword=input.newPassword;saved!.retryUntil=new Date(this.now().getTime()+5*60*1000).toISOString();user!.password=input.newPassword;
+      this.db.sessionUserId=null;this.emit();
+    },true),
+  };
   tastings: NonNullable<BeviApi['tastings']> = {
     list:(bevId,page)=>this.call('tastings.list',()=>{const me=this.requireUser();this.requireVisible(this.bev(bevId),me);
       const rows=Object.values(this.db.tastingPosts??{}).filter(t=>t.userId===me.id&&t.record.bevId===bevId)
@@ -1590,6 +1608,7 @@ export class FakeApi implements BeviApi {
       () => {
         const me = this.requireUser();
         this.wipeUserData(me.id);
+        if(this.db.recoveryCodes)delete this.db.recoveryCodes[me.id];
         for (const [id,row] of Object.entries(this.db.appErrorReports ?? {})) if (row.userId === me.id) delete this.db.appErrorReports![id];
         if (this.db.hiddenRecommendations) delete this.db.hiddenRecommendations[me.id];
         const removed = new Set(Object.entries(this.db.recommendationRequests ?? {}).filter(([, r]) => r.userId === me.id).map(([id]) => id));

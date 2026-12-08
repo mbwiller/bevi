@@ -5,6 +5,7 @@ Bevi is a small app for a group of friends to rank drinks. This note says what i
 ## What we store
 
 - Your username and display name, so friends can find you.
+- A hash of a recovery code you generate, its expiry, and a short-lived reset reservation. The raw code is shown once for you to save; passwords and raw recovery codes are not stored in drafts or error reports. Recovery uses your username without email. Failed-attempt counters expire after two days.
 - Your birth date, only to decide whether to show beer, wine and spirits (21 and over). Other people never see it.
 - Your timezone, to count streak days.
 - Your rankings, notes, Want to Try list, who you follow, and the comparisons you make while ranking.
