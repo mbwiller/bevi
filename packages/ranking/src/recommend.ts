@@ -1,7 +1,7 @@
 // Recommendations (§8.8 Layer 1 list, §8.10 blend, §8.11 exploration; community diversity and
 // exploration, LaTeX §7, 1.8.0, off by default).
 
-import { EPSILON, EXPLORE_BRIDGE_WEIGHT, JITTER_SD, LAYER1_WEIGHTS, PICK_PRIOR_Z } from './constants.ts';
+import { EPSILON, EXPLORE_BRIDGE_WEIGHT, EXPLORE_DISLIKE_MIN, JITTER_SD, LAYER1_WEIGHTS, PICK_PRIOR_Z } from './constants.ts';
 import { bevGraphLookup, categoryEvidenceOf, communityKeyOf, snapshotContext, type BevGraphNode } from './context.ts';
 import { predictScore } from './blend.ts';
 import { diversifyByCommunity, explorationSlots, gaussian, weightedSample } from './explore.ts';
@@ -52,21 +52,20 @@ export function effectiveExploration(snapshot: PredictionSnapshot, opts?: Pick<R
 }
 
 /**
- * Why a Bev is recommended: the largest term of the blended ẑ, i.e. the largest of
+ * Why a Bev is recommended: the largest strictly positive term of the blended ẑ:
  * CATEGORY = (1−λ)·0.4·affinity, SIMILAR = (1−λ)·0.4·content, NEIGHBOURS = λ·ẑ2,
- * POPULAR = (1−λ)·0.2·g (ties in that order). With no signal at all (every term 0) → POPULAR.
- * §9 names the reasons but not the rule; this is the simplest one that explains the score.
+ * POPULAR = (1−λ)·0.2·g (ties in that order). NEIGHBOURS also requires actual neighbours
+ * and positive support. With no positive term use DISCOVER, making no evidence claim.
  */
 export function recommendationReason(p: Prediction): RecommendationReason {
   const w = 1 - p.lambda;
   const terms: Array<[RecommendationReason, number]> = [
     ['CATEGORY', w * LAYER1_WEIGHTS.affinity * p.layer1.parts.affinity],
     ['SIMILAR', w * LAYER1_WEIGHTS.content * p.layer1.parts.content],
-    ['NEIGHBOURS', p.lambda * p.layer2.z],
+    ['NEIGHBOURS', p.layer2.support > 0 && p.layer2.neighbours.length > 0 ? p.lambda * p.layer2.z : 0],
     ['POPULAR', w * LAYER1_WEIGHTS.global * p.layer1.parts.global],
   ];
-  if (terms.every(([, v]) => v === 0)) return 'POPULAR';
-  let best = terms[0] as [RecommendationReason, number];
+  let best: [RecommendationReason, number] = ['DISCOVER', 0];
   for (const t of terms) if (t[1] > best[1]) best = t;
   return best[0];
 }
@@ -82,6 +81,7 @@ function median(xs: readonly number[]): number {
  *
  * Candidates: every Bev in the snapshot the user has not ranked, not in `excludeBevIds`, and not
  * alcoholic unless `users[userId].canSeeAlcohol` (a user missing from the snapshot cannot).
+ * `categoryId`, when present, restricts those candidates before scoring and selection.
  *
  * Ordering (§8.11): ẑ + N(0, JITTER_SD) from `createPrng(seed)`, one draw per candidate in bevId
  * order; ties by bevId. The returned score is the un-jittered prediction.
@@ -90,6 +90,9 @@ function median(xs: readonly number[]): number {
  * picks: candidates from categories where the user's affinity ≤ the median affinity over the
  * categories they have ranked, or that they have never ranked, with g_b ≥ 0; drawn without
  * replacement ∝ exp(g_b) with the same PRNG (after the jitter draws), candidates in bevId order.
+ * Both category and community exploration skip categories with at least EXPLORE_DISLIKE_MIN
+ * explicit DISLIKED rankings forming a strict majority of that user's known-category rankings.
+ * One dislike never suppresses exploration; normal ranked predictions are never banned by this rule.
  * Unfilled slots (small pool) fall back to normal picks; exploration picks are tagged and never
  * repeated among the normal picks.
  *
@@ -97,15 +100,13 @@ function median(xs: readonly number[]): number {
  * `snapshot.userNeighbours`, see `layer2`) and `opts.bevSimilarity` Layer 1's (default 'content';
  * 'edges' reads `snapshot.edges`, see `layer1`). Both only change the predictions; candidates, the
  * jitter draws, the exploration pool and the reason rule read those predictions the same way in
- * every mode. In edges mode `content` is exactly 0 for a candidate
- * with no stored edge to the user's ranked Bevs; SIMILAR can then still win, at 0, when CATEGORY < 0
- * and NEIGHBOURS, POPULAR ≤ 0 (the reason rule's existing "largest term, ties in order" behaviour,
- * unchanged here).
+ * every mode. In edges mode `content` is exactly 0 for a candidate with no stored edge to
+ * the user's ranked Bevs; that absent content signal cannot produce a SIMILAR reason.
  *
  * Two options read `snapshot.bevGraph`, whose `community` is the Bev's taste family (1.8.0, LaTeX
  * §7). Both are off by default and fall back to the default when the field is absent
  * (`effectiveDiversity`, `effectiveExploration`); omitted, or with the field absent, the output is
- * byte-identical to 1.7.0's and the field is never read.
+ * identical to the current default policy and the field is never read.
  * - `exploration: 'community'`: the pool is the candidates with g_b ≥ 0 whose taste family holds
  *   none of the user's ranked Bevs ("uncharted"; a ranked Bev with no entry, or no longer in `bevs`,
  *   is a singleton and charts nothing else), drawn ∝ exp(g_b)·(1 + EXPLORE_BRIDGE_WEIGHT·bridge_b). If
@@ -123,6 +124,9 @@ export function recommend(snapshot: PredictionSnapshot, userId: UserId, opts: Re
   if (!Number.isInteger(opts.n) || opts.n < 0) throw new RangeError(`n must be a non-negative integer, got ${opts.n}`);
   const epsilon = opts.epsilon ?? EPSILON;
   if (!(epsilon >= 0 && epsilon <= 1)) throw new RangeError(`epsilon must be in [0, 1], got ${epsilon}`);
+  if (opts.categoryId !== undefined && (typeof opts.categoryId !== 'string' || opts.categoryId.length === 0)) {
+    throw new RangeError('categoryId must be a non-empty string when supplied');
+  }
   const predictOpts = { userSimilarity: userSimilarityKind(opts), bevSimilarity: bevSimilarityKind(opts) };
   const diversity = effectiveDiversity(snapshot, opts);
   const exploration = effectiveExploration(snapshot, opts);
@@ -135,7 +139,8 @@ export function recommend(snapshot: PredictionSnapshot, userId: UserId, opts: Re
     .sort(cmp)
     .filter((id) => {
       const bev = snapshot.bevs[id];
-      return bev !== undefined && !ranked.has(id) && !excluded.has(id) && (canSeeAlcohol || !bev.isAlcoholic);
+      return bev !== undefined && !ranked.has(id) && !excluded.has(id) && (canSeeAlcohol || !bev.isAlcoholic)
+        && (opts.categoryId === undefined || bev.categoryId === opts.categoryId);
     });
 
   const rand = createPrng(opts.seed);
@@ -153,20 +158,23 @@ export function recommend(snapshot: PredictionSnapshot, userId: UserId, opts: Re
   // Exploration pool. Community mode: uncharted communities, g_b ≥ 0, weighted up by bridge; if
   // that pool is empty, or in the default mode, the category pool below.
   const globalOf = (id: BevId) => (preds.get(id) as Prediction).layer1.parts.global;
+  const evidence = categoryEvidenceOf(snapshot, userId);
+  const discouraged = new Set([...evidence].filter(([, c]) => c.disliked >= EXPLORE_DISLIKE_MIN && c.disliked * 2 > c.n).map(([c]) => c));
+  const exploreEligible = (id: BevId) => globalOf(id) >= 0 && !discouraged.has(snapshot.bevs[id]!.categoryId);
   let pool: BevId[] = [];
   let weights: number[] = [];
   if (exploration === 'community') {
     const g = graph as Map<BevId, BevGraphNode>;
     const charted = new Set<string>();
     for (const b of ranked.keys()) charted.add(communityKeyOf(g, b));
-    pool = candidates.filter((id) => globalOf(id) >= 0 && !charted.has(communityKeyOf(g, id)));
+    pool = candidates.filter((id) => exploreEligible(id) && !charted.has(communityKeyOf(g, id)));
     weights = pool.map((id) => Math.exp(globalOf(id)) * (1 + EXPLORE_BRIDGE_WEIGHT * (g.get(id) as BevGraphNode).bridge));
   }
   if (pool.length === 0) {
     // Low-affinity or never-ranked categories, g_b ≥ 0.
     const affinity = new Map<CategoryId, number>();
     const picks = snapshot.viewer?.id === userId ? snapshot.viewer.picks : [];
-    for (const [c, { sum, n }] of categoryEvidenceOf(snapshot, userId)) {
+    for (const [c, { sum, n }] of evidence) {
       affinity.set(c, categoryAffinityFromSum(sum, n, categoryPickPrior(c, picks)));
     }
     // The reference median still describes ranked categories. A picked but unranked category
@@ -176,9 +184,8 @@ export function recommend(snapshot: PredictionSnapshot, userId: UserId, opts: Re
       if (!affinity.has(c)) affinity.set(c, categoryAffinity([], categoryPickPrior(c, picks)));
     }
     pool = candidates.filter((id) => {
-      const p = preds.get(id) as Prediction;
       const a = affinity.get((snapshot.bevs[id] as { categoryId: CategoryId }).categoryId);
-      return p.layer1.parts.global >= 0 && (a === undefined || a <= med);
+      return exploreEligible(id) && (a === undefined || a <= med);
     });
     weights = pool.map((id) => Math.exp((preds.get(id) as Prediction).layer1.parts.global));
   }

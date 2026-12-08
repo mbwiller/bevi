@@ -2,11 +2,26 @@
 // with no entry) on the synthetic snapshots.
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
-import { explorationSlots, globalScore, recommend, type BevGraphStats, type PredictionSnapshot, type RecommendOptions } from '../src/index.ts';
+import { bucketForScore, EXPLORE_DISLIKE_MIN, explorationSlots, globalScore, recommend, type BevGraphStats, type PredictionSnapshot, type RecommendOptions } from '../src/index.ts';
 import { bevGraphLookup, communityKeyOf } from '../src/context.ts';
 import { syntheticSnapshot } from './snapshot-fixture.ts';
 
 const SNAPS = [syntheticSnapshot('recommend', 12, 40), syntheticSnapshot('families', 10, 30)];
+
+/** Derive the acceptance rule from raw scores independently of the cached context. */
+function discouragedCategories(s: PredictionSnapshot, user: string): Set<string> {
+  const scores = new Map(s.rankings.filter(r => r.userId === user).map(r => [r.bevId, r.score]));
+  const counts = new Map<string, { n: number; disliked: number }>();
+  for (const [id, score] of scores) {
+    const category = s.bevs[id]?.categoryId;
+    if (category === undefined) continue;
+    const count = counts.get(category) ?? { n: 0, disliked: 0 };
+    count.n++;
+    if (bucketForScore(score) === 'DISLIKED') count.disliked++;
+    counts.set(category, count);
+  }
+  return new Set([...counts].filter(([, c]) => c.disliked >= EXPLORE_DISLIKE_MIN && c.disliked * 2 > c.n).map(([c]) => c));
+}
 const MODES: Array<Pick<RecommendOptions, 'diversity' | 'exploration'>> = [
   {},
   { diversity: 'community' },
@@ -114,10 +129,13 @@ describe('recommend() with community options: invariants', () => {
         const ranked = new Set(snap.rankings.filter((r) => r.userId === user).map((r) => r.bevId));
         const charted = new Set([...ranked].map((b) => communityKeyOf(g, b)));
         const canSee = snap.users[user]?.canSeeAlcohol ?? false;
+        const discouraged = discouragedCategories(snap, user);
         const uncharted = Object.values(snap.bevs).filter(
-          (b) => !ranked.has(b.id) && !exclude.includes(b.id) && (canSee || !b.isAlcoholic) && globalScore(snap, b.id) >= 0 && !charted.has(communityKeyOf(g, b.id)),
+          (b) => !ranked.has(b.id) && !exclude.includes(b.id) && (canSee || !b.isAlcoholic) && !discouraged.has(b.categoryId)
+            && globalScore(snap, b.id) >= 0 && !charted.has(communityKeyOf(g, b.id)),
         );
         const picks = recs.filter((r) => r.isExploration);
+        for (const p of picks) expect(discouraged.has(snap.bevs[p.bevId]!.categoryId)).toBe(false);
         const slots = explorationSlots(recs.length, Math.round(epsilon * n));
         if (uncharted.length > 0) {
           expect(picks.length).toBe(Math.min(slots.length, uncharted.length));

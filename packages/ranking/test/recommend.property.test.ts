@@ -37,34 +37,44 @@ describe('recommend', () => {
     n: fc.integer({ min: 0, max: 30 }),
     seed: fc.string(),
     exclude: fc.uniqueArray(fc.constantFrom(...Object.keys(snap.bevs)), { maxLength: 5 }),
+    categoryId: fc.option(fc.constantFrom(...new Set(Object.values(snap.bevs).map(b => b.categoryId))), { nil: undefined }),
   });
 
   it('never returns a ranked, excluded or hidden-alcohol Bev; deterministic for a seed', () => {
     fc.assert(
-      fc.property(arb, ({ user, n, seed, exclude }) => {
-        const recs = recommend(snap, user, { n, seed, excludeBevIds: exclude });
+      fc.property(arb, ({ user, n, seed, exclude, categoryId }) => {
+        const recs = recommend(snap, user, { n, seed, excludeBevIds: exclude, categoryId });
         const ranked = new Set(snap.rankings.filter((r) => r.userId === user).map((r) => r.bevId));
         const canSee = snap.users[user]?.canSeeAlcohol;
-        const eligible = Object.values(snap.bevs).filter((b) => !ranked.has(b.id) && !exclude.includes(b.id) && (canSee || !b.isAlcoholic));
+        const eligible = Object.values(snap.bevs).filter((b) => !ranked.has(b.id) && !exclude.includes(b.id) && (canSee || !b.isAlcoholic)
+          && (categoryId === undefined || b.categoryId === categoryId));
         expect(recs.length).toBe(Math.min(n, eligible.length));
         expect(new Set(recs.map((r) => r.bevId)).size).toBe(recs.length);
         for (const r of recs) {
           expect(ranked.has(r.bevId)).toBe(false);
           expect(exclude).not.toContain(r.bevId);
           if (!canSee) expect(snap.bevs[r.bevId]?.isAlcoholic).toBe(false);
+          if (categoryId !== undefined) expect(snap.bevs[r.bevId]?.categoryId).toBe(categoryId);
           expect(r.score).toBeGreaterThanOrEqual(0);
           expect(r.score).toBeLessThanOrEqual(10);
         }
-        expect(recommend(snap, user, { n, seed, excludeBevIds: exclude })).toEqual(recs);
+        expect(recommend(snap, user, { n, seed, excludeBevIds: exclude, categoryId })).toEqual(recs);
       }),
       { numRuns: 60 },
     );
   });
 
   it('fills round(ε·n) exploration slots when the pool allows', () => {
+    // Guaranteed unfamiliar candidates: the original synthetic pools can shrink
+    // legitimately when explicit dislike majorities are excluded.
+    const bevs = { ...snap.bevs };
+    for (let i = 0; i < 10; i++) bevs[`unfamiliar-${i}`] = {
+      id: `unfamiliar-${i}`, categoryId: 'unfamiliar', brandKey: null, flavorTokens: [], priceTier: 1,
+      ratingCount: 0, mean: 0, stddev: 0, isAlcoholic: false,
+    };
+    const abundant = { ...snap, bevs };
     for (const user of users) {
-      const recs = recommend(snap, user, { n: 20, seed: `${user}:2026-10-11` });
-      // This snapshot's pools are large enough for every user, so every slot is filled.
+      const recs = recommend(abundant, user, { n: 20, seed: `${user}:2026-10-11` });
       expect(recs.flatMap((r, i) => (r.isExploration ? [i] : []))).toEqual(explorationSlots(recs.length, 3));
       if (recs.length === 20) expect(explorationSlots(20, 3)).toEqual([4, 9, 14]);
     }
@@ -90,5 +100,6 @@ describe('recommend', () => {
   it('throws on bad options', () => {
     expect(() => recommend(snap, users[0] as string, { n: -1, seed: 's' })).toThrow(RangeError);
     expect(() => recommend(snap, users[0] as string, { n: 5, seed: 's', epsilon: 2 })).toThrow(RangeError);
+    expect(() => recommend(snap, users[0] as string, { n: 5, seed: 's', categoryId: '' })).toThrow(RangeError);
   });
 });

@@ -713,12 +713,16 @@ confidence = max(conf1, min(1, support))  // what the UI thresholds at 0.25
 
 Layer 2's weight grows with neighbour support for that Bev (stands in for vision's `rating_count`) and with the user's history. `support = 0` → pure Layer 1, so Phase 2 and Phase 3 share one code path.
 
+Ranking 1.10.0 explains the largest **strictly positive** blended contribution, with ties in category, content, neighbours, global order. A neighbours explanation also requires actual neighbours and positive support. If no term contributes positively, `DISCOVER` supplies neutral copy instead of claiming social or popularity evidence. Confidence remains an evidence heuristic, not a calibrated probability.
+
 ### 8.11 Exploration ("plus some air")
 
 The conversation's "a beverage near another one in a group plus some air" = noise/epsilon. Two mechanisms, both deterministic given a seed:
 
 - **Jitter for ordering only:** `ẑ_ordering = ẑ + N(0, 0.15)` using a seeded PRNG (`mulberry32(hash(userId + ':' + dayKey))`), so the list shuffles slightly day to day but is stable within a day. The displayed predicted score is the un-jittered `ŝ`.
 - **ε-slots:** with `EPSILON = 0.15` and list length `N = 20`, `round(ε·N) = 3` slots (positions 4, 9, 15) hold exploration picks: untried Bevs from categories where `affinity_{u,c} ≤ median affinity` or `n_{u,c} = 0`, with `g_b ≥ 0`, chosen by weighted sampling proportional to `exp(g_b)` with the same PRNG. Tagged `isExploration: true` ("Something different"). If the pool is empty, the slots fall back to normal picks.
+
+Ranking 1.10.0 applies an optional root-category scope before candidate scoring, top-N, and exploration. Both category and community exploration exclude a category from reserved slots when the viewer has at least `EXPLORE_DISLIKE_MIN = 2` explicit DISLIKED rankings there and those form a strict majority of the category's rankings. This uses raw stored-score buckets rather than below-average z-scores. One dislike does not trigger it; later feedback can remove the majority. Normal predictions stay eligible, and unfilled exploration slots fall back to them. Duplicate drinks use the last row and missing catalog drinks are skipped, consistently with the prediction context.
 
 ### 8.12 Cold-start: starter-set selection
 
