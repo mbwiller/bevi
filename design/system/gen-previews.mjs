@@ -860,7 +860,7 @@ const ADD_CSS = PHONE_CSS + `
 const ADD_TOP = (value, cancel) => `
     h(B.Header, { title: 'Add a Bev' }),
     h('div', { className: 'ab-q' }, h(B.SearchBar, { variant: 'outlined', placeholder: 'Search a Bev or a person', id: 'add-q'${value ? `, value: '${value}'` : ''} })${cancel ? `, h(B.Button, { variant: 'ghost' }, 'Cancel')` : ''}),
-    h('div', { className: 'ab-pills' }, h(B.Pill, { variant: 'filled', icon: 'camera' }, 'Snap it')),`;
+    h('div', { className: 'ab-pills' }, h(B.Pill, { variant: 'filled', icon: 'camera' }, 'Snap it'), h(B.Pill, { variant: 'outlined', icon: 'scan-barcode' }, 'Scan barcode')),`;
 const ADD_FOOT = `h('div', { className: 'ab-foot' }, h(B.Button, { variant: 'outlined', block: true, icon: 'circle-plus' }, "Can't find it? Add a new Bev"))`;
 
 P.ScreenAddBev = [{ group: 'Screens', height: 852, width: 393, isPage: true }, ADD_CSS, `
