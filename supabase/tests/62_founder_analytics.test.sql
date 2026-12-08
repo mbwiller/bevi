@@ -103,7 +103,9 @@ select public.record_usage_events(jsonb_build_array(
  pg_temp.event(22,'action','{"action":"drink_create","ok":true,"durationMs":8}',(((now() at time zone 'America/New_York')::date-3)::timestamp at time zone 'America/New_York')+interval '1 minute',901),
  pg_temp.event(23,'comparison_start','{}',now()-interval '3 days',901,700),
  pg_temp.event(24,'comparison_start','{}',now()-interval '3 days'+interval '1 minute',901,700),
- pg_temp.event(25,'comparison_complete','{}',now()-interval '3 days'+interval '2 minutes',901,700)
+ pg_temp.event(25,'comparison_complete','{}',now()-interval '3 days'+interval '2 minutes',901,700),
+ pg_temp.event(26,'search_open',jsonb_build_object('source','catalog','bevId',pg_temp.aid(101)),now()-interval '3 days'+interval '5 minutes',901),
+ pg_temp.event(27,'action',jsonb_build_object('action','save','ok',true,'durationMs',10,'bevId',pg_temp.aid(101)),now()-interval '3 days'+interval '5 minutes',901)
 ),pg_temp.aid(1));
 reset role;
 select is((select (first_at at time zone 'America/New_York')::date from public.usage_sessions where user_id=pg_temp.aid(1) and session_id=pg_temp.aid(901)),
@@ -113,6 +115,7 @@ select is((select count(*)::int from public.usage_user_days where user_id=pg_tem
 select set_config('request.jwt.claims',jsonb_build_object('sub',pg_temp.aid(3),'role','authenticated')::text,true);
 insert into reports values ('journey',public.get_founder_analytics(pg_temp.window(2,4)));
 select is(pg_temp.metric((select data from reports where name='journey'),'creation_after_miss')->>'value','1','creation follows missed catalog search');
+select is(pg_temp.metric((select data from reports where name='journey'),'search_saves')->>'value','1','a search tap and save in the same client millisecond are attributed');
 select is(pg_temp.metric((select data from reports where name='journey'),'comparison_started')->>'value','1','flow identity deduplicates repeated starts');
 select is(pg_temp.metric((select data from reports where name='journey'),'comparison_completed')->>'value','1','ordered completion counted');
 select is(pg_temp.metric((select data from reports where name='journey'),'comparison_abandoned')->>'denominator','0','immature starts excluded from abandonment');
