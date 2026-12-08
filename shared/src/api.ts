@@ -1407,6 +1407,8 @@ export interface NamedListsApi {
 }
 
 export interface BeviApi extends AuthApi {
+  /** Optional authenticated usage collection and founder-only aggregate reporting (#393). */
+  analytics?: import('./analytics').AnalyticsApi;
   /** Log only after ranking once. Logs never change preferences, maps, streaks or points. */
   tastings?: {
     list(bevId: string, page?: PageParams): Promise<Page<import('./types').TastingRecord>>;
