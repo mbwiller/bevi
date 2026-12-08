@@ -51,7 +51,7 @@ export interface UsageEvent {
 }
 export interface UsageReceipt { acceptedIds: string[]; receivedAt: string }
 export interface AnalyticsFilter {
-  /** Inclusive, closed New York calendar days; at most 90 days, within retained history. */
+  /** Inclusive New York calendar days; max 90 days. Today is partial and has no period comparison. */
   from: string;
   to: string;
   platform?: AnalyticsPlatform;

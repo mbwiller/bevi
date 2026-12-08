@@ -31,7 +31,8 @@ means no recorded events, not proof that no uninstrumented person did the action
 ## Windows, cohorts and deduplication
 
 - Reporting days use **America/New_York**, including DST. Dates are inclusive
-  closed calendar days. A request spans at most 90 days. Previous-period
+  calendar days. Today may be selected but is marked partial, with previous-period
+  comparisons withheld until the day closes. A request spans at most 90 days. Previous-period
   comparison uses the immediately preceding equal-length date range and the
   same filters. DAU/WAU/MAU end on the selected final day and cover 1/7/30 days.
 - Default exclusions are accounts explicitly marked `admin` or `tester`, either
