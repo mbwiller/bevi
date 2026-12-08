@@ -37,7 +37,7 @@ begin
   if exists(select 1 from public.app_error_reports where user_id=uid and report_id=rid) then return rid; end if;
   perform public.assert_rate('record_app_error',60,interval '1 hour');
   clean:=jsonb_build_object('id',rid,
-    'capturedAt',left(p_report->>'capturedAt',40),
+    'capturedAt',left(private.scrub_app_error_text(p_report->>'capturedAt'),40),
     'name',left(private.scrub_app_error_text(p_report->>'name'),100),
     'message',left(private.scrub_app_error_text(p_report->>'message'),1000),
     'stack',left(private.scrub_app_error_text(p_report->>'stack'),4000),
