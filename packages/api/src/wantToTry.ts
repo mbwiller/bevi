@@ -1,9 +1,10 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import type { Page, PageParams, Profile, WantToTryApi, WantToTryItem } from '@bevi/shared';
+import type { Page, Profile, WantToTryApi, WantToTryItem, WantToTryListParams } from '@bevi/shared';
 import { mapError } from './errors';
 import { requireUserId } from './currentUser';
 import { mapBevSummary, mapProfile, type BevSummaryRow, type ProfileViewRow } from './mappers';
 import { clampLimit, decodeCursor, toPage } from './paging';
+import { personalWindowPage, readPersonalWindow } from './personalLists';
 
 interface OffsetCursor {
   offset: number;
@@ -17,18 +18,23 @@ interface WantToTryRow {
 
 export function createWantToTryApi(client: SupabaseClient): WantToTryApi {
   return {
-    async list(page?: PageParams): Promise<Page<WantToTryItem>> {
+    async list(page?: WantToTryListParams): Promise<Page<WantToTryItem>> {
       const uid = await requireUserId(client);
       const limit = clampLimit(page?.limit);
       const { offset } = decodeCursor<OffsetCursor>(page?.cursor) ?? { offset: 0 };
 
-      const { data, error } = await client
-        .from('want_to_try')
-        .select('created_at, source_user_id, bevs(*, bev_stats(*), bev_icons(path))')
-        .eq('user_id', uid)
-        .order('created_at', { ascending: false });
-      if (error) throw mapError(error);
-      const rows = data as WantToTryRow[];
+      const window = await readPersonalWindow<WantToTryRow>(client, 'list_want_to_try_search', {
+        p_category_id: page?.categoryId ?? null,
+      }, page ?? {}, !page?.query?.trim() && !page?.categoryId);
+      let rows: WantToTryRow[];
+      if (window) rows = window.rows.slice(0, window.limit);
+      else {
+        const { data, error } = await client.from('want_to_try')
+          .select('created_at, source_user_id, bevs(*, bev_stats(*), bev_icons(path))')
+          .eq('user_id', uid).order('created_at', { ascending: false });
+        if (error) throw mapError(error);
+        rows = (data as WantToTryRow[]).slice(offset, offset + limit);
+      }
 
       const viaIds = [...new Set(rows.map((r) => r.source_user_id).filter((id): id is string => id !== null))];
       const viaById = new Map<string, Profile>();
@@ -38,7 +44,7 @@ export function createWantToTryApi(client: SupabaseClient): WantToTryApi {
         for (const row of viaRows as ProfileViewRow[]) viaById.set(row.id, mapProfile(client, row));
       }
 
-      const items = rows.slice(offset, offset + limit).flatMap((row) => {
+      const items = rows.flatMap((row) => {
         const bevRow = Array.isArray(row.bevs) ? row.bevs[0] : row.bevs;
         if (!bevRow) return [];
         return {
@@ -47,7 +53,7 @@ export function createWantToTryApi(client: SupabaseClient): WantToTryApi {
           via: row.source_user_id ? viaById.get(row.source_user_id) ?? null : null,
         };
       });
-      return toPage(items, limit, () => ({ offset: offset + limit }) satisfies OffsetCursor);
+      return window ? personalWindowPage(items, window) : toPage(items, limit, () => ({ offset: offset + limit }) satisfies OffsetCursor);
     },
 
     async add(bevId: string, viaUserId?: string): Promise<void> {

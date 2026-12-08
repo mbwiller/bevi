@@ -212,12 +212,12 @@ describe('rankings.setVenue, locationSummary and RankedBev.venue', () => {
   it('listMine puts each ranking\'s place on it, and null where there is none', async () => {
     const api = createRankingsApi(
       fakeClient({
-        rpc: { get_user_bev_locations: { data: [{ bev_id: 'bev-1', venue: venueJson }] } },
-        tables: {
-          rankings: [
+        rpc: {
+          get_bev_locations: { data: [{ user_id: ME, bev_id: 'bev-1', venue: venueJson }] },
+          list_my_rankings_search: { data: [
             { ...rankingRow, bevs: bevRow },
             { ...rankingRow, id: 'r2', bev_id: 'bev-2', position: 1, bevs: { ...bevRow, id: 'bev-2', name: 'Seltzer' } },
-          ],
+          ] },
         },
       }),
       snapshots,
