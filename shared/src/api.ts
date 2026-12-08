@@ -90,6 +90,13 @@ export interface SignInInput {
 }
 
 export interface AuthApi {
+  /** Saved-code recovery, with usernames and no email. Older implementations may lack it. */
+  recovery?: {
+    /** Requires a signed-in account and its current password. Replaces the previous code. */
+    createCode(currentPassword: string): Promise<import('./types').RecoveryCode>;
+    /** Single-use code; preserve the same requestId/password for a five-minute safe retry. */
+    resetPassword(input: import('./types').RecoverAccountInput): Promise<void>;
+  };
   /**
    * Creates the account and its profile (`handle = username`) and signs in.
    * @throws 'validation' — malformed or reserved username (`detail.field = 'username'`),

@@ -22,6 +22,14 @@ export interface Session {
   /** = username (the sign-in name). */
   handle: string;
 }
+export interface RecoveryCode { code: string; expiresAt: string }
+export interface RecoverAccountInput {
+  username: string;
+  code: string;
+  newPassword: string;
+  /** Keep across retries of this same password reset. Never reuse for a different password. */
+  requestId: string;
+}
 
 /** First-party JavaScript diagnostics. No user input, request payloads, URLs or breadcrumbs. */
 export interface AppErrorReport {
