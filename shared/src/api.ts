@@ -273,6 +273,8 @@ export interface CreateBevInput {
   labelAssetId?: string;
   /** User-confirmed barcode result; saved atomically with this new Bev. */
   nutrition?: NutritionPreview;
+  /** Retail barcode from catalog scanning, retained even when external metadata is unavailable. */
+  barcode?: string;
 }
 
 export interface FindDuplicatesInput {
@@ -288,6 +290,13 @@ export interface FindDuplicatesInput {
 }
 
 export interface BevsApi {
+  /**
+   * Catalog matches for a retail barcode, canonicalized across UPC-A / leading-zero EAN-13.
+   * Follows merges, deduplicates surviving ids and returns only visible, age-eligible Bevs.
+   * Empty means no visible match; a product provider's match is never a catalog identity.
+   * Optional capability for older implementations. @throws 'validation', 'unauthorized'.
+   */
+  lookupBarcode?(barcode: string, signal?: AbortSignal): Promise<BevSummary[]>;
   /** Age-filtered server-side. @throws 'unauthorized'. */
   search(params: { q: string; categoryId?: CategoryId; limit?: number; cursor?: string }): Promise<Page<BevSummary>>;
 
