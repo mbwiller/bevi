@@ -18,6 +18,7 @@ select is((select report->>'message' from public.app_error_reports),'password=[r
 select ok((select not report ? 'extra' from public.app_error_reports),'unapproved fields are never persisted');
 reset role;
 select ok(not has_table_privilege('authenticated','public.app_error_reports','INSERT'),'writes require the RPC');
+select ok(not has_function_privilege('authenticated','private.scrub_app_error_text(text)','EXECUTE'),'the private scrubber grants clients no read oracle');
 delete from auth.users where id='00000000-0000-4000-8000-000000003631';
 select is((select count(*)::int from public.app_error_reports),0,'account deletion removes diagnostics');
 select ok(exists(select 1 from cron.job where jobname='purge-app-error-reports'),'30-day purge is scheduled');
