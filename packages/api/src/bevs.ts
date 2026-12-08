@@ -296,6 +296,14 @@ export function createBevsApi(client: SupabaseClient, snapshots: SnapshotCache):
       p_photo_asset_id: input.photoAssetId ?? null,
       p_label_asset_id: input.labelAssetId ?? null,
     };
+    if (input.barcode !== undefined) {
+      const { data, error } = await client.rpc('create_bev_with_barcode', {
+        ...args, p_barcode: input.barcode, p_nutrition: input.nutrition ?? null,
+      }).single();
+      if (error) throw mapError(error);
+      snapshots.invalidate();
+      return get((data as { id: string }).id);
+    }
     // Both nutrition migrations are applied by hand after the backend deploy,
     // so `create` steps down one rung at a time on PGRST202 ("no such
     // function") rather than assuming either is there:
@@ -418,5 +426,16 @@ export function createBevsApi(client: SupabaseClient, snapshots: SnapshotCache):
     return ((data ?? []) as GeneratedBevIconRow[]).map((row) => mapBevIcon(client, row));
   }
 
-  return { search, get, findLikelyDuplicates, create, report, getStarterCandidates, similarities, similar, leaves, icons };
+  async function lookupBarcode(barcode: string, signal?: AbortSignal): Promise<BevSummary[]> {
+    await requireUserId(client);
+    const code = barcode.trim();
+    if (!/^(?:\d{8}|\d{12}|\d{13})$/.test(code)) throw new ApiError('validation', 'Enter an 8, 12 or 13 digit barcode.', { field: 'barcode' });
+    let request = client.rpc('lookup_bevs_barcode', { p_barcode: code });
+    if (signal) request = request.abortSignal(signal);
+    const { data, error } = await request;
+    if (error) throw mapError(error);
+    return ((data ?? []) as SearchBevRpcRow[]).map((row) => mapSearchRow(client, row));
+  }
+
+  return { lookupBarcode, search, get, findLikelyDuplicates, create, report, getStarterCandidates, similarities, similar, leaves, icons };
 }
