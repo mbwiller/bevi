@@ -80,6 +80,11 @@ name/property/value allowlist is enforced before persistence and again by the
 server. The client only projects fixed enum fields, numbers and eligible content
 IDs; it never serializes API arguments/results, exceptions or user input.
 
+Delivery includes the queue owner's expected user ID as an authentication guard.
+The server compares it to the authenticated caller before accepting any event;
+it never uses the supplied ID as the stored identity. This closes the race where
+the session switches while a request is obtaining its token.
+
 Measurement is best effort and cannot delay or fail a product action. The
 bounded device queue retries the same IDs, expires old entries and records known
 delivery loss. Account changes/sign-out clear the old queue and invalidate late

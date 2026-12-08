@@ -106,8 +106,10 @@ export interface AnalyticsReport {
 }
 export interface AnalyticsApi {
   /** Optional measurement, max 50 events / 64 KiB. No direct table writes.
+   * expectedUserId is the queue owner's authentication guard, never the recorded identity.
+   * The backend rejects a session switched to another account during delivery.
    * @throws unauthorized, validation, rate_limited. Errors must not block a product action. */
-  record(events: readonly UsageEvent[]): Promise<UsageReceipt>;
+  record(events: readonly UsageEvent[], expectedUserId: string): Promise<UsageReceipt>;
   /** False for regular users/testers; signed-out callers are unauthorized. */
   canRead(): Promise<boolean>;
   /** Backend authorizes every read, regardless of client button visibility. */
