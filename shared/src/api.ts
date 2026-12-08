@@ -19,7 +19,9 @@ import type {
   BevLocationSummary,
   BevOfPeriod,
   BevSimilarity,
+  BevSearchResult,
   BevSummary,
+  BevViewerState,
   BlockedUser,
   BucketBev,
   Category,
@@ -311,8 +313,24 @@ export interface BevsApi {
    * Optional capability for older implementations. @throws 'validation', 'unauthorized'.
    */
   lookupBarcode?(barcode: string, signal?: AbortSignal): Promise<BevSummary[]>;
-  /** Age-filtered server-side. @throws 'unauthorized'. */
-  search(params: { q: string; categoryId?: CategoryId; limit?: number; cursor?: string }): Promise<Page<BevSummary>>;
+  /**
+   * Catalog matches in relevance order, filtered for visibility/age before paging.
+   * Query is trimmed, whitespace-collapsed and case-insensitive (max 200 characters).
+   * Pages default to 20, at most 50. A nonempty cursor is versioned and bound to
+   * the query, category and page size; invalid/mismatched cursors throw validation.
+   * Refresh starts a new search: catalog edits/ratings can reorder live pages,
+   * so callers deduplicate IDs rather than treating the cursor as a frozen snapshot.
+   * New implementations include isRanked/inWantToTry without full detail reads.
+   * @throws 'validation', 'unauthorized'.
+   */
+  search(params: { q: string; categoryId?: CategoryId; limit?: number; cursor?: string; signal?: AbortSignal }): Promise<Page<BevSearchResult>>;
+
+  /**
+   * Lightweight state for up to 50 distinct catalog IDs. Hidden, merged, unknown
+   * and age-ineligible IDs are omitted. Results belong only to the caller.
+   * Optional on older implementations. @throws 'validation', 'unauthorized'.
+   */
+  getViewerStates?(bevIds: readonly string[], signal?: AbortSignal): Promise<BevViewerState[]>;
 
   /**
    * A Bev that was merged into another (a duplicate, resolved by hand) resolves to

@@ -385,6 +385,23 @@ export interface BevSummary {
   bayesScore: number | null;
 }
 
+/** Lightweight caller-specific state; absent IDs in a batch are unavailable to the caller. */
+export interface BevViewerState {
+  bevId: string;
+  isRanked: boolean;
+  inWantToTry: boolean;
+}
+
+/**
+ * A catalog search row. New implementations populate both viewer fields.
+ * Optional for source compatibility with older implementations; missing means
+ * unknown, never an unsaved/unranked drink.
+ */
+export interface BevSearchResult extends BevSummary {
+  isRanked?: boolean;
+  inWantToTry?: boolean;
+}
+
 /**
  * A Bev's taste profile: the hand-labelled signal behind the `profile` term of
  * the Bev-graph edge weight (`profileSimilarity` in `@bevi/ranking`, LaTeX

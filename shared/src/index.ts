@@ -202,7 +202,8 @@
 // 3.21.0: optional first-party JS diagnostics, bounded scrubbed reports (#363), additive.
 // 3.22.0: independent tasting/post snapshots; one current preference ranking remains (#361).
 // 3.23.0: optional saved-code account recovery, retaining usernames/no email (#362).
-export const CONTRACT_VERSION = '3.23.0';
+// 3.24.0: catalog search paging/cancellation and lightweight viewer state (#389), additive.
+export const CONTRACT_VERSION = '3.24.0';
 
 export * from './enums';
 export * from './errors';
