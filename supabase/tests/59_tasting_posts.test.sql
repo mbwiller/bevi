@@ -39,4 +39,9 @@ select is((select count(*)::int from public.tasting_posts where owner_id='000000
 select is((select count(*)::int from public.tasting_media_cleanup where owner_id='00000000-0000-4000-8000-000000003611'),1,'account deletion retains queued physical photo cleanup');
 select ok(not has_table_privilege('authenticated','public.tasting_posts','INSERT'),'content writes require validated RPCs');
 select ok(not has_function_privilege('authenticated','public.claim_tasting_media_cleanup()','EXECUTE'),'cleanup claims are service-role only');
+select ok(not has_function_privilege('authenticated','private.tasting_json(public.tasting_posts)','EXECUTE')
+ and not has_function_privilege('authenticated','private.snapshot_tasting_post()','EXECUTE')
+ and not has_function_privilege('authenticated','private.finish_tasting_venue()','EXECUTE')
+ and not has_function_privilege('authenticated','private.queue_tasting_media_cleanup()','EXECUTE')
+ and not has_function_privilege('authenticated','private.drain_tasting_media_cleanup()','EXECUTE'),'private tasting helpers grant clients no additional access');
 select * from finish();rollback;
