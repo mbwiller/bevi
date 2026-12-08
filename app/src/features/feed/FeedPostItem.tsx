@@ -55,11 +55,11 @@ export const FeedPostItem = memo(function FeedPostItem({
       <FeedPost
         actor={item.actor}
         you={you}
-        bev={item.bev}
+        bev={item.tasting?.photoUrls[0] ? { ...item.bev, photoUrl:item.tasting.photoUrls[0], iconLabelBand:null } : item.bev}
         score={item.score}
         bucket={item.bucket}
         note={item.note}
-        time={item.createdAt}
+        time={item.tasting?.occurredAt ?? item.createdAt}
         place={item.venue?.name}
         onPlace={onOpenPlace}
         saved={item.inMyWantToTry}

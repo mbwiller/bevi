@@ -279,6 +279,8 @@ export const COMPONENT_FILES: Readonly<Record<string, string>> = {
   TasteBar: 'app/src/components/TasteBar.tsx',
   TasteComparisonScreen: 'app/src/features/profile/TasteComparisonScreen.tsx',
   TasteProfile: 'app/src/components/TasteProfile.tsx',
+  TastingRoute: 'app/src/app/tastings/[bevId].tsx',
+  TastingScreen: 'app/src/features/tastings/TastingScreen.tsx',
   TextField: 'app/src/components/TextField.tsx',
   TicketCard: 'app/src/features/bug-report/RankSheet.tsx',
   TicketRow: 'app/src/features/bug-report/ReportsSheet.tsx',
@@ -350,5 +352,6 @@ export const SCREEN_ROUTES: Readonly<Record<string, string>> = {
   SignInScreen: 'app/src/app/(auth)/sign-in.tsx',
   SignUpScreen: 'app/src/app/(auth)/sign-up.tsx',
   TasteComparisonScreen: 'app/src/app/user/[id]/compare.tsx',
+  TastingRoute: 'app/src/app/tastings/[bevId].tsx',
   UserProfileScreen: 'app/src/app/user/[id]/index.tsx',
 };

@@ -29,7 +29,7 @@ export const ExplorePostItem = memo(function ExplorePostItem({ item, following, 
     <View testID={`explore-post-${item.id}`} style={[styles.item, { backgroundColor: colors.surface, borderBottomColor: colors.border }]}>
       <FeedPost
         actor={item.actor}
-        bev={item.bev}
+        bev={item.tasting?.photoUrls[0] ? { ...item.bev, photoUrl:item.tasting.photoUrls[0], iconLabelBand:null } : item.bev}
         score={item.score}
         bucket={item.bucket}
         note={item.note}

@@ -211,6 +211,7 @@ export interface FakeExternalPlace {
 }
 
 export interface FakeDb {
+  tastingPosts?: Record<string,{userId:string;record:import('@bevi/shared').TastingRecord;requestId?:string}>;
   appErrorReports?: Record<string, { userId: string; report: import('@bevi/shared').AppErrorReport }>;
   namedLists?: Record<string,{userId:string;name:string;createdAt:string;updatedAt:string;shareToken:string|null;bevIds:string[]}>;
   hiddenRecommendations?: Record<string, string[]>;
