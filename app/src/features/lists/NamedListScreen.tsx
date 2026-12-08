@@ -1,6 +1,6 @@
 import { isApiError } from '@bevi/shared';
 import { useMutation,useQuery,useQueryClient } from '@tanstack/react-query';
-import { useLocalSearchParams,useRouter } from 'expo-router';
+import { useIsFocused,useLocalSearchParams,useRouter } from 'expo-router';
 import { useEffect,useRef,useState } from 'react';
 import { StyleSheet,Text,View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -21,11 +21,15 @@ import { spacing,type,useTheme } from '@/theme';
 import { BevList } from './BevList';
 import { namedListsApi,NAMED_LISTS_KEY,namedStyles } from './NamedListsScreen';
 import { namedListUrl,shareNamedListLink } from './namedListLink';
+import { captureUsage } from '@/features/usage/events';
 export function NamedListScreen() {
+ const focused=useIsFocused();
  const {id='',token}=useLocalSearchParams<{id:string;token?:string}>();const {colors}=useTheme();const router=useRouter();const back=useBack();const qc=useQueryClient();
  const query=useQuery({queryKey:[...NAMED_LISTS_KEY,id,token??null],queryFn:()=>namedListsApi().get(id,token),staleTime:0,refetchInterval:60_000});
  const inaccessible=query.isError&&isApiError(query.error)&&['not_found','unauthorized','age_restricted'].includes(query.error.code);
  const list=inaccessible?undefined:query.data?.list;const items=inaccessible?[]:query.data?.items??[];
+ const measuredList=useRef<string | null>(null);
+ useEffect(()=>{ if(focused && list && measuredList.current!==id) { measuredList.current=id; captureUsage('action',{action:'list_view',ok:true,durationMs:0}); } },[focused,list,id]);
  const [name,setName]=useState('');const [search,setSearch]=useState('');const [notice,setNotice]=useState<string|null>(null);const [confirm,setConfirm]=useState(false);const deleted=useRef(false);
  useEffect(()=>{if(list?.name!==undefined)setName(list.name);},[list?.name]);
  const searchText=useDebouncedValue(search.trim());

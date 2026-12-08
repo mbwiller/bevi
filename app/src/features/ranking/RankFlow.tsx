@@ -26,6 +26,7 @@ import { Notice } from './Notice';
 import { RankResult } from './RankResult';
 import { DraftPrompt } from '@/features/drafts/DraftPrompt';
 import { draftEpoch, loadRankingDraft, removeRankingDraft, saveRankingDraft, type RankingDraft } from '@/features/drafts/storage';
+import { beginUsage, captureUsage, usageId } from '@/features/usage/events';
 
 type Phase = 'gut' | 'loading' | 'compare' | 'note' | 'result';
 
@@ -88,6 +89,20 @@ export function RankFlow({ bevId, rerank = false, detailIfRanked = false, return
   const draftGeneration = useRef(draftEpoch());
   const draftStopped = useRef(false);
   const loadedOwner = useRef<string | undefined>(undefined);
+  const usageFlow = useMemo(() => usageId(), [owner, bevId]);
+  const usageComparison = useRef({ flow: '', started: false, complete: false });
+  const resumedDraft = useRef(false);
+  useEffect(() => {
+    if (usageComparison.current.flow !== usageFlow) { usageComparison.current = { flow: usageFlow, started: false, complete: false }; resumedDraft.current = false; }
+    if (!owner || loadedOwner.current !== owner) return;
+    if (phase === 'compare' && !usageComparison.current.started) {
+      captureUsage('comparison_start', { bevId }, usageFlow); usageComparison.current.started = true;
+    }
+    if (phase === 'note' && usageComparison.current.started && !usageComparison.current.complete) {
+      captureUsage('comparison_complete', { bevId, resultCount: Math.min(10000, placement?.history.length ?? 0) }, usageFlow);
+      usageComparison.current.complete = true;
+    }
+  }, [phase, usageFlow, owner, bevId, placement]);
   useEffect(() => {
     if (!owner) return;
     let active = true;
@@ -104,8 +119,9 @@ export function RankFlow({ bevId, rerank = false, detailIfRanked = false, return
     return () => { active = false; };
   }, [owner, bevId]);
   const persistDraft = async () => {
-    if (!owner || loadedOwner.current !== owner || draftStopped.current || !draftReady || draft) return;
+    if (!owner || loadedOwner.current !== owner || draftStopped.current || !draftReady || draft) return false;
     await saveRankingDraft(owner, bevId, { note, bucket, ...(pickedVenue === undefined ? {} : { venue: pickedVenue }) }, draftGeneration.current);
+    return true;
   };
   useEffect(() => {
     if (!draftReady || draft || !owner || draftStopped.current || phase === 'result' || !bucket && !note && pickedVenue === undefined) return;
@@ -235,6 +251,7 @@ export function RankFlow({ bevId, rerank = false, detailIfRanked = false, return
   };
 
   const save = async (withNote: boolean) => {
+    const emit = beginUsage();
     const r = flow().result();
     if (!r) return;
     const { mode: m, note: n, venue: v } = flow();
@@ -255,6 +272,7 @@ export function RankFlow({ bevId, rerank = false, detailIfRanked = false, return
     setNoteError(undefined);
     try {
       const res = await (m === 'rerank' ? rerankBev : submit).mutateAsync(input);
+      if (resumedDraft.current) { emit('draft_complete', { kind: 'ranking' }, usageFlow); resumedDraft.current = false; }
       draftStopped.current = true;
       if (owner) await removeRankingDraft(owner, bevId).catch(() => setDraftError('Ranking saved. Could not clear its local draft.'));
       setOutcome(res);
@@ -288,11 +306,13 @@ export function RankFlow({ bevId, rerank = false, detailIfRanked = false, return
   };
   const close = () => ((bucket || note || pickedVenue !== undefined) && phase !== 'result' && !fatal ? setConfirm(true) : leave());
   const saveLater = async () => {
-    try { await persistDraft(); discarding.current = true; setConfirm(false); }
+    const emit = beginUsage();
+    try { if (!await persistDraft()) return; emit('draft_save', { kind: 'ranking' }, usageFlow); discarding.current = true; setConfirm(false); }
     catch { setConfirm(false); setDraftError('Could not save this draft on your device. Try Save for later again.'); }
   };
   const resumeDraft = () => {
     if (!draft) return;
+    resumedDraft.current = true; captureUsage('draft_resume', { kind: 'ranking' }, usageFlow);
     prefilled.current = true;
     flow().setNote(draft.note);
     if (draft.venue !== undefined) flow().setVenue(draft.venue);

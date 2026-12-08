@@ -46,6 +46,8 @@ import {
 } from '@bevi/ranking';
 import {
   ApiError,
+  ANALYTICS_DEFINITIONS,
+  type UsageEvent,
   NYC_BOUNDS,
   hoursKnown,
   openAt,
@@ -466,6 +468,25 @@ interface UserStreak extends StreakResult {
 }
 
 export class FakeApi implements BeviApi {
+  private usageEvents = new Map<string, UsageEvent>();
+  analytics: NonNullable<BeviApi['analytics']> = {
+    record: (events, expectedUserId) => this.call('analytics.record', () => {
+      const me = this.requireUser();
+      if (me.id !== expectedUserId) fail('unauthorized', 'Account changed');
+      if (events.length > 50) invalid('events', 'Too many usage events');
+      for (const e of events) if (!this.usageEvents.has(`${me.id}:${e.id}`)) this.usageEvents.set(`${me.id}:${e.id}`, { ...e, properties: { ...e.properties } });
+      return { acceptedIds: events.map(e => e.id), receivedAt: this.clock().toISOString() };
+    }),
+    canRead: () => this.call('analytics.canRead', () => { this.requireUser(); return this.bugRanker; }),
+    report: (filter) => this.call('analytics.report', () => {
+      this.requireUser(); if (!this.bugRanker) fail('unauthorized', 'Founder access required');
+      return { schemaVersion: 1 as const, generatedAt: this.clock().toISOString(), timezone: 'America/New_York' as const,
+        filter, previous: { from: filter.from, to: filter.to }, installedAt: this.clock().toISOString(), lastReceivedAt: null,
+        deliveryFailures: 0, rows: [], versions: [], definitions: [...ANALYTICS_DEFINITIONS],
+        coverage: [{ source: 'usage' as const, from: null, through: null, retentionDays: 210, status: 'not_instrumented' as const, note: 'Test double has no aggregate history.' }] };
+    }),
+    exportCsv: async (filter) => { await this.analytics.report(filter); return 'metric,group,value\r\n'; },
+  };
   recovery: NonNullable<AuthApi['recovery']> = {
     createCode:password=>this.call('recovery.createCode',()=>{
       const me=this.requireUser();if(me.password!==password)fail('unauthorized','Could not verify your current password');
@@ -634,6 +655,7 @@ export class FakeApi implements BeviApi {
 
   /** Back to the seeded fixtures, signed out. */
   resetToFixtures(): void {
+    this.usageEvents.clear();
     clearDb(this.storage);
     this.db = buildFixtures(this.clock());
     this.failures = [];
@@ -1633,6 +1655,7 @@ export class FakeApi implements BeviApi {
       () => {
         const me = this.requireUser();
         this.wipeUserData(me.id);
+        for (const key of this.usageEvents.keys()) if (key.startsWith(`${me.id}:`)) this.usageEvents.delete(key);
         if(this.db.recoveryCodes)delete this.db.recoveryCodes[me.id];
         for (const [id,row] of Object.entries(this.db.appErrorReports ?? {})) if (row.userId === me.id) delete this.db.appErrorReports![id];
         if (this.db.hiddenRecommendations) delete this.db.hiddenRecommendations[me.id];

@@ -1,5 +1,5 @@
 import { QueryClientProvider } from '@tanstack/react-query';
-import { Stack } from 'expo-router';
+import { Stack, usePathname } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { lazy, Suspense, useEffect, useRef, useState, type ComponentProps } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
@@ -22,6 +22,8 @@ import { ConfigError, Splash } from '@/features/auth/Splash';
 import { useSessionBootstrap } from '@/features/auth/useSessionBootstrap';
 import { clearLegacyStorage } from '@/lib/clearLegacyStorage';
 import { startErrorReporting } from '@/features/error-reporting/reporter';
+import { startUsageTracking } from '@/features/usage/tracker';
+import { captureUsage } from '@/features/usage/events';
 import { useSession } from '@/state/session';
 import { useTheme } from '@/theme';
 import { RootError } from '@/components/RootError';
@@ -48,6 +50,7 @@ const NutritionDemo = lazy(loadNutritionDemo);
 // check. A build without a usable Supabase config shows ConfigError instead of the app.
 export default function RootLayout() {
   useEffect(() => apiConfig.ok ? startErrorReporting() : undefined, []);
+  useEffect(() => apiConfig.ok ? startUsageTracking() : undefined, []);
   const { scheme } = useTheme();
   const [queryClient] = useState(createQueryClient);
   return (
@@ -57,6 +60,7 @@ export default function RootLayout() {
         <StatusBarClearance>
           <QueryClientProvider client={queryClient}>
             <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
+            <UsageActivity />
             {/* "You're offline" above everything below it, the launch Splash included (not iOS full-screen modals). */}
             <OfflineNoticeHost>
               {__DEV__ && process.env.EXPO_PUBLIC_NUTRITION_SCAN_DEMO === '1'
@@ -68,6 +72,13 @@ export default function RootLayout() {
       </SafeAreaProvider>
     </GestureHandlerRootView>
   );
+}
+
+/** Observe route activity without rerendering the navigation tree or sending a path. */
+function UsageActivity() {
+  const pathname = usePathname();
+  useEffect(() => { captureUsage('foreground'); }, [pathname]);
+  return null;
 }
 
 /**
@@ -145,6 +156,7 @@ function SessionGate() {
             <Stack.Screen name="settings/index" />
             <Stack.Screen name="settings/account" />
             <Stack.Screen name="settings/privacy" />
+            <Stack.Screen name="settings/usage-sharing" />
             <Stack.Screen name="settings/blocked" />
             <Stack.Screen name="settings/delete-account" />
             {/* Reached only where push is available (T-31 Release 2); elsewhere they redirect to Settings. */}
