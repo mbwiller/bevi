@@ -1382,6 +1382,8 @@ export interface NamedListsApi {
 }
 
 export interface BeviApi extends AuthApi {
+  /** Authenticated first-party reporting; optional on older implementations. */
+  diagnostics?: { record(report: import('./types').AppErrorReport): Promise<string> };
   lists?: NamedListsApi;
   /** Optional capability for compatibility with older API implementations. */
   nutrition?: NutritionApi;

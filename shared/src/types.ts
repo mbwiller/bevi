@@ -23,6 +23,20 @@ export interface Session {
   handle: string;
 }
 
+/** First-party JavaScript diagnostics. No user input, request payloads, URLs or breadcrumbs. */
+export interface AppErrorReport {
+  id: string;
+  capturedAt: string;
+  name: string;
+  message: string;
+  stack?: string;
+  source: 'query' | 'mutation' | 'render' | 'unhandled' | 'rejection' | 'test';
+  appVersion: string;
+  build: string;
+  runtimeVersion: string;
+  platform: 'ios' | 'web';
+}
+
 /** Evidence counts, never an unvalidated taste-match percentage. */
 export const TASTE_COMPARISON_MIN_OVERLAP = 3;
 export interface TasteComparisonItem {
