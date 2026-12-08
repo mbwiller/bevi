@@ -31,7 +31,11 @@ begin
   return query
   with page as materialized (
     select b.*
-      from public.search_bevs(v_query, p_category_id, null::integer) with ordinality b
+      -- The legacy matcher needs only this page's prefix. An unlimited call
+      -- would materialize every matched summary/icon even for the first page.
+      -- This is an internal SQL limit, so pages beyond REST max_rows still work.
+      from public.search_bevs(v_query, p_category_id,
+        least(p_offset::bigint + v_limit, 2147483647)::integer) with ordinality b
      order by b.ordinality
      offset p_offset limit v_limit
   )
