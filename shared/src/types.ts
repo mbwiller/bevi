@@ -23,6 +23,19 @@ export interface Session {
   handle: string;
 }
 
+/** Evidence counts, never an unvalidated taste-match percentage. */
+export const TASTE_COMPARISON_MIN_OVERLAP = 3;
+export interface TasteComparisonItem {
+  bev: BevSummary;
+  mine: { bucket: Bucket; score: number };
+  theirs: { bucket: Bucket; score: number };
+  kind: 'shared_favourite' | 'disagreement' | 'other';
+}
+export interface TasteComparison extends Page<TasteComparisonItem> {
+  /** All eligible common rankings, including matches outside this page. */
+  overlap: number;
+}
+
 export interface Profile {
   id: string;
   /** = username; lowercase, `HANDLE_PATTERN`. */

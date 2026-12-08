@@ -48,6 +48,7 @@ import type {
   Session,
   SuggestedProfile,
   TasteProfileRow,
+  TasteComparison,
   UserLeaderboardRow,
   Venue,
   VenueDetail,
@@ -188,6 +189,10 @@ export interface ProfileApi {
 }
 
 export interface StatsApi {
+  /** Actual eligible common rankings, shared Loved drinks first, then Loved/Disliked disagreements.
+   * No probabilistic match score. Optional on older implementations.
+   * @throws 'unauthorized', 'not_found' (missing or blocked profile). */
+  compareTastes?(userId: string, page?: PageParams): Promise<TasteComparison>;
   /** @throws 'unauthorized'. */
   getMine(): Promise<ProfileStats>;
 

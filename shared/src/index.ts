@@ -196,7 +196,8 @@
 // 3.15.0: optional recommendation category scope and neutral DISCOVER reason, additive.
 // 3.16.0: literal personal-list search, category-filtered Want to Try and optional read cancellation (#357), additive.
 // 3.17.0: optional catalog barcode lookup, returning visible surviving Bevs (#355), additive.
-export const CONTRACT_VERSION = '3.17.0';
+// 3.18.0: evidence-based friend taste comparison, optional on older implementations (#360), additive.
+export const CONTRACT_VERSION = '3.18.0';
 
 export * from './enums';
 export * from './errors';
