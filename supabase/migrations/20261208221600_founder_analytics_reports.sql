@@ -99,13 +99,15 @@ begin
     select e.* from period_events e where e.name='action' and e.properties->>'ok'='true'
       and e.properties->>'action' in ('save','ranking_submit') and exists(select 1 from public.usage_events s
         where s.user_id=e.user_id and s.name='search_open' and s.properties->>'source'='catalog'
-        and s.properties->>'bevId'=e.properties->>'bevId' and s.occurred_at<e.occurred_at
+        -- A result tap and the mutation it initiates can share a client millisecond.
+        and s.properties->>'bevId'=e.properties->>'bevId' and s.occurred_at<=e.occurred_at
         and (p_internal or not s.is_internal) and (p_platform is null or s.platform=p_platform) and (p_version is null or s.app_version=p_version)
         and s.occurred_at>=e.occurred_at-interval '7 days')
   ),
   failures as materialized (
     select properties->>'action' action,coalesce(properties->>'errorCode','unknown') code,count(*) n,count(distinct user_id) users
       from period_events where name='action' and properties->>'ok'='false'
+      and properties->>'action' not in ('list_view','signup_complete')
       group by properties->>'action',coalesce(properties->>'errorCode','unknown')
   ),
   rows as (
@@ -187,9 +189,9 @@ begin
     union all select private.analytics_row('server_reranks','all',case when rs='available' then count(*) end,case when rs='available' then count(distinct e.user_id) end,null,rs)
       from public.ranking_events e join people p on p.id=e.user_id where e.created_at>=lo and e.created_at<hi and e.kind='rerank'
     union all select private.analytics_row('api_failures',dimension,sum(events-successes),count(distinct user_id) filter(where events>successes),sum(events),us)
-      from counts where name='action' group by dimension
+      from counts where name='action' and dimension not in ('list_view','signup_complete') group by dimension
     union all select private.analytics_row('api_latency',dimension,sum(duration_ms)::numeric/nullif(sum(events),0),count(distinct user_id),sum(events),us)
-      from counts where name='action' group by dimension
+      from counts where name='action' and dimension not in ('list_view','signup_complete') group by dimension
     union all select private.analytics_row('api_failures',f.action||':'||f.code,f.n,f.users,
       (select sum(c.events) from counts c where c.name='action' and c.dimension=f.action),us) from failures f
     union all select private.analytics_row('js_reports','all',count(*),count(distinct r.user_id),null,js,
