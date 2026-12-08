@@ -79,7 +79,7 @@ begin
       and d.day between (p.created_at at time zone 'America/New_York')::date and (p.created_at at time zone 'America/New_York')::date+1)
   ),
   funnel as materialized (
-    select p.id, s.profile_at,k.picks_at,c.complete_at from mature p
+    select p.id, s.profile_at,k.picks_at,c.complete_at from mature p join observed_cohort oc on oc.id=p.id
     left join lateral(select min(e.occurred_at) profile_at from events e where e.user_id=p.id and e.name='onboarding'
       and e.properties->>'step'='profile' and e.occurred_at>=p.created_at and e.occurred_at<=p.created_at+interval '7 days') s on true
     left join lateral(select min(e.occurred_at) picks_at from events e where e.user_id=p.id and e.name='onboarding'
@@ -97,10 +97,16 @@ begin
   ),
   attributed_search as materialized (
     select e.* from period_events e where e.name='action' and e.properties->>'ok'='true'
-      and e.properties->>'action' in ('save','ranking_submit') and exists(select 1 from events s
+      and e.properties->>'action' in ('save','ranking_submit') and exists(select 1 from public.usage_events s
         where s.user_id=e.user_id and s.name='search_open' and s.properties->>'source'='catalog'
         and s.properties->>'bevId'=e.properties->>'bevId' and s.occurred_at<e.occurred_at
+        and (p_internal or not s.is_internal) and (p_platform is null or s.platform=p_platform) and (p_version is null or s.app_version=p_version)
         and s.occurred_at>=e.occurred_at-interval '7 days')
+  ),
+  failures as materialized (
+    select properties->>'action' action,coalesce(properties->>'errorCode','unknown') code,count(*) n,count(distinct user_id) users
+      from period_events where name='action' and properties->>'ok'='false'
+      group by properties->>'action',coalesce(properties->>'errorCode','unknown')
   ),
   rows as (
     select private.analytics_row('accounts_current','all',case when rs='available' then (select count(*) from people) end,
@@ -138,7 +144,7 @@ begin
     union all select private.analytics_row('time_to_third','all',
       (percentile_cont(0.5) within group(order by extract(epoch from third_rank_at-created_at)))::numeric,count(*),null,
       case when count(*)=0 then 'unavailable' else 'available' end) from mature where third_rank_at<=created_at+interval '7 days'
-    union all select private.analytics_row('onboarding_profile','all',count(profile_at),count(profile_at),count(*),us,'Mature new-account cohort; steps within seven days of signup.') from funnel
+    union all select private.analytics_row('onboarding_profile','all',count(profile_at),count(profile_at),count(*),us,'Mature observed signup cohort; steps within seven days of signup.') from funnel
     union all select private.analytics_row('onboarding_picks','all',count(picks_at),count(picks_at),count(*),us,'Requires a preceding observed profile step.') from funnel
     union all select private.analytics_row('onboarding_complete','all',count(complete_at),count(complete_at),count(*),us,'Requires preceding profile and picks steps.') from funnel
     union all select private.analytics_row('retention_d'||horizon,cohort_day::text,
@@ -163,7 +169,9 @@ begin
     union all select private.analytics_row('barcode_errors','all',count(*),count(distinct user_id),null,us) from period_events where name='barcode' and properties->>'ok'='false'
     union all select private.analytics_row('creation_after_miss','all',count(*),count(distinct e.user_id),null,us) from period_events e
       where e.name='action' and e.properties->>'action'='drink_create' and e.properties->>'ok'='true' and exists(
-        select 1 from events s where s.user_id=e.user_id and s.occurred_at<e.occurred_at and s.occurred_at>=e.occurred_at-interval '1 hour'
+        select 1 from public.usage_events s where s.user_id=e.user_id and s.name in ('search','barcode')
+        and s.occurred_at<e.occurred_at and s.occurred_at>=e.occurred_at-interval '1 hour'
+        and (p_internal or not s.is_internal) and (p_platform is null or s.platform=p_platform) and (p_version is null or s.app_version=p_version)
         and ((s.name='search' and s.properties->>'source'='catalog' and s.properties->>'resultCount'='0')
           or (s.name='barcode' and s.properties->>'ok'='true' and s.properties->>'resultCount'='0')))
     union all select private.analytics_row('feature_actions',dimension,sum(successes),count(distinct user_id) filter(where successes>0),null,us)
@@ -182,9 +190,8 @@ begin
       from counts where name='action' group by dimension
     union all select private.analytics_row('api_latency',dimension,sum(duration_ms)::numeric/nullif(sum(events),0),count(distinct user_id),sum(events),us)
       from counts where name='action' group by dimension
-    union all select private.analytics_row('api_failures',e.properties->>'action'||':'||coalesce(e.properties->>'errorCode','unknown'),
-      count(*),count(distinct e.user_id),(select sum(c.events) from counts c where c.name='action' and c.dimension=e.properties->>'action'),us)
-      from period_events e where e.name='action' and e.properties->>'ok'='false' group by e.properties->>'action',coalesce(e.properties->>'errorCode','unknown')
+    union all select private.analytics_row('api_failures',f.action||':'||f.code,f.n,f.users,
+      (select sum(c.events) from counts c where c.name='action' and c.dimension=f.action),us) from failures f
     union all select private.analytics_row('js_reports','all',count(*),count(distinct r.user_id),null,js,
       'Received reports; native crash coverage is unavailable.') from public.app_error_reports r join people p on p.id=r.user_id
       where r.received_at>=lo and r.received_at<hi and r.report->>'source'<>'test'
