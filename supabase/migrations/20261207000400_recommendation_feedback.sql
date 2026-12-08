@@ -22,6 +22,7 @@ create table public.recommendation_outcomes (
   bev_id uuid not null references public.bevs(id) on delete cascade,
   request_id uuid references public.recommendation_requests(id) on delete set null,
   kind text not null check(kind in ('saved','unsaved','ranked','reranked','ranking_removed')),
+  transaction_id bigint not null default txid_current(),
   occurred_at timestamptz not null default now()
 );
 alter table public.hidden_recommendations enable row level security;
@@ -92,7 +93,7 @@ begin
  end loop;
 end; $$;
 create function public.record_recommendation_outcome() returns trigger language plpgsql security definer set search_path=public as $$
-declare v_user uuid; v_bev uuid; v_kind text; v_request uuid;
+declare v_user uuid; v_bev uuid; v_kind text; v_request uuid; v_removed bigint;
 begin
  if tg_op='DELETE' then v_user:=old.user_id; v_bev:=old.bev_id;
  else v_user:=new.user_id; v_bev:=new.bev_id; end if;
@@ -101,6 +102,14 @@ begin
   if new.ranked_at=old.ranked_at and new.bucket=old.bucket then return new; end if;
   v_kind:='reranked';
  else v_kind:=case when tg_op='DELETE' then 'ranking_removed' else 'ranked' end; end if;
+ if tg_table_name='rankings' and tg_op='INSERT' then
+  select id into v_removed from public.recommendation_outcomes where user_id=v_user and bev_id=v_bev
+   and kind='ranking_removed' and transaction_id=txid_current() order by id desc limit 1;
+  if v_removed is not null then
+   delete from public.recommendation_outcomes where id=v_removed;
+   v_kind:='reranked';
+  end if;
+ end if;
  -- Link to a served request; actual visibility is a separate impression row.
  -- This is observational attribution, never a fabricated exposure propensity.
  select r.id into v_request from public.recommendation_requests r where r.user_id=v_user and r.created_at>now()-interval '7 days'
