@@ -48,7 +48,7 @@ export interface NamedBevList {
 }
 export interface NamedBevListDetail {
   list: NamedBevList;
-  items: { bev: BevSummary; position: number }[];
+  items: { bev: BevSummary; position: number; ranked?: boolean; saved?: boolean }[];
 }
 
 export interface Profile {
