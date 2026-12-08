@@ -885,15 +885,28 @@ P.ScreenAddBev = [{ group: 'Screens', height: 852, width: 393, isPage: true }, A
     ${ADD_FOOT})`)});
 })()`];
 
-P.ScreenSearchResults = [{ group: 'Screens', height: 852, width: 393, isPage: true }, ADD_CSS, phone('add', `
+P.ScreenSearchResults = [{ group: 'Screens', height: 852, width: 802, isPage: true }, ADD_CSS + `
+  .search-pair { display: flex; gap: var(--space-gutter); align-items: flex-start; }
+  .search-page { padding: var(--space-sm) var(--space-gutter); }
+  .search-page p { margin-bottom: var(--space-xs); }`, `h('div', { className: 'search-pair' }, ${phone('add', `
   h(F, null,${ADD_TOP('co', true)}
     h(B.SectionHeader, { title: 'Bevs' }),
     h(B.BevRow, { bev: BEVS.mexicanCoke, showImage: true, score: 8.7, count: 362 }),
     h(B.BevRow, { bev: BEVS.coldBrew, showImage: true, score: 8.1, count: 41, saved: true }),
+    h('div', { className: 'search-page' }, h(B.Button, { variant: 'ghost', block: true }, 'Load more Bevs')),
     h(B.SectionHeader, { title: 'People' }),
     h(B.UserRow, { user: { name: 'Cody Lin', handle: 'codyl' }, following: false }),
     h(B.UserRow, { user: { name: 'Colette Ames', handle: 'colette' }, following: true, divider: false }),
-    ${ADD_FOOT})`)];
+    h('div', { className: 'search-page' }, h(B.Button, { variant: 'ghost', block: true }, 'Load more People')),
+    ${ADD_FOOT})`)}, ${phone('add', `
+  h(F, null,${ADD_TOP('co', true)}
+    h(B.SectionHeader, { title: 'Bevs' }),
+    h(B.BevRow, { bev: BEVS.mexicanCoke, showImage: true, score: 8.7, count: 362 }),
+    h('div', { className: 'search-page' }, h('p', { className: 'body bv-meta', role: 'alert' }, "Couldn't load more Bevs"), h(B.Button, { variant: 'ghost', block: true }, 'Retry Bevs')),
+    h(B.SectionHeader, { title: 'People' }),
+    h(B.UserRow, { user: { name: 'Cody Lin', handle: 'codyl' }, following: false }),
+    h('div', { className: 'search-page' }, h(B.Button, { variant: 'ghost', block: true, loading: true, 'aria-label': 'Loading more people' }, 'Load more People')),
+    ${ADD_FOOT})`)})`.replace(/[ \t]+\n/g, '\n')];
 
 // Map: for now a doorway to Bev Maps (Find Bev). The in-app map is a later project.
 P.ScreenMap = [{ group: 'Screens', height: 852, width: 393, isPage: true }, PHONE_CSS + `
