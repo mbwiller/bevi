@@ -6,10 +6,10 @@ import { keys } from '../keys';
 import { cursorPaging, filterCachedItems, mapCachedItems, rollback, snapshot } from './util';
 
 /** The caller's Want to Try, newest first. */
-export function useWantToTry() {
+export function useWantToTry(params?: { query?: string; categoryId?: CategoryId }) {
   return useInfiniteQuery({
-    queryKey: keys.wantToTry(),
-    queryFn: ({ pageParam }) => api.wantToTry.list({ cursor: pageParam }),
+    queryKey: keys.wantToTry(params),
+    queryFn: ({ pageParam, signal }) => api.wantToTry.list({ ...params, cursor: pageParam, signal }),
     ...cursorPaging,
   });
 }
@@ -35,7 +35,7 @@ function applySaved(qc: QueryClient, bevId: string, saved: boolean) {
   qc.setQueriesData({ queryKey: keys.feed() }, (data: unknown) =>
     mapCachedItems<FeedItem>(data, (item) => (item.bev.id === bevId ? { ...item, inMyWantToTry: saved } : item)),
   );
-  if (!saved) qc.setQueryData(keys.wantToTry(), (data: unknown) => filterCachedItems<WantToTryItem>(data, (w) => w.bev.id !== bevId));
+  if (!saved) qc.setQueriesData({ queryKey: keys.wantToTry() }, (data: unknown) => filterCachedItems<WantToTryItem>(data, (w) => w.bev.id !== bevId));
   if (wasSaved !== saved) {
     qc.setQueryData<ProfileStats>(keys.stats.mine(), (s) => s && { ...s, wantToTryCount: Math.max(0, s.wantToTryCount + (saved ? 1 : -1)) });
   }

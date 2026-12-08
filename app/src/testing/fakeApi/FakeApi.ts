@@ -2215,10 +2215,17 @@ export class FakeApi implements BeviApi {
     listMine: (params = {}) =>
       this.call('rankings.listMine', () => {
         const me = this.requireUser();
+        if ((params.query?.length ?? 0) > 200) invalid('query', 'Search must be at most 200 characters');
+        const query = params.query?.trim().toLowerCase() ?? '';
         const catOf = new Map(this.db.bevs.map((b) => [b.id, b]));
         const sort = params.sort ?? 'score';
         const rows = this.db.rankings
           .filter((r) => r.userId === me.id)
+          .filter((r) => this.visible(this.bev(r.bevId), me))
+          .filter((r) => {
+            const b = catOf.get(r.bevId);
+            return !query || [b?.name, b?.brand, b?.flavor].join(' ').toLowerCase().includes(query);
+          })
           .filter((r) => !params.bucket || r.bucket === params.bucket)
           .filter((r) => !params.categoryId || catOf.get(r.bevId)?.categoryId === params.categoryId)
           .sort((a, z) => {
@@ -2413,11 +2420,18 @@ export class FakeApi implements BeviApi {
   // -------------------------------------------------------------------------
 
   wantToTry: WantToTryApi = {
-    list: (page?: PageParams) =>
+    list: (page?: import('@bevi/shared').WantToTryListParams) =>
       this.call('wantToTry.list', () => {
         const me = this.requireUser();
+        if ((page?.query?.length ?? 0) > 200) invalid('query', 'Search must be at most 200 characters');
+        const query = page?.query?.trim().toLowerCase() ?? '';
         const rows = this.db.wantToTry
           .filter((w) => w.userId === me.id)
+          .filter((w) => {
+            const b = this.bev(w.bevId);
+            return this.visible(b, me) && (!page?.categoryId || b.categoryId === page.categoryId)
+              && (!query || [b.name, b.brand, b.flavor].join(' ').toLowerCase().includes(query));
+          })
           .sort((a, z) => z.savedAt.localeCompare(a.savedAt))
           .map((w) => {
             const via = w.viaUserId ? this.db.users.find((u) => u.id === w.viaUserId) : undefined;

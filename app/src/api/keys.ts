@@ -10,6 +10,7 @@ export interface MyRankingsParams {
   bucket?: Bucket;
   categoryId?: CategoryId;
   sort?: RankingSort;
+  query?: string;
   /** Page size; the cursor is managed by the infinite query. */
   limit?: number;
 }
@@ -88,7 +89,8 @@ export const keys = {
     unplaced: () => [...root, 'rankings', 'unplaced'] as const,
   },
 
-  wantToTry: () => [...root, 'wantToTry'] as const,
+  wantToTry: (params?: { query?: string; categoryId?: CategoryId }) =>
+    params ? [...root, 'wantToTry', params] as const : [...root, 'wantToTry'] as const,
 
   feed: () => [...root, 'feed'] as const,
   /** `feed.listUser` for one person; nested under `feed()` so every FeedItem cache operation on that prefix covers it. */

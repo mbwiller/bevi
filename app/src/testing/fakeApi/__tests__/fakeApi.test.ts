@@ -41,6 +41,32 @@ async function signInMe(api: FakeApi) {
   return api.signIn({ username: ME.handle, password: ME.password });
 }
 
+describe('personal-list search (#357)', () => {
+  it('finds later-page rankings and combines literal text, category and reaction', async () => {
+    const api = make();
+    await signInMe(api);
+    const all = (await api.rankings.listMine()).items;
+    const later = all[all.length - 1]!;
+    expect((await api.rankings.listMine({ page: { limit: 1 } })).items[0]?.bevId).not.toBe(later.bevId);
+    const found = await api.rankings.listMine({ query: later.bev.name.toUpperCase(), categoryId: later.bev.categoryId,
+      bucket: later.bucket, page: { limit: 1 } });
+    expect(found.items[0]?.bevId).toBe(later.bevId);
+    expect((await api.rankings.listMine({ query: later.bev.name, bucket: later.bucket === 'LOVED' ? 'FINE' : 'LOVED' })).items).toEqual([]);
+    expect((await api.rankings.listMine({ query: '%' })).items).toEqual([]);
+  });
+  it('searches all saved items before pagination and preserves category', async () => {
+    const api = make();
+    await signInMe(api);
+    const all = (await api.wantToTry.list()).items;
+    const later = all[all.length - 1]!;
+    expect((await api.wantToTry.list({ limit: 1 })).items[0]?.bev.id).not.toBe(later.bev.id);
+    const page = await api.wantToTry.list({ query: later.bev.name.toUpperCase(), categoryId: later.bev.categoryId, limit: 1 });
+    expect(page.items[0]?.bev.id).toBe(later.bev.id);
+    expect((await api.wantToTry.list({ query: '%' })).items).toEqual([]);
+    expect((await api.wantToTry.list({ query: later.bev.name, categoryId: later.bev.categoryId === 'coffee' ? 'soda' : 'coffee' })).items).toEqual([]);
+  });
+});
+
 describe('seed', () => {
   it('uses exactly the catalog in data/catalog/bevs.csv, nothing invented', () => {
     const csv = readFileSync(resolve(__dirname, '../../../../../data/catalog/bevs.csv'), 'utf8');

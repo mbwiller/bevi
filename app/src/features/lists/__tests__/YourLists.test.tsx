@@ -45,6 +45,50 @@ beforeEach(() => {
 
 afterEach(() => client.clear());
 
+it("searches Bev'd through the API, then clears search", async () => {
+  const base = await api.rankings.listMine();
+  const first = base.items[0]!;
+  const later = base.items[base.items.length - 1]!;
+  const read = jest.spyOn(api.rankings, 'listMine').mockImplementation(async params => ({
+    items: params?.query === 'needle' ? [later] : params?.query ? [] : [first], nextCursor: null,
+  }));
+  try {
+    await start();
+    await screen.findByLabelText(`More for ${first.bev.name}`);
+    await fireEvent.changeText(screen.getByLabelText('Search name, brand or flavor'), 'needle');
+    expect(await screen.findByLabelText(`More for ${later.bev.name}`)).toBeTruthy();
+    expect(read).toHaveBeenLastCalledWith(expect.objectContaining({ query: 'needle', signal: expect.anything() }));
+    await fireEvent.changeText(screen.getByLabelText('Search name, brand or flavor'), 'no match');
+    expect(await screen.findByText('No Bevs match your search')).toBeTruthy();
+    await fireEvent.press(screen.getAllByRole('button', { name: 'Clear search' })[0]!);
+    expect(await screen.findByLabelText(`More for ${first.bev.name}`)).toBeTruthy();
+    expect(screen.getByLabelText('Search name, brand or flavor').props.value).toBe('');
+  } finally { read.mockRestore(); }
+});
+
+it('searches saved drinks beyond the loaded rows and keeps category when clearing', async () => {
+  const coffee = (await api.bevs.search({ q: '', categoryId: 'coffee' })).items[0]!;
+  const other = (await api.wantToTry.list()).items[0]!;
+  const read = jest.spyOn(api.wantToTry, 'list').mockImplementation(async params => ({
+    items: params?.query === 'needle' ? [{ bev: coffee, savedAt: '2026-12-07T00:00:00Z', via: null }]
+      : params?.query ? [] : params?.categoryId === 'coffee' ? [] : [other], nextCursor: null,
+  }));
+  try {
+    await start('/lists?tab=want');
+    await screen.findByRole('button', { name: other.bev.name });
+    await fireEvent.press(screen.getByLabelText('All, choose a category'));
+    await fireEvent.press(await screen.findByRole('button', { name: 'Coffee' }));
+    await fireEvent.changeText(screen.getByLabelText('Search name, brand or flavor'), 'needle');
+    expect(await screen.findByRole('button', { name: coffee.name })).toBeTruthy();
+    expect(read).toHaveBeenLastCalledWith(expect.objectContaining({ query: 'needle', categoryId: 'coffee' }));
+    await fireEvent.changeText(screen.getByLabelText('Search name, brand or flavor'), 'missing');
+    expect(await screen.findByText('No Bevs match your search')).toBeTruthy();
+    await fireEvent.press(screen.getAllByRole('button', { name: 'Clear search' })[0]!);
+    expect(await screen.findByText('No Bevs match these filters')).toBeTruthy();
+    expect(screen.getByLabelText('Coffee, choose a category')).toBeTruthy();
+  } finally { read.mockRestore(); }
+});
+
 it('requests category recommendations after scope changes instead of filtering the global top 20', async () => {
   const base = await api.recs.getRecommendations();
   const globalBev = base.items.find(r => r.bev.categoryId !== 'coffee')!.bev;

@@ -7,6 +7,8 @@ import { flattenPages, useRemoveWantToTry, useWantToTry } from '@/api/hooks';
 import { BevRow } from '@/components/BevRow';
 import { EmptyState } from '@/components/EmptyState';
 import { FilterPill } from '@/components/FilterPill';
+import { SearchBar } from '@/components/SearchBar';
+import { useDebouncedValue } from '@/features/add-bev/useDebouncedValue';
 import type { CategoryInfo } from '@/lib/categories';
 import { formatShortDate } from '@/lib/time';
 
@@ -27,13 +29,14 @@ function savedMeta(item: WantToTryItem): string {
 
 /**
  * Want to Try (§6.6): the global Bayesian score, a filled bookmark that unsaves
- * optimistically, and Rank it. `wantToTry.list` has no category filter, so the scope filters the
- * loaded pages.
+ * optimistically, and Rank it. Search and category scope are applied before pagination.
  */
 export function WantToTryTab({ categoryId, categories, onCategory, onCategoryPress }: WantToTryTabProps) {
   const router = useRouter();
   const [filtersOpen, setFiltersOpen] = useState(false);
-  const query = useWantToTry();
+  const [search, setSearch] = useState('');
+  const searchQuery = useDebouncedValue(search.trim());
+  const query = useWantToTry({ query: searchQuery, categoryId });
   const remove = useRemoveWantToTry();
   const all = useMemo(() => flattenPages(query.data), [query.data]);
   const visible = useMemo(() => {
@@ -59,14 +62,22 @@ export function WantToTryTab({ categoryId, categories, onCategory, onCategoryPre
   );
 
   const header = (
+    <View>
     <View style={listStyles.filters}>
       <FilterPill count={categoryId ? 1 : 0} onPress={() => setFiltersOpen(true)} />
       <FilterPill label={category?.label ?? 'Category'} icon={null} chevron onPress={onCategoryPress} />
     </View>
+    <View style={listStyles.summary}>
+      <SearchBar placeholder="Search name, brand or flavor" value={search} onChange={setSearch} />
+    </View>
+    </View>
   );
 
-  const empty =
-    categoryId && all.length > 0 ? (
+  const empty = searchQuery ? (
+    <EmptyState icon="search" title="No Bevs match your search" body="Try another name, brand or flavor."
+      action="Clear search" onAction={() => setSearch('')} />
+  ) :
+    categoryId ? (
       <EmptyState
         icon="list-filter"
         title="No Bevs match these filters"
@@ -84,7 +95,8 @@ export function WantToTryTab({ categoryId, categories, onCategory, onCategoryPre
 
   return (
     <>
-      <BevList data={visible} query={query} renderItem={renderItem} keyExtractor={(w) => w.bev.id} header={header} empty={empty} />
+      <BevList data={visible} query={query} renderItem={renderItem} keyExtractor={(w) => w.bev.id} header={header} empty={empty}
+        resetScrollKey={`${categoryId ?? ''}|${searchQuery}`} />
       <FilterSheet
         open={filtersOpen}
         categories={categories}
