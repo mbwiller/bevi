@@ -722,6 +722,14 @@ export interface LeaderboardApi {
 }
 
 export interface RecsApi {
+  /** Hide until Undo/reset; never writes a ranking or a dislike. Optional on older implementations. */
+  dismiss?(bevId: string): Promise<void>;
+  /** Idempotent, including merged/unavailable own entries. */
+  restore?(bevId: string): Promise<void>;
+  resetHidden?(): Promise<void>;
+  /** Actual viewable rows, separate from a served list; duplicate observations are idempotent.
+   * Instrumentation failure must not block a product action. Optional on older implementations. */
+  recordImpressions?(requestId: string, rows: readonly { bevId: string; position: number }[]): Promise<void>;
   /**
    * Empty `items` below 3 rankings. Optional root-category scope is applied to
    * eligible candidates before scoring/top-N and exploration, not to a global

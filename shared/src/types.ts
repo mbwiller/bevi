@@ -549,6 +549,10 @@ export interface Recommendation {
 }
 
 export interface RecommendationsResult {
+  /** Served-list identity; absent when best-effort instrumentation was unavailable. */
+  requestId?: string;
+  /** Hidden suggestions, until individually restored or reset. Not rankings or dislikes. */
+  hiddenCount?: number;
   items: Recommendation[];
   generatedAt: string;
   /** Number of the caller's rankings the run used ("Based on N Bevs you've ranked"). */
