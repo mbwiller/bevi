@@ -39,11 +39,11 @@ begin
   if error_first is null or hi<=error_first then js:='not_instrumented'; end if;
   with
   people as materialized (
-    select p.id,p.created_at,f.complete_history,f.first_rank_at,f.third_rank_at from public.profiles p
+    select p.id,f.created_at,f.complete_history,f.first_rank_at,f.third_rank_at from public.profiles p
       join public.analytics_user_facts f on f.user_id=p.id
       where (p_internal or (not f.is_internal and p.role not in ('admin','tester')))
-      and (p_cohort='all' or (p_cohort='new' and p.created_at>=lo and p.created_at<hi)
-        or (p_cohort='existing' and p.created_at<lo))
+      and (p_cohort='all' or (p_cohort='new' and f.created_at>=lo and f.created_at<hi)
+        or (p_cohort='existing' and f.created_at<lo))
   ),
   days as materialized (
     select d.* from public.usage_user_days d join people p on p.id=d.user_id
@@ -66,7 +66,7 @@ begin
   active as (select count(distinct d.user_id) as n,coalesce(sum(d.actions),0) as actions
     from days d where d.day between p_from and p_to),
   newborn as materialized (
-    select p.* from people p where p.created_at>=lo and p.created_at<hi
+    select p.* from people p where p.created_at>=lo and f.created_at<hi
       and (p_platform is null and p_version is null or exists(
         select 1 from days d where d.user_id=p.id and d.day between p_from and p_to))
   ),
@@ -127,7 +127,7 @@ begin
         when g::date=today then 'partial' else 'available' end)
       from generate_series(p_from,p_to,interval '1 day') g left join days d on d.day=g::date group by g
     union all select private.analytics_row('new_active','all',count(distinct d.user_id),count(distinct d.user_id),null,us)
-      from days d join people p on p.id=d.user_id where d.day between p_from and p_to and p.created_at>=lo and p.created_at<hi
+      from days d join people p on p.id=d.user_id where d.day between p_from and p_to and p.created_at>=lo and f.created_at<hi
     union all select private.analytics_row('returning_active','all',count(distinct d.user_id),count(distinct d.user_id),null,us)
       from days d join people p on p.id=d.user_id where d.day between p_from and p_to and p.created_at<lo
     union all select private.analytics_row('sessions','all',count(*),count(distinct s.user_id),null,us)
@@ -213,7 +213,7 @@ begin
   with people as materialized (
     select p.id from public.profiles p join public.analytics_user_facts f on f.user_id=p.id
     where (p_internal or (not f.is_internal and p.role not in ('admin','tester')))
-      and (p_cohort='all' or (p_cohort='new' and p.created_at>=lo and p.created_at<hi) or (p_cohort='existing' and p.created_at<lo))
+      and (p_cohort='all' or (p_cohort='new' and f.created_at>=lo and f.created_at<hi) or (p_cohort='existing' and f.created_at<lo))
   ), requests as materialized (
     select r.* from public.recommendation_requests r join people p on p.id=r.user_id
     where r.created_at>=greatest(lo-interval '90 days',now()-interval '90 days') and r.created_at<least(now(),hi+interval '7 days')
