@@ -6,7 +6,7 @@ create function pg_temp.cost_id(n integer) returns uuid language sql immutable a
  select ('00000000-0000-4000-8000-'||lpad((394000000+n)::text,12,'0'))::uuid;
 $$;
 insert into auth.users(id,email,raw_user_meta_data,aud,role)
- select pg_temp.cost_id(n),'pgtapanalyticscost'||n||'@users.bevi.app','{}','authenticated','authenticated' from generate_series(1,301) n;
+ select pg_temp.cost_id(n),'pgtapusage'||n||'@users.bevi.app','{}','authenticated','authenticated' from generate_series(1,301) n;
 set local bevi.rpc_bypass='true';
 update public.profiles set created_at=now()-interval '90 days',role=case when id=pg_temp.cost_id(301) then 'admin' else 'user' end
  where id in (select pg_temp.cost_id(n) from generate_series(1,301) n);
