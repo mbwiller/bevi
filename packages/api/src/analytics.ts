@@ -80,12 +80,15 @@ function csvCell(value: unknown): string {
 }
 export function analyticsCsv(report: AnalyticsReport): string {
   const columns = ['metric','group','value','unit','users','denominator','previous','previous_denominator','status',
-    'report_from','report_to','timezone','generated_at','definition','source','coverage_from','coverage_through','retention_days','note'];
+    'report_from','report_to','timezone','generated_at','platform','app_version','account_cohort','include_internal',
+    'definition','source','coverage_from','coverage_through','retention_days','note'];
   return [columns, ...report.rows.map(row => {
     const definition = report.definitions.find(d => d.id === row.metric);
     const coverage = report.coverage.find(c => c.source === definition?.source);
     return [row.metric,row.group,row.value,definition?.unit,row.users,row.denominator,row.previous,row.previousDenominator,row.status,
-      report.filter.from,report.filter.to,report.timezone,report.generatedAt,definition?.definition,definition?.source,
+      report.filter.from,report.filter.to,report.timezone,report.generatedAt,report.filter.platform ?? 'all',
+      report.filter.appVersion ?? 'all',report.filter.cohort ?? 'all',report.filter.includeInternal ?? false,
+      definition?.definition,definition?.source,
       coverage?.from,coverage?.through,coverage?.retentionDays,[row.note,coverage?.note].filter(Boolean).join(' ')];
   })].map(row => row.map(csvCell).join(',')).join('\r\n') + '\r\n';
 }
