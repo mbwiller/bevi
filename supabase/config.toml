@@ -350,6 +350,12 @@ verify_jwt = true
 enabled = true
 verify_jwt = true
 
+# Service-role cleanup reads only queued, unreferenced tasting photos. Its gate is
+# TASTING_CLEANUP_WEBHOOK_SECRET, never the service-role key; missing means deny.
+[functions.tasting-media-cleanup]
+enabled = true
+verify_jwt = false
+
 [analytics]
 enabled = true
 port = 54327
