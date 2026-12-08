@@ -21,12 +21,12 @@ begin
     left join public.bev_stats s on s.bev_id = b.id
     left join public.bev_icons i on i.bev_id = b.id
     where m.user_id = auth.uid()
-  ), window as (
+  ), page_rows as (
     select * from common order by priority, name, id
     offset greatest(coalesce(p_offset, 0), 0) limit least(greatest(coalesce(p_limit, 20), 1), 51)
   )
   select jsonb_build_object('overlap', (select count(*) from common),
-    'items', coalesce((select jsonb_agg(item order by priority, name, id) from window), '[]'::jsonb)) into v_result;
+    'items', coalesce((select jsonb_agg(item order by priority, name, id) from page_rows), '[]'::jsonb)) into v_result;
   return v_result;
 end;
 $$;
