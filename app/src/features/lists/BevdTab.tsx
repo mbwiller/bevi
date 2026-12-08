@@ -101,6 +101,7 @@ export function BevdTab({ categoryId, categories, onCategory, onCategoryPress }:
         <View>
           <BevRow
             bev={item.bev}
+            showImage
             number={number}
             score={item.score}
             bucket={item.bucket}

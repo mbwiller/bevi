@@ -91,6 +91,7 @@ it('later rounds use a new seed over the Bevs not shown yet', () => {
 });
 
 it('visiblePicks drops an alcoholic pick for someone who cannot see alcohol', () => {
+  expect(visiblePicks(['milk', 'wine'], { canSeeAlcohol: false })).toEqual(['milk']);
   expect(visiblePicks(['wine', 'tea'], { canSeeAlcohol: false })).toEqual(['tea']);
   expect(visiblePicks(['wine', 'tea'], { canSeeAlcohol: true })).toEqual(['wine', 'tea']);
   expect(visiblePicks([], { canSeeAlcohol: true })).toEqual([]);

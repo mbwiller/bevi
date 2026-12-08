@@ -3,12 +3,14 @@ import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { useMe, useStats } from '@/api/hooks';
+import { useLeaderboardFriends, useMe, useStats } from '@/api/hooks';
 import { Announce } from '@/components/Announce';
 import { Button } from '@/components/Button';
 import { ErrorState } from '@/components/ErrorState';
 import { Header } from '@/components/Header';
 import { ProfileListRow } from '@/components/ProfileListRow';
+import { usePointsScope } from '@/features/leaderboard/pointsScope';
+import { SettingsRow } from '@/features/settings/SettingsRow';
 import { ActivityList, parseProfileTab } from '@/features/profile/ActivityList';
 import { EditProfileSheet } from '@/features/profile/EditProfileSheet';
 import {
@@ -36,6 +38,7 @@ export default function ProfileScreen() {
   const sessionName = useSession((s) => s.profile?.displayName);
   const me = useMe();
   const stats = useStats();
+  const friends = useLeaderboardFriends();
   const [editing, setEditing] = useState(false);
   const { share, notice } = useShareProfile(me.data?.id);
   const openSettings = () => router.push('/settings');
@@ -63,6 +66,12 @@ export default function ProfileScreen() {
   } else {
     const profile = me.data;
     const s = stats.data;
+    // Match the first page of People → Friends, including competition ranks for ties.
+    const friendRows = friends.data?.pages[0]?.items ?? [];
+    const friendRank = friendRows.find((row) => row.profile.id === profile.id);
+    const showFriendRank = friends.isSuccess && s.following > 0 && friendRank !== undefined;
+    const friendValue = friends.isPending ? undefined : s.following === 0 ? 'Follow people to compare'
+      : showFriendRank ? `#${friendRank.rank} of ${friendRows.length}` : 'See ranking';
     const toList = (t: 'bevd' | 'want' | 'recommended') => router.push({ pathname: '/lists', params: { tab: t } });
     const toPeople = (which: 'followers' | 'following') =>
       router.push({ pathname: which === 'followers' ? '/user/[id]/followers' : '/user/[id]/following', params: { id: profile.id } });
@@ -73,7 +82,7 @@ export default function ProfileScreen() {
         tab={tab}
         onTab={(t) => router.setParams({ tab: t })}
         onEmptyAction={() => router.push({ pathname: '/add', params: { focus: '1' } })}
-        onRefresh={() => Promise.all([me.refetch(), stats.refetch()])}
+        onRefresh={() => Promise.all([me.refetch(), stats.refetch(), friends.refetch()])}
         header={
           <View>
             <ProfileHero
@@ -99,6 +108,15 @@ export default function ProfileScreen() {
             ) : null}
             <ProfileStatCards stats={s} self />
             <View style={[styles.rows, { borderTopColor: colors.border }]}>
+              <SettingsRow
+                label="Friends ranking"
+                value={friendValue}
+                accessibilityLabel={showFriendRank ? `Friends ranking, number ${friendRank.rank} of ${friendRows.length}` : undefined}
+                onPress={() => {
+                  usePointsScope.getState().setScope('friends');
+                  router.push('/people');
+                }}
+              />
               <ProfileListRow icon="bookmark" iconFilled label="Want to Try" count={s.wantToTryCount} onPress={() => toList('want')} />
               <ProfileListRow icon="heart" label="Recommended for you" onPress={() => toList('recommended')} />
             </View>

@@ -1050,6 +1050,18 @@ describe('blocks and reports', () => {
 
 // DELIVERABLE-44: go-to categories, with set_category_picks' rules (20261128000200).
 describe('category picks', () => {
+  it('offers Milk and its three leaves to a minor without adding or moving catalog drinks', async () => {
+    const api = make();
+    api.signInAs('minor_user');
+    expect((await api.categories.list()).find(c => c.id === 'milk')).toMatchObject({ name: 'Milk', sortOrder: 18, isAlcoholic: false, bevCount: 0 });
+    const tree = await api.categories.tree();
+    expect(tree.filter(c => c.parentId === 'milk').map(c => c.id)).toEqual(['plain_milk', 'flavored_milk', 'plant_milk']);
+    expect(tree.filter(c => c.parentId === 'milk').every(c => !c.isAlcoholic)).toBe(true);
+    expect(CATALOG_BEVS.filter(b => b.categoryId === 'milk')).toEqual([]);
+    expect(CATALOG_BEVS.filter(b => /yakult|calpico/i.test(b.name)).every(b => b.categoryId === 'other')).toBe(true);
+    await expect(api.profile.setCategoryPicks(['milk'])).resolves.toEqual(['milk']);
+  });
+
   it('is [] until set; set returns and reads back favourite first; replace and clear', async () => {
     const api = make();
     await signInMe(api);

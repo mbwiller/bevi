@@ -7,15 +7,18 @@ import { Announce } from '@/components/Announce';
 import { Button } from '@/components/Button';
 import { Sheet } from '@/components/Sheet';
 import { SheetOption } from '@/features/lists/SheetOption';
+import { NoteEditor } from '@/features/ranking/NoteEditor';
 import { actionErrorMessage } from '@/lib/errorCopy';
 import { spacing, type, useTheme } from '@/theme';
 
 export const DELETE_POST = 'Delete post';
 export const DELETE_TITLE = 'Delete this Bev?';
 export const DELETE_BODY = 'Its post, likes and comments go too.';
+export const EDIT_CAPTION = 'Edit caption';
+export const ADD_CAPTION = 'Add caption';
 
 /**
- * The More menu on the viewer's own post (TICKET-32): Delete post, then a confirm. A post is its
+ * The More menu on the viewer's own post: edit its caption or Delete post, then a confirm. A post is its
  * ranking (`FeedEventKind` is only 'RANKING'), so deleting it is `rankings.removeRanking`, which
  * takes the post and its likes and comments with it, and shifts the bucket's other Bevs up.
  * `onDeleted` runs once the sheet has finished closing after a delete (the Post screen goes back):
@@ -25,6 +28,7 @@ export const DELETE_BODY = 'Its post, likes and comments go too.';
 export function OwnPostSheet({ post, onClose, onDeleted }: { post: FeedItem | null; onClose: () => void; onDeleted?: () => void }) {
   const { colors } = useTheme();
   const [confirming, setConfirming] = useState(false);
+  const [editing, setEditing] = useState(false);
   const remove = useRemoveRanking();
   // A delete succeeded and `onDeleted` waits for the sheet to finish closing.
   const deleted = useRef(false);
@@ -43,13 +47,14 @@ export function OwnPostSheet({ post, onClose, onDeleted }: { post: FeedItem | nu
     if (postId == null) return;
     gone.current = false;
     setConfirming(false);
+    setEditing(false);
     if (!remove.isIdle) remove.reset();
   }, [postId]);
 
   return (
     <Sheet
       open={!!post}
-      title={confirming ? DELETE_TITLE : (shown?.bev.name ?? '')}
+      title={confirming ? DELETE_TITLE : editing ? (shown?.note ? EDIT_CAPTION : ADD_CAPTION) : (shown?.bev.name ?? '')}
       snap={40}
       onClose={onClose}
       onClosed={() => {
@@ -59,7 +64,24 @@ export function OwnPostSheet({ post, onClose, onDeleted }: { post: FeedItem | nu
         onDeleted?.();
       }}
     >
-      {shown && !confirming ? <SheetOption label={DELETE_POST} icon="x" destructive onPress={() => setConfirming(true)} /> : null}
+      {shown && !confirming && !editing ? (
+        <>
+          <SheetOption label={shown.note ? EDIT_CAPTION : ADD_CAPTION} icon="file-text" onPress={() => setEditing(true)} />
+          <SheetOption label={DELETE_POST} icon="x" destructive onPress={() => setConfirming(true)} />
+        </>
+      ) : null}
+
+      {shown && editing ? (
+        <NoteEditor
+          key={shown.id}
+          bevId={shown.bev.id}
+          initialNote={shown.note}
+          label="Caption"
+          saveLabel="Save"
+          onCancel={() => setEditing(false)}
+          onSaved={onClose}
+        />
+      ) : null}
 
       {shown && confirming ? (
         <View style={styles.pad}>

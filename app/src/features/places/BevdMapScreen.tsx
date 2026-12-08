@@ -101,7 +101,7 @@ export function BevdMapScreen() {
       </View>
     );
   } else {
-    body = <BevdCanvas pins={data} selectedId={selected} onSelect={setSelected} onClear={() => setSelected(null)} />;
+    body = <BevdCanvas pins={data} scope={scope} selectedId={selected} onSelect={setSelected} onClear={() => setSelected(null)} />;
   }
 
   return (

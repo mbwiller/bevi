@@ -67,13 +67,14 @@ describe('prefillPicks', () => {
   });
 });
 
-it('offers every visible category but Other: 16 for 21+, 11 otherwise', () => {
+it('offers every visible category but Other: 17 for 21+, 12 otherwise', () => {
   const adult = pickableCategories(true).map((c) => c.id);
   const minor = pickableCategories(false).map((c) => c.id);
-  expect(adult).toHaveLength(16);
-  expect(minor).toHaveLength(11);
+  expect(adult).toHaveLength(17);
+  expect(minor).toHaveLength(12);
   expect(adult).not.toContain('other');
   expect(minor).not.toContain('other');
+  expect(minor).toContain('milk');
   expect(adult).toEqual(expect.arrayContaining(['beer', 'wine', 'spirits_cocktails', 'hard_seltzer', 'cider']));
   expect(minor.some((id) => ['beer', 'wine', 'spirits_cocktails', 'hard_seltzer', 'cider'].includes(id))).toBe(false);
 });

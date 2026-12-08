@@ -21,7 +21,7 @@ export const ICONS = {
   laugh: 'laugh', meh: 'meh', frown: 'frown',
   // categories (vision.md §2)
   'cup-soda': 'cup-soda', 'candy-off': 'candy-off', citrus: 'citrus', 'glass-water': 'glass-water', droplets: 'droplets',
-  zap: 'zap', coffee: 'coffee', leaf: 'leaf', milk: 'milk', dumbbell: 'dumbbell', banana: 'banana', beer: 'beer',
+  zap: 'zap', coffee: 'coffee', leaf: 'leaf', milk: 'milk', bubbles: 'bubbles', dumbbell: 'dumbbell', banana: 'banana', beer: 'beer',
   wine: 'wine', martini: 'martini', sparkle: 'sparkle', apple: 'apple', globe: 'globe',
   // The Search tab's map area (M-15 placeholder until the live map, M-16).
   map: 'map',
@@ -45,14 +45,17 @@ const parseIcon = (svg) => {
 const iconData = {};
 fs.mkdirSync(path.join(ROOT, 'out/Icons'), { recursive: true });
 for (const [name, file] of Object.entries(ICONS)) {
-  const svg = fs.readFileSync(path.join(NM, 'lucide-static/icons', file + '.svg'), 'utf8');
+  // Bubbles arrived after this reference system's pinned Lucide release. Keep that one
+  // ISC-licensed source beside the generator; it matches the app's 1.55.0 Bubbles icon.
+  const source = name === 'bubbles' ? path.join(ROOT, 'src/icons/bubbles.svg') : path.join(NM, 'lucide-static/icons', file + '.svg');
+  const svg = fs.readFileSync(source, 'utf8');
   iconData[name] = parseIcon(svg);
   // asset copy: drop the license comment line and the class attribute; keep currentColor
   const clean = svg.replace(/<!--[\s\S]*?-->\s*/, '').replace(/\s*class="[^"]*"/, '').replace(/\n\s*/g, ' ').replace(/\s+>/g, '>').replace(/>\s+</g, '><').trim();
   fs.writeFileSync(path.join(ROOT, 'out/Icons', name + '.svg'), clean + '\n');
 }
 fs.writeFileSync(path.join(ROOT, 'src/icons.generated.js'),
-  '// Generated from lucide-static@0.460.0 (ISC). Do not edit.\nexport const ICON_DATA = ' + JSON.stringify(iconData) + ';\n');
+  '// Generated from lucide-static@0.460.0 and bubbles from Lucide 1.55.0 (ISC). Do not edit.\nexport const ICON_DATA = ' + JSON.stringify(iconData) + ';\n');
 
 // ---- Wordmark (Fredoka Bold, OFL; tittle replaced by two fizz bubbles) ----
 const toAB = (b) => b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength);
