@@ -1,4 +1,5 @@
 import type { PlaceType } from '@bevi/shared';
+import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { PRESSED } from '@/components/HitTarget';
@@ -23,16 +24,19 @@ export interface PlaceRowProps {
   selected?: boolean;
   /** The row is being saved: it dims and takes no press. */
   busy?: boolean;
+  /** Extra content at the end, e.g. the people represented on a map pin. */
+  trailing?: ReactNode;
+  accessibilityLabel?: string;
   onPress?: () => void;
 }
 
 /** One place in the picker and in the Map tab's list: glyph, name, where it is and how far. */
-export function PlaceRow({ name, subtitle, placeType, selected = false, busy = false, onPress }: PlaceRowProps) {
+export function PlaceRow({ name, subtitle, placeType, selected = false, busy = false, trailing, accessibilityLabel, onPress }: PlaceRowProps) {
   const { colors } = useTheme();
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={subtitle ? `${name}, ${subtitle}` : name}
+      accessibilityLabel={accessibilityLabel ?? (subtitle ? `${name}, ${subtitle}` : name)}
       accessibilityState={{ selected, busy }}
       disabled={busy}
       onPress={onPress}
@@ -55,6 +59,7 @@ export function PlaceRow({ name, subtitle, placeType, selected = false, busy = f
           </Text>
         ) : null}
       </View>
+      {trailing}
       {selected ? <Icon name="check" size={22} strokeWidth={2} color={colors.primary} /> : null}
     </Pressable>
   );

@@ -1,6 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Slot } from 'expo-router';
-import { fireEvent, renderRouter, screen, waitFor, within } from 'expo-router/testing-library';
+import { act, fireEvent, renderRouter, screen, waitFor, within } from 'expo-router/testing-library';
 
 import { api } from '@/api/client';
 import { controls } from '@/testing/fakeApi';
@@ -9,6 +9,7 @@ import UserProfileScreen from '@/app/user/[id]/index';
 import { streakCardValue } from '@/features/profile/copy';
 import { followPill } from '@/testing/followPill';
 import * as imageOrigin from '@/features/bev/imageOrigin';
+import { usePointsScope } from '@/features/leaderboard/pointsScope';
 
 let client: QueryClient;
 
@@ -45,6 +46,7 @@ async function open(url: string) {
       '(tabs)/add/index': Stub,
       'bev/[id]': Stub,
       'settings/index': Stub,
+      'people/index': Stub,
       'image/[url]': Stub,
     },
     { initialUrl: url },
@@ -69,6 +71,8 @@ beforeAll(() => {
 afterAll(() => jest.useRealTimers());
 
 beforeEach(() => {
+  jest.restoreAllMocks();
+  usePointsScope.getState().reset();
   client = new QueryClient({
     defaultOptions: { queries: { retry: false, gcTime: Infinity }, mutations: { retry: false, gcTime: Infinity } },
   });
@@ -81,6 +85,65 @@ beforeEach(() => {
 afterEach(async () => {
   await waitFor(() => expect(client.isMutating() + client.isFetching()).toBe(0));
   client.clear();
+});
+
+describe('Friends ranking entry', () => {
+  it('shows the first-page rank and count, then opens People in Friends scope', async () => {
+    const me = await api.profile.getMe();
+    const page = await api.leaderboard.friends({ limit: 50 });
+    const mine = page.items.find(row => row.profile.id === me.id)!;
+    const read = jest.spyOn(api.leaderboard, 'friends');
+    usePointsScope.getState().setScope('everyone');
+    const r = await open('/profile');
+    const link = await screen.findByRole('link', { name: `Friends ranking, number ${mine.rank} of ${page.items.length}` });
+    expect(screen.getByText(`#${mine.rank} of ${page.items.length}`)).toBeTruthy();
+    expect(read).toHaveBeenCalledWith({ cursor: undefined, limit: 50 });
+    await fireEvent.press(link);
+    expect(usePointsScope.getState().scope).toBe('friends');
+    expect(r.path()).toBe('/people');
+  });
+
+  it('invites someone without follows to compare and still opens Friends', async () => {
+    const stats = await api.stats.getMine();
+    jest.spyOn(api.stats, 'getMine').mockResolvedValue({ ...stats, following: 0 });
+    const r = await open('/profile');
+    await fireEvent.press(await screen.findByRole('link', { name: 'Friends ranking, Follow people to compare' }));
+    expect(r.path()).toBe('/people');
+    expect(usePointsScope.getState().scope).toBe('friends');
+  });
+
+  it('does not invent a position when the viewer is outside the first 50', async () => {
+    const page = await api.leaderboard.friends();
+    const row = page.items[0]!;
+    jest.spyOn(api.leaderboard, 'friends').mockResolvedValue({
+      items: Array.from({ length: 50 }, (_, i) => ({ ...row, rank: i + 1, profile: { ...row.profile, id: `other-${i}` } })),
+      nextCursor: 'next',
+    });
+    await open('/profile');
+    expect(await screen.findByRole('link', { name: 'Friends ranking, See ranking' })).toBeTruthy();
+    expect(screen.queryByText(/^#\d+ of \d+$/)).toBeNull();
+  });
+
+  it('keeps the row without a numeric value while the ranking loads', async () => {
+    const page = await api.leaderboard.friends();
+    let finish!: (value: typeof page) => void;
+    jest.spyOn(api.leaderboard, 'friends').mockImplementation(() => new Promise(resolve => { finish = resolve; }));
+    await open('/profile');
+    expect(await screen.findByRole('link', { name: 'Friends ranking' })).toBeTruthy();
+    expect(screen.queryByText(/^#\d+ of \d+$/)).toBeNull();
+    await act(async () => { finish(page); });
+    expect(await screen.findByRole('link', { name: /^Friends ranking, number/ })).toBeTruthy();
+  });
+
+  it('is absent on another person\'s profile and makes no friends-ranking request there', async () => {
+    const me = await api.profile.getMe();
+    const other = (await api.leaderboard.friends()).items.find(row => row.profile.id !== me.id)!.profile;
+    const read = jest.spyOn(api.leaderboard, 'friends');
+    await open(`/user/${other.id}`);
+    await screen.findByText(`@${other.handle}`);
+    expect(screen.queryByText('Friends ranking')).toBeNull();
+    expect(read).not.toHaveBeenCalled();
+  });
 });
 
 describe('own profile', () => {
@@ -114,7 +177,7 @@ describe('own profile', () => {
     expect(r.path()).toBe('/lists?tab=want');
   });
 
-  it('puts the cards directly under the buttons, then the two list rows, in order', async () => {
+  it('puts the cards under the buttons, then Friends ranking and the list rows, in order', async () => {
     const stats = await api.stats.getMine();
     await open('/profile');
     await screen.findByLabelText('Edit profile');
@@ -124,6 +187,7 @@ describe('own profile', () => {
       (l: string) => l === 'Share profile',
       (l: string) => l.startsWith('Rank on Bevi, '),
       (l: string) => l.startsWith('Current streak, '),
+      (l: string) => l.startsWith('Friends ranking'),
       (l: string) => l === `Want to Try, ${stats.wantToTryCount}`,
       (l: string) => l === 'Recommended for you',
     ];

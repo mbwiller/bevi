@@ -24,6 +24,8 @@ it('takes an accessible name from title', async () => {
 
 it('maps categories to their icons', () => {
   expect(categoryIcon('soda')).toBe('cup-soda');
+  expect(categoryIcon('milk')).toBe('milk');
+  expect(categoryIcon('boba')).toBe('bubbles');
   expect(categoryIcon('diet_soda')).toBe('candy-off');
   expect(categoryIcon('spirits_cocktails')).toBe('martini');
 });

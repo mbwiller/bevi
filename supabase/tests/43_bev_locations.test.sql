@@ -28,7 +28,7 @@
 -- commits. `set constraints all immediate` fires what is pending, which is
 -- how section 4 sees what a real transaction's end would do.
 begin;
-select plan(97);
+select plan(104);
 
 -- ---------------------------------------------------------------------------
 -- Fixtures
@@ -515,6 +515,18 @@ select results_eq(
 select throws_ok($$ select * from public.bevd_map('everyone') $$,
   '22023', 'BEVI_VALIDATION', 'an unknown scope: validation');
 
+select ok((select bool_and(people = '[]'::jsonb) from public.bevd_map('mine')),
+  'mine pins never contain the caller in people');
+select is(
+  (select jsonb_path_query_array(people, '$[*].id') from public.bevd_map() where venue ->> 'id' = '00000000-0000-4000-8000-0000000b2211'),
+  '["00000000-0000-4000-8000-0000000b2202"]'::jsonb,
+  'people on a shared pin exclude the caller and the blocked person'
+);
+select is(
+  (select people from public.bevd_map() where venue ->> 'id' = '00000000-0000-4000-8000-0000000b2212'),
+  '[]'::jsonb, 'an unfollowed person is not added to a caller-only pin'
+);
+
 select results_eq(
   $$ select (select label from t_users where id = a.user_id) from public.bevd_at_venue('00000000-0000-4000-8000-0000000b2211') a $$,
   $$ values ('ana'), ('me') $$,
@@ -747,6 +759,81 @@ select throws_ok($$ select public.assert_places_rate() $$,
 set local request.jwt.claims = '{"role": "authenticated"}';
 select throws_ok($$ select public.assert_places_rate() $$,
   '42501', 'BEVI_UNAUTHORIZED', 'and a JWT with no user is refused before it is metered');
+
+-- Several people at one venue: newest per person, deterministic ties, capped after deduplication.
+reset role;
+insert into t_users (label, id)
+select v.label, ('00000000-0000-4000-8000-0000000b22' || v.nn)::uuid
+  from (values ('pin_a', '81'), ('pin_b', '82'), ('pin_c', '83'), ('pin_d', '84')) v(label, nn);
+insert into auth.users (id, email, raw_user_meta_data, aud, role)
+select u.id, 'pgtap_' || u.label || '@users.bevi.app',
+       jsonb_build_object('username', 'pgtap_' || u.label, 'invite_code', 'local-test-invite-code'),
+       'authenticated', 'authenticated'
+  from t_users u where u.label like 'pin_%';
+set local bevi.rpc_bypass = 'true';
+update public.profiles set birth_date = (current_date - interval '30 years')::date
+ where id in (select id from t_users where label like 'pin_%');
+set local bevi.rpc_bypass = 'false';
+
+insert into public.follows (follower_id, followee_id)
+select me.id, p.id from t_users me cross join t_users p
+ where me.label in ('me', 'kid') and p.label like 'pin_%';
+insert into public.rankings (user_id, bev_id, bucket, position, score, ranked_at)
+select u.id, b.id, 3::smallint, 0, 8.50, now() - v.age
+  from (values ('pin_a', interval '4 minutes'), ('pin_b', interval '3 minutes'),
+               ('pin_c', interval '2 minutes'), ('pin_d', interval '1 minute')) v(who, age)
+  join t_users u on u.label = v.who cross join t_bevs b where b.label = 'soda';
+insert into public.rankings (user_id, bev_id, bucket, position, score, ranked_at)
+select u.id, b.id, 3::smallint, 1, 8.00, now() - interval '30 seconds'
+  from t_users u cross join t_bevs b where u.label = 'pin_b' and b.label = 'spare';
+insert into public.bev_locations (user_id, bev_id, venue_id)
+select r.user_id, r.bev_id, '00000000-0000-4000-8000-0000000b2211'::uuid
+  from public.rankings r join t_users u on u.id = r.user_id where u.label like 'pin_%';
+
+set local role authenticated;
+set local request.jwt.claims = '{"sub": "00000000-0000-4000-8000-0000000b2201", "role": "authenticated"}';
+select is(
+  (select jsonb_path_query_array(people, '$[*].id') from public.bevd_map('friends') where venue ->> 'id' = '00000000-0000-4000-8000-0000000b2211'),
+  '["00000000-0000-4000-8000-0000000b2282", "00000000-0000-4000-8000-0000000b2284", "00000000-0000-4000-8000-0000000b2283"]'::jsonb,
+  'at most three distinct people, ordered by each person''s latest visible ranking'
+);
+
+reset role;
+insert into public.user_blocks (blocker_id, blocked_id) values
+  ('00000000-0000-4000-8000-0000000b2201', '00000000-0000-4000-8000-0000000b2282');
+set local role authenticated;
+select is(
+  (select jsonb_path_query_array(people, '$[*].id') from public.bevd_map('friends') where venue ->> 'id' = '00000000-0000-4000-8000-0000000b2211'),
+  '["00000000-0000-4000-8000-0000000b2284", "00000000-0000-4000-8000-0000000b2283", "00000000-0000-4000-8000-0000000b2281"]'::jsonb,
+  'blocking removes a person before the three-person limit'
+);
+reset role;
+insert into public.user_blocks (blocker_id, blocked_id) values
+  ('00000000-0000-4000-8000-0000000b2284', '00000000-0000-4000-8000-0000000b2201');
+set local role authenticated;
+select is(
+  (select jsonb_path_query_array(people, '$[*].id') from public.bevd_map('friends') where venue ->> 'id' = '00000000-0000-4000-8000-0000000b2211'),
+  '["00000000-0000-4000-8000-0000000b2283", "00000000-0000-4000-8000-0000000b2281", "00000000-0000-4000-8000-0000000b2202"]'::jsonb,
+  'a block in the other direction removes a person too'
+);
+
+-- The pin still exists for a minor, but a person represented there only by alcohol stays hidden.
+reset role;
+insert into public.follows (follower_id, followee_id) values
+  ('00000000-0000-4000-8000-0000000b2204', '00000000-0000-4000-8000-0000000b2203');
+insert into public.rankings (user_id, bev_id, bucket, position, score, ranked_at)
+select '00000000-0000-4000-8000-0000000b2203'::uuid, id, 3::smallint, 1, 8.00, now()
+  from t_bevs where label = 'booze';
+insert into public.bev_locations (user_id, bev_id, venue_id)
+select '00000000-0000-4000-8000-0000000b2203'::uuid, id, '00000000-0000-4000-8000-0000000b2211'::uuid
+  from t_bevs where label = 'booze';
+set local role authenticated;
+set local request.jwt.claims = '{"sub": "00000000-0000-4000-8000-0000000b2204", "role": "authenticated"}';
+select is(
+  (select jsonb_path_query_array(people, '$[*].id') from public.bevd_map('friends') where venue ->> 'id' = '00000000-0000-4000-8000-0000000b2211'),
+  '["00000000-0000-4000-8000-0000000b2282", "00000000-0000-4000-8000-0000000b2284", "00000000-0000-4000-8000-0000000b2283"]'::jsonb,
+  'a minor sees only people with a visible nonalcoholic ranking at this venue'
+);
 
 select * from finish();
 rollback;

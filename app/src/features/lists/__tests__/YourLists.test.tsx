@@ -100,7 +100,7 @@ it('switches tabs through ?tab=', async () => {
 
   await fireEvent.press(screen.getByLabelText('Want to Try'));
   expect(r.searchParams()).toEqual({ tab: 'want' });
-  expect(await screen.findByLabelText(saved.bev.name)).toBeTruthy();
+  expect(await screen.findByRole('button', { name: saved.bev.name })).toBeTruthy();
 
   await fireEvent.press(screen.getByLabelText('For you'));
   expect(r.searchParams()).toEqual({ tab: 'recommended' });
@@ -120,6 +120,15 @@ it('Recommended has no sort toggle, since recommendations have one order', async
   expect(screen.queryByText('Predicted')).toBeNull();
 });
 
+it.each(['bevd', 'want', 'recommended'] as const)('%s renders a completed generated icon', async (tab) => {
+  const bev = tab === 'bevd' ? (await api.rankings.listMine()).items[0]!.bev
+    : tab === 'want' ? (await api.wantToTry.list()).items[0]!.bev
+    : (await api.recs.getRecommendations()).items[0]!.bev;
+  controls.setIconStatus(bev.id, 'completed');
+  await start(`/lists?tab=${tab}`);
+  expect(await screen.findAllByRole('image', { name: bev.name, includeHiddenElements: true })).not.toHaveLength(0);
+});
+
 it('shows each tab’s empty state, and Recommended locked below 3 rankings', async () => {
   controls.emptyUser();
   await start('/lists?tab=bevd');
@@ -133,14 +142,14 @@ it('shows each tab’s empty state, and Recommended locked below 3 rankings', as
 it('removes from Want to Try optimistically, and rolls back on error', async () => {
   const target = (await api.wantToTry.list()).items[0]!;
   await start('/lists?tab=want');
-  await screen.findByLabelText(target.bev.name);
+  await screen.findByRole('button', { name: target.bev.name });
   controls.setLatency(400);
   controls.failNext('network', 'wantToTry.remove');
   await fireEvent.press(screen.getAllByLabelText('Saved to Want to Try')[0]!);
   // Gone before the server answers…
-  await waitFor(() => expect(screen.queryByLabelText(target.bev.name)).toBeNull(), { timeout: 300 });
+  await waitFor(() => expect(screen.queryByRole('button', { name: target.bev.name })).toBeNull(), { timeout: 300 });
   // …and back when it fails.
-  expect(await screen.findByLabelText(target.bev.name, undefined, { timeout: 3000 })).toBeTruthy();
+  expect(await screen.findByRole('button', { name: target.bev.name }, { timeout: 3000 })).toBeTruthy();
 });
 
 it('opens the row actions sheet with Bev it again, Edit note and Remove', async () => {

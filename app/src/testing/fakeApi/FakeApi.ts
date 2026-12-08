@@ -941,7 +941,7 @@ export class FakeApi implements BeviApi {
     return this.locationRows().flatMap((l) => {
       const mine = l.userId === me.id;
       const inScope = mine ? scope !== 'friends' : scope !== 'mine' && this.isFollowing(me.id, l.userId);
-      if (!inScope) return [];
+      if (!inScope || this.blockedBetween(me.id, l.userId)) return [];
       const ranking = this.rankingOf(l.userId, l.bevId);
       const venue = this.venueRows().find((v) => v.id === l.venueId && !v.hidden);
       const bev = this.db.bevs.find((b) => b.id === l.bevId);
@@ -3063,11 +3063,17 @@ export class FakeApi implements BeviApi {
         const scope = params?.scope ?? 'all';
         if (!BEVD_SCOPES.includes(scope)) invalid('scope', 'Unknown scope');
         const pins = new Map<string, BevdPin>();
-        for (const { ranking, venue } of this.scopedLocations(me, scope)) {
-          const pin = pins.get(venue.id) ?? { venue: this.toVenue(venue), bevCount: 0, mineCount: 0, latestAt: ranking.createdAt };
+        const locations = this.scopedLocations(me, scope).sort((a, b) =>
+          b.ranking.createdAt.localeCompare(a.ranking.createdAt) || compareCodePoints(a.ranking.userId, b.ranking.userId));
+        for (const { ranking, venue } of locations) {
+          const pin: BevdPin = pins.get(venue.id) ?? { venue: this.toVenue(venue), bevCount: 0, mineCount: 0, latestAt: ranking.createdAt, people: [] };
           pin.bevCount += 1;
           if (ranking.userId === me.id) pin.mineCount += 1;
           if (ranking.createdAt > pin.latestAt) pin.latestAt = ranking.createdAt;
+          if (ranking.userId !== me.id && pin.people.length < 3 && !pin.people.some((p) => p.id === ranking.userId)) {
+            const person = this.toProfile(this.user(ranking.userId), me);
+            pin.people.push({ id: person.id, handle: person.handle, avatarUrl: person.avatarUrl });
+          }
           pins.set(venue.id, pin);
         }
         return [...pins.values()].sort((a, z) => z.latestAt.localeCompare(a.latestAt) || compareCodePoints(a.venue.id, z.venue.id));

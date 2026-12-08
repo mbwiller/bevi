@@ -1661,6 +1661,38 @@ export function runConformance(makeApi: () => BeviApi | Promise<BeviApi>, option
       expect((await api.rankings.listUser(friend.userId)).items[0]?.venue?.id).toBe(here.id);
     });
 
+    it('map people are distinct, newest first, capped at three, and exclude the caller and blocked users', async () => {
+      await newUser();
+      const [a, b] = await starterIds(2);
+      const [venue] = await someVenues(1);
+      if (!venue) return;
+      const friends: { id: string; handle: string; latestAt: string }[] = [];
+      for (let i = 0; i < 4; i++) {
+        const person = await newUser();
+        await rankAtBottom(a!);
+        await api.rankings.setVenue(a!, venue.id);
+        // Two Bevs from one person still give one avatar, using that person's latest ranking.
+        const latest = await rankAtBottom(b!);
+        await api.rankings.setVenue(b!, venue.id);
+        friends.push({ id: person.userId, handle: person.handle, latestAt: latest.ranking.createdAt });
+      }
+      const me = await newUser();
+      await rankAtBottom(a!);
+      await api.rankings.setVenue(a!, venue.id);
+      for (const person of friends) await api.follows.follow(person.id);
+      const ordered = friends.sort((a, b) => b.latestAt.localeCompare(a.latestAt) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+      const read = async (scope: 'mine' | 'friends' | 'all') => (await api.venues.bevdMap({ scope })).find((p) => p.venue.id === venue.id)!;
+      expect((await read('mine')).people).toEqual([]);
+      const pin = await read('all');
+      expect(pin.bevCount).toBe(9);
+      expect(pin.mineCount).toBe(1);
+      expect(pin.people).toEqual(ordered.slice(0, 3).map(({ id, handle }) => ({ id, handle, avatarUrl: null })));
+      expect(pin.people.some((p) => p.id === me.userId)).toBe(false);
+      expect((await read('friends')).people).toEqual(pin.people);
+      await api.blocks.block(ordered[0]!.id);
+      expect((await read('friends')).people.map((p) => p.id)).toEqual(ordered.slice(1).map((p) => p.id));
+    });
+
     it('venues.recent: the places I set last, newest first, each once', async () => {
       await newUser();
       const [a, b] = await starterIds(2);

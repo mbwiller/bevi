@@ -16,6 +16,7 @@ import {
 } from '@bevi/shared';
 import { mapError } from './errors';
 import { requireUserId } from './currentUser';
+import { mapPinPeople, type PinPersonRow } from './places';
 import {
   mapProfile,
   mapVenue,
@@ -221,12 +222,13 @@ export function createVenuesApi(client: SupabaseClient): VenuesApi {
       const { data, error } = await client.rpc('bevd_map', { p_scope: params?.scope ?? ('all' satisfies BevdScope) });
       if (error) throw mapError(error);
       return (
-        (data ?? []) as Array<{ venue: VenueJsonRow; bev_count: number; mine_count: number; latest_at: string }>
+        (data ?? []) as Array<{ venue: VenueJsonRow; bev_count: number; mine_count: number; latest_at: string; people?: PinPersonRow[] | null }>
       ).map((row) => ({
         venue: mapVenue(row.venue),
         bevCount: row.bev_count,
         mineCount: row.mine_count,
         latestAt: row.latest_at,
+        people: mapPinPeople(client, row.people),
       }));
     },
 

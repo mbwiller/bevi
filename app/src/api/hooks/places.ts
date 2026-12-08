@@ -5,6 +5,7 @@ import type { BevdScope, LatLng, RankedBev } from '@bevi/shared';
 
 import { api } from '../client';
 import { keys } from '../keys';
+import { setVenues } from '../setVenues';
 import { invalidateAfterVenueChange } from './util';
 
 /** A search answer is good for this long: venues change when we import or someone adds one. */
@@ -72,6 +73,16 @@ export function useSetVenue() {
   return useMutation({
     mutationFn: ({ bevId, venueId }: { bevId: string; venueId: string | null }) => api.rankings.setVenue(bevId, venueId),
     onSuccess: () => invalidateAfterVenueChange(qc),
+  });
+}
+
+/** Independent writes with bounded concurrency, followed by one refresh of the map and rankings. */
+export function useBatchSetVenue() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ bevIds, venueId }: { bevIds: readonly string[]; venueId: string | null }) =>
+      setVenues(bevIds, venueId, (bevId, placeId) => api.rankings.setVenue(bevId, placeId)),
+    onSettled: () => invalidateAfterVenueChange(qc),
   });
 }
 
