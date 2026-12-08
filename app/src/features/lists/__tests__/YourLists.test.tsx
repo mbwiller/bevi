@@ -45,6 +45,33 @@ beforeEach(() => {
 
 afterEach(() => client.clear());
 
+it('hides a recommendation only after success, then offers Undo and reset', async () => {
+  const first=(await api.recs.getRecommendations()).items[0]!.bev;
+  const dismiss=jest.spyOn(api.recs,'dismiss'); const restore=jest.spyOn(api.recs,'restore');
+  const before=(await api.rankings.listMine()).items;
+  try {
+    await start('/lists?tab=recommended'); await screen.findByRole('button',{ name:first.name });
+    await fireEvent.press(screen.getByRole('button',{ name:`Not interested in ${first.name}` }));
+    expect(await screen.findByText(`${first.name} hidden.`)).toBeTruthy();
+    await waitFor(()=>expect(screen.queryByRole('button',{ name:first.name })).toBeNull());
+    expect(dismiss).toHaveBeenCalledWith(first.id); expect(screen.getByRole('button',{ name:'Reset hidden suggestions' })).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button',{ name:'Undo' }));
+    expect(await screen.findByRole('button',{ name:first.name })).toBeTruthy(); expect(restore).toHaveBeenCalledWith(first.id);
+    expect((await api.rankings.listMine()).items).toEqual(before);
+  } finally { dismiss.mockRestore(); restore.mockRestore(); }
+});
+
+it('keeps the recommendation visible on failed feedback and permits retry', async () => {
+  const first=(await api.recs.getRecommendations()).items[0]!.bev;
+  controls.failNext('network','recs.dismiss');
+  await start('/lists?tab=recommended'); await screen.findByRole('button',{ name:first.name });
+  await fireEvent.press(screen.getByRole('button',{ name:`Not interested in ${first.name}` }));
+  expect(await screen.findByRole('button',{ name:'Retry' })).toBeTruthy();
+  expect(screen.getByRole('button',{ name:first.name })).toBeTruthy();
+  await fireEvent.press(screen.getByRole('button',{ name:'Retry' }));
+  expect(await screen.findByText(`${first.name} hidden.`)).toBeTruthy();
+});
+
 it("searches Bev'd through the API, then clears search", async () => {
   const base = await api.rankings.listMine();
   const first = base.items[0]!;

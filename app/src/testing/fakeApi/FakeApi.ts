@@ -953,6 +953,15 @@ export class FakeApi implements BeviApi {
     return this.db.bevs.find((b) => b.id === id) ?? fail('not_found', 'No such Bev');
   }
 
+  private resolvedBevId(id: string): string {
+    let bev = this.db.bevs.find((b) => b.id === id); let hops = 0;
+    while (bev?.status === 'merged') {
+      if (++hops > 8 || !bev.mergedInto) fail('not_found', 'No such Bev');
+      id = bev.mergedInto!; bev = this.db.bevs.find((b) => b.id === id);
+    }
+    return id;
+  }
+
   private canSeeAlcohol(u: FakeUser): boolean {
     return isAdult(u.birthdate, this.now());
   }
@@ -1515,6 +1524,11 @@ export class FakeApi implements BeviApi {
       () => {
         const me = this.requireUser();
         this.wipeUserData(me.id);
+        if (this.db.hiddenRecommendations) delete this.db.hiddenRecommendations[me.id];
+        const removed = new Set(Object.entries(this.db.recommendationRequests ?? {}).filter(([, r]) => r.userId === me.id).map(([id]) => id));
+        for (const id of removed) delete this.db.recommendationRequests![id];
+        this.db.recommendationImpressions = this.db.recommendationImpressions?.filter((r) => !removed.has(r.requestId));
+        this.db.recommendationOutcomes = this.db.recommendationOutcomes?.filter((r) => r.userId !== me.id);
         // content_reports: a report about the account goes with it; one the account filed stays,
         // reporterless (reporter_id `on delete set null`), so the person it named is still reviewed.
         this.contentReports = this.contentReports
@@ -2263,6 +2277,13 @@ export class FakeApi implements BeviApi {
     return id;
   }
 
+  private recommendationOutcome(userId: string, bevId: string, kind: string) {
+    const cutoff = this.now().getTime() - 7 * 24 * 60 * 60 * 1000;
+    const request = Object.entries(this.db.recommendationRequests ?? {}).reverse().find(([, r]) =>
+      r.userId === userId && Date.parse(r.createdAt) >= cutoff && r.items.some((i) => i.bevId === bevId));
+    (this.db.recommendationOutcomes ??= []).push({ userId, bevId, kind, requestId: request?.[0] ?? null, at: this.nowIso() });
+  }
+
   rankings: RankingsApi = {
     listMine: (params = {}) =>
       this.call('rankings.listMine', () => {
@@ -2356,7 +2377,9 @@ export class FakeApi implements BeviApi {
             updatedAt: at,
           };
           this.db.rankings.push(row);
+          this.recommendationOutcome(me.id, bev.id, 'ranked');
           this.writeBucket(me.id, input.bucket, next);
+          if (this.db.wantToTry.some((w) => w.userId === me.id && w.bevId === bev.id)) this.recommendationOutcome(me.id, bev.id, 'unsaved');
           this.db.wantToTry = this.db.wantToTry.filter((w) => !(w.userId === me.id && w.bevId === bev.id));
           if (input.venueId) this.putLocation(me.id, bev.id, input.venueId);
           const eventId = this.logPlacement(me, row.id, bev.id, input.comparisons, at, me.onboarded);
@@ -2408,6 +2431,7 @@ export class FakeApi implements BeviApi {
           this.notificationRows = this.notificationRows.filter((n) => !n.feedEventId || !oldPosts.has(n.feedEventId));
           this.pushOutbox = this.pushOutbox.filter((p) => !p.feedEventId || !oldPosts.has(p.feedEventId));
           this.logPlacement(me, row.id, row.bevId, input.comparisons, at);
+          this.recommendationOutcome(me.id, row.bevId, 'reranked');
           return { ranking: this.toRanking(row), bucketSize: next.length };
         },
         true,
@@ -2434,6 +2458,7 @@ export class FakeApi implements BeviApi {
           const me = this.requireUser();
           const row = this.rankingOf(me.id, bevId) ?? fail('not_found', "You haven't ranked this Bev");
           this.db.rankings = this.db.rankings.filter((r) => r !== row);
+          this.recommendationOutcome(me.id, row.bevId, 'ranking_removed');
           this.writeBucket(me.id, row.bucket, this.bucketIds(me.id, row.bucket));
           // The place goes with the ranking (bev_locations_follow_ranking_delete).
           this.putLocation(me.id, row.bevId, null);
@@ -2503,6 +2528,7 @@ export class FakeApi implements BeviApi {
           const via = viaUserId && viaUserId !== me.id && this.db.users.some((u) => u.id === viaUserId) ? viaUserId : null;
           const at = this.nowIso();
           this.db.wantToTry.push({ userId: me.id, bevId, savedAt: at, viaUserId: via });
+          this.recommendationOutcome(me.id, bevId, 'saved');
         },
         true,
       ),
@@ -2512,6 +2538,7 @@ export class FakeApi implements BeviApi {
         'wantToTry.remove',
         () => {
           const me = this.requireUser();
+          if (this.db.wantToTry.some((w) => w.userId === me.id && w.bevId === bevId)) this.recommendationOutcome(me.id, bevId, 'unsaved');
           this.db.wantToTry = this.db.wantToTry.filter((w) => !(w.userId === me.id && w.bevId === bevId));
         },
         true,
@@ -2884,6 +2911,30 @@ export class FakeApi implements BeviApi {
   };
 
   recs: RecsApi = {
+    dismiss: (bevId) => this.call('recs.dismiss', () => {
+      const me = this.requireUser(); bevId = this.resolvedBevId(bevId); const bev = this.bev(bevId); this.requireVisible(bev, me);
+      if (bev.status !== undefined && bev.status !== 'active') fail('not_found', 'No such Bev');
+      const hidden = (this.db.hiddenRecommendations ??= {});
+      hidden[me.id] = [...new Set([...(hidden[me.id] ?? []), bevId])];
+    }, true),
+    restore: (bevId) => this.call('recs.restore', () => {
+      const me = this.requireUser(); const hidden = (this.db.hiddenRecommendations ??= {});
+      hidden[me.id] = (hidden[me.id] ?? []).filter((id) => this.resolvedBevId(id) !== this.resolvedBevId(bevId));
+    }, true),
+    resetHidden: () => this.call('recs.resetHidden', () => {
+      const me = this.requireUser(); (this.db.hiddenRecommendations ??= {})[me.id] = [];
+    }, true),
+    recordImpressions: (requestId, rows) => this.call('recs.recordImpressions', () => {
+      const me = this.requireUser(); const request = this.db.recommendationRequests?.[requestId];
+      if (!request || request.userId !== me.id) fail('not_found', 'No such recommendation request');
+      const impressions = (this.db.recommendationImpressions ??= []);
+      for (const row of rows) {
+        if (!request!.items.some((r) => r.bevId === row.bevId) || !Number.isInteger(row.position) || row.position < 0 || row.position > 49) invalid('rows', 'Invalid impression');
+      }
+      for (const row of rows) {
+        if (!impressions.some((r) => r.requestId === requestId && r.bevId === row.bevId)) impressions.push({ requestId, ...row, at: this.nowIso() });
+      }
+    }, true),
     // @bevi/ranking's recommend() over the snapshot, seeded with userId + ':' + the local day
     // (profile timezone) so the list is stable within a day (§8.11). The contract's reasons are
     // @bevi/ranking's RecommendationReason values, so they map one to one; the app owns the copy.
@@ -2892,11 +2943,13 @@ export class FakeApi implements BeviApi {
         const me = this.requireUser();
         const generatedAt = this.nowIso();
         const basedOnCount = this.db.rankings.filter((r) => r.userId === me.id).length;
-        const base = { generatedAt, basedOnCount, rankingVersion: RANKING_VERSION };
+        const hiddenIds = [...new Set((this.db.hiddenRecommendations?.[me.id] ?? []).map((id) => this.resolvedBevId(id)))];
+        const ineligible = this.db.bevs.filter((b) => b.status !== undefined && b.status !== 'active').map((b) => b.id);
+        const base = { generatedAt, basedOnCount, rankingVersion: RANKING_VERSION, hiddenCount: hiddenIds.length };
         if (basedOnCount < MIN_N_USER) return { ...base, items: [] };
         const limit = clamp(Math.floor(params.limit ?? RECOMMEND_N), 1, 50);
         const seed = `${me.id}:${localDayKey(generatedAt, me.timezone)}`;
-        const items: Recommendation[] = recommend(this.snapshot(), me.id, { n: limit, seed, categoryId: params.categoryId }).map((r) => ({
+        const items: Recommendation[] = recommend(this.snapshot(), me.id, { n: limit, seed, categoryId: params.categoryId, excludeBevIds: [...hiddenIds, ...ineligible] }).map((r) => ({
           bev: this.toSummary(this.bev(r.bevId)),
           predictedScore: round2(r.score),
           confidence: r.confidence,
@@ -2904,7 +2957,10 @@ export class FakeApi implements BeviApi {
           isExploration: r.isExploration,
           generatedAt,
         }));
-        return { ...base, items };
+        const requestId = this.nextId('recommendation');
+        (this.db.recommendationRequests ??= {})[requestId] = { userId: me.id, items: items.map((r, position) => ({ bevId: r.bev.id, position })), createdAt: generatedAt };
+        this.commit();
+        return { ...base, items, requestId };
       }),
 
     refresh: () =>
