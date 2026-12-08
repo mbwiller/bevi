@@ -81,7 +81,7 @@ describe('Profile › Activity', () => {
     await waitFor(async () => expect((await firstPost(me.id)).likedByMe).toBe(true));
   });
 
-  it('your own post has More › Delete post: Cancel keeps it, Delete takes the post and the ranking away (TICKET-32)', async () => {
+  it('your own post has More › Delete post: Cancel keeps it, Delete takes only the post away (TICKET-32)', async () => {
     const me = await api.profile.getMe();
     const post = await firstPost(me.id);
     await open('/profile');
@@ -90,8 +90,8 @@ describe('Profile › Activity', () => {
     // Your own post's menu is Delete post, never Report or Block.
     await fireEvent.press(await screen.findByRole('button', { name: DELETE_POST }));
     expect(screen.queryByRole('button', { name: 'Report post' })).toBeNull();
-    expect(screen.getByText(DELETE_TITLE)).toBeTruthy();
-    expect(screen.getByText(DELETE_BODY)).toBeTruthy();
+    expect(screen.getByText('Delete this post?')).toBeTruthy();
+    expect(screen.getByText('This post, its likes and comments will be deleted. Your ranking stays.')).toBeTruthy();
 
     await fireEvent.press(screen.getByRole('button', { name: 'Cancel' }));
     expect(await screen.findByRole('button', { name: DELETE_POST })).toBeTruthy();
@@ -102,7 +102,7 @@ describe('Profile › Activity', () => {
     await waitFor(() => expect(screen.queryByTestId(`feed-post-${post.id}`)).toBeNull());
     await waitFor(() => expect(screen.queryByTestId('sheet')).toBeNull());
     // The server agrees: the Bev is off ME's list and the post is gone from Activity.
-    expect((await api.rankings.listMine()).items.some((r) => r.bevId === post.bev.id)).toBe(false);
+    expect((await api.rankings.listMine()).items.some((r) => r.bevId === post.bev.id)).toBe(true);
     expect((await api.feed.listUser(me.id, { limit: 20 })).items.some((p) => p.id === post.id)).toBe(false);
   });
 
