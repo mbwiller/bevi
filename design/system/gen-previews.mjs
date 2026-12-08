@@ -608,7 +608,8 @@ P.ScreenYourLists = [{ group: 'Screens', height: 852, width: 802, isPage: true }
   h(F, null,${LISTS_TOP('bevd')}
     h('div', { className: 'filters' }, h(B.FilterPill, { count: 0 }), h(B.FilterPill, { label: 'Reaction', icon: null, chevron: true }), h(B.FilterPill, { label: 'Category', icon: null, chevron: true })),
     h(B.ProgressStrip, { label: 'All Bevs', ranked: 37, total: 378, onClick: function () {} }),
-    h(B.SortToggle, { label: 'Score', onClick: function () {}, onSearch: function () {} }),
+    h(B.SortToggle, { label: 'Score', onClick: function () {}, onSearch: false }),
+    h('div', { style: { padding: '12px 16px 4px' } }, h(B.SearchBar, { placeholder: 'Search name, brand or flavor' })),
     bevd(BEVS.horchata, 1, 9.5, 'Ranked Oct 8'),
     bevd(BEVS.dietCoke, 2, 9.3, 'Ranked Oct 3'),
     bevd(BEVS.mexicanCoke, 3, 8.9, 'Ranked Sep 30'),
