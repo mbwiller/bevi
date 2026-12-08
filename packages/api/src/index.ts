@@ -28,6 +28,7 @@ import { createSnapshotCache } from './snapshot';
 import { createStatsApi } from './stats';
 import { createWantToTryApi } from './wantToTry';
 import { createNamedListsApi } from './namedLists';
+import { createDiagnosticsApi } from './diagnostics';
 
 export type { AuthStorageAdapter, BeviApiConfig } from './client';
 
@@ -58,6 +59,7 @@ export function createBeviApi(config: BeviApiConfig): BeviApi {
   return withGeneratedIcons(client, {
     ...auth,
     lists: createNamedListsApi(client),
+    diagnostics: createDiagnosticsApi(client),
     nutrition: createNutritionApi(),
     profile: {
       ...profile,
