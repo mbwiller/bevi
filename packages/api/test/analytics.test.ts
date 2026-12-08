@@ -104,6 +104,12 @@ describe('founder reads and aggregate export', () => {
     expect(csv).toContain('"a,b\nc No receipts."');
     expect(csv).not.toContain('"null"');
   });
+  it('preserves all segment filters in downloaded aggregates', () => {
+    const csv = analyticsCsv({ ...fixture, filter: { ...filter, platform: 'ios', appVersion: '1.0.0', cohort: 'new', includeInternal: true } });
+    expect(csv).toContain('"platform","app_version","account_cohort","include_internal"');
+    expect(csv).toContain('"ios","1.0.0","new","true"');
+    expect(analyticsCsv(fixture)).toContain('"all","all","all","false"');
+  });
   it.each([
     { ...filter, from: '2026-02-30' }, { ...filter, from: '2026-12-01' },
     { from: '2026-01-01', to: '2026-04-01' }, { ...filter, platform: 'android' },
