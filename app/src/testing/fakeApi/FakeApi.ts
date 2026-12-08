@@ -962,6 +962,17 @@ export class FakeApi implements BeviApi {
     return id;
   }
 
+  private namedListRecord(id:string, token?:string, ownerOnly=false) {
+    const me=this.requireUser();const list=this.db.namedLists?.[id]??fail('not_found','No such list');
+    if(this.blockedBetween(me.id,list.userId)||(ownerOnly&&list.userId!==me.id)||
+      (list.userId!==me.id&&(!list.shareToken||token!==list.shareToken))) fail('not_found','No such list');
+    return list;
+  }
+  private namedListMeta(id:string,list:NonNullable<FakeDb['namedLists']>[string]) {
+    const owner=list.userId===this.requireUser().id;
+    return {id,name:list.name,createdAt:list.createdAt,updatedAt:list.updatedAt,canEdit:owner,shared:!!list.shareToken,shareToken:owner?list.shareToken:null};
+  }
+
   private canSeeAlcohol(u: FakeUser): boolean {
     return isAdult(u.birthdate, this.now());
   }
@@ -1529,6 +1540,7 @@ export class FakeApi implements BeviApi {
         for (const id of removed) delete this.db.recommendationRequests![id];
         this.db.recommendationImpressions = this.db.recommendationImpressions?.filter((r) => !removed.has(r.requestId));
         this.db.recommendationOutcomes = this.db.recommendationOutcomes?.filter((r) => r.userId !== me.id);
+        for(const [id,list] of Object.entries(this.db.namedLists??{})) if(list.userId===me.id) delete this.db.namedLists![id];
         // content_reports: a report about the account goes with it; one the account filed stays,
         // reporterless (reporter_id `on delete set null`), so the person it named is still reviewed.
         this.contentReports = this.contentReports
@@ -2908,6 +2920,51 @@ export class FakeApi implements BeviApi {
         }));
         return paginate(rows, page, 50);
       }),
+  };
+
+  lists: NonNullable<BeviApi['lists']> = {
+    listMine:()=>this.call('lists.listMine',()=>{
+      const me=this.requireUser();return Object.entries(this.db.namedLists??{}).filter(([,l])=>l.userId===me.id).map(([id,l])=>this.namedListMeta(id,l));
+    }),
+    create:(name)=>this.call('lists.create',()=>{
+      const me=this.requireUser();if(!name.trim()||name.trim().length>80)invalid('name','Enter a list name of up to 80 characters.');
+      const lists=(this.db.namedLists??={});if(Object.values(lists).filter((l)=>l.userId===me.id).length>=20)invalid('listLimit','Keep up to 20 lists.');
+      const id=this.nextId('list');const list={userId:me.id,name:name.trim(),createdAt:this.nowIso(),updatedAt:this.nowIso(),shareToken:null,bevIds:[]};
+      lists[id]=list;return this.namedListMeta(id,list);
+    },true),
+    rename:(id,name)=>this.call('lists.rename',()=>{
+      const list=this.namedListRecord(id,undefined,true);if(!name.trim()||name.trim().length>80)invalid('name','Enter a list name of up to 80 characters.');
+      list.name=name.trim();list.updatedAt=this.nowIso();return this.namedListMeta(id,list);
+    },true),
+    remove:(id)=>this.call('lists.remove',()=>{this.namedListRecord(id,undefined,true);delete this.db.namedLists![id];},true),
+    get:(id,token)=>this.call('lists.get',()=>{
+      const me=this.requireUser();const list=this.namedListRecord(id,token);const seen=new Set<string>();
+      const items=list.bevIds.flatMap((raw,position)=>{
+        const canonical=this.resolvedBevId(raw);const bev=this.db.bevs.find((b)=>b.id===canonical);
+        if(!bev||seen.has(canonical)||!this.visible(bev,me)||(bev.status!==undefined&&bev.status!=='active'))return [];
+        seen.add(canonical);return [{bev:this.toSummary(bev),position,ranked:!!this.rankingOf(me.id,canonical),saved:this.db.wantToTry.some((w)=>w.userId===me.id&&w.bevId===canonical)}];
+      });return {list:this.namedListMeta(id,list),items};
+    }),
+    addBev:(id,bevId)=>this.call('lists.addBev',()=>{
+      const me=this.requireUser();const list=this.namedListRecord(id,undefined,true);bevId=this.resolvedBevId(bevId);const bev=this.bev(bevId);this.requireVisible(bev,me);
+      if(bev.status!==undefined&&bev.status!=='active')fail('not_found','No such Bev');
+      if(list.bevIds.some((i)=>this.resolvedBevId(i)===bevId))return;
+      if(list.bevIds.length>=200)invalid('itemLimit','Keep up to 200 drinks in a list.');list.bevIds.push(bevId);list.updatedAt=this.nowIso();
+    },true),
+    removeBev:(id,bevId)=>this.call('lists.removeBev',()=>{
+      const list=this.namedListRecord(id,undefined,true);const canonical=this.resolvedBevId(bevId);
+      list.bevIds=list.bevIds.filter((i)=>this.resolvedBevId(i)!==canonical);list.updatedAt=this.nowIso();
+    },true),
+    moveBev:(id,bevId,before)=>this.call('lists.moveBev',()=>{
+      const list=this.namedListRecord(id,undefined,true);const canonical=this.resolvedBevId(bevId);const raw=list.bevIds.find((i)=>this.resolvedBevId(i)===canonical);
+      if(!raw)fail('not_found','No such list drink');if(before!==null&&this.resolvedBevId(before)===canonical)return;
+      const next=list.bevIds.filter((i)=>i!==raw);const at=before===null?next.length:next.findIndex((i)=>this.resolvedBevId(i)===this.resolvedBevId(before));
+      if(at<0)fail('conflict','List order changed');next.splice(at,0,raw!);list.bevIds=next;list.updatedAt=this.nowIso();
+    },true),
+    setSharing:(id,shared)=>this.call('lists.setSharing',()=>{
+      const list=this.namedListRecord(id,undefined,true);list.shareToken=shared?(list.shareToken??this.nextId('share')):null;
+      list.updatedAt=this.nowIso();return this.namedListMeta(id,list);
+    },true),
   };
 
   recs: RecsApi = {

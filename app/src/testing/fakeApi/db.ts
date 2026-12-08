@@ -211,6 +211,7 @@ export interface FakeExternalPlace {
 }
 
 export interface FakeDb {
+  namedLists?: Record<string,{userId:string;name:string;createdAt:string;updatedAt:string;shareToken:string|null;bevIds:string[]}>;
   hiddenRecommendations?: Record<string, string[]>;
   recommendationRequests?: Record<string, { userId: string; items: { bevId: string; position: number }[]; createdAt: string }>;
   recommendationImpressions?: { requestId: string; bevId: string; position: number; at: string }[];
