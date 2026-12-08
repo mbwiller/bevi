@@ -154,6 +154,8 @@ select is(pg_temp.metric((select data from reports where name='cohort'),'retenti
 select is(pg_temp.metric(public.get_founder_analytics(pg_temp.window(40)||'{"cohort":"existing"}'::jsonb),'activation_first')->>'value',null,'existing cohort is not a new-account conversion denominator');
 select is(pg_temp.metric(public.get_founder_analytics(pg_temp.window(40)||'{"platform":"ios"}'::jsonb),'server_rankings')->>'status','unavailable','unrecorded historical release context stays unavailable');
 
+select is(pg_temp.metric(public.get_founder_analytics(pg_temp.window(40)||'{"platform":"ios"}'::jsonb),'activation_first')->>'status','unavailable','milestones cannot claim platform-specific outcomes');
+
 -- Latest actual view wins across requests/platforms and even outside the
 -- selected exposure window. A later SERVED request cannot steal the outcome.
 insert into public.recommendation_requests(id,user_id,policy,scope,snapshot_at,items,created_at,analytics_platform,analytics_app_version)

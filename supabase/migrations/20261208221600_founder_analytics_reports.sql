@@ -135,15 +135,15 @@ begin
         and (p_internal or not s.is_internal) and (p_platform is null or s.platform=p_platform) and (p_version is null or s.app_version=p_version)
     union all select private.analytics_row('actions_per_user','all',actions,n,n,us) from active
     union all select private.analytics_row('activation_first','all',count(*) filter(where first_rank_at<=created_at+interval '7 days'),
-      count(*),count(*),case when count(*)=0 then 'unavailable' else 'available' end,'Only mature new accounts with complete server milestone history.') from mature
+      count(*),count(*),case when rs<>'available' then rs when count(*)=0 then 'unavailable' else 'available' end,'Only mature new accounts with complete server milestone history.') from mature
     union all select private.analytics_row('activation_third','all',count(*) filter(where third_rank_at<=created_at+interval '7 days'),
-      count(*),count(*),case when count(*)=0 then 'unavailable' else 'available' end,'Distinct Bevs; removals do not erase milestones.') from mature
+      count(*),count(*),case when rs<>'available' then rs when count(*)=0 then 'unavailable' else 'available' end,'Distinct Bevs; removals do not erase milestones.') from mature
     union all select private.analytics_row('time_to_first','all',
       (percentile_cont(0.5) within group(order by extract(epoch from first_rank_at-created_at)))::numeric,count(*),null,
-      case when count(*)=0 then 'unavailable' else 'available' end) from mature where first_rank_at<=created_at+interval '7 days'
+      case when rs<>'available' then rs when count(*)=0 then 'unavailable' else 'available' end) from mature where first_rank_at<=created_at+interval '7 days'
     union all select private.analytics_row('time_to_third','all',
       (percentile_cont(0.5) within group(order by extract(epoch from third_rank_at-created_at)))::numeric,count(*),null,
-      case when count(*)=0 then 'unavailable' else 'available' end) from mature where third_rank_at<=created_at+interval '7 days'
+      case when rs<>'available' then rs when count(*)=0 then 'unavailable' else 'available' end) from mature where third_rank_at<=created_at+interval '7 days'
     union all select private.analytics_row('onboarding_profile','all',count(profile_at),count(profile_at),count(*),us,'Mature observed signup cohort; steps within seven days of signup.') from funnel
     union all select private.analytics_row('onboarding_picks','all',count(picks_at),count(picks_at),count(*),us,'Requires a preceding observed profile step.') from funnel
     union all select private.analytics_row('onboarding_complete','all',count(complete_at),count(complete_at),count(*),us,'Requires preceding profile and picks steps.') from funnel
