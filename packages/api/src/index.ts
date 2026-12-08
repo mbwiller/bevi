@@ -27,6 +27,7 @@ import { registerAutoRefreshTarget } from './session';
 import { createSnapshotCache } from './snapshot';
 import { createStatsApi } from './stats';
 import { createWantToTryApi } from './wantToTry';
+import { createNamedListsApi } from './namedLists';
 
 export type { AuthStorageAdapter, BeviApiConfig } from './client';
 
@@ -56,6 +57,7 @@ export function createBeviApi(config: BeviApiConfig): BeviApi {
   // authored one does. See generatedIcons.ts for why it wraps the whole API.
   return withGeneratedIcons(client, {
     ...auth,
+    lists: createNamedListsApi(client),
     nutrition: createNutritionApi(),
     profile: {
       ...profile,
