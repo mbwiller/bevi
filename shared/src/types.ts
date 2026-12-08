@@ -527,8 +527,10 @@ export interface UserLeaderboardRow {
 export interface Recommendation {
   bev: BevSummary;
   predictedScore: number;
+  /** Evidence heuristic in [0, 1], not a calibrated probability of liking this Bev. */
   confidence: number;
-  reason: 'CATEGORY' | 'SIMILAR' | 'NEIGHBOURS' | 'POPULAR';
+  /** DISCOVER makes no personal, social, or popularity claim when no term contributes positively. */
+  reason: 'CATEGORY' | 'SIMILAR' | 'NEIGHBOURS' | 'POPULAR' | 'DISCOVER';
   isExploration: boolean;
   generatedAt: string;
 }
