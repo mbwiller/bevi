@@ -441,6 +441,17 @@ interface UserStreak extends StreakResult {
 }
 
 export class FakeApi implements BeviApi {
+  diagnostics: NonNullable<BeviApi['diagnostics']> = {
+    record: (report) => this.call('diagnostics.record', () => {
+      const me = this.requireUser();
+      if (!report.id || !report.name || !report.message) throw new ApiError('validation', 'Invalid error report');
+      const key = `${me.id}:${report.id}`;
+      const reports = this.db.appErrorReports ?? (this.db.appErrorReports = {});
+      reports[key] ??= { userId: me.id, report: { ...report } };
+      this.commit();
+      return report.id;
+    }, true),
+  };
   nutrition: NonNullable<BeviApi['nutrition']> = { lookupBarcode: async () => null, lookupProduct: async () => null };
   private db: FakeDb;
   private readonly storage: StorageLike | null;
@@ -1535,6 +1546,7 @@ export class FakeApi implements BeviApi {
       () => {
         const me = this.requireUser();
         this.wipeUserData(me.id);
+        for (const [id,row] of Object.entries(this.db.appErrorReports ?? {})) if (row.userId === me.id) delete this.db.appErrorReports![id];
         if (this.db.hiddenRecommendations) delete this.db.hiddenRecommendations[me.id];
         const removed = new Set(Object.entries(this.db.recommendationRequests ?? {}).filter(([, r]) => r.userId === me.id).map(([id]) => id));
         for (const id of removed) delete this.db.recommendationRequests![id];

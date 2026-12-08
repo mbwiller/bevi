@@ -11,6 +11,7 @@ Bevi is a small app for a group of friends to rank drinks. This note says what i
 - Photos you add of a Bev or a nutrition label.
 - Where you got a drink, when you add one: the shop, cafe or bar you pick is saved with that ranking.
 - If you turn on notifications: a push token for your phone, so we can send them to it, and your choices about which ones you want. The token is removed when you sign out.
+- Unexpected JavaScript errors, with app version, build and runtime, to help fix defects. Credentials are scrubbed; form input and browsing trails are excluded. Bevi administrators can read reports for up to 30 days. Settings › Error reporting lets you turn this off. A bounded queue stays on your device for at most 24 hours and clears on sign-out or disabling reporting. Native crash reports continue through Apple.
 
 ## Where it lives
 
@@ -29,6 +30,7 @@ People signed in to Bevi can see your display name, username, rankings and notes
 ## Deleting your account
 
 Settings › Delete account removes your profile, rankings, comparisons, follows, Want to Try and the places on your rankings. Bevs you added, and their photos, stay in the catalog without your name on them.
+It also removes automatic error reports and unfinished drafts from your account and this device.
 
 ## Questions
 

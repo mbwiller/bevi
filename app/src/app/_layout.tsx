@@ -21,6 +21,7 @@ import { PushHost } from '@/features/notifications/push/PushHost';
 import { ConfigError, Splash } from '@/features/auth/Splash';
 import { useSessionBootstrap } from '@/features/auth/useSessionBootstrap';
 import { clearLegacyStorage } from '@/lib/clearLegacyStorage';
+import { startErrorReporting } from '@/features/error-reporting/reporter';
 import { useSession } from '@/state/session';
 import { useTheme } from '@/theme';
 import { RootError } from '@/components/RootError';
@@ -46,6 +47,7 @@ const NutritionDemo = lazy(loadNutritionDemo);
 // instead of the Stack, so a signed-in user never sees sign in flash and a deep link survives the
 // check. A build without a usable Supabase config shows ConfigError instead of the app.
 export default function RootLayout() {
+  useEffect(() => apiConfig.ok ? startErrorReporting() : undefined, []);
   const { scheme } = useTheme();
   const [queryClient] = useState(createQueryClient);
   return (
