@@ -22,6 +22,8 @@ select is(public.claim_account_recovery('pgtaprecoveryuser',repeat('e',64),'new-
 select ok(not has_table_privilege('authenticated','public.account_recovery_codes','SELECT'),'clients cannot read recovery hashes');
 select ok(not has_function_privilege('anon','public.claim_account_recovery(text,text,text,text)','EXECUTE'),'public resets cannot bypass the Edge verification');
 select ok(not has_function_privilege('authenticated','private.bump_recovery_attempt(text,timestamptz,int)','EXECUTE'),'the private throttle is not a client oracle');
+select is(private.scrub_app_error_text('BEVI-'||array_to_string(array_fill(repeat('a',8),array[8]),'-')),'[redacted]','displayed recovery credentials are removed from diagnostics');
+select is(private.scrub_app_error_text(repeat('b',64)),'[redacted]','normalized recovery credentials are removed too');
 delete from auth.users where id='00000000-0000-4000-8000-000000003621';
 select is((select count(*)::int from public.account_recovery_codes),0,'account deletion removes recovery credentials');
 select * from finish();rollback;
