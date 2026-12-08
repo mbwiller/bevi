@@ -489,6 +489,9 @@ export interface RankingsApi {
     bucket?: Bucket;
     categoryId?: CategoryId;
     sort?: RankingSort;
+    /** Literal, case-insensitive substring of name, brand or flavor; applied before pagination. */
+    query?: string;
+    signal?: AbortSignal;
     page?: PageParams;
   }): Promise<Page<RankedBev>>;
 
@@ -567,9 +570,16 @@ export interface RankingsApi {
   locationSummary(): Promise<BevLocationSummary>;
 }
 
+export interface WantToTryListParams extends PageParams {
+  /** Literal, case-insensitive substring of name, brand or flavor. */
+  query?: string;
+  categoryId?: CategoryId;
+  signal?: AbortSignal;
+}
+
 export interface WantToTryApi {
-  /** Newest first. @throws 'unauthorized'. */
-  list(page?: PageParams): Promise<Page<WantToTryItem>>;
+  /** Newest first; text/category filters precede pagination. @throws 'unauthorized'. */
+  list(params?: WantToTryListParams): Promise<Page<WantToTryItem>>;
 
   /**
    * Idempotent: saving an already-saved Bev resolves without error. A save is
