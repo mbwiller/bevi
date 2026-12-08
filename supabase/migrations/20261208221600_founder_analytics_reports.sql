@@ -66,7 +66,7 @@ begin
   active as (select count(distinct d.user_id) as n,coalesce(sum(d.actions),0) as actions
     from days d where d.day between p_from and p_to),
   newborn as materialized (
-    select p.* from people p where p.created_at>=lo and f.created_at<hi
+    select p.* from people p where p.created_at>=lo and p.created_at<hi
       and (p_platform is null and p_version is null or exists(
         select 1 from days d where d.user_id=p.id and d.day between p_from and p_to))
   ),
@@ -127,7 +127,7 @@ begin
         when g::date=today then 'partial' else 'available' end)
       from generate_series(p_from,p_to,interval '1 day') g left join days d on d.day=g::date group by g
     union all select private.analytics_row('new_active','all',count(distinct d.user_id),count(distinct d.user_id),null,us)
-      from days d join people p on p.id=d.user_id where d.day between p_from and p_to and p.created_at>=lo and f.created_at<hi
+      from days d join people p on p.id=d.user_id where d.day between p_from and p_to and p.created_at>=lo and p.created_at<hi
     union all select private.analytics_row('returning_active','all',count(distinct d.user_id),count(distinct d.user_id),null,us)
       from days d join people p on p.id=d.user_id where d.day between p_from and p_to and p.created_at<lo
     union all select private.analytics_row('sessions','all',count(*),count(distinct s.user_id),null,us)
