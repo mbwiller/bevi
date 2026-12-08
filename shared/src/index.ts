@@ -200,7 +200,8 @@
 // 3.19.0: reversible recommendation hiding and served/viewed identities (#356), additive.
 // 3.20.0: private named lists, ordered membership and authenticated share links (#358), additive.
 // 3.21.0: optional first-party JS diagnostics, bounded scrubbed reports (#363), additive.
-export const CONTRACT_VERSION = '3.21.0';
+// 3.22.0: independent tasting/post snapshots; one current preference ranking remains (#361).
+export const CONTRACT_VERSION = '3.22.0';
 
 export * from './enums';
 export * from './errors';

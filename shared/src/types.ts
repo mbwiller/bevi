@@ -37,6 +37,30 @@ export interface AppErrorReport {
   platform: 'ios' | 'web';
 }
 
+/** An occasion/post snapshot; never a second personal preference ranking. */
+export interface TastingRecord {
+  id: string;
+  bevId: string;
+  kind: 'ranking' | 'occasion';
+  occurredAt: string;
+  note: string | null;
+  score: number;
+  bucket: Bucket;
+  venue: Venue | null;
+  photoUrls: string[];
+  /** Old posts freeze only the state available at migration; their historical details are unknown. */
+  legacySnapshot: boolean;
+}
+export interface LogTastingInput {
+  bevId: string;
+  /** Stable across retries; a log never creates twice after an uncertain response. */
+  requestId: string;
+  note?: string;
+  venueId?: string | null;
+  photoAssetIds?: string[];
+  occurredAt?: string;
+}
+
 /** Evidence counts, never an unvalidated taste-match percentage. */
 export const TASTE_COMPARISON_MIN_OVERLAP = 3;
 export interface TasteComparisonItem {
@@ -460,6 +484,7 @@ export interface Comparison {
 }
 
 export interface FeedItem {
+  tasting?: TastingRecord;
   id: string;
   type: FeedEventKind;
   actor: Profile;

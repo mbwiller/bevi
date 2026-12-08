@@ -1382,6 +1382,15 @@ export interface NamedListsApi {
 }
 
 export interface BeviApi extends AuthApi {
+  /** Log only after ranking once. Logs never change preferences, maps, streaks or points. */
+  tastings?: {
+    list(bevId: string, page?: PageParams): Promise<Page<import('./types').TastingRecord>>;
+    log(input: import('./types').LogTastingInput): Promise<import('./types').TastingRecord>;
+    /** Changes this post's caption only, preserving all other occasions and the ranking. */
+    updateNote(id: string, note: string): Promise<void>;
+    /** Removes the post/engagement and its unreferenced media; keeps the preference ranking. */
+    remove(id: string): Promise<void>;
+  };
   /** Authenticated first-party reporting; optional on older implementations. */
   diagnostics?: { record(report: import('./types').AppErrorReport): Promise<string> };
   lists?: NamedListsApi;
