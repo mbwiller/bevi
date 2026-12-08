@@ -1193,6 +1193,18 @@ export function runConformance(makeApi: () => BeviApi | Promise<BeviApi>, option
       }
       const p = (await api.bevs.get(ids[MIN_N_USER]!)).prediction;
       if (p) expect(typeof p.rankingVersion).toBe('string');
+
+      const candidate = (await api.bevs.getStarterCandidates()).find(b => !rankedIds.includes(b.id))!;
+      const scoped = await api.recs.getRecommendations({ limit: 1, categoryId: candidate.categoryId });
+      expect(scoped.basedOnCount).toBe(MIN_N_USER);
+      expect(scoped.items).toHaveLength(1);
+      expect(scoped.items[0]!.bev.categoryId).toBe(candidate.categoryId);
+      expect(rankedIds).not.toContain(scoped.items[0]!.bev.id);
+
+      // A category request never bypasses the current viewer's age gate.
+      await newUser({ birthdate: MINOR_BIRTHDATE(new Date()) });
+      for (const id of await starterIds(MIN_N_USER)) await rankAtBottom(id);
+      expect((await api.recs.getRecommendations({ categoryId: 'beer' })).items).toEqual([]);
     });
   });
 

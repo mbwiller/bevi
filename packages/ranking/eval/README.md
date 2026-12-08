@@ -159,6 +159,10 @@ of them: the numbers exercise the plumbing and show each metric moving, nothing 
 
 - Comparisons are only ever made **within a bucket**, so concordance measures fine ordering only.
   Cross-bucket ordering shows up in NDCG and bucket accuracy.
-- The export is the current state. A re-rank moves a Bev's bucket and position but keeps
-  `ranked_at`, and older comparisons with it may now disagree with its position. The latest answer
-  per pair is kept as-is.
+- The export is the current state. The current `rerank_bev` implementation deletes the old
+  ranking and inserts a new one, so `ranked_at` reflects that new ranking, not the original
+  preference date. Removals erase rankings; older comparisons may disagree with the current
+  position, and the latest answer per pair is kept as-is. A temporal split of this snapshot
+  cannot reconstruct historical preferences or converted/removed saves. Treat it as an
+  approximation; faithful replay needs immutable preference outcomes and historical candidate
+  data. Recommendation exposure/position history is also needed to evaluate discovery outcomes.

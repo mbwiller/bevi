@@ -2830,7 +2830,7 @@ export class FakeApi implements BeviApi {
         if (basedOnCount < MIN_N_USER) return { ...base, items: [] };
         const limit = clamp(Math.floor(params.limit ?? RECOMMEND_N), 1, 50);
         const seed = `${me.id}:${localDayKey(generatedAt, me.timezone)}`;
-        const items: Recommendation[] = recommend(this.snapshot(), me.id, { n: limit, seed }).map((r) => ({
+        const items: Recommendation[] = recommend(this.snapshot(), me.id, { n: limit, seed, categoryId: params.categoryId }).map((r) => ({
           bev: this.toSummary(this.bev(r.bevId)),
           predictedScore: round2(r.score),
           confidence: r.confidence,
