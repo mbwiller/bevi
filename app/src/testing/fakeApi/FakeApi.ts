@@ -327,6 +327,31 @@ function paginate<T>(items: readonly T[], page: PageParams | undefined, defaultL
   return { items: items.slice(start, end), nextCursor: end < items.length ? `o:${end}` : null };
 }
 
+/** Search has a stricter, query-bound cursor than the fake's generic lists. */
+function catalogPage<T>(items: readonly T[], params: Parameters<BevsApi['search']>[0]): Page<T> {
+  const q = norm(params.q);
+  if (q.length > 200) invalid('q', 'Search is limited to 200 characters.');
+  const requested = params.limit ?? 20;
+  const limit = Number.isFinite(requested) && requested > 0 ? clamp(Math.trunc(requested), 1, 50) : 20;
+  const categoryId = params.categoryId ?? null;
+  let offset = 0;
+  if (params.cursor) {
+    try {
+      const c = JSON.parse(decodeURIComponent(params.cursor.slice('catalog:'.length)));
+      if (!params.cursor.startsWith('catalog:') || !c || c.v !== 1 || c.q !== q || c.categoryId !== categoryId || c.limit !== limit
+        || !Number.isInteger(c.offset) || c.offset < 0 || c.offset > 2_147_483_647) invalid('cursor', 'Invalid search cursor.');
+      offset = c.offset;
+    } catch {
+      invalid('cursor', 'Invalid search cursor.');
+    }
+  }
+  const end = offset + limit;
+  return {
+    items: items.slice(offset, end),
+    nextCursor: end < items.length ? `catalog:${encodeURIComponent(JSON.stringify({ v: 1, q, categoryId, limit, offset: end }))}` : null,
+  };
+}
+
 /** `comments.add` refuses longer bodies (contract); `get_feed` carries this many comments per post. */
 const COMMENT_MAX = 280;
 const FEED_INLINE_COMMENTS = 7;
@@ -1995,12 +2020,13 @@ export class FakeApi implements BeviApi {
     search: (params) =>
       this.call('bevs.search', () => {
         const me = this.requireUser();
+        if (params.signal?.aborted) fail('network', 'Search cancelled');
         const q = norm(params.q);
         const qTokens = tokens(q);
         const catName = new Map(CATEGORIES.map((c) => [c.id, c.name]));
         const counts = this.aggregates().byBev;
         const hits = this.db.bevs
-          .filter((b) => this.visible(b, me) && (!params.categoryId || b.categoryId === params.categoryId))
+          .filter((b) => qTokens.length > 0 && (!b.status || b.status === 'active') && this.visible(b, me) && (!params.categoryId || b.categoryId === params.categoryId))
           .filter((b) => {
             const hay = norm([b.name, b.brand, b.flavor, catName.get(b.categoryId), ...b.aliases].join(' '));
             return qTokens.every((t) => hay.includes(t));
@@ -2009,11 +2035,27 @@ export class FakeApi implements BeviApi {
             (a, z) =>
               Number(!!q && norm(z.name).startsWith(q)) - Number(!!q && norm(a.name).startsWith(q)) ||
               (counts.get(z.id)?.length ?? 0) - (counts.get(a.id)?.length ?? 0) ||
-              a.name.localeCompare(z.name),
+              a.name.localeCompare(z.name) || cmp(a.id, z.id),
           )
-          .map((b) => this.toSummary(b));
-        return paginate(hits, params, 25);
+          .map((b) => ({
+            ...this.toSummary(b), isRanked: !!this.rankingOf(me.id, b.id),
+            inWantToTry: this.db.wantToTry.some(w => w.userId === me.id && w.bevId === b.id),
+          }));
+        return catalogPage(hits, params);
       }),
+
+    getViewerStates: (bevIds, signal) => this.call('bevs.getViewerStates', () => {
+      const me = this.requireUser();
+      if (signal?.aborted) fail('network', 'State read cancelled');
+      const ids = [...new Set(bevIds)];
+      // Fixture IDs are catalog slugs, rather than the real API's UUIDs.
+      if (ids.length > 50 || ids.some(id => !id.trim())) invalid('bevIds', 'Request at most 50 distinct Bev IDs.');
+      return ids.flatMap(id => {
+        const b = this.db.bevs.find(bev => bev.id === id);
+        if (!b || (b.status && b.status !== 'active') || !this.visible(b, me)) return [];
+        return [{ bevId: id, isRanked: !!this.rankingOf(me.id, id), inWantToTry: this.db.wantToTry.some(w => w.userId === me.id && w.bevId === id) }];
+      });
+    }),
 
     get: (id: string) =>
       this.call('bevs.get', () => {
