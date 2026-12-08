@@ -19,7 +19,7 @@ Bevi is a small app for a group of friends to rank drinks. This note says what i
 
 ## Where it lives
 
-Account content is stored in our Supabase database and file storage. Your sign-in session, unfinished drafts and queued error reports are kept on your device. Notifications are delivered through Expo's push service and Apple's, which receive the push token and the text of each notification.
+Account content is stored in our Supabase database and file storage. Your sign-in session is kept on your device. Unfinished drafts and queued error reports are kept there too. Notifications are delivered through Expo's push service and Apple's, which receive the push token and the text of each notification.
 
 ## Who can see it
 
