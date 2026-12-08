@@ -22,7 +22,10 @@ import { CONFLICT_NOTICE, VALIDATION_NOTICE } from './copy';
 import { DiscardSheet } from './DiscardSheet';
 import { GutCheck } from './GutCheck';
 import { NoteStep } from './NoteStep';
+import { Notice } from './Notice';
 import { RankResult } from './RankResult';
+import { DraftPrompt } from '@/features/drafts/DraftPrompt';
+import { draftEpoch, loadRankingDraft, removeRankingDraft, saveRankingDraft, type RankingDraft } from '@/features/drafts/storage';
 
 type Phase = 'gut' | 'loading' | 'compare' | 'note' | 'result';
 
@@ -78,6 +81,36 @@ export function RankFlow({ bevId, rerank = false, detailIfRanked = false, return
   // The list to search, with its anchoring tiers when the catalog has them (M-21; never blocks).
   const bucketQ = usePlacementList(bucket ?? undefined, bevQ.data);
   const mode: RankingMode = rerank || !!bevQ.data?.myRanking ? 'rerank' : 'new';
+  const owner = me.data?.id;
+  const [draft, setDraft] = useState<RankingDraft | null>(null);
+  const [draftReady, setDraftReady] = useState(false);
+  const [draftError, setDraftError] = useState<string | null>(null);
+  const draftGeneration = useRef(draftEpoch());
+  const draftStopped = useRef(false);
+  const loadedOwner = useRef<string | undefined>(undefined);
+  useEffect(() => {
+    if (!owner) return;
+    let active = true;
+    if (loadedOwner.current && loadedOwner.current !== owner) {
+      flow().reset(); setPhase('gut'); setBucket(null); setDraft(null); setDraftReady(false);
+    }
+    draftStopped.current = false;
+    void loadRankingDraft(owner, bevId).then((saved) => {
+      if (!active) return;
+      draftGeneration.current = draftEpoch();
+      loadedOwner.current = owner;
+      setDraft(saved); setDraftReady(true);
+    }).catch(() => { if (active) { setDraftReady(true); setDraftError('Could not read drafts on this device.'); } });
+    return () => { active = false; };
+  }, [owner, bevId]);
+  const persistDraft = async () => {
+    if (!owner || loadedOwner.current !== owner || draftStopped.current || !draftReady || draft) return;
+    await saveRankingDraft(owner, bevId, { note, bucket, ...(pickedVenue === undefined ? {} : { venue: pickedVenue }) }, draftGeneration.current);
+  };
+  useEffect(() => {
+    if (!draftReady || draft || !owner || draftStopped.current || phase === 'result' || !bucket && !note && pickedVenue === undefined) return;
+    void persistDraft().catch(() => setDraftError('Could not save this draft on your device. Try Save for later again.'));
+  }, [owner, bevId, draftReady, draft, phase, note, bucket, pickedVenue]);
 
   // Where it was had (BEV-22). A re-rank shows the place the Bev already has, which it keeps unless
   // the user changes or removes it here; `pickedVenue` is undefined until they do.
@@ -91,7 +124,7 @@ export function RankFlow({ bevId, rerank = false, detailIfRanked = false, return
     if (toDetail) router.replace({ pathname: '/bev/[id]', params: { id: bevId } });
   }, [toDetail, router, bevId]);
 
-  // A fresh flow per visit; nothing survives leaving the screen.
+  // Placement always starts fresh; only notes and an explicitly chosen place may resume.
   useEffect(() => {
     flow().reset();
     return () => flow().reset();
@@ -100,11 +133,11 @@ export function RankFlow({ bevId, rerank = false, detailIfRanked = false, return
   // Re-rank: start from the note already there (Save replaces it, Skip keeps it).
   const prefilled = useRef(false);
   useEffect(() => {
-    if (prefilled.current || !bevQ.data) return;
+    if (prefilled.current || !bevQ.data || !draftReady || draft) return;
     prefilled.current = true;
     const existing = bevQ.data.myRanking?.note;
     if (existing) flow().setNote(existing);
-  }, [bevQ.data]);
+  }, [bevQ.data, draftReady, draft]);
 
   // Choosing a bucket pours it, then moves on.
   const pour = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -222,6 +255,8 @@ export function RankFlow({ bevId, rerank = false, detailIfRanked = false, return
     setNoteError(undefined);
     try {
       const res = await (m === 'rerank' ? rerankBev : submit).mutateAsync(input);
+      draftStopped.current = true;
+      if (owner) await removeRankingDraft(owner, bevId).catch(() => setDraftError('Ranking saved. Could not clear its local draft.'));
       setOutcome(res);
       setNotice(null);
       setPhase('result');
@@ -239,7 +274,10 @@ export function RankFlow({ bevId, rerank = false, detailIfRanked = false, return
   // Discard closes its sheet first and leaves once that sheet is gone: popping the screen under a
   // Modal that is still presented leaves iOS with a stuck or blank screen.
   const discarding = useRef(false);
-  const discard = () => {
+  const discard = async () => {
+    draftStopped.current = true;
+    try { if (owner) await removeRankingDraft(owner, bevId); }
+    catch { draftStopped.current = false; setConfirm(false); setDraftError('Could not discard this draft. Try again.'); return; }
     discarding.current = true;
     setConfirm(false);
   };
@@ -248,11 +286,35 @@ export function RankFlow({ bevId, rerank = false, detailIfRanked = false, return
     discarding.current = false;
     leave();
   };
-  const close = () => (bucket && phase !== 'result' && !fatal ? setConfirm(true) : leave());
+  const close = () => ((bucket || note || pickedVenue !== undefined) && phase !== 'result' && !fatal ? setConfirm(true) : leave());
+  const saveLater = async () => {
+    try { await persistDraft(); discarding.current = true; setConfirm(false); }
+    catch { setConfirm(false); setDraftError('Could not save this draft on your device. Try Save for later again.'); }
+  };
+  const resumeDraft = () => {
+    if (!draft) return;
+    prefilled.current = true;
+    flow().setNote(draft.note);
+    if (draft.venue !== undefined) flow().setVenue(draft.venue);
+    setNotice('Your note is restored. Compare again using your current list.');
+    setDraft(null);
+    // Even the bucket is chosen anew: no stored comparisons or submit payload is replayed.
+    setBucket(null); setPhase('gut');
+  };
+  const discardSavedDraft = async () => {
+    if (!owner) return;
+    try { await removeRankingDraft(owner, bevId); setDraft(null); }
+    catch { setDraftError('Could not discard this draft. Try again.'); }
+  };
 
   const bev = bevQ.data;
   const restricted = !!bev && !!me.data && !me.data.canSeeAlcohol && !!categoryById(bev.categoryId)?.isAlcoholic;
   const blocking = fatal ?? bevQ.error ?? (restricted ? new ApiError('age_restricted', 'Not available') : null);
+
+  if (draft && !blocking && !toDetail) return <Screen>
+    <DraftPrompt ranking onResume={resumeDraft} onDiscard={() => void discardSavedDraft()} onClose={back} />
+    {draftError ? <Notice>{draftError}</Notice> : null}
+  </Screen>;
 
   let content;
   if (blocking) {
@@ -345,7 +407,8 @@ export function RankFlow({ bevId, rerank = false, detailIfRanked = false, return
   return (
     <>
       {content}
-      <DiscardSheet open={confirm} onDiscard={discard} onKeep={() => setConfirm(false)} onClosed={discardClosed} />
+      {draftError ? <Notice>{draftError}</Notice> : null}
+      <DiscardSheet open={confirm} onDiscard={() => void discard()} onKeep={() => setConfirm(false)} onClosed={discardClosed} onSaveLater={() => void saveLater()} />
       <PlacePicker
         open={picking && phase === 'note'}
         onClose={() => setPicking(false)}

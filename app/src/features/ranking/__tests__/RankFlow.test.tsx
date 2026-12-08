@@ -1,3 +1,4 @@
+import { draftEpoch, loadRankingDraft, saveRankingDraft, clearWorkDrafts } from '@/features/drafts/storage';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, configure, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { maxAnchoredComparisons, maxComparisons, storedScore } from '@bevi/ranking';
@@ -26,7 +27,8 @@ configure({ asyncUtilTimeout: 5000 });
 jest.setTimeout(30000);
 let client: QueryClient;
 
-beforeEach(() => {
+beforeEach(async () => {
+  await clearWorkDrafts();
   controls.setLatency(0);
   controls.resetToFixtures();
   controls.signInAs('tester');
@@ -537,4 +539,22 @@ describe('anchored placement (M-21): like-for-like questions first', () => {
     await fireEvent.press(screen.getByLabelText(`${await nameOf(ROOT_BEER)}, candidate`));
     await expectAskedAbout('faygo-rock-and-rye', 4);
   });
+});
+
+
+it('resumes notes after relaunch but reloads placement and requires fresh comparisons before saving', async () => {
+  const [bev] = await unranked(1);
+  const session = (await api.getSession())!;
+  await saveRankingDraft(session.userId, bev!.id, { note: 'Recovered note', bucket: 'LOVED' }, draftEpoch());
+  const submit = jest.spyOn(api.rankings, 'submitRanking');
+  await renderRank(bev!.id);
+  await fireEvent.press(await screen.findByLabelText('Resume draft'));
+  expect(submit).not.toHaveBeenCalled();
+  await chooseBucket('Loved it');
+  await answerAllNewBetter(bev!.name);
+  expect(screen.getByLabelText('Note').props.value).toBe('Recovered note');
+  await fireEvent.press(screen.getByLabelText('Save'));
+  await screen.findByText('Done');
+  expect(submit.mock.calls[0]![0].comparisons.length).toBeGreaterThan(0);
+  expect(await loadRankingDraft(session.userId, bev!.id)).toBeNull();
 });

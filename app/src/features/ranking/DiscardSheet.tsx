@@ -10,18 +10,21 @@ export function DiscardSheet({
   onDiscard,
   onKeep,
   onClosed,
+  onSaveLater,
 }: {
   open: boolean;
   onDiscard: () => void;
   onKeep: () => void;
   /** The sheet has finished closing (`Sheet`'s `onClosed`). */
   onClosed?: () => void;
+  onSaveLater?: () => void;
 }) {
   const { colors } = useTheme();
   return (
     <Sheet open={open} title="Discard this ranking?" onClose={onKeep} onClosed={onClosed}>
       <View style={styles.body}>
         <Text style={[type.body, styles.text, { color: colors.textSecondary }]}>Your answers so far won&apos;t be saved.</Text>
+        {onSaveLater ? <Button variant="outlined" block onPress={onSaveLater}>Save for later</Button> : null}
         <Button variant="primary" block onPress={onDiscard}>
           Discard
         </Button>

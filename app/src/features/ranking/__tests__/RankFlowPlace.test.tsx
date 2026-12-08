@@ -1,3 +1,4 @@
+import { clearWorkDrafts } from '@/features/drafts/storage';
 // Where a Bev was had, in the ranking flow (BEV-22): the note step's location row, the picker, the
 // nearby suggestion, and what each sends. Its own file because it replaces the position module,
 // which RankFlow.test.tsx leaves as jest resolves it (no provider, so no suggestion there).
@@ -36,6 +37,7 @@ let client: QueryClient;
 let bev: BevSummary;
 
 beforeEach(async () => {
+  await clearWorkDrafts();
   controls.setLatency(0);
   controls.resetToFixtures();
   controls.signInAs('tester');

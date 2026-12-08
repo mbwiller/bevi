@@ -70,6 +70,7 @@ export const COMPONENT_FILES: Readonly<Record<string, string>> = {
   DetailsStep: 'app/src/features/create-bev/DetailsStep.tsx',
   DiscardBevSheet: 'app/src/features/create-bev/Sheets.tsx',
   DiscardSheet: 'app/src/features/ranking/DiscardSheet.tsx',
+  DraftPrompt: 'app/src/features/drafts/DraftPrompt.tsx',
   DuplicatePicker: 'app/src/features/bev/ReportSheet.tsx',
   DuplicatesStep: 'app/src/features/create-bev/DuplicatesStep.tsx',
   EditProfileSheet: 'app/src/features/profile/EditProfileSheet.tsx',

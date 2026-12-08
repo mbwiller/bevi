@@ -143,6 +143,14 @@ export function usePhotoUpload(kind: UploadMediaInput['kind']) {
     set(EMPTY);
   }, [set]);
 
+  /** A saved draft supplies re-encoded bytes, never a stale remote asset id. */
+  const restore = useCallback((photo: PreparedPhoto) => {
+    const gen = ++generation.current;
+    preparing.current = null;
+    inflight.current = null;
+    void send(photo, gen);
+  }, [send]);
+
   /**
    * The asset id for `bevs.create`, waiting for preparation and uploading (again) if needed.
    * Rejects with the preparation error (`UnsupportedImageError`), the upload error, or `no_photo`.
@@ -156,7 +164,7 @@ export function usePhotoUpload(kind: UploadMediaInput['kind']) {
     throw s.error ?? new Error('no_photo');
   }, [send]);
 
-  return { ...state, choose, retry, clear, invalidate, ensureUploaded };
+  return { ...state, choose, retry, clear, invalidate, restore, ensureUploaded };
 }
 
 export type PhotoUpload = ReturnType<typeof usePhotoUpload>;
