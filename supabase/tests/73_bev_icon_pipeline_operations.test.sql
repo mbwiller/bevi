@@ -56,7 +56,7 @@ select ok(has_function_privilege('service_role','public.get_bev_icon_pipeline_he
 -- No real wake-up in this rolled-back test. Work stays durable without Vault.
 delete from vault.secrets where name in ('icon_function_url','icon_webhook_token');
 insert into auth.users(id,email,raw_user_meta_data,aud,role) values
- ('00000000-0000-4000-8000-0000000fb073','icon-ops@users.bevi.app','{"invite_code":"local-test-invite-code"}','authenticated','authenticated');
+ ('00000000-0000-4000-8000-0000000fb073','icon_ops@users.bevi.app','{"invite_code":"local-test-invite-code"}','authenticated','authenticated');
 insert into storage.objects(bucket_id,name,owner_id) values
  ('bev-photos','00000000-0000-4000-8000-0000000fb073/original.jpg','00000000-0000-4000-8000-0000000fb073'),
  ('bev-photos','00000000-0000-4000-8000-0000000fb073/current.jpg','00000000-0000-4000-8000-0000000fb073'),
