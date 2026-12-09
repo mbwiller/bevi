@@ -54,11 +54,11 @@
     ]
   },
   "summary": {
-    "catalog": 381,
-    "authored": 338,
+    "catalog": 390,
+    "authored": 347,
     "pending": 43,
-    "starterAuthored": 40,
-    "starterTotal": 43,
+    "starterAuthored": 70,
+    "starterTotal": 77,
     "livePostgresReconciled": false
   },
   "records": [
@@ -708,7 +708,7 @@
       "bevId": "6aed7049-e35a-5d43-9bdc-efa577b7aa82",
       "name": "Apple Juice",
       "brand": "Minute Maid",
-      "isStarter": false,
+      "isStarter": true,
       "styleVersion": "bevi-dimensional-v1",
       "assets": {
         "svg": "svg/minute-maid-apple-juice.svg",
@@ -1118,7 +1118,7 @@
       "bevId": "f6d6fc9c-d510-5246-85a0-1f8dcdcac3f1",
       "name": "Berry Blast",
       "brand": "Naked",
-      "isStarter": false,
+      "isStarter": true,
       "styleVersion": "bevi-dimensional-v1",
       "assets": {
         "svg": "svg/naked-berry-blast.svg",
@@ -1161,6 +1161,320 @@
         "pngBytes": 161238
       },
       "sourceModule": "scripts/icons/families/redraw-r6-cans-a.mjs"
+    },
+    {
+      "slug": "bloom-sparkling-energy-cherry-lime",
+      "family": "bloom-sparkling-energy-can",
+      "packageChoice": "The current US 12 fl oz (355 mL) sleek can of Bloom Sparkling Energy Cherry Lime, front on, as on bloomnu.com.",
+      "references": [
+        {
+          "pageUrl": "https://bloomnu.com/products/sparkling-energy",
+          "imageUrl": "https://cdn.shopify.com/s/files/1/0143/0952/3556/files/bloomenergy_cherrylime_retail_01_1.png?v=1794857547",
+          "inspectedAt": "2026-12-09",
+          "visuallyInspected": true,
+          "observations": "Official dry packshot, one sleek can front on. Pale lavender metallic body; deep maroon top band with white spaced italic \"CHERRY LIME\"; two pale lines under it; green Bloom wordmark and \"sparkling energy\"; dark green 0g SUGAR starburst at the upper left; \"+ prebiotics\" running diagonally at the upper right. Flat flavor art: a large lime-green lime with a nub at its left, behind two maroon cherries on dark green stems joined at a knob at the upper right, one dark green leaf hanging right from the join; a lime-green highlight window on the left cherry and white highlight strokes on the right one; small white outlined bubbles and four-point sparkles. Maroon \"ENERGY DRINK\" tag and three green \"+\" lines below. Strong vertical metallic sheen makes each ink look light and dark in stripes."
+        }
+      ],
+      "uncertainty": "The two cherries share one maroon ink: on the packshot the right one looks brighter only because it sits on a light stripe of the metallic sheen, which the art gradients imitate (one userSpaceOnUse gradient per ink). The lime is a fitted circle plus its traced nub (its top left is hidden by the badge, its bottom by the left cherry); cherries, stems, leaf, the green highlight on the left cherry and the white bubbles and sparkles are coarse traces of the packshot color regions; the lavender highlights on the cherries are holes. Band is one flat maroon (the kit band takes flat colors), so the band sheen stripes of the packshot are not shown. Shared marks from the Crisp Apple kit unchanged.",
+      "status": "needs-review",
+      "bevId": "733955e4-443d-58c0-bc45-2562ad07d4c6",
+      "name": "Bloom Sparkling Energy Cherry Lime",
+      "brand": "Bloom Nutrition",
+      "isStarter": false,
+      "styleVersion": "bevi-dimensional-v1",
+      "assets": {
+        "svg": "svg/bloom-sparkling-energy-cherry-lime.svg",
+        "portableSvg": "portable-svg/bloom-sparkling-energy-cherry-lime.svg",
+        "png": "png/bloom-sparkling-energy-cherry-lime.png",
+        "svgSha256": "69935ac8c18ad1bbe9fdf821d69d1db780853430be31ec7f397e962a87d5320e",
+        "portableSvgSha256": "6bf59ca30405261e2ff12148bb4713728bf428cdb0445e2359b82ce8febd225d",
+        "pngSha256": "99ba1ee18e7d2310679a2015d251cfafa58daf2e2afd46c2af23ba8ffc1a59c3",
+        "pngBytes": 108932
+      },
+      "sourceModule": "scripts/icons/families/bloom-energy-cherry-lime.mjs"
+    },
+    {
+      "slug": "bloom-sparkling-energy-crisp-apple",
+      "family": "bloom-sparkling-energy-can",
+      "packageChoice": "The current US 12 fl oz (355 mL) sleek can of Bloom Sparkling Energy Crisp Apple, front on, as on bloomnu.com.",
+      "references": [
+        {
+          "pageUrl": "https://bloomnu.com/products/sparkling-energy",
+          "imageUrl": "https://cdn.shopify.com/s/files/1/0143/0952/3556/files/bloomenergy_crispapple_retail_01_1.png?v=1794857279",
+          "inspectedAt": "2026-12-09",
+          "visuallyInspected": true,
+          "observations": "Official dry packshot, one sleek can front on (715 x 2000 px, about 0.36 wide to tall). Pale lavender metallic body; red top band with white spaced italic \"CRISP APPLE\"; two pale microcopy lines; deep green serif Bloom wordmark with leaf; green \"sparkling energy\"; dark green starburst \"0g SUGAR\" at left; \"+ prebiotics\" curving down at upper right; large flat apple art: a whole red apple with a white shine and a two-leaf top, and a cut wedge in front at lower right with cream flesh, red skin and two seeds; white sparkles and outlined bubbles; red \"ENERGY DRINK\" tag; three green \"+\" lines; \"12 FL. OZ (355ML)\". The photo adds strong vertical metallic stripes that darken the middle of all red art."
+        },
+        {
+          "pageUrl": "https://bloomnu.com/",
+          "imageUrl": "https://bloomnu.com/cdn/shop/files/bloomnu-logo.svg?v=1682297647",
+          "inspectedAt": "2026-12-09",
+          "visuallyInspected": true,
+          "observations": "Flat vector Bloom wordmark with the two-leaf sprout on the B (site header logo). Used for the wordmark shape; its width to height ratio (3.42) matches the packshot mark once the can curve is unrolled."
+        }
+      ],
+      "uncertainty": "Wordmark from the flat site logo, set 7 percent wider and 6 percent shorter than it looks on the curved can (compromise between the true shape and the packshot footprint). All label marks and the apple art are traced from the packshot with the cylinder unrolled at 0.94. The apple and wedge skin are one red ink on the can; the light-dark-light gradient imitates the photo's metallic stripes. Microcopy lines are hairlines; the TM is left out.",
+      "status": "needs-review",
+      "bevId": "9e1dd254-36a0-5c77-b69b-260a8ad57c68",
+      "name": "Bloom Sparkling Energy Crisp Apple",
+      "brand": "Bloom Nutrition",
+      "isStarter": false,
+      "styleVersion": "bevi-dimensional-v1",
+      "assets": {
+        "svg": "svg/bloom-sparkling-energy-crisp-apple.svg",
+        "portableSvg": "portable-svg/bloom-sparkling-energy-crisp-apple.svg",
+        "png": "png/bloom-sparkling-energy-crisp-apple.png",
+        "svgSha256": "b65ae711bd1701ee3d256c1164ec46d818fd5a8bd81b8602cac8e423264a1dca",
+        "portableSvgSha256": "9965188e95267c68067ba6f4aa19091b1b40ec6aecd4b1801ef81d47e370e06c",
+        "pngSha256": "ea2bceea71d063b62606ea4ef19de66221a7077dae48c05bccf637a551bea570",
+        "pngBytes": 112736
+      },
+      "sourceModule": "scripts/icons/families/bloom-energy-crisp-apple.mjs"
+    },
+    {
+      "slug": "bloom-sparkling-energy-glacier-crush",
+      "family": "bloom-sparkling-energy-can",
+      "packageChoice": "The current US 12 fl oz (355 mL) sleek can of Bloom Sparkling Energy Glacier Crush, front on, as on bloomnu.com.",
+      "references": [
+        {
+          "pageUrl": "https://bloomnu.com/products/sparkling-energy",
+          "imageUrl": "https://cdn.shopify.com/s/files/1/0143/0952/3556/files/bloomenergy_glaciercrush_retail_01_1.png?v=1794857482",
+          "inspectedAt": "2026-12-09",
+          "visuallyInspected": true,
+          "observations": "Official dry packshot, one sleek can front on (703 x 1968 px). Pale sky-blue top band with white spaced italic \"GLACIER CRUSH\"; lavender upper body with the green Bloom wordmark, \"sparkling energy\", white snowflakes at the right edge and silver stars; below the 0g SUGAR badge the body turns to a white glacier with angular peaks rising into the lavender and large flat pale-blue ice facets (a shard from the upper left to the center, a zigzag across the middle right, long shards lower left and right); a pale blue snowflake above the pale blue ENERGY DRINK tag; three green bullet lines; 12 FL. OZ line."
+        },
+        {
+          "pageUrl": "https://bloomnu.com/",
+          "imageUrl": "https://bloomnu.com/cdn/shop/files/bloomnu-logo.svg?v=1682297647",
+          "inspectedAt": "2026-12-09",
+          "visuallyInspected": true,
+          "observations": "Flat vector Bloom wordmark (site header logo), used by the shared Bloom kit for the wordmark shape."
+        }
+      ],
+      "uncertainty": "Body facets are straight-edged polygons fitted to a lavender / white / medium blue / pale blue segmentation of the packshot (cv2.approxPolyDP, about 4 px tolerance), so corners are slightly simplified. The packshot sheen stripes were taken for flat ink: pale blue above the zigzag inside the light stripes was folded into the medium blue. The kit unrolls the cylinder and would clip the outer eighth of the can, so the body polygons and edge details compress the outer fifth of the radius onto the last units before the edge; the far-left ice peak and the right-edge snowflakes are therefore drawn narrow at the edge. Snowflakes and silver stars are drawn as regular geometric shapes at the measured places and sizes, not traced. The kit badge path had a stray sliver subpath (hidden behind the Crisp Apple leaves) that is removed here.",
+      "status": "needs-review",
+      "bevId": "9f614026-8495-517c-abae-7c53ce30456c",
+      "name": "Bloom Sparkling Energy Glacier Crush",
+      "brand": "Bloom Nutrition",
+      "isStarter": false,
+      "styleVersion": "bevi-dimensional-v1",
+      "assets": {
+        "svg": "svg/bloom-sparkling-energy-glacier-crush.svg",
+        "portableSvg": "portable-svg/bloom-sparkling-energy-glacier-crush.svg",
+        "png": "png/bloom-sparkling-energy-glacier-crush.png",
+        "svgSha256": "2c56f6a996030c219168ce9aac2b5a72f00ec4a975e696e7d4edd2c9717dec14",
+        "portableSvgSha256": "c0b0b0f83226b218ba2100d0e5c89ea60fbe75a49f4e7f5544c910b3dd382197",
+        "pngSha256": "5cd43bbb837dc47420b2803b935cdc3bc187975fe66ec70e6a19d862c1400f57",
+        "pngBytes": 104972
+      },
+      "sourceModule": "scripts/icons/families/bloom-energy-glacier-crush.mjs"
+    },
+    {
+      "slug": "bloom-sparkling-energy-juicy-orange",
+      "family": "bloom-sparkling-energy-can",
+      "packageChoice": "The current US 12 fl oz (355 mL) sleek can of Bloom Sparkling Energy Juicy Orange, front on, as on bloomnu.com.",
+      "references": [
+        {
+          "pageUrl": "https://bloomnu.com/products/sparkling-energy",
+          "imageUrl": "https://cdn.shopify.com/s/files/1/0143/0952/3556/files/bloomenergy_juicyorange_retail_01_1.png?v=1794857572",
+          "inspectedAt": "2026-12-09",
+          "visuallyInspected": true,
+          "observations": "Official dry packshot, one sleek can front on. Pale lavender metallic body; bright orange top band with white spaced italic \"JUICY ORANGE\"; the shared Bloom marks (green Bloom wordmark with leaf, \"sparkling energy\", dark green starburst \"0g SUGAR\" badge, \"+ prebiotics\"); flavor art: a red-orange half-wheel orange slice (rind, lavender inner rim line and spokes between the segments) at the upper left behind a large golden whole orange with a dark green stem and leaf at its upper right; small white outlined bubbles and four-point sparkles; orange \"ENERGY DRINK\" tag and three green bullet lines below."
+        },
+        {
+          "pageUrl": "https://bloomnu.com/",
+          "imageUrl": "https://bloomnu.com/cdn/shop/files/bloomnu-logo.svg?v=1682297647",
+          "inspectedAt": "2026-12-09",
+          "visuallyInspected": true,
+          "observations": "Flat vector Bloom wordmark with the two-leaf sprout on the B (site header logo), used by the shared Bloom kit for the wordmark shape."
+        }
+      ],
+      "uncertainty": "Shared can and marks from the Bloom kit (Crisp Apple packshot). The whole orange is a fitted ellipse with a soft diagonal gradient; the slice, leaf and stem are coarse traces of the flat art with the cylinder unrolled; bubbles and sparkles are circles and four-arm crosses placed at measured spots; the slice rind hidden by the badge was filled in from the fitted ring. The metallic stripes of the render are imitated with one soft horizontal gradient on the slice only.",
+      "status": "needs-review",
+      "bevId": "a6b16a8d-4e51-5cd9-a0d4-9497ded80e87",
+      "name": "Bloom Sparkling Energy Juicy Orange",
+      "brand": "Bloom Nutrition",
+      "isStarter": false,
+      "styleVersion": "bevi-dimensional-v1",
+      "assets": {
+        "svg": "svg/bloom-sparkling-energy-juicy-orange.svg",
+        "portableSvg": "portable-svg/bloom-sparkling-energy-juicy-orange.svg",
+        "png": "png/bloom-sparkling-energy-juicy-orange.png",
+        "svgSha256": "9d4e869f4a0086b7fb69ca9f32f9bf12daf5ae118fc7da23468edca3facd0818",
+        "portableSvgSha256": "852ca147027ae8c6b23f6ecf9fc6e756d8ba7663d0a273e6f524f1bae12b4a61",
+        "pngSha256": "5ba10a5420c991957d1239cf81d6ec36b2ec1b15221141f4dc6f6094d20608a7",
+        "pngBytes": 127683
+      },
+      "sourceModule": "scripts/icons/families/bloom-energy-juicy-orange.mjs"
+    },
+    {
+      "slug": "bloom-sparkling-energy-peach-mango",
+      "family": "bloom-sparkling-energy-can",
+      "packageChoice": "The current US 12 fl oz (355 mL) sleek can of Bloom Sparkling Energy Peach Mango, front on, as on bloomnu.com.",
+      "references": [
+        {
+          "pageUrl": "https://bloomnu.com/products/sparkling-energy",
+          "imageUrl": "https://cdn.shopify.com/s/files/1/0143/0952/3556/files/bloomenergy_peachmango_retail_01_1.png?v=1794857525",
+          "inspectedAt": "2026-12-09",
+          "visuallyInspected": true,
+          "observations": "Official dry packshot, one sleek can front on (can about 680 x 1900 px, rendered a little smaller and lower than the other flavors). Pale lavender metallic body with vertical sheen stripes; coral pink top band with white spaced italic \"PEACH MANGO\"; two pale microcopy lines; deep green Bloom wordmark and \"sparkling energy\"; dark green starburst \"0g SUGAR\" badge at left; diagonal \"+ prebiotics\" at upper right. Flat art: a large upright golden mango at the upper left with a pale stem stub, a big coral peach in front at the lower right with its cleft shown as a lavender stroke and an orange crescent, two dark green leaves at the peach top right, small white outlined bubbles and four-point sparkles. Coral \"ENERGY DRINK\" tag, three green \"+\" lines, tiny 12 FL OZ line."
+        }
+      ],
+      "uncertainty": "Shared can, wordmark, badge, \"+ prebiotics\", tag lettering and bullet lines come unchanged from the Bloom kit (traced on the Crisp Apple can). The flavor art is coarse traces of the flat color regions; the peach and mango are one ink each, with the metallic light-dark-light sheen imitated by one soft horizontal gradient per color, as on the pilot. The \"lighter right half\" of the peach on the packshot is the can sheen, not a second ink, so it is drawn that way.",
+      "status": "needs-review",
+      "bevId": "33f9f716-7877-5e1d-b37a-053f10ccfdec",
+      "name": "Bloom Sparkling Energy Peach Mango",
+      "brand": "Bloom Nutrition",
+      "isStarter": false,
+      "styleVersion": "bevi-dimensional-v1",
+      "assets": {
+        "svg": "svg/bloom-sparkling-energy-peach-mango.svg",
+        "portableSvg": "portable-svg/bloom-sparkling-energy-peach-mango.svg",
+        "png": "png/bloom-sparkling-energy-peach-mango.png",
+        "svgSha256": "7104159834929655600b272b72181fe55e2de0ed5c0d33a4eead013b9a5ab771",
+        "portableSvgSha256": "0c48552749722992af067ffb6244eb68f0b210484a5e03527de91a5389324083",
+        "pngSha256": "a78ee9a8263e5ec3a09b6882075277df206df5e9db0c51e76f9b3a951db7996a",
+        "pngBytes": 108386
+      },
+      "sourceModule": "scripts/icons/families/bloom-energy-peach-mango.mjs"
+    },
+    {
+      "slug": "bloom-sparkling-energy-raspberry-lemon",
+      "family": "bloom-sparkling-energy-can",
+      "packageChoice": "The current US 12 fl oz (355 mL) sleek can of Bloom Sparkling Energy Raspberry Lemon, front on, as on bloomnu.com.",
+      "references": [
+        {
+          "pageUrl": "https://bloomnu.com/products/sparkling-energy",
+          "imageUrl": "https://cdn.shopify.com/s/files/1/0143/0952/3556/files/bloomenergy_raspberrylemon_retail_01_1.png?v=1794857457",
+          "inspectedAt": "2026-12-09",
+          "visuallyInspected": true,
+          "observations": "Official dry packshot, one sleek can front on (708 x 1976 px on a 2200 px canvas). Pale lavender metallic body; hot magenta top band with white spaced italic \"RASPBERRY LEMON\"; Bloom wordmark, \"sparkling energy\", dark green starburst \"0g SUGAR\" badge, diagonal \"+ prebiotics\". Flat flavor art: a large magenta raspberry with a scalloped outline at upper left behind the badge, a big tilted yellow lemon (paler on its right, magenta highlight stroke and dot) at lower right with a short dark green stem, a small leaf pointing left and a large leaf hanging down the right edge; small white outlined bubbles and four-dash white sparkles. Magenta \"ENERGY DRINK\" tag and three green bullet lines below."
+        },
+        {
+          "pageUrl": "https://bloomnu.com/",
+          "imageUrl": "https://bloomnu.com/cdn/shop/files/bloomnu-logo.svg?v=1682297647",
+          "inspectedAt": "2026-12-09",
+          "visuallyInspected": true,
+          "observations": "Flat vector Bloom wordmark with the two-leaf sprout on the B (site header logo), used by the shared Bloom kit for the wordmark."
+        }
+      ],
+      "uncertainty": "Shared can, wordmark and lettering come unchanged from the Bloom kit traced on the Crisp Apple can. The raspberry, lemon and leaves are coarse traces of the flat ink regions (cylinder unrolled); the raspberry is filled in under the badge, where the packshot hides it. Each ink is one color with a soft horizontal gradient imitating the can's metallic stripes; the raspberry's apparent lighter lower-left part is that sheen, not a second ink. The thin pale rim the packshot shows around the lemon is left out. Bubbles and sparkles are placed from measurements, sizes rounded to two classes.",
+      "status": "needs-review",
+      "bevId": "bfa83cac-e311-5244-b70f-a7b97fa0ae5c",
+      "name": "Bloom Sparkling Energy Raspberry Lemon",
+      "brand": "Bloom Nutrition",
+      "isStarter": false,
+      "styleVersion": "bevi-dimensional-v1",
+      "assets": {
+        "svg": "svg/bloom-sparkling-energy-raspberry-lemon.svg",
+        "portableSvg": "portable-svg/bloom-sparkling-energy-raspberry-lemon.svg",
+        "png": "png/bloom-sparkling-energy-raspberry-lemon.png",
+        "svgSha256": "9cebcd680a189b9c507f26e846371c211c26977cf672195044f1502ffbe03f63",
+        "portableSvgSha256": "206ca74c0d91879464c912e9875a21886627cc15653b36e7889dda86a5f9369e",
+        "pngSha256": "b9f549e5bda7ea760c1502eade3dd22734a3d83db1b7dfabb6cde1c8c78c554a",
+        "pngBytes": 107951
+      },
+      "sourceModule": "scripts/icons/families/bloom-energy-raspberry-lemon.mjs"
+    },
+    {
+      "slug": "bloom-sparkling-energy-shirley-temple",
+      "family": "bloom-sparkling-energy-can",
+      "packageChoice": "The current US 12 fl oz (355 mL) sleek can of Bloom Sparkling Energy Shirley Temple, front on, as on bloomnu.com; same can and shared marks as the other Bloom Sparkling Energy icons.",
+      "references": [
+        {
+          "pageUrl": "https://bloomnu.com/products/sparkling-energy",
+          "imageUrl": "https://cdn.shopify.com/s/files/1/0143/0952/3556/files/PDP_ShirleyTempleEnergy_01.png?v=1794857432",
+          "inspectedAt": "2026-12-09",
+          "visuallyInspected": true,
+          "observations": "Official dry packshot, one sleek can front on. Pale lavender metallic body; crimson top band with white spaced italic \"SHIRLEY TEMPLE\"; deep green Bloom wordmark and \"sparkling energy\"; green 0g SUGAR starburst at the left; \"+ prebiotics\" diagonal at the upper right. Flavor art: two large crimson cherries (left one larger and higher, right one lower) with white rounded highlights, joined by a dark green stem (long diagonal) and a mid green stem (nearly vertical) meeting at a knob under \"+ prebiotics\", one two-tone green leaf hanging to the right edge; pale pink ghost cherries cropped by the can edge at upper left (behind the badge, thin stem up) and lower right (beside the tag); many white four-point sparkles and small five-point stars. Crimson ENERGY DRINK tag, three green bullet lines."
+        },
+        {
+          "pageUrl": "https://bloomnu.com/",
+          "imageUrl": "https://bloomnu.com/cdn/shop/files/bloomnu-logo.svg?v=1682297647",
+          "inspectedAt": "2026-12-09",
+          "visuallyInspected": true,
+          "observations": "Flat vector Bloom wordmark with the two-leaf sprout on the B (site header logo), used by the shared Bloom kit for the wordmark shape."
+        }
+      ],
+      "uncertainty": "Cherries, stems, leaf, highlights and ghost cherries are coarse traces of the packshot (cylinder unrolled), not hand geometry; sparkles and five-point stars are geometric shapes placed at the measured centers and sizes. The vertical metallic sheen of the can (dark stripe at the center left, light stripes either side) is imitated with one horizontal gradient for the reds (cherries and tag), one for the band and one for the stems; the band's lighter coral right half is mostly that sheen. The leaf is two flat greens split along the midrib. The upper-left ghost cherry uses a plain (not unrolled) projection so its visible part left of and above the badge matches the packshot. Cherry highlights are pale lavender, as printed. One stray sliver subpath of the shared kit badge was dropped.",
+      "status": "needs-review",
+      "bevId": "cd29523e-bca1-571e-9687-73a6f36e653f",
+      "name": "Bloom Sparkling Energy Shirley Temple",
+      "brand": "Bloom Nutrition",
+      "isStarter": false,
+      "styleVersion": "bevi-dimensional-v1",
+      "assets": {
+        "svg": "svg/bloom-sparkling-energy-shirley-temple.svg",
+        "portableSvg": "portable-svg/bloom-sparkling-energy-shirley-temple.svg",
+        "png": "png/bloom-sparkling-energy-shirley-temple.png",
+        "svgSha256": "493078dbb9607f9a509bbb4e524686dcfdaf2b9abcb606b0eeb0c693257ae46c",
+        "portableSvgSha256": "d40ca8fea6bc29cd1b36511a4512703b563fbba4563e7fc7c15853c0fdb9a433",
+        "pngSha256": "51f7c10e57548d789f16c4412fb65b16a220e1e66f5221cba29a5c20c07f73c2",
+        "pngBytes": 114576
+      },
+      "sourceModule": "scripts/icons/families/bloom-energy-shirley-temple.mjs"
+    },
+    {
+      "slug": "bloom-sparkling-energy-strawberry-shortie",
+      "family": "bloom-sparkling-energy-can",
+      "packageChoice": "The current US 12 fl oz (355 mL) sleek can of Bloom Sparkling Energy Strawberry Shortie, front on, as on bloomnu.com.",
+      "references": [
+        {
+          "pageUrl": "https://bloomnu.com/products/sparkling-energy",
+          "imageUrl": "https://cdn.shopify.com/s/files/1/0143/0952/3556/files/StrawberryShortie_01.png?v=1794429812",
+          "inspectedAt": "2026-12-09",
+          "visuallyInspected": true,
+          "observations": "Official dry packshot, one sleek can front on. Pale lavender metallic body; pale strawberry-pink top band with white spaced italic \"STRAWBERRY SHORTIE\", its lower edge dripping icing with a thin white outline and small white highlights, longest drips at the can edges; two pale hairlines \"FLAVOR WITH OTHER / NATURAL FLAVORS\" under the drips; green Bloom wordmark and \"sparkling energy\"; dark green 0g SUGAR starburst; \"+ prebiotics\" on a curve at upper right. Art: a tilted pink strawberry shortcake ice cream bar on a cream stick, covered in white, light pink and deep pink sprinkles, bitten at the upper right (white interior with a pink line); a deep pink strawberry with a dark and light green crown, white cream draped over its top and pale seeds, in front of the bar lower right; white four-point sparkles and five-point stars around. Pale pink ENERGY DRINK tag with white lettering; three green \"+\" lines."
+        }
+      ],
+      "uncertainty": "Shared can and marks from the Bloom kit unchanged, except the two hairlines, moved 3.9 units down to where this packshot has them. Drips, bar, bite, strawberry, crown, cream and sparkles are coarse traces of the packshot; the bar outline is the convex hull of its visible part (its corner under the strawberry is inferred). Sprinkles are circles at measured centroids (about 55 of the larger ones, merged pairs split), colored white, light pink or deep pink by sampled color; the light and deep pink split is approximate because the metallic sheen shifts both. The sheen is imitated with one horizontal gradient per main color. The drips use a plain (not unrolled) projection so the long edge drips stay inside the silhouette; a stray sliver in the kit badge path was dropped. Five-point stars and four-point sparkles are geometric shapes at measured centers and sizes.",
+      "status": "needs-review",
+      "bevId": "904a556d-efb2-5810-a656-311e6facb2a0",
+      "name": "Bloom Sparkling Energy Strawberry Shortie",
+      "brand": "Bloom Nutrition",
+      "isStarter": false,
+      "styleVersion": "bevi-dimensional-v1",
+      "assets": {
+        "svg": "svg/bloom-sparkling-energy-strawberry-shortie.svg",
+        "portableSvg": "portable-svg/bloom-sparkling-energy-strawberry-shortie.svg",
+        "png": "png/bloom-sparkling-energy-strawberry-shortie.png",
+        "svgSha256": "e37d9c301d183baa53784715a90fabad32a459e2a3a24925ec1f4678105f23c7",
+        "portableSvgSha256": "be3c234fed6d0ddfaed76b3fb9ac139548140bac55996453e960f0dea9b13412",
+        "pngSha256": "2c48a9d41a53596e923f0b7a131add54645ab04877cc018451749ea98ecc027a",
+        "pngBytes": 123210
+      },
+      "sourceModule": "scripts/icons/families/bloom-energy-strawberry-shortie.mjs"
+    },
+    {
+      "slug": "bloom-sparkling-energy-strawberry-watermelon",
+      "family": "bloom-sparkling-energy-can",
+      "packageChoice": "The current US 12 fl oz (355 mL) sleek can of Bloom Sparkling Energy Strawberry Watermelon, front on, as on bloomnu.com.",
+      "references": [
+        {
+          "pageUrl": "https://bloomnu.com/products/sparkling-energy",
+          "imageUrl": "https://cdn.shopify.com/s/files/1/0143/0952/3556/files/bloomenergy_strawberrywatermelon_retail_01_1.png?v=1794857410",
+          "inspectedAt": "2026-12-09",
+          "visuallyInspected": true,
+          "observations": "Official dry packshot, one sleek can front on. Pale lavender metallic body; raspberry pink-red top band with white spaced italic \"STRAWBERRY WATERMELON\"; Bloom wordmark and \"sparkling energy\" in deep green; dark green \"0g SUGAR\" starburst at the upper left of the art; \"+ prebiotics\" diagonal at the upper right. Flavor art: a large pale pink strawberry silhouette with a pointed crown, the badge over its upper left; in front, a tilted watermelon half-slice (hot pink flesh with five teardrop seed cut-outs, a thin lavender gap, a thick dark green rind) at the lower right; white outlined bubbles and four-point sparkles at the left, upper right and lower right. Pink \"ENERGY DRINK\" tag and three green \"+\" lines below."
+        }
+      ],
+      "uncertainty": "Shared can and marks are the kit unchanged. The strawberry is a coarse trace of its pink area (its crown under the badge partly follows the badge outline); the watermelon slice is a fitted circle segment, annular rind and teardrop seeds rather than a trace. The packshot metallic stripes are imitated with one horizontal gradient per color. The seed that shows the strawberry through the flesh is drawn as a strawberry-colored teardrop.",
+      "status": "needs-review",
+      "bevId": "9b9072f6-134a-567a-9ca0-b3cb37581b4c",
+      "name": "Bloom Sparkling Energy Strawberry Watermelon",
+      "brand": "Bloom Nutrition",
+      "isStarter": false,
+      "styleVersion": "bevi-dimensional-v1",
+      "assets": {
+        "svg": "svg/bloom-sparkling-energy-strawberry-watermelon.svg",
+        "portableSvg": "portable-svg/bloom-sparkling-energy-strawberry-watermelon.svg",
+        "png": "png/bloom-sparkling-energy-strawberry-watermelon.png",
+        "svgSha256": "520a3135efc25b282aeda695f3ada80bc7fb21b93864d5d31c4920145fb4daba",
+        "portableSvgSha256": "bc9c973485e3478ff9b4468f4899a053750d804ff7548229f2c0437fe2f8a9e3",
+        "pngSha256": "0cefbf11018961d9faa6736dcba0606dc4f1717c737c2bc8c5ed0e2da587359e",
+        "pngBytes": 114477
+      },
+      "sourceModule": "scripts/icons/families/bloom-energy-strawberry-watermelon.mjs"
     },
     {
       "slug": "naked-juice-blue-machine",
@@ -1242,7 +1556,7 @@
       "bevId": "6855e9a5-658a-5710-b497-610d9b350095",
       "name": "BODYARMOR Sports Drink",
       "brand": "BodyArmor",
-      "isStarter": false,
+      "isStarter": true,
       "styleVersion": "bevi-dimensional-v1",
       "assets": {
         "svg": "svg/bodyarmor-fruit-punch.svg",
@@ -1652,7 +1966,7 @@
       "bevId": "7091e074-b90f-5773-aed5-e6b45947b9d6",
       "name": "Bud Light",
       "brand": "Bud Light",
-      "isStarter": false,
+      "isStarter": true,
       "styleVersion": "bevi-dimensional-v1",
       "assets": {
         "svg": "svg/bud-light.svg",
@@ -2635,7 +2949,7 @@
       "bevId": "dd57b1eb-3286-5808-b27e-530c078f1196",
       "name": "Cold Brew Not Too Sweet",
       "brand": "Stok",
-      "isStarter": false,
+      "isStarter": true,
       "styleVersion": "bevi-dimensional-v1",
       "assets": {
         "svg": "svg/stok-cold-brew-not-too-sweet.svg",
@@ -2697,7 +3011,7 @@
       "bevId": "49564d83-135c-5822-980c-0f351550284a",
       "name": "Corona Extra",
       "brand": "Corona",
-      "isStarter": false,
+      "isStarter": true,
       "styleVersion": "bevi-dimensional-v1",
       "assets": {
         "svg": "svg/corona-extra.svg",
@@ -2821,7 +3135,7 @@
       "bevId": "3399ed7b-d485-580e-96ba-55b12039266e",
       "name": "Cranberry Juice Cocktail",
       "brand": "Ocean Spray",
-      "isStarter": false,
+      "isStarter": true,
       "styleVersion": "bevi-dimensional-v1",
       "assets": {
         "svg": "svg/ocean-spray-cranberry-juice-cocktail.svg",
@@ -3694,7 +4008,7 @@
       "bevId": "41ea96f6-810e-5edd-877d-3d1dc3bcef1e",
       "name": "Doubleshot Espresso & Cream",
       "brand": "Starbucks",
-      "isStarter": false,
+      "isStarter": true,
       "styleVersion": "bevi-dimensional-v1",
       "assets": {
         "svg": "svg/starbucks-doubleshot-espresso-cream.svg",
@@ -3949,7 +4263,7 @@
       "bevId": "62297ab6-e145-513d-81ee-053a7f3008e3",
       "name": "Draft Latte Original",
       "brand": "La Colombe",
-      "isStarter": false,
+      "isStarter": true,
       "styleVersion": "bevi-dimensional-v1",
       "assets": {
         "svg": "svg/la-colombe-draft-latte-original.svg",
@@ -4011,7 +4325,7 @@
       "bevId": "9ca9380a-0569-5bb3-a805-6db42827ed9b",
       "name": "Espresso Martini",
       "brand": "Generic",
-      "isStarter": false,
+      "isStarter": true,
       "styleVersion": "bevi-dimensional-v1",
       "assets": {
         "svg": "svg/generic-espresso-martini.svg",
@@ -4966,7 +5280,7 @@
       "bevId": "3df12c22-201d-5a3c-8e73-9be64ce78c2a",
       "name": "Green Goodness",
       "brand": "Bolthouse Farms",
-      "isStarter": false,
+      "isStarter": true,
       "styleVersion": "bevi-dimensional-v1",
       "assets": {
         "svg": "svg/bolthouse-farms-green-goodness-smoothie.svg",
@@ -5121,7 +5435,7 @@
       "bevId": "e08a0034-fda6-5144-bb0e-f08fb5c50cef",
       "name": "Guayaki Yerba Mate Enlighten Mint",
       "brand": "Guayaki",
-      "isStarter": false,
+      "isStarter": true,
       "styleVersion": "bevi-dimensional-v1",
       "assets": {
         "svg": "svg/guayaki-yerba-mate-enlighten-mint.svg",
@@ -5152,7 +5466,7 @@
       "bevId": "2d08eb01-769c-5d47-a6bf-e7c05337c392",
       "name": "Guinness Draught",
       "brand": "Guinness",
-      "isStarter": false,
+      "isStarter": true,
       "styleVersion": "bevi-dimensional-v1",
       "assets": {
         "svg": "svg/guinness-draught.svg",
@@ -5314,7 +5628,7 @@
       "bevId": "b227f854-bdfa-5a02-a1d1-ebac6e0245c1",
       "name": "High Noon Vodka Soda",
       "brand": "High Noon",
-      "isStarter": false,
+      "isStarter": true,
       "styleVersion": "bevi-dimensional-v1",
       "assets": {
         "svg": "svg/high-noon-vodka-soda-watermelon.svg",
@@ -5445,7 +5759,7 @@
       "bevId": "2dde0eec-e995-599e-81a4-7e939dfbc81d",
       "name": "House Red Cabernet Sauvignon",
       "brand": "Generic",
-      "isStarter": false,
+      "isStarter": true,
       "styleVersion": "bevi-dimensional-v1",
       "assets": {
         "svg": "svg/generic-house-red-cabernet-sauvignon.svg",
@@ -6018,7 +6332,7 @@
       "bevId": "c11c6bb5-cadf-5d6a-b1f0-c705f3838ba5",
       "name": "La Marca Prosecco",
       "brand": "La Marca",
-      "isStarter": false,
+      "isStarter": true,
       "styleVersion": "bevi-dimensional-v1",
       "assets": {
         "svg": "svg/la-marca-prosecco.svg",
@@ -6421,7 +6735,7 @@
       "bevId": "fbb7d222-21b7-5c09-8c5e-8f9e15f9d7de",
       "name": "Lemonade",
       "brand": "Simply",
-      "isStarter": false,
+      "isStarter": true,
       "styleVersion": "bevi-dimensional-v1",
       "assets": {
         "svg": "svg/simply-lemonade.svg",
@@ -6590,7 +6904,7 @@
       "bevId": "527cd62b-93e3-56d5-8df1-928bbe0a5e59",
       "name": "Margarita",
       "brand": "Generic",
-      "isStarter": false,
+      "isStarter": true,
       "styleVersion": "bevi-dimensional-v1",
       "assets": {
         "svg": "svg/generic-margarita.svg",
@@ -6621,7 +6935,7 @@
       "bevId": "3e814390-c8ed-5b23-bdac-5468bc19c09b",
       "name": "Matcha Latte with Boba",
       "brand": "Generic",
-      "isStarter": false,
+      "isStarter": true,
       "styleVersion": "bevi-dimensional-v1",
       "assets": {
         "svg": "svg/matcha-latte-with-boba.svg",
@@ -6752,7 +7066,7 @@
       "bevId": "22dbc1b9-f262-56ad-aafe-56f8fae99111",
       "name": "Modelo Especial",
       "brand": "Modelo",
-      "isStarter": false,
+      "isStarter": true,
       "styleVersion": "bevi-dimensional-v1",
       "assets": {
         "svg": "svg/modelo-especial.svg",
@@ -6969,7 +7283,7 @@
       "bevId": "f5cde824-6dbc-5cd9-9ffd-896e760f6f38",
       "name": "Moscow Mule",
       "brand": "Generic",
-      "isStarter": false,
+      "isStarter": true,
       "styleVersion": "bevi-dimensional-v1",
       "assets": {
         "svg": "svg/generic-moscow-mule.svg",
@@ -7290,7 +7604,7 @@
       "bevId": "74f25504-8c79-55c1-a101-c8b8e9b5ba1c",
       "name": "Natural Spring Water",
       "brand": "Poland Spring",
-      "isStarter": false,
+      "isStarter": true,
       "styleVersion": "bevi-dimensional-v1",
       "assets": {
         "svg": "svg/poland-spring-natural-spring-water.svg",
@@ -7497,7 +7811,7 @@
       "bevId": "20c73e8b-121e-522b-bea2-6f4aa75ad504",
       "name": "Old Fashioned",
       "brand": "Generic",
-      "isStarter": false,
+      "isStarter": true,
       "styleVersion": "bevi-dimensional-v1",
       "assets": {
         "svg": "svg/generic-old-fashioned.svg",
@@ -8217,7 +8531,7 @@
       "bevId": "e401d76f-5748-59dc-8d3f-d58535328967",
       "name": "Powerade",
       "brand": "Powerade",
-      "isStarter": false,
+      "isStarter": true,
       "styleVersion": "bevi-dimensional-v1",
       "assets": {
         "svg": "svg/powerade-mountain-berry-blast.svg",
@@ -8372,7 +8686,7 @@
       "bevId": "ebce797e-c102-5b74-b4bb-2387d035111c",
       "name": "Prime Hydration",
       "brand": "Prime Hydration",
-      "isStarter": false,
+      "isStarter": true,
       "styleVersion": "bevi-dimensional-v1",
       "assets": {
         "svg": "svg/prime-hydration-blue-raspberry.svg",
@@ -8565,7 +8879,7 @@
       "bevId": "662ab338-9d5b-576d-ac1c-da4375bd120e",
       "name": "Pure Leaf Sweet Tea",
       "brand": "Pure Leaf",
-      "isStarter": false,
+      "isStarter": true,
       "styleVersion": "bevi-dimensional-v1",
       "assets": {
         "svg": "svg/pure-leaf-sweet-tea.svg",
@@ -8641,7 +8955,7 @@
       "bevId": "3e885915-d093-56c1-b1a7-440956361784",
       "name": "Purified Water",
       "brand": "Dasani",
-      "isStarter": false,
+      "isStarter": true,
       "styleVersion": "bevi-dimensional-v1",
       "assets": {
         "svg": "svg/dasani-purified-water.svg",
@@ -9399,7 +9713,7 @@
       "bevId": "f648835e-02e0-5e3d-a908-0c1fa5560f06",
       "name": "Snapple Peach Tea",
       "brand": "Snapple",
-      "isStarter": false,
+      "isStarter": true,
       "styleVersion": "bevi-dimensional-v1",
       "assets": {
         "svg": "svg/snapple-peach-tea.svg",
@@ -10537,7 +10851,7 @@
       "bevId": "b64e5d9e-1f7c-5c90-850a-6c16bff5ea34",
       "name": "Vapor Distilled Water",
       "brand": "Smartwater",
-      "isStarter": false,
+      "isStarter": true,
       "styleVersion": "bevi-dimensional-v1",
       "assets": {
         "svg": "svg/smartwater-vapor-distilled.svg",
@@ -10806,7 +11120,7 @@
       "bevId": "38b4a3ca-c179-514d-a822-79dcf5998894",
       "name": "White Claw Hard Seltzer",
       "brand": "White Claw",
-      "isStarter": false,
+      "isStarter": true,
       "styleVersion": "bevi-dimensional-v1",
       "assets": {
         "svg": "svg/white-claw-black-cherry.svg",
