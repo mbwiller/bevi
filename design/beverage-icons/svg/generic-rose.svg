@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 260" role="img" aria-labelledby="bev-generic-rose-title"><title id="bev-generic-rose-title">Rosé</title><defs>
+<linearGradient id="bev-generic-rose-metal"><stop stop-color="#aeb4b3"/><stop offset=".2" stop-color="#f8f8f1"/><stop offset=".48" stop-color="#d3d8d5"/><stop offset=".8" stop-color="#9ba5a1"/><stop offset="1" stop-color="#dce2dd"/></linearGradient>
+<linearGradient id="bev-generic-rose-glass"><stop stop-color="#fff" stop-opacity=".65"/><stop offset=".18" stop-color="#fff" stop-opacity=".12"/><stop offset=".65" stop-color="#fff" stop-opacity=".02"/><stop offset="1" stop-color="#75867c" stop-opacity=".35"/></linearGradient>
+<linearGradient id="bev-generic-rose-shade"><stop stop-color="#000" stop-opacity=".12"/><stop offset=".2" stop-color="#fff" stop-opacity=".16"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset=".86" stop-color="#000" stop-opacity=".14"/><stop offset="1" stop-color="#fff" stop-opacity=".09"/></linearGradient>
+<radialGradient id="bev-generic-rose-shadow"><stop stop-color="#3c372d" stop-opacity=".18"/><stop offset="1" stop-color="#3c372d" stop-opacity="0"/></radialGradient><clipPath id="bev-generic-rose-bowl"><path d="M71 25C68 43 59 65 58 86C57 109 71 125 95 135Q100 137 105 135C129 125 143 109 142 86C141 65 132 43 129 25Z"/></clipPath><linearGradient id="bev-generic-rose-wine" ><stop offset="0" stop-color="#d18d79"/><stop offset="0.2" stop-color="#e8b4a2"/><stop offset="0.45" stop-color="#f5cfba"/><stop offset="0.78" stop-color="#e8b4a2"/><stop offset="1" stop-color="#d18d79"/></linearGradient><linearGradient id="bev-generic-rose-depth" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.04"/><stop offset="0.4" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#ad6b58" stop-opacity="0.28"/></linearGradient><linearGradient id="bev-generic-rose-stem" ><stop offset="0" stop-color="#9fb3a7"/><stop offset="0.35" stop-color="#ffffff"/><stop offset="0.7" stop-color="#dbe6df"/><stop offset="1" stop-color="#93a99c"/></linearGradient><linearGradient id="bev-generic-rose-foot" ><stop offset="0" stop-color="#c6d4cc" stop-opacity="0.8"/><stop offset="0.4" stop-color="#fbfffb" stop-opacity="0.95"/><stop offset="1" stop-color="#a9bcb1" stop-opacity="0.8"/></linearGradient></defs><ellipse cx="100" cy="239" rx="41" ry="11" fill="url(#bev-generic-rose-shadow)"/>
+<ellipse cx="100" cy="230" rx="34" ry="5.5" fill="url(#bev-generic-rose-foot)" stroke="#8ea398" stroke-opacity=".8" stroke-width="1"/>
+<ellipse cx="100" cy="228.8" rx="28" ry="3.3" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width=".9"/>
+<path d="M97.7 136h4.6l-.4 90q4 1.5 4.4 2.4H93.7q.4-.9 4.4-2.4Z" fill="url(#bev-generic-rose-stem)" stroke="#8ea398" stroke-opacity=".8" stroke-width=".8"/>
+<path d="M99 141V222" stroke="#fff" stroke-opacity=".8" stroke-width=".9"/>
+<path d="M71 25C68 43 59 65 58 86C57 109 71 125 95 135Q100 137 105 135C129 125 143 109 142 86C141 65 132 43 129 25Z" fill="url(#bev-generic-rose-glass)" stroke="#8ea398" stroke-opacity=".85" stroke-width="1.2"/>
+<g clip-path="url(#bev-generic-rose-bowl)">
+<path d="M40 93H160V138H40Z" fill="url(#bev-generic-rose-wine)" fill-opacity=".85"/>
+<path d="M40 93H160V138H40Z" fill="url(#bev-generic-rose-depth)"/>
+<ellipse cx="100" cy="93" rx="41" ry="6" fill="#edc3b0" fill-opacity=".8" stroke="#d18d79" stroke-opacity=".66" stroke-width="1"/>
+<path d="M62 92.5q38-9 76 0" fill="none" stroke="#fffde0" stroke-opacity=".65" stroke-width="1"/>
+
+<path d="M74.8 35C70 81 62.5 109 77 120" fill="none" stroke="#fff" stroke-opacity=".72" stroke-width="2.8" stroke-linecap="round"/>
+<path d="M126 37C131 85 138 105 123 119" fill="none" stroke="#fff" stroke-opacity=".38" stroke-width="1.4" stroke-linecap="round"/>
+<path d="M75 122q25 17 50 0" fill="none" stroke="#fffbe1" stroke-opacity=".52" stroke-width="1.4"/>
+</g>
+<path d="M71 25C68 43 59 65 58 86C57 109 71 125 95 135Q100 137 105 135C129 125 143 109 142 86C141 65 132 43 129 25Z" fill="none" stroke="#91a79b" stroke-opacity=".48" stroke-width=".7"/>
+<ellipse cx="100" cy="25" rx="29" ry="5.8" fill="none" stroke="#f6fbf6" stroke-width="1.8"/>
+<ellipse cx="100" cy="25" rx="29.4" ry="6.2" fill="none" stroke="#8ea398" stroke-opacity=".75" stroke-width=".8"/></svg>

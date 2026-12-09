@@ -3580,6 +3580,110 @@
           "portableSvgSha256": "9786c538cf89413c4ce3be7fa5a51b139f827ecf5193c678e09d178ab4eca7f5"
         }
       ]
+    },
+    {
+      "batchId": "generic-drinks-2026-12-09",
+      "reviewedAt": "2026-12-09",
+      "reviewer": "Codex icon author",
+      "scope": "Ten missing Generic catalog drinks: six milk/fruit teas with boba and four served wines. Real reference photos, the frozen boba/matcha/coffee masters, and approved Matcha Latte with Boba, House Red Cabernet Sauvignon and Mojito artwork visually inspected.",
+      "sizes": [
+        40,
+        56,
+        96,
+        155
+      ],
+      "paddingFraction": 0.08,
+      "backgrounds": [
+        "light",
+        "dark"
+      ],
+      "sourceImagesVisuallyInspected": true,
+      "outcome": "All ten draft icons inspected at full size and 40/56/96/155 px on light and dark surfaces. Geometry stays inside the canvas; stems, rim highlights, ice and pearls remain readable at small sizes. Fruit tea, milk tea and wine colors are distinct. All 338 existing SVG master, portable SVG and PNG hashes are unchanged. Human aesthetic approval, native-device rendering and hosted catalog reconciliation remain pending.",
+      "sheets": [
+        "generic-drinks-2026-12-09.png",
+        "generic-drinks-2026-12-09-sizes-light-1.png",
+        "generic-drinks-2026-12-09-sizes-light-2.png",
+        "generic-drinks-2026-12-09-sizes-dark-1.png",
+        "generic-drinks-2026-12-09-sizes-dark-2.png"
+      ],
+      "openItems": [
+        "All ten remain needs-review until a person sorts them in icons:swipe; no human verdicts were written.",
+        "Generic rows specify no exact recipe, vintage, serving size or producer. Representative choices and deviations from the source photographs are recorded in the two family modules.",
+        "The full review.py output was regenerated locally; historical overview/size snapshots are retained, with this batch reviewed in the dated sheets listed here.",
+        "No assets uploaded, no database changes, and no live icon URLs or native-device display verified in this batch."
+      ],
+      "assets": [
+        {
+          "bevId": "ac96dc8c-b4d6-5df3-a6b4-9743f5b4b352",
+          "slug": "honeydew-milk-tea-with-boba",
+          "svgSha256": "b4f2c191716c496420700a4a7052ab9b80090a8b73f274e913f77aa75783ff3e",
+          "portableSvgSha256": "5e06c0de696d2316eac2ec3c5c5acb28247956d51d43b47fc186f1e606bdbabb",
+          "pngSha256": "73a7b463c25f875d27d7a6b143800ce189bb0eec6a45981b857dfce450ff9983"
+        },
+        {
+          "bevId": "e2b522ff-0b59-5fd0-af53-276d60e24992",
+          "slug": "generic-house-white-chardonnay",
+          "svgSha256": "4d86702db89d37a1e0c9a4b50bc2c91c54b5ef718ee2644e24a42bb36faea0e6",
+          "portableSvgSha256": "1fe0a309185e5fcb768be026da6b5701f82a91d208dc5222238bccd386f99aed",
+          "pngSha256": "e22756ea1ee499ca4549e44a1071e3d9588cc8f6c9290f5bfc957aac5f999e40"
+        },
+        {
+          "bevId": "168e6e72-af75-516e-88b2-789b867efeb7",
+          "slug": "mango-green-tea-with-boba",
+          "svgSha256": "342d38c171ee8a56ed0f5f2cf0b848ff6ec5f1e31d905b48659f72dfff2bc74b",
+          "portableSvgSha256": "4502058d52f93c1db41c8b225327d05a6e53f0d1d2d8568f59619b91f449b64c",
+          "pngSha256": "89db8c07260a9b64ad1bdeb2b4468c8c177335e72434dcb7c5f3b8d71190ee4a"
+        },
+        {
+          "bevId": "ed57caab-acac-5cd4-a7b6-9acbe28ca697",
+          "slug": "oolong-milk-tea-boba",
+          "svgSha256": "221aa00459910c3c58f7eddd6a120462437b3da7cb93eb95c64735d87ee26581",
+          "portableSvgSha256": "38b3861a16cbb69d6bf06c6bd58cc588496dac2528459da7489b524435866e42",
+          "pngSha256": "009e075304df43d5206cc5d5dafa037ec4dddc07ba1e54a3ecd3bdd10dc2b725"
+        },
+        {
+          "bevId": "e2e57599-25f3-5b34-af0a-b5f60836c36b",
+          "slug": "generic-pinot-grigio",
+          "svgSha256": "45382657d77a747a64ad009892cc2e0fe5038be7f7e98123e7599c41d6029570",
+          "portableSvgSha256": "3c5088f11f765d973b51ae652bdcfe6d0b6ddfdb43fbf1844cdf3b115e5c4534",
+          "pngSha256": "d74ad78a74180054e1cb786d81feb4cdf3b6b13c2caebd9ff06e4feeb3827294"
+        },
+        {
+          "bevId": "1a6a5739-3e7c-593a-bcd8-b96e75b22c42",
+          "slug": "generic-prosecco",
+          "svgSha256": "c342e4bc3182c0897c6107becc7925135b4b4d7273ba54a28244ea54950aa02b",
+          "portableSvgSha256": "56e1269f9a0f8b3031ba0eacee94ec36e83c7c3d2a280882c8c7803d43f20b4f",
+          "pngSha256": "a8931004b2776c076933abc3992afe99d0159357e36c665763fee1f34999e0cc"
+        },
+        {
+          "bevId": "f57ade82-6f6d-5f36-be18-70ca0a6de6c7",
+          "slug": "generic-rose",
+          "svgSha256": "ba1e1067d60e33cd2b40ddc0f212fc27000502bb2505e796864ebcaef6a47643",
+          "portableSvgSha256": "0f0572f1ac25eac16d3c5abe5252a5b54d2a080f57a25c23c132d3b4f5cea60f",
+          "pngSha256": "4554660029a050daec31f54f1ba8f3f3f75fea894882019c977353f272356eb7"
+        },
+        {
+          "bevId": "57a91744-aa23-5912-b91a-fd290a82730c",
+          "slug": "strawberry-fruit-tea-with-boba",
+          "svgSha256": "f5f4968a2748acc78508af3cfda460ab642d8c30c4d75b40d55f2e33fbbfa514",
+          "portableSvgSha256": "c1f96a43553fb30b48290deaf918720bff503ad9bcf60f452c9a0d0d362ce27c",
+          "pngSha256": "979a2c380dbb06d4f7b63792e6900573e1d4c2c5a5311fc2d5b7552544796975"
+        },
+        {
+          "bevId": "b94f02d4-e57c-57cd-b2fb-ad5cb1d950a5",
+          "slug": "thai-milk-tea-boba",
+          "svgSha256": "822361800f547e1e06b997aebba34c9d9834d9a48d431c6b24e89f7fce3928eb",
+          "portableSvgSha256": "7e63f8500fdda23272e99dfef4dd59d4949252d91f81e1d1810786262da0f403",
+          "pngSha256": "77a6a6b7a3775039394bb69567c3e8ee7ea2f2506274ca84a367636ad180373c"
+        },
+        {
+          "bevId": "6235ba7c-2404-5ec1-ae75-2d6234ff9837",
+          "slug": "wintermelon-milk-tea-boba",
+          "svgSha256": "f688090aa594682410d13663b62b138599946cf8e927f2b439b6b1b339bfb52c",
+          "portableSvgSha256": "84414395c6b953918abac4538f879c5fcf4ad8e8142cf3101ed8ce4dd9a5056a",
+          "pngSha256": "eb9832cf14dd7f583bb8c96eca461cbe7d61b27762f63343dcd77ba9670384f4"
+        }
+      ]
     }
   ]
 }

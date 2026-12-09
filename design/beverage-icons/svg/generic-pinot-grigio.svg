@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 260" role="img" aria-labelledby="bev-generic-pinot-grigio-title"><title id="bev-generic-pinot-grigio-title">Pinot Grigio</title><defs>
+<linearGradient id="bev-generic-pinot-grigio-metal"><stop stop-color="#aeb4b3"/><stop offset=".2" stop-color="#f8f8f1"/><stop offset=".48" stop-color="#d3d8d5"/><stop offset=".8" stop-color="#9ba5a1"/><stop offset="1" stop-color="#dce2dd"/></linearGradient>
+<linearGradient id="bev-generic-pinot-grigio-glass"><stop stop-color="#fff" stop-opacity=".65"/><stop offset=".18" stop-color="#fff" stop-opacity=".12"/><stop offset=".65" stop-color="#fff" stop-opacity=".02"/><stop offset="1" stop-color="#75867c" stop-opacity=".35"/></linearGradient>
+<linearGradient id="bev-generic-pinot-grigio-shade"><stop stop-color="#000" stop-opacity=".12"/><stop offset=".2" stop-color="#fff" stop-opacity=".16"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset=".86" stop-color="#000" stop-opacity=".14"/><stop offset="1" stop-color="#fff" stop-opacity=".09"/></linearGradient>
+<radialGradient id="bev-generic-pinot-grigio-shadow"><stop stop-color="#3c372d" stop-opacity=".18"/><stop offset="1" stop-color="#3c372d" stop-opacity="0"/></radialGradient><clipPath id="bev-generic-pinot-grigio-bowl"><path d="M72 26C69 45 63 66 60 88C59 105 72 120 95 131Q100 133 105 131C128 120 141 105 140 88C137 66 131 45 128 26Z"/></clipPath><linearGradient id="bev-generic-pinot-grigio-wine" ><stop offset="0" stop-color="#c2c18a"/><stop offset="0.2" stop-color="#e6e3af"/><stop offset="0.45" stop-color="#f5efd0"/><stop offset="0.78" stop-color="#e6e3af"/><stop offset="1" stop-color="#c2c18a"/></linearGradient><linearGradient id="bev-generic-pinot-grigio-depth" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.04"/><stop offset="0.4" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#9ca36a" stop-opacity="0.28"/></linearGradient><linearGradient id="bev-generic-pinot-grigio-stem" ><stop offset="0" stop-color="#9fb3a7"/><stop offset="0.35" stop-color="#ffffff"/><stop offset="0.7" stop-color="#dbe6df"/><stop offset="1" stop-color="#93a99c"/></linearGradient><linearGradient id="bev-generic-pinot-grigio-foot" ><stop offset="0" stop-color="#c6d4cc" stop-opacity="0.8"/><stop offset="0.4" stop-color="#fbfffb" stop-opacity="0.95"/><stop offset="1" stop-color="#a9bcb1" stop-opacity="0.8"/></linearGradient></defs><ellipse cx="100" cy="239" rx="41" ry="11" fill="url(#bev-generic-pinot-grigio-shadow)"/>
+<ellipse cx="100" cy="230" rx="34" ry="5.5" fill="url(#bev-generic-pinot-grigio-foot)" stroke="#8ea398" stroke-opacity=".8" stroke-width="1"/>
+<ellipse cx="100" cy="228.8" rx="28" ry="3.3" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width=".9"/>
+<path d="M97.7 132h4.6l-.4 94q4 1.5 4.4 2.4H93.7q.4-.9 4.4-2.4Z" fill="url(#bev-generic-pinot-grigio-stem)" stroke="#8ea398" stroke-opacity=".8" stroke-width=".8"/>
+<path d="M99 137V222" stroke="#fff" stroke-opacity=".8" stroke-width=".9"/>
+<path d="M72 26C69 45 63 66 60 88C59 105 72 120 95 131Q100 133 105 131C128 120 141 105 140 88C137 66 131 45 128 26Z" fill="url(#bev-generic-pinot-grigio-glass)" stroke="#8ea398" stroke-opacity=".85" stroke-width="1.2"/>
+<g clip-path="url(#bev-generic-pinot-grigio-bowl)">
+<path d="M40 92H160V134H40Z" fill="url(#bev-generic-pinot-grigio-wine)" fill-opacity=".85"/>
+<path d="M40 92H160V134H40Z" fill="url(#bev-generic-pinot-grigio-depth)"/>
+<ellipse cx="100" cy="92" rx="39" ry="6" fill="#e9e6b9" fill-opacity=".8" stroke="#c2c18a" stroke-opacity=".66" stroke-width="1"/>
+<path d="M64 91.5q36-9 72 0" fill="none" stroke="#fffde0" stroke-opacity=".65" stroke-width="1"/>
+
+<path d="M75.8 36C71 80 64.5 108 77 116" fill="none" stroke="#fff" stroke-opacity=".72" stroke-width="2.8" stroke-linecap="round"/>
+<path d="M125 38C130 84 136 104 123 115" fill="none" stroke="#fff" stroke-opacity=".38" stroke-width="1.4" stroke-linecap="round"/>
+<path d="M75 118q25 17 50 0" fill="none" stroke="#fffbe1" stroke-opacity=".52" stroke-width="1.4"/>
+</g>
+<path d="M72 26C69 45 63 66 60 88C59 105 72 120 95 131Q100 133 105 131C128 120 141 105 140 88C137 66 131 45 128 26Z" fill="none" stroke="#91a79b" stroke-opacity=".48" stroke-width=".7"/>
+<ellipse cx="100" cy="26" rx="28" ry="5.8" fill="none" stroke="#f6fbf6" stroke-width="1.8"/>
+<ellipse cx="100" cy="26" rx="28.4" ry="6.2" fill="none" stroke="#8ea398" stroke-opacity=".75" stroke-width=".8"/></svg>

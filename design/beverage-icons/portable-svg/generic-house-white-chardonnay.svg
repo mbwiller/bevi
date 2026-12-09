@@ -1,0 +1,58 @@
+<svg width="200" height="260" viewBox="0 0 200 260" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+        <radialGradient id="bev-generic-house-white-chardonnay-shadow" cx="0.5" cy="0.5" r="0.5" fx="0.5" fy="0.5">
+            <stop offset="0" stop-color="#3c372d" stop-opacity="0.18"/>
+            <stop offset="1" stop-color="#3c372d" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="bev-generic-house-white-chardonnay-foot" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#c6d4cc" stop-opacity="0.8"/>
+            <stop offset="0.4" stop-color="#fbfffb" stop-opacity="0.95"/>
+            <stop offset="1" stop-color="#a9bcb1" stop-opacity="0.8"/>
+        </linearGradient>
+        <linearGradient id="bev-generic-house-white-chardonnay-stem" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#9fb3a7"/>
+            <stop offset="0.35" stop-color="#ffffff"/>
+            <stop offset="0.7" stop-color="#dbe6df"/>
+            <stop offset="1" stop-color="#93a99c"/>
+        </linearGradient>
+        <linearGradient id="bev-generic-house-white-chardonnay-glass" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#ffffff" stop-opacity="0.65"/>
+            <stop offset="0.18" stop-color="#ffffff" stop-opacity="0.12"/>
+            <stop offset="0.65" stop-color="#ffffff" stop-opacity="0.02"/>
+            <stop offset="1" stop-color="#75867c" stop-opacity="0.35"/>
+        </linearGradient>
+        <linearGradient id="bev-generic-house-white-chardonnay-wine" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#c4b05c"/>
+            <stop offset="0.2" stop-color="#e5d28a"/>
+            <stop offset="0.45" stop-color="#f4e7b7"/>
+            <stop offset="0.78" stop-color="#e5d28a"/>
+            <stop offset="1" stop-color="#c4b05c"/>
+        </linearGradient>
+        <linearGradient id="bev-generic-house-white-chardonnay-depth" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#ffffff" stop-opacity="0.04"/>
+            <stop offset="0.4" stop-color="#ffffff" stop-opacity="0"/>
+            <stop offset="1" stop-color="#a68e47" stop-opacity="0.28"/>
+        </linearGradient>
+        <clipPath id="bev-generic-house-white-chardonnay-bowl">
+            <path fill="#000000" stroke="none" d="M 70 25 C 67 40 55 61 54 83 C 53 108 68 129 94 138 Q 100 140 106 138 C 132 129 147 108 146 83 C 145 61 133 40 130 25 Z"/>
+        </clipPath>
+    </defs>
+    <path fill="url(#bev-generic-house-white-chardonnay-shadow)" stroke="none" d="M 141 239 C 141 245.07513 122.643684 250 100 250 C 77.35632 250 59 245.07513 59 239 C 59 232.92485 77.35632 228 100 228 C 122.643684 228 141 232.92485 141 239 Z"/>
+    <path fill="url(#bev-generic-house-white-chardonnay-foot)" stroke="#8ea398" stroke-opacity="0.8" d="M 134 230 C 134 233.03755 118.77768 235.49998 100 235.49998 C 81.22232 235.49998 66 233.03755 66 230 C 66 226.96243 81.22232 224.5 100 224.5 C 118.77768 224.5 134 226.96243 134 230 Z"/>
+    <path fill="none" stroke="#ffffff" stroke-opacity="0.75" stroke-width="0.9" d="M 128 228.8 C 128 229.67522 125.05002 230.51459 119.798996 231.13345 C 114.54798 231.75233 107.42607 232.1 100 232.1 C 92.57393 232.1 85.45202 231.75233 80.201004 231.13345 C 74.94998 230.51459 71.99999 229.67522 72 228.8 C 71.99999 227.92479 74.94998 227.08542 80.201004 226.46655 C 85.45202 225.84767 92.57393 225.5 100 225.5 C 107.42607 225.5 114.54798 225.84767 119.798996 226.46655 C 125.05002 227.08542 128 227.92479 128 228.8 Z"/>
+    <path fill="url(#bev-generic-house-white-chardonnay-stem)" stroke="#8ea398" stroke-opacity="0.8" stroke-width="0.8" d="M 97.7 139 L 102.3 139 L 101.9 226 Q 105.9 227.49998 106.3 228.39998 L 93.7 228.39998 Q 94.1 227.49998 98.1 226 Z"/>
+    <path fill="#000000" stroke="#ffffff" stroke-opacity="0.8" stroke-width="0.9" d="M 99 144 L 99 222"/>
+    <path fill="url(#bev-generic-house-white-chardonnay-glass)" stroke="#8ea398" stroke-opacity="0.85" stroke-width="1.2" d="M 70 25 C 67 40 55 61 54 83 C 53 108 68 129 94 138 Q 100 140 106 138 C 132 129 147 108 146 83 C 145 61 133 40 130 25 Z"/>
+    <g clip-path="url(#bev-generic-house-white-chardonnay-bowl)">
+        <path fill="url(#bev-generic-house-white-chardonnay-wine)" fill-opacity="0.85" stroke="none" d="M 40 91 L 160 91 L 160 141 L 40 141 Z"/>
+        <path fill="url(#bev-generic-house-white-chardonnay-depth)" stroke="none" d="M 40 91 L 160 91 L 160 141 L 40 141 Z"/>
+        <path fill="#f0df9a" fill-opacity="0.8" stroke="#c4b05c" stroke-opacity="0.66" d="M 145 91 C 145 94.313705 124.85282 97 100 97 C 75.14719 97 55 94.313705 55 91 C 55 87.686295 75.14719 85 100 85 C 124.85282 85 145 87.686295 145 91 Z"/>
+        <path fill="none" stroke="#fffde0" stroke-opacity="0.65" d="M 58 90.50001 Q 100 81.5 142 90.50001"/>
+        <path fill="none" stroke="#ffffff" stroke-opacity="0.72" stroke-width="2.8" stroke-linecap="round" d="M 73.8 35 C 69 79 58.5 107 77 123"/>
+        <path fill="none" stroke="#ffffff" stroke-opacity="0.38" stroke-width="1.4" stroke-linecap="round" d="M 127 37 C 132 83 142 103 123 122"/>
+        <path fill="none" stroke="#fffbe1" stroke-opacity="0.52" stroke-width="1.4" d="M 75 125 Q 100 142 125 125"/>
+    </g>
+    <path fill="none" stroke="#91a79b" stroke-opacity="0.48" stroke-width="0.7" d="M 70 25 C 67 40 55 61 54 83 C 53 108 68 129 94 138 Q 100 140 106 138 C 132 129 147 108 146 83 C 145 61 133 40 130 25 Z"/>
+    <path fill="none" stroke="#f6fbf6" stroke-width="1.8" d="M 130 25 C 130 28.20325 116.56854 30.8 100 30.8 C 83.43146 30.8 70 28.20325 70 25 C 70 21.79675 83.43146 19.2 100 19.2 C 116.56854 19.2 130 21.79675 130 25 Z"/>
+    <path fill="none" stroke="#8ea398" stroke-opacity="0.75" stroke-width="0.8" d="M 130.4 25 C 130.4 28.424166 116.78946 31.2 100 31.2 C 83.21054 31.2 69.6 28.424166 69.6 25 C 69.6 21.575834 83.21054 18.8 100 18.8 C 116.78946 18.8 130.4 21.575834 130.4 25 Z"/>
+</svg>

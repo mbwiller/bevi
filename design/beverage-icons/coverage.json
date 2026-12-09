@@ -1,8 +1,8 @@
 {
   "summary": {
     "catalog": 381,
-    "authored": 338,
-    "pending": 43,
+    "authored": 348,
+    "pending": 33,
     "starterAuthored": 40,
     "starterTotal": 43,
     "livePostgresReconciled": false
@@ -209,54 +209,6 @@
       "status": "needs-reference"
     },
     {
-      "bevId": "b94f02d4-e57c-57cd-b2fb-ad5cb1d950a5",
-      "slug": "thai-milk-tea-boba",
-      "name": "Thai Milk Tea",
-      "brand": "Generic",
-      "isStarter": false,
-      "status": "needs-reference"
-    },
-    {
-      "bevId": "6235ba7c-2404-5ec1-ae75-2d6234ff9837",
-      "slug": "wintermelon-milk-tea-boba",
-      "name": "Wintermelon Milk Tea",
-      "brand": "Generic",
-      "isStarter": false,
-      "status": "needs-reference"
-    },
-    {
-      "bevId": "ac96dc8c-b4d6-5df3-a6b4-9743f5b4b352",
-      "slug": "honeydew-milk-tea-with-boba",
-      "name": "Honeydew Milk Tea with Boba",
-      "brand": "Generic",
-      "isStarter": false,
-      "status": "needs-reference"
-    },
-    {
-      "bevId": "57a91744-aa23-5912-b91a-fd290a82730c",
-      "slug": "strawberry-fruit-tea-with-boba",
-      "name": "Strawberry Fruit Tea with Boba",
-      "brand": "Generic",
-      "isStarter": false,
-      "status": "needs-reference"
-    },
-    {
-      "bevId": "168e6e72-af75-516e-88b2-789b867efeb7",
-      "slug": "mango-green-tea-with-boba",
-      "name": "Mango Green Tea with Boba",
-      "brand": "Generic",
-      "isStarter": false,
-      "status": "needs-reference"
-    },
-    {
-      "bevId": "ed57caab-acac-5cd4-a7b6-9acbe28ca697",
-      "slug": "oolong-milk-tea-boba",
-      "name": "Oolong Milk Tea",
-      "brand": "Generic",
-      "isStarter": false,
-      "status": "needs-reference"
-    },
-    {
       "bevId": "a02ba7f4-7ef0-5591-b3d3-0f0fd69aa585",
       "slug": "gong-cha-classic-milk-tea",
       "name": "Classic Milk Tea (Gong Cha)",
@@ -317,38 +269,6 @@
       "slug": "white-claw-lime",
       "name": "White Claw Hard Seltzer",
       "brand": "White Claw",
-      "isStarter": false,
-      "status": "needs-reference"
-    },
-    {
-      "bevId": "e2b522ff-0b59-5fd0-af53-276d60e24992",
-      "slug": "generic-house-white-chardonnay",
-      "name": "House White Chardonnay",
-      "brand": "Generic",
-      "isStarter": false,
-      "status": "needs-reference"
-    },
-    {
-      "bevId": "1a6a5739-3e7c-593a-bcd8-b96e75b22c42",
-      "slug": "generic-prosecco",
-      "name": "Prosecco",
-      "brand": "Generic",
-      "isStarter": false,
-      "status": "needs-reference"
-    },
-    {
-      "bevId": "e2e57599-25f3-5b34-af0a-b5f60836c36b",
-      "slug": "generic-pinot-grigio",
-      "name": "Pinot Grigio",
-      "brand": "Generic",
-      "isStarter": false,
-      "status": "needs-reference"
-    },
-    {
-      "bevId": "f57ade82-6f6d-5f36-be18-70ca0a6de6c7",
-      "slug": "generic-rose",
-      "name": "Rose",
-      "brand": "Generic",
       "isStarter": false,
       "status": "needs-reference"
     }

@@ -55,8 +55,8 @@
   },
   "summary": {
     "catalog": 381,
-    "authored": 338,
-    "pending": 43,
+    "authored": 348,
+    "pending": 33,
     "starterAuthored": 40,
     "starterTotal": 43,
     "livePostgresReconciled": false
@@ -5397,6 +5397,44 @@
       "sourceModule": "scripts/icons/families/redraw-root-beers.mjs"
     },
     {
+      "slug": "honeydew-milk-tea-with-boba",
+      "family": "served-boba-glass",
+      "packageChoice": "Pale yellow-green honeydew milk tea with ice, tapioca pearls and a white straw in an unbranded glass.",
+      "references": [
+        {
+          "pageUrl": "https://pickyeaterblog.com/honeydew-milk-tea/",
+          "imageUrl": "https://pickyeaterblog.com/wp-content/uploads/2022/08/honeydew-milk-tea-with-boba.jpg",
+          "inspectedAt": "2026-12-09",
+          "visuallyInspected": true,
+          "observations": "Unbranded glass with pale yellow-green milky tea, irregular amber-tinted ice, dark pearls below and a wide white straw. The fresh-melon wedge and background props are omitted."
+        },
+        {
+          "pageUrl": "https://monin.us/products/matcha-latte-with-boba",
+          "imageUrl": "https://gorecipe.monin.com/images/fc7c5fd2-b542-4e15-9f73-abf99cfc8ec4-2.png",
+          "inspectedAt": "2026-12-09",
+          "visuallyInspected": true,
+          "observations": "Unbranded tall glass, slight taper, clear heavy base, irregular ice, and small dark tapioca pearls visible through milky liquid. Used for the shared generic serving geometry and pearls, not the flavor color."
+        }
+      ],
+      "uncertainty": "Generic catalog entry with no fixed recipe, serving size or cafe. Liquid evidence and the approved unbranded boba-glass treatment inform this representative iced preparation; cup branding and staging are omitted. Tapioca follows the catalog boba identity, not a claim that the source cafe includes it by default. Milk ratio, ice and tea strength vary. Final human aesthetic approval and native-device review pending.",
+      "status": "needs-review",
+      "bevId": "ac96dc8c-b4d6-5df3-a6b4-9743f5b4b352",
+      "name": "Honeydew Milk Tea with Boba",
+      "brand": "Generic",
+      "isStarter": false,
+      "styleVersion": "bevi-dimensional-v1",
+      "assets": {
+        "svg": "svg/honeydew-milk-tea-with-boba.svg",
+        "portableSvg": "portable-svg/honeydew-milk-tea-with-boba.svg",
+        "png": "png/honeydew-milk-tea-with-boba.png",
+        "svgSha256": "b4f2c191716c496420700a4a7052ab9b80090a8b73f274e913f77aa75783ff3e",
+        "portableSvgSha256": "5e06c0de696d2316eac2ec3c5c5acb28247956d51d43b47fc186f1e606bdbabb",
+        "pngSha256": "73a7b463c25f875d27d7a6b143800ce189bb0eec6a45981b857dfce450ff9983",
+        "pngBytes": 164524
+      },
+      "sourceModule": "scripts/icons/families/generic-milk-fruit-teas.mjs"
+    },
+    {
       "slug": "horchata-traditional",
       "family": "unbranded-served-drink",
       "packageChoice": "The common taqueria serve (owner decision): horchata over ice in a tall, slightly tapered clear tumbler with a cinnamon stick standing in it, drawn in front of the rim, and ground cinnamon dusted over the drink and the ice. No brand.",
@@ -5457,6 +5495,37 @@
         "pngBytes": 72831
       },
       "sourceModule": "scripts/icons/families/redraw-served.mjs"
+    },
+    {
+      "slug": "generic-house-white-chardonnay",
+      "family": "generic-served-wine-glass",
+      "packageChoice": "Unbranded Chardonnay in a rounded, gently tapered white-wine glass with a modest pale-gold pour. No bottle or label.",
+      "references": [
+        {
+          "pageUrl": "https://www.riedel.com/en-us/riedel-vinum-viognier-chardonnay/741600805",
+          "imageUrl": "https://cdn.riedel.com/media/c1/e1/e4/1768466901/741600805_thumbnail.b89d5fcd.png?ts=1768466901",
+          "inspectedAt": "2026-12-09",
+          "visuallyInspected": true,
+          "observations": "Manufacturer Chardonnay/Viognier glass photograph: narrowed rim, rounded bowl, long slender stem and round foot; a low pale straw-gold pour. Promotional lettering and grouped glasses are omitted."
+        }
+      ],
+      "uncertainty": "Generic house Chardonnay has no region, vintage, oak level or exact glass specified. This is a representative white-wine serve based on Chardonnay glassware, not a branded wine or an asserted vintage. Highlights and pale gold are made slightly stronger to remain visible at 40 px. Final human aesthetic approval and native-device review pending.",
+      "status": "needs-review",
+      "bevId": "e2b522ff-0b59-5fd0-af53-276d60e24992",
+      "name": "House White Chardonnay",
+      "brand": "Generic",
+      "isStarter": false,
+      "styleVersion": "bevi-dimensional-v1",
+      "assets": {
+        "svg": "svg/generic-house-white-chardonnay.svg",
+        "portableSvg": "portable-svg/generic-house-white-chardonnay.svg",
+        "png": "png/generic-house-white-chardonnay.png",
+        "svgSha256": "4d86702db89d37a1e0c9a4b50bc2c91c54b5ef718ee2644e24a42bb36faea0e6",
+        "portableSvgSha256": "1fe0a309185e5fcb768be026da6b5701f82a91d208dc5222238bccd386f99aed",
+        "pngSha256": "e22756ea1ee499ca4549e44a1071e3d9588cc8f6c9290f5bfc957aac5f999e40",
+        "pngBytes": 79064
+      },
+      "sourceModule": "scripts/icons/families/generic-served-wines.mjs"
     },
     {
       "slug": "ibc-root-beer",
@@ -6533,6 +6602,44 @@
         "pngBytes": 119583
       },
       "sourceModule": "scripts/icons/families/redraw-bottled-teas.mjs"
+    },
+    {
+      "slug": "mango-green-tea-with-boba",
+      "family": "generic-served-fruit-tea",
+      "packageChoice": "Golden mango green tea with clear ice and dark tapioca pearls in an unbranded tall glass.",
+      "references": [
+        {
+          "pageUrl": "https://www.kungfutea.com/our-drinks/",
+          "imageUrl": "https://www.kungfutea.com/wp-content/uploads/2026/11/kung-fu-tea-mango-green-tea.jpg",
+          "inspectedAt": "2026-12-09",
+          "visuallyInspected": true,
+          "observations": "Mango green tea has a vivid golden-yellow/orange body and irregular icy pieces above a clear lip. The cafe photograph includes mango jelly; the generic catalog serve instead specifies boba pearls."
+        },
+        {
+          "pageUrl": "https://monin.us/products/matcha-latte-with-boba",
+          "imageUrl": "https://gorecipe.monin.com/images/fc7c5fd2-b542-4e15-9f73-abf99cfc8ec4-2.png",
+          "inspectedAt": "2026-12-09",
+          "visuallyInspected": true,
+          "observations": "Unbranded tall glass, slight taper, clear heavy base, irregular ice, and small dark tapioca pearls visible through milky liquid. Used for the shared generic serving geometry and pearls, not the flavor color."
+        }
+      ],
+      "uncertainty": "Generic catalog entry with no fixed recipe, serving size or cafe. Liquid evidence and the approved unbranded boba-glass treatment inform this representative iced preparation; cup branding and staging are omitted. Tapioca follows the catalog boba identity, not a claim that the source cafe includes it by default. Milk ratio, ice and tea strength vary. Final human aesthetic approval and native-device review pending.",
+      "status": "needs-review",
+      "bevId": "168e6e72-af75-516e-88b2-789b867efeb7",
+      "name": "Mango Green Tea with Boba",
+      "brand": "Generic",
+      "isStarter": false,
+      "styleVersion": "bevi-dimensional-v1",
+      "assets": {
+        "svg": "svg/mango-green-tea-with-boba.svg",
+        "portableSvg": "portable-svg/mango-green-tea-with-boba.svg",
+        "png": "png/mango-green-tea-with-boba.png",
+        "svgSha256": "342d38c171ee8a56ed0f5f2cf0b848ff6ec5f1e31d905b48659f72dfff2bc74b",
+        "portableSvgSha256": "4502058d52f93c1db41c8b225327d05a6e53f0d1d2d8568f59619b91f449b64c",
+        "pngSha256": "89db8c07260a9b64ad1bdeb2b4468c8c177335e72434dcb7c5f3b8d71190ee4a",
+        "pngBytes": 179558
+      },
+      "sourceModule": "scripts/icons/families/generic-milk-fruit-teas.mjs"
     },
     {
       "slug": "jamba-juice-mango-a-go-go",
@@ -7635,6 +7742,44 @@
       "sourceModule": "scripts/icons/families/pilot.mjs"
     },
     {
+      "slug": "oolong-milk-tea-boba",
+      "family": "served-boba-glass",
+      "packageChoice": "Toasty tan oolong milk tea with ice and dark tapioca pearls in an unbranded tall glass.",
+      "references": [
+        {
+          "pageUrl": "https://www.kungfutea.com/our-drinks/",
+          "imageUrl": "https://www.kungfutea.com/wp-content/uploads/2026/10/kung-fu-tea-oolong-milk-tea.jpg",
+          "inspectedAt": "2026-12-09",
+          "visuallyInspected": true,
+          "observations": "Oolong milk tea has a milky tan body, distinctly warmer and darker than the winter melon photo, with clear ice above the rim. Branded cup and printed marks are not used."
+        },
+        {
+          "pageUrl": "https://monin.us/products/matcha-latte-with-boba",
+          "imageUrl": "https://gorecipe.monin.com/images/fc7c5fd2-b542-4e15-9f73-abf99cfc8ec4-2.png",
+          "inspectedAt": "2026-12-09",
+          "visuallyInspected": true,
+          "observations": "Unbranded tall glass, slight taper, clear heavy base, irregular ice, and small dark tapioca pearls visible through milky liquid. Used for the shared generic serving geometry and pearls, not the flavor color."
+        }
+      ],
+      "uncertainty": "Generic catalog entry with no fixed recipe, serving size or cafe. Liquid evidence and the approved unbranded boba-glass treatment inform this representative iced preparation; cup branding and staging are omitted. Tapioca follows the catalog boba identity, not a claim that the source cafe includes it by default. Milk ratio, ice and tea strength vary. Final human aesthetic approval and native-device review pending.",
+      "status": "needs-review",
+      "bevId": "ed57caab-acac-5cd4-a7b6-9acbe28ca697",
+      "name": "Oolong Milk Tea",
+      "brand": "Generic",
+      "isStarter": false,
+      "styleVersion": "bevi-dimensional-v1",
+      "assets": {
+        "svg": "svg/oolong-milk-tea-boba.svg",
+        "portableSvg": "portable-svg/oolong-milk-tea-boba.svg",
+        "png": "png/oolong-milk-tea-boba.png",
+        "svgSha256": "221aa00459910c3c58f7eddd6a120462437b3da7cb93eb95c64735d87ee26581",
+        "portableSvgSha256": "38b3861a16cbb69d6bf06c6bd58cc588496dac2528459da7489b524435866e42",
+        "pngSha256": "009e075304df43d5206cc5d5dafa037ec4dddc07ba1e54a3ecd3bdd10dc2b725",
+        "pngBytes": 172922
+      },
+      "sourceModule": "scripts/icons/families/generic-milk-fruit-teas.mjs"
+    },
+    {
       "slug": "jamba-juice-orange-dream-machine",
       "family": "jamba-served-smoothie",
       "packageChoice": "US café Orange Dream Machine in the actual clear Jamba serving cup shown by manufacturer; representative standard serving, volume not inferred from photo.",
@@ -8005,6 +8150,37 @@
         "pngBytes": 75901
       },
       "sourceModule": "scripts/icons/families/served-drinks.mjs"
+    },
+    {
+      "slug": "generic-pinot-grigio",
+      "family": "generic-served-wine-glass",
+      "packageChoice": "Unbranded Pinot Grigio in a medium tulip-shaped stemmed glass, pale straw wine below the widest point of the bowl.",
+      "references": [
+        {
+          "pageUrl": "https://www.santamargheritawines.com/pinotgrigio",
+          "imageUrl": "https://static.wixstatic.com/media/ae740a_b4908e08d94a475f94e28b392ef41bbc~mv2.jpg",
+          "inspectedAt": "2026-12-09",
+          "visuallyInspected": true,
+          "observations": "Winery serving photograph: pale straw-yellow wine, medium tulip glass with a narrower rim and angled lower bowl, slender stem and flat circular foot. The photographed bottle and meal are excluded."
+        }
+      ],
+      "uncertainty": "A representative dry pale Pinot Grigio serving; the generic catalog is not assigned the source winery, vintage or origin. Wine hue varies with light and producer. Glass highlights are simplified for small tiles. Final human aesthetic approval and native-device review pending.",
+      "status": "needs-review",
+      "bevId": "e2e57599-25f3-5b34-af0a-b5f60836c36b",
+      "name": "Pinot Grigio",
+      "brand": "Generic",
+      "isStarter": false,
+      "styleVersion": "bevi-dimensional-v1",
+      "assets": {
+        "svg": "svg/generic-pinot-grigio.svg",
+        "portableSvg": "portable-svg/generic-pinot-grigio.svg",
+        "png": "png/generic-pinot-grigio.png",
+        "svgSha256": "45382657d77a747a64ad009892cc2e0fe5038be7f7e98123e7599c41d6029570",
+        "portableSvgSha256": "3c5088f11f765d973b51ae652bdcfe6d0b6ddfdb43fbf1844cdf3b115e5c4534",
+        "pngSha256": "d74ad78a74180054e1cb786d81feb4cdf3b6b13c2caebd9ff06e4feeb3827294",
+        "pngBytes": 71236
+      },
+      "sourceModule": "scripts/icons/families/generic-served-wines.mjs"
     },
     {
       "slug": "polar-seltzer-black-cherry",
@@ -8453,6 +8629,37 @@
         "pngBytes": 99477
       },
       "sourceModule": "scripts/icons/families/redraw-r6-waters-b.mjs"
+    },
+    {
+      "slug": "generic-prosecco",
+      "family": "generic-served-wine-glass",
+      "packageChoice": "Unbranded Prosecco in a narrow stemmed flute with pale straw wine and fine rising bubbles.",
+      "references": [
+        {
+          "pageUrl": "https://www.lamarcaprosecco.com/prosecco.html",
+          "imageUrl": "https://social-ejg-dm.s3.us-east-1.amazonaws.com/lamarca/LAM-Redesign/CarouselImgs/FruitCheeseBoardProsecco.png",
+          "inspectedAt": "2026-12-09",
+          "visuallyInspected": true,
+          "observations": "Winery serving photograph: narrow straight-sided champagne flute, rounded lower bowl, very thin stem and small circular base; the wine is pale straw. Bottle, food and place setting are excluded."
+        }
+      ],
+      "uncertainty": "Representative Prosecco flute serving, not a specific producer or appellation. The reference pour is lower; the illustration uses a normal fuller pour and a few stylized fine bubbles to identify sparkling wine at small sizes. No bubbles are depicted for the other three wines. Final human aesthetic approval and native-device review pending.",
+      "status": "needs-review",
+      "bevId": "1a6a5739-3e7c-593a-bcd8-b96e75b22c42",
+      "name": "Prosecco",
+      "brand": "Generic",
+      "isStarter": false,
+      "styleVersion": "bevi-dimensional-v1",
+      "assets": {
+        "svg": "svg/generic-prosecco.svg",
+        "portableSvg": "portable-svg/generic-prosecco.svg",
+        "png": "png/generic-prosecco.png",
+        "svgSha256": "c342e4bc3182c0897c6107becc7925135b4b4d7273ba54a28244ea54950aa02b",
+        "portableSvgSha256": "56e1269f9a0f8b3031ba0eacee94ec36e83c7c3d2a280882c8c7803d43f20b4f",
+        "pngSha256": "a8931004b2776c076933abc3992afe99d0159357e36c665763fee1f34999e0cc",
+        "pngBytes": 66806
+      },
+      "sourceModule": "scripts/icons/families/generic-served-wines.mjs"
     },
     {
       "slug": "naked-protein-zone",
@@ -9132,6 +9339,37 @@
         "pngBytes": 114867
       },
       "sourceModule": "scripts/icons/families/energy-expansion.mjs"
+    },
+    {
+      "slug": "generic-rose",
+      "family": "generic-served-wine-glass",
+      "packageChoice": "Unbranded still rosé in a clear tulip-shaped wine glass with a pale salmon-pink pour.",
+      "references": [
+        {
+          "pageUrl": "https://www.santamargheritawines.com/rose",
+          "imageUrl": "https://static.wixstatic.com/media/ae740a_4e010f3dd45e400fb98000338a8618ed~mv2.jpg",
+          "inspectedAt": "2026-12-09",
+          "visuallyInspected": true,
+          "observations": "Winery patio photograph shows slender stemmed tulip glasses beside a bottle of pale salmon-peach still rosé. The bottle supplies the hue reference; the glasses supply the serving shape. Table, pastries and branding are omitted."
+        }
+      ],
+      "uncertainty": "Representative pale still rosé; the catalog names no region, grapes or vintage. Source glasses show little liquid, so the modest pour height is adapted from the approved house-wine treatment. Pink is strengthened slightly for recognition at 40 px, without implying sparkling rosé. Final human aesthetic approval and native-device review pending.",
+      "status": "needs-review",
+      "bevId": "f57ade82-6f6d-5f36-be18-70ca0a6de6c7",
+      "name": "Rose",
+      "brand": "Generic",
+      "isStarter": false,
+      "styleVersion": "bevi-dimensional-v1",
+      "assets": {
+        "svg": "svg/generic-rose.svg",
+        "portableSvg": "portable-svg/generic-rose.svg",
+        "png": "png/generic-rose.png",
+        "svgSha256": "ba1e1067d60e33cd2b40ddc0f212fc27000502bb2505e796864ebcaef6a47643",
+        "portableSvgSha256": "0f0572f1ac25eac16d3c5abe5252a5b54d2a080f57a25c23c132d3b4f5cea60f",
+        "pngSha256": "4554660029a050daec31f54f1ba8f3f3f75fea894882019c977353f272356eb7",
+        "pngBytes": 74685
+      },
+      "sourceModule": "scripts/icons/families/generic-served-wines.mjs"
     },
     {
       "slug": "san-pellegrino-aranciata",
@@ -10120,6 +10358,44 @@
       "sourceModule": "scripts/icons/families/redraw-naked.mjs"
     },
     {
+      "slug": "strawberry-fruit-tea-with-boba",
+      "family": "generic-served-fruit-tea",
+      "packageChoice": "Strawberry fruit tea with a red puree-to-gold tea gradient, clear ice and tapioca pearls in an unbranded glass.",
+      "references": [
+        {
+          "pageUrl": "https://www.drinkspotoftea.com/product/strawberry-fruit-tea/223",
+          "imageUrl": "https://131869382.cdn6.editmysite.com/uploads/1/3/1/8/131869382/ESDJZQOISER6WKXQIVIZYFF3.jpeg",
+          "inspectedAt": "2026-12-09",
+          "visuallyInspected": true,
+          "observations": "Cafe serving photo shows transparent golden tea over a red strawberry-puree layer with clear ice. The menu offers brown sugar boba as an add-in; pearls follow the catalog name. No milk or cafe mark in the illustration."
+        },
+        {
+          "pageUrl": "https://monin.us/products/matcha-latte-with-boba",
+          "imageUrl": "https://gorecipe.monin.com/images/fc7c5fd2-b542-4e15-9f73-abf99cfc8ec4-2.png",
+          "inspectedAt": "2026-12-09",
+          "visuallyInspected": true,
+          "observations": "Unbranded tall glass, slight taper, clear heavy base, irregular ice, and small dark tapioca pearls visible through milky liquid. Used for the shared generic serving geometry and pearls, not the flavor color."
+        }
+      ],
+      "uncertainty": "Generic catalog entry with no fixed recipe, serving size or cafe. Liquid evidence and the approved unbranded boba-glass treatment inform this representative iced preparation; cup branding and staging are omitted. Tapioca follows the catalog boba identity, not a claim that the source cafe includes it by default. Milk ratio, ice and tea strength vary. Final human aesthetic approval and native-device review pending.",
+      "status": "needs-review",
+      "bevId": "57a91744-aa23-5912-b91a-fd290a82730c",
+      "name": "Strawberry Fruit Tea with Boba",
+      "brand": "Generic",
+      "isStarter": false,
+      "styleVersion": "bevi-dimensional-v1",
+      "assets": {
+        "svg": "svg/strawberry-fruit-tea-with-boba.svg",
+        "portableSvg": "portable-svg/strawberry-fruit-tea-with-boba.svg",
+        "png": "png/strawberry-fruit-tea-with-boba.png",
+        "svgSha256": "f5f4968a2748acc78508af3cfda460ab642d8c30c4d75b40d55f2e33fbbfa514",
+        "portableSvgSha256": "c1f96a43553fb30b48290deaf918720bff503ad9bcf60f452c9a0d0d362ce27c",
+        "pngSha256": "979a2c380dbb06d4f7b63792e6900573e1d4c2c5a5311fc2d5b7552544796975",
+        "pngBytes": 187149
+      },
+      "sourceModule": "scripts/icons/families/generic-milk-fruit-teas.mjs"
+    },
+    {
       "slug": "jamba-juice-strawberry-surf-rider",
       "family": "jamba-served-smoothie",
       "packageChoice": "US café Strawberry Surf Rider in the actual clear Jamba serving cup shown by manufacturer; representative standard serving, volume not inferred from photo.",
@@ -10256,6 +10532,44 @@
         "pngBytes": 116919
       },
       "sourceModule": "scripts/icons/families/redraw-bolthouse-odwalla.mjs"
+    },
+    {
+      "slug": "thai-milk-tea-boba",
+      "family": "served-boba-glass",
+      "packageChoice": "Orange Thai milk tea, ice and dark tapioca pearls in an unbranded tall glass.",
+      "references": [
+        {
+          "pageUrl": "https://www.kungfutea.com/our-drinks/",
+          "imageUrl": "https://www.kungfutea.com/wp-content/uploads/2026/10/kung-fu-tea-thai-milk-tea.jpg",
+          "inspectedAt": "2026-12-09",
+          "visuallyInspected": true,
+          "observations": "Milk tea is saturated orange-caramel, lighter where ice and light meet; large clear ice pieces sit above the lip. Café logo is deliberately omitted from this generic serve."
+        },
+        {
+          "pageUrl": "https://monin.us/products/matcha-latte-with-boba",
+          "imageUrl": "https://gorecipe.monin.com/images/fc7c5fd2-b542-4e15-9f73-abf99cfc8ec4-2.png",
+          "inspectedAt": "2026-12-09",
+          "visuallyInspected": true,
+          "observations": "Unbranded tall glass, slight taper, clear heavy base, irregular ice, and small dark tapioca pearls visible through milky liquid. Used for the shared generic serving geometry and pearls, not the flavor color."
+        }
+      ],
+      "uncertainty": "Generic catalog entry with no fixed recipe, serving size or cafe. Liquid evidence and the approved unbranded boba-glass treatment inform this representative iced preparation; cup branding and staging are omitted. Tapioca follows the catalog boba identity, not a claim that the source cafe includes it by default. Milk ratio, ice and tea strength vary. Final human aesthetic approval and native-device review pending.",
+      "status": "needs-review",
+      "bevId": "b94f02d4-e57c-57cd-b2fb-ad5cb1d950a5",
+      "name": "Thai Milk Tea",
+      "brand": "Generic",
+      "isStarter": false,
+      "styleVersion": "bevi-dimensional-v1",
+      "assets": {
+        "svg": "svg/thai-milk-tea-boba.svg",
+        "portableSvg": "portable-svg/thai-milk-tea-boba.svg",
+        "png": "png/thai-milk-tea-boba.png",
+        "svgSha256": "822361800f547e1e06b997aebba34c9d9834d9a48d431c6b24e89f7fce3928eb",
+        "portableSvgSha256": "7e63f8500fdda23272e99dfef4dd59d4949252d91f81e1d1810786262da0f403",
+        "pngSha256": "77a6a6b7a3775039394bb69567c3e8ee7ea2f2506274ca84a367636ad180373c",
+        "pngBytes": 178480
+      },
+      "sourceModule": "scripts/icons/families/generic-milk-fruit-teas.mjs"
     },
     {
       "slug": "titos-handmade-vodka-soda",
@@ -10911,6 +11225,44 @@
         "pngBytes": 135002
       },
       "sourceModule": "scripts/icons/families/juice-batch.mjs"
+    },
+    {
+      "slug": "wintermelon-milk-tea-boba",
+      "family": "served-boba-glass",
+      "packageChoice": "Pale cream wintermelon milk tea with ice and dark tapioca pearls in an unbranded tall glass.",
+      "references": [
+        {
+          "pageUrl": "https://www.kungfutea.com/our-drinks/",
+          "imageUrl": "https://www.kungfutea.com/wp-content/uploads/2026/10/kung-fu-tea-winter-melon-milk-green-tea.jpg",
+          "inspectedAt": "2026-12-09",
+          "visuallyInspected": true,
+          "observations": "Winter melon milk tea is pale cream with a subdued yellow-tan tint and visible clear ice. This is color evidence for a generic preparation; no café logo or package is copied."
+        },
+        {
+          "pageUrl": "https://monin.us/products/matcha-latte-with-boba",
+          "imageUrl": "https://gorecipe.monin.com/images/fc7c5fd2-b542-4e15-9f73-abf99cfc8ec4-2.png",
+          "inspectedAt": "2026-12-09",
+          "visuallyInspected": true,
+          "observations": "Unbranded tall glass, slight taper, clear heavy base, irregular ice, and small dark tapioca pearls visible through milky liquid. Used for the shared generic serving geometry and pearls, not the flavor color."
+        }
+      ],
+      "uncertainty": "Generic catalog entry with no fixed recipe, serving size or cafe. Liquid evidence and the approved unbranded boba-glass treatment inform this representative iced preparation; cup branding and staging are omitted. Tapioca follows the catalog boba identity, not a claim that the source cafe includes it by default. Milk ratio, ice and tea strength vary. Final human aesthetic approval and native-device review pending.",
+      "status": "needs-review",
+      "bevId": "6235ba7c-2404-5ec1-ae75-2d6234ff9837",
+      "name": "Wintermelon Milk Tea",
+      "brand": "Generic",
+      "isStarter": false,
+      "styleVersion": "bevi-dimensional-v1",
+      "assets": {
+        "svg": "svg/wintermelon-milk-tea-boba.svg",
+        "portableSvg": "portable-svg/wintermelon-milk-tea-boba.svg",
+        "png": "png/wintermelon-milk-tea-boba.png",
+        "svgSha256": "f688090aa594682410d13663b62b138599946cf8e927f2b439b6b1b339bfb52c",
+        "portableSvgSha256": "84414395c6b953918abac4538f879c5fcf4ad8e8142cf3101ed8ce4dd9a5056a",
+        "pngSha256": "eb9832cf14dd7f583bb8c96eca461cbe7d61b27762f63343dcd77ba9670384f4",
+        "pngBytes": 164284
+      },
+      "sourceModule": "scripts/icons/families/generic-milk-fruit-teas.mjs"
     },
     {
       "slug": "yakult-original",
