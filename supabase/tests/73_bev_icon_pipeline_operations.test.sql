@@ -31,7 +31,7 @@ select is((select count(*)::integer from vault.secrets where name='icon_webhook_
 select ok(position(repeat('rotated-test-',4) in public.get_bev_icon_pipeline_health(
   'https://abcdefghijklmnopqrst.supabase.co/functions/v1/generate-bev-icon',repeat('0',64))::text)=0,'diagnostics never return the webhook token');
 
-update cron.job set active=false where jobname='drain-bev-icon-jobs';
+select cron.alter_job(jobid, active := false) from cron.job where jobname='drain-bev-icon-jobs';
 select is((public.get_bev_icon_pipeline_health('https://abcdefghijklmnopqrst.supabase.co/functions/v1/generate-bev-icon',
   repeat('0',64))#>>'{checks,drainScheduled}'),'false','disabled scheduler is not ready');
 select lives_ok($q$select public.configure_bev_icon_worker(
