@@ -96,7 +96,7 @@ select results_eq($q$select bev_id from public.backfill_bev_icon_jobs()$q$,
 select is((select count(*)::integer from public.bev_icon_jobs where bev_id::text like '00000000-0000-4000-8073-%'),5,'preview creates no jobs');
 select is((select attempt_count from public.bev_icon_jobs where bev_id='00000000-0000-4000-8073-000000000003'),5,'preview resets nothing');
 select results_eq($q$select bev_id from public.backfill_bev_icon_jobs(1,false,'00000000-0000-4000-8073-000000000002')$q$,
-  $q$values('00000000-0000-4000-8073-000000000003'::uuid)$q$,'bounded cursor preview is stable');
+  $q$select '00000000-0000-4000-8073-000000000003'::uuid$q$,'bounded cursor preview is stable');
 select is((select count(*)::integer from public.backfill_bev_icon_jobs(2,true)),2,'apply honors the batch cap');
 select is((select source_photo_path from public.bev_icon_jobs where bev_id='00000000-0000-4000-8073-000000000002'),
   '00000000-0000-4000-8000-0000000fb073/original.jpg','retry keeps the original photo when available');
