@@ -60,4 +60,3 @@ export async function checkWorker(
     claimed: 0,
   };
 }
-
