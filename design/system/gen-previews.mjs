@@ -400,7 +400,7 @@ h(function Demo() {
       alsoBevdBy: [ARJUN],
       comments: [{ author: FRIENDS[2], body: 'tiger sugar > everything' }], commentCount: 12 }),
     h(B.FeedPost, Object.assign({ actor: FRIENDS[3], bev: BEVS.topo, score: 6.1, time: 'Monday', likeCount: 1, note: 'fine. it is water' }, ACTIONS)),
-    h('p', { className: 'pv-label pv-mat' }, "With the ranker's own photos: the strip scrolls and the note follows"),
+    h('p', { className: 'pv-label pv-mat' }, "Personal photos fill the post; the drink icon stays beside the rating"),
     h(B.FeedPost, Object.assign({ actor: FRIENDS[1], bev: BEVS.coldBrew, score: 8.6, time: 'Sunday', note: 'the nitro tap at the 3rd ave one',
       photos: [{ art: BEVS.coldBrew.art }, { art: BEVS.matcha.art }, { art: BEVS.horchata.art }] }, ACTIONS)),
     h('p', { className: 'pv-label pv-mat' }, "Explore: the plain post (no heart, counts or comments) with the author's Follow pill"),
@@ -654,8 +654,10 @@ P.ScreenRankingNote = [{ group: 'Screens', height: 852, width: 393, isPage: true
     h('div', { className: 'nt-body' },
       h('p', { className: 'body bv-meta', style: { textAlign: 'center' } }, 'Optional. Your friends see it with your ranking.'),
       h(B.TextField, { label: 'Note', placeholder: 'Tastes like flat Sprite', hint: '0/140', id: 'nt-note' }),
+      h(B.Button, { variant: 'outlined', block: true, icon: 'image' }, 'Add a photo'),
+      h(B.Button, { variant: 'outlined', block: true, icon: 'camera' }, 'Take photo'),
       h(B.Button, { variant: 'primary', block: true }, 'Save'),
-      h(B.Button, { variant: 'ghost', block: true }, 'Skip')),
+      h(B.Button, { variant: 'ghost', block: true }, 'Skip caption')),
     h('div', { className: 'nt-kb', 'aria-hidden': true }))`)];
 
 P.ScreenGutCheck = [{ group: 'Screens', height: 852, width: 393, isPage: true }, PHONE_CSS + `
