@@ -8,6 +8,7 @@ import {
 import { readBounded } from './http.ts';
 import { iconUploadUrl } from './storage.ts';
 import type { StyleRef } from './prompt.ts';
+import { parsePipelineHealth } from './readiness.ts';
 
 const BATCH = 1;
 const MAX_PHOTO_BYTES = 12 * 1024 * 1024;
@@ -17,6 +18,8 @@ export interface WorkerDependencies {
   fetch?: typeof fetch;
   generate?: (input: GenerationInput, request: typeof fetch) => Promise<GenerationResult>;
   log?: (event: Record<string, unknown>) => void;
+  /** Supabase keeps this promise alive after pg_net's short wake-up request returns. */
+  waitUntil?: (task: Promise<unknown>) => void;
 }
 
 interface ClaimedJob {
@@ -120,155 +123,191 @@ export function createWorker(deps: WorkerDependencies): (req: Request) => Promis
     const accountId = deps.env('CF_ACCOUNT_ID');
     const apiToken = deps.env('CF_API_TOKEN');
     if (!accountId || !apiToken) return json({ error: 'provider_not_configured' }, 503);
-    let references: StyleRef[];
-    try {
-      references = await loadReferences(supabaseUrl, serviceKey, request);
-    } catch {
-      log({ fn: 'generate-bev-icon', event: 'style_references_unavailable' });
-      return json({ error: 'style_references_unavailable' }, 503);
-    }
-    if (mode === 'preflight') {
-      return json({
-        ready: true,
-        generationEnabled: enabled,
-        references: references.length,
-        claimed: 0,
-      }, 200);
-    }
-
-    // Everything past here speaks to PostgREST as the service role.
-    const rpc = async (fn: string, body: unknown): Promise<Response> =>
-      await request(`${supabaseUrl}/rest/v1/rpc/${fn}`, {
-        method: 'POST',
-        headers: {
-          apikey: serviceKey,
-          Authorization: `Bearer ${serviceKey}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(body),
-      });
-
-    const claimRes = await rpc('claim_bev_icon_jobs_v2', { p_limit: BATCH });
-    if (!claimRes.ok) {
-      // The body is logged, NOT returned: PostgREST error text carries schema
-      // names, constraint names and `raise ... detail`, and pg_net persists an
-      // Edge Function's response body in `net._http_response`.
-      await claimRes.body?.cancel();
-      log({ fn: 'generate-bev-icon', event: 'claim_failed', status: claimRes.status });
-      return json({ error: 'claim_failed', status: claimRes.status }, 500);
-    }
-    const jobs = JSON.parse(
-      new TextDecoder().decode(await readBounded(claimRes, 64 * 1024)),
-    ) as ClaimedJob[];
-    if (
-      !Array.isArray(jobs) || jobs.length > BATCH ||
-      jobs.some((j) =>
-        !/^[0-9a-f-]{36}$/i.test(j.bev_id) || typeof j.source_photo_path !== 'string' ||
-        !/^[0-9a-f-]{36}$/i.test(j.claim_token)
-      )
-    ) return json({ error: 'invalid_claim_response' }, 503);
-    if (jobs.length === 0) return json({ claimed: 0 }, 200);
-
-    const results: Record<string, string>[] = [];
-
-    for (const job of jobs) {
-      let outcome: Outcome;
-      const started = performance.now();
-      try {
-        outcome = await processOne(job, {
-          supabaseUrl,
-          serviceKey,
-          accountId,
-          apiToken,
-          references,
-          request,
-          generate: deps.generate ?? generateIcon,
+    const run = async (): Promise<Response> => {
+      const rpc = async (fn: string, body: unknown): Promise<Response> =>
+        await request(`${supabaseUrl}/rest/v1/rpc/${fn}`, {
+          method: 'POST',
+          headers: {
+            apikey: serviceKey,
+            Authorization: `Bearer ${serviceKey}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(body),
         });
-      } catch {
-        outcome = { kind: 'failed', error: 'worker_io_failed: retryable' };
-      }
-      // A reporting call that fails silently would leave the job 'processing'
-      // while this function claims success, recoverable only by the stale
-      // reaper a full interval later. Check it and say so.
-      let reported: Response;
+      let references: StyleRef[];
       try {
-        if (outcome.kind === 'completed') {
-          reported = await rpc('finish_bev_icon_job_v2', {
-            p_bev_id: job.bev_id,
-            p_claim_token: job.claim_token,
-            p_status: 'completed',
-            p_icon_path: outcome.iconPath,
-            p_error: null,
-            // The band rides through the definer function with the result, rather
-            // than this worker PATCHing `bevs` -- content tables are written by
-            // security-definer RPCs only (supabase/CLAUDE.md).
-            p_label_band: outcome.labelBand,
-          });
-        } else if (outcome.kind === 'failed') {
-          reported = await rpc('finish_bev_icon_job_v2', {
-            p_bev_id: job.bev_id,
-            p_claim_token: job.claim_token,
-            p_status: 'failed',
-            p_icon_path: null,
-            p_error: outcome.error,
-            p_retryable: outcome.retryable !== false,
-          });
-        } else {
-          reported = await rpc('release_bev_icon_job_v2', {
-            p_bev_id: job.bev_id,
-            p_claim_token: job.claim_token,
-            p_reason: outcome.reason,
-          });
-        }
+        references = await loadReferences(supabaseUrl, serviceKey, request);
       } catch {
-        log({ fn: 'generate-bev-icon', event: 'report_failed', bevId: job.bev_id });
-        results.push({ bevId: job.bev_id, outcome: outcome.kind, reported: 'failed' });
-        continue;
+        log({ fn: 'generate-bev-icon', event: 'style_references_unavailable' });
+        return json({ error: 'style_references_unavailable' }, 503);
       }
-      if (!reported.ok) {
-        await reported.body?.cancel();
-        log({
-          fn: 'generate-bev-icon',
-          event: 'report_failed',
-          bevId: job.bev_id,
-          status: reported.status,
-        });
-      } else {
-        let applied: unknown;
+      if (mode === 'preflight') {
+        let pipeline;
         try {
-          applied = JSON.parse(new TextDecoder().decode(await readBounded(reported, 1024)));
+          const digest = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(webhookSecret)))].map((b) => b.toString(16).padStart(2, '0')).join('');
+          const response = await rpc('get_bev_icon_pipeline_health', {
+            p_function_url: `${supabaseUrl.replace(/\/$/, '')}/functions/v1/generate-bev-icon`,
+            p_token_sha256: digest,
+          });
+          if (!response.ok) {
+            await response.body?.cancel();
+            return json({ error: 'pipeline_health_unavailable' }, 503);
+          }
+          pipeline = parsePipelineHealth(JSON.parse(new TextDecoder().decode(await readBounded(response, 64 * 1024))));
         } catch {
-          applied = null;
+          return json({ error: 'pipeline_health_unavailable' }, 503);
         }
-        if (applied !== true) {
-          const state = applied === false ? 'stale' : 'failed';
-          log({ fn: 'generate-bev-icon', event: 'report_' + state, bevId: job.bev_id });
-          results.push({ bevId: job.bev_id, outcome: outcome.kind, reported: state });
+        if (!pipeline.ready) return json({ error: 'pipeline_not_configured', pipeline }, 503);
+        return json({
+          ready: true,
+          generationEnabled: enabled,
+          references: references.length,
+          claimed: 0,
+          pipeline,
+          backgroundSupported: !!deps.waitUntil,
+        }, 200);
+      }
+
+      const claimRes = await rpc('claim_bev_icon_jobs_v2', { p_limit: BATCH });
+      if (!claimRes.ok) {
+        // The body is logged, NOT returned: PostgREST error text carries schema
+        // names, constraint names and `raise ... detail`, and pg_net persists an
+        // Edge Function's response body in `net._http_response`.
+        await claimRes.body?.cancel();
+        log({ fn: 'generate-bev-icon', event: 'claim_failed', status: claimRes.status });
+        return json({ error: 'claim_failed', status: claimRes.status }, 500);
+      }
+      const jobs = JSON.parse(
+        new TextDecoder().decode(await readBounded(claimRes, 64 * 1024)),
+      ) as ClaimedJob[];
+      if (
+        !Array.isArray(jobs) || jobs.length > BATCH ||
+        jobs.some((j) =>
+          !/^[0-9a-f-]{36}$/i.test(j.bev_id) || typeof j.source_photo_path !== 'string' ||
+          !/^[0-9a-f-]{36}$/i.test(j.claim_token)
+        )
+      ) return json({ error: 'invalid_claim_response' }, 503);
+      if (jobs.length === 0) return json({ claimed: 0 }, 200);
+
+      const results: Record<string, string>[] = [];
+
+      for (const job of jobs) {
+        let outcome: Outcome;
+        const started = performance.now();
+        try {
+          outcome = await processOne(job, {
+            supabaseUrl,
+            serviceKey,
+            accountId,
+            apiToken,
+            references,
+            request,
+            generate: deps.generate ?? generateIcon,
+          });
+        } catch {
+          outcome = { kind: 'failed', error: 'worker_io_failed: retryable' };
+        }
+        // A reporting call that fails silently would leave the job 'processing'
+        // while this function claims success, recoverable only by the stale
+        // reaper a full interval later. Check it and say so.
+        let reported: Response;
+        try {
+          if (outcome.kind === 'completed') {
+            reported = await rpc('finish_bev_icon_job_v2', {
+              p_bev_id: job.bev_id,
+              p_claim_token: job.claim_token,
+              p_status: 'completed',
+              p_icon_path: outcome.iconPath,
+              p_error: null,
+              // The band rides through the definer function with the result, rather
+              // than this worker PATCHing `bevs` -- content tables are written by
+              // security-definer RPCs only (supabase/CLAUDE.md).
+              p_label_band: outcome.labelBand,
+            });
+          } else if (outcome.kind === 'failed') {
+            reported = await rpc('finish_bev_icon_job_v2', {
+              p_bev_id: job.bev_id,
+              p_claim_token: job.claim_token,
+              p_status: 'failed',
+              p_icon_path: null,
+              p_error: outcome.error,
+              p_retryable: outcome.retryable !== false,
+            });
+          } else {
+            reported = await rpc('release_bev_icon_job_v2', {
+              p_bev_id: job.bev_id,
+              p_claim_token: job.claim_token,
+              p_reason: outcome.reason,
+            });
+          }
+        } catch {
+          log({ fn: 'generate-bev-icon', event: 'report_failed', bevId: job.bev_id });
+          results.push({ bevId: job.bev_id, outcome: outcome.kind, reported: 'failed' });
           continue;
         }
+        if (!reported.ok) {
+          await reported.body?.cancel();
+          log({
+            fn: 'generate-bev-icon',
+            event: 'report_failed',
+            bevId: job.bev_id,
+            status: reported.status,
+          });
+        } else {
+          let applied: unknown;
+          try {
+            applied = JSON.parse(new TextDecoder().decode(await readBounded(reported, 1024)));
+          } catch {
+            applied = null;
+          }
+          if (applied !== true) {
+            const state = applied === false ? 'stale' : 'failed';
+            log({ fn: 'generate-bev-icon', event: 'report_' + state, bevId: job.bev_id });
+            results.push({ bevId: job.bev_id, outcome: outcome.kind, reported: state });
+            continue;
+          }
+        }
+        log({
+          fn: 'generate-bev-icon',
+          event: 'job_finished',
+          bevId: job.bev_id,
+          outcome: outcome.kind,
+          ms: Math.round(performance.now() - started),
+          reported: reported.ok,
+        });
+        results.push({
+          bevId: job.bev_id,
+          outcome: outcome.kind,
+          reported: reported.ok ? 'ok' : 'failed',
+        });
       }
-      log({
-        fn: 'generate-bev-icon',
-        event: 'job_finished',
-        bevId: job.bev_id,
-        outcome: outcome.kind,
-        ms: Math.round(performance.now() - started),
-        reported: reported.ok,
-      });
-      results.push({
-        bevId: job.bev_id,
-        outcome: outcome.kind,
-        reported: reported.ok ? 'ok' : 'failed',
-      });
-    }
 
-    // One JSON line per invocation, as DEVELOPMENT-ARJUN.md §10 asks, because
-    // the free plan keeps logs for a day and `bev_icon_jobs` is the real record.
-    log({ fn: 'generate-bev-icon', event: 'invocation_finished', claimed: jobs.length, results });
-    return json(
-      { claimed: jobs.length, results },
-      results.some((r) => r.reported === 'failed') ? 503 : 200,
-    );
+      // One JSON line per invocation, as DEVELOPMENT-ARJUN.md §10 asks, because
+      // the free plan keeps logs for a day and `bev_icon_jobs` is the real record.
+      log({ fn: 'generate-bev-icon', event: 'invocation_finished', claimed: jobs.length, results });
+      return json(
+        { claimed: jobs.length, results },
+        results.some((r) => r.reported === 'failed') ? 503 : 200,
+      );
+    };
+
+    // A wake-up is an acceptance acknowledgement, never a completed icon.
+    // The durable job/outcome records remain authoritative. Auth and the kill
+    // switch are checked BEFORE scheduling any work; preflight stays synchronous.
+    if (mode === 'preflight' || !deps.waitUntil) return await run();
+    let start!: () => void;
+    const started = new Promise<void>((resolve) => { start = resolve; });
+    const task = started.then(run).then(async (response) => {
+      log({ fn: 'generate-bev-icon', event: 'background_finished', status: response.status });
+      await response.body?.cancel();
+    }).catch(() => {
+      log({ fn: 'generate-bev-icon', event: 'background_finished', status: 503 });
+    });
+    // Register before starting I/O. A runtime that rejects registration must
+    // not leave an untracked generation running after an error response.
+    deps.waitUntil(task);
+    start();
+    return json({ accepted: true }, 202);
   }
 }
 

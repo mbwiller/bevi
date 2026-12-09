@@ -122,7 +122,7 @@ function idctBlock(coeffs: Int32Array, out: Uint8ClampedArray, outOffset: number
  * not save the isolate either. The caller also asserts the decoded size is the
  * size it asked for, so this is the inner of two guards.
  */
-export function decodeJpeg(bytes: Uint8Array, maxEdge = 8192): Raster {
+export function decodeJpeg(bytes: Uint8Array, maxEdge = 8192, maxPixels = 16 * 1024 * 1024): Raster {
   if (bytes.length < 4) throw new Error('not a JPEG');
   if (bytes[0] !== 0xff || bytes[1] !== 0xd8) throw new Error('not a JPEG');
 
@@ -136,6 +136,8 @@ export function decodeJpeg(bytes: Uint8Array, maxEdge = 8192): Raster {
   let maxV = 1;
   let restartInterval = 0;
   let progressive = false;
+  let scanned = false;
+  let ended = false;
 
   let offset = 2;
   const u16 = (at: number) => (bytes[at] << 8) | bytes[at + 1];
@@ -147,12 +149,16 @@ export function decodeJpeg(bytes: Uint8Array, maxEdge = 8192): Raster {
     }
     const marker = bytes[offset + 1];
     offset += 2;
-    if (marker === 0xd8 || marker === 0xd9 || (marker >= 0xd0 && marker <= 0xd7) || marker === 0x01 || marker === 0xff) {
+    if (marker === 0xd9) { ended = true; break; }
+    if (marker === 0xd8) throw new Error('unexpected JPEG start');
+    if ((marker >= 0xd0 && marker <= 0xd7) || marker === 0x01 || marker === 0xff) {
       continue;
     }
+    if (offset + 2 > bytes.length) throw new Error('truncated JPEG segment');
     const length = u16(offset);
     const segment = offset + 2;
     const segmentEnd = offset + length;
+    if (length < 2 || segmentEnd > bytes.length) throw new Error('truncated JPEG segment');
 
     switch (marker) {
       case 0xdb: { // DQT
@@ -161,7 +167,7 @@ export function decodeJpeg(bytes: Uint8Array, maxEdge = 8192): Raster {
           const precision = bytes[at] >> 4;
           const id = bytes[at] & 15;
           at++;
-          if (at + (precision ? 128 : 64) > bytes.length) {
+          if (precision > 1 || at + (precision ? 128 : 64) > segmentEnd) {
             throw new Error('truncated JPEG quantisation table');
           }
           const table = new Int32Array(64);
@@ -176,18 +182,20 @@ export function decodeJpeg(bytes: Uint8Array, maxEdge = 8192): Raster {
       case 0xc0:
       case 0xc1:
       case 0xc2: { // SOF0 / SOF1 baseline, SOF2 progressive
+        if (components.length) throw new Error('multiple JPEG frames are not supported');
+        if (length < 8 || bytes[segment] !== 8) throw new Error('invalid JPEG frame header');
         if (marker === 0xc2) progressive = true;
         frameHeight = u16(segment + 1);
         frameWidth = u16(segment + 3);
         if (frameWidth <= 0 || frameHeight <= 0) {
           throw new Error(`JPEG frame has no area (${frameWidth}x${frameHeight})`);
         }
-        if (frameWidth > maxEdge || frameHeight > maxEdge) {
+        if (frameWidth > maxEdge || frameHeight > maxEdge || frameWidth * frameHeight > maxPixels) {
           throw new Error(`JPEG frame too large (${frameWidth}x${frameHeight}, max ${maxEdge})`);
         }
         const count = bytes[segment + 5];
         if (count !== 1 && count !== 3) throw new Error(`unsupported JPEG component count ${count}`);
-        if (segment + 6 + count * 3 > bytes.length) throw new Error('truncated JPEG frame header');
+        if (segment + 6 + count * 3 !== segmentEnd) throw new Error('truncated JPEG frame header');
         components = [];
         for (let i = 0; i < count; i++) {
           const at = segment + 6 + i * 3;
@@ -210,6 +218,7 @@ export function decodeJpeg(bytes: Uint8Array, maxEdge = 8192): Raster {
       case 0xc4: { // DHT
         let at = segment;
         while (at < segmentEnd) {
+          if (at + 17 > segmentEnd) throw new Error('truncated JPEG Huffman table');
           const cls = bytes[at] >> 4;
           const id = bytes[at] & 15;
           at++;
@@ -217,7 +226,7 @@ export function decodeJpeg(bytes: Uint8Array, maxEdge = 8192): Raster {
           at += 16;
           let total = 0;
           for (let i = 0; i < 16; i++) total += counts[i];
-          if (at + total > bytes.length) throw new Error('truncated JPEG Huffman table');
+          if (at + total > segmentEnd) throw new Error('truncated JPEG Huffman table');
           const values = bytes.subarray(at, at + total);
           at += total;
           const table = buildHuffTable(counts, values);
@@ -227,20 +236,31 @@ export function decodeJpeg(bytes: Uint8Array, maxEdge = 8192): Raster {
         break;
       }
       case 0xdd: // DRI
+        if (length !== 4) throw new Error('invalid JPEG restart interval');
         restartInterval = u16(segment);
         break;
       case 0xda: { // SOS
         if (progressive) throw new Error('progressive JPEG is not supported');
+        if (scanned || !components.length) throw new Error('invalid JPEG scan');
         const count = bytes[segment];
+        // This decoder handles the single interleaved baseline scan emitted by
+        // app JPEG normalization and the provider, not multi-scan JPEGs.
+        if (count !== components.length || segment + 1 + count * 2 + 3 !== segmentEnd ||
+            bytes[segmentEnd - 3] !== 0 || bytes[segmentEnd - 2] !== 63 || bytes[segmentEnd - 1] !== 0) {
+          throw new Error('unsupported JPEG scan layout');
+        }
+        const scanIds = new Set<number>();
         for (let i = 0; i < count; i++) {
           const id = bytes[segment + 1 + i * 2];
           const tables = bytes[segment + 2 + i * 2];
           const component = components.find((c) => c.id === id);
-          if (!component) throw new Error(`scan names unknown component ${id}`);
+          if (!component || scanIds.has(id)) throw new Error(`scan names invalid component ${id}`);
+          scanIds.add(id);
           component.dcTable = tables >> 4;
           component.acTable = tables & 15;
         }
         offset = decodeScan(segmentEnd);
+        scanned = true;
         continue;
       }
       default:
@@ -250,6 +270,7 @@ export function decodeJpeg(bytes: Uint8Array, maxEdge = 8192): Raster {
   }
 
   if (!frameWidth || !frameHeight || components.length === 0) throw new Error('JPEG has no frame');
+  if (!scanned || !ended) throw new Error('JPEG has no complete image scan');
   return toRaster();
 
   // ------------------------------------------------------------------------
@@ -271,13 +292,12 @@ export function decodeJpeg(bytes: Uint8Array, maxEdge = 8192): Raster {
 
     function readBit(): number {
       if (bitCount === 0) {
-        if (at >= bytes.length) return 0;
+        if (at >= bytes.length) throw new Error('truncated JPEG scan');
         let byte = bytes[at++];
         if (byte === 0xff) {
           const next = bytes[at];
           if (next === 0x00) at++;            // stuffed byte
-          else if (next >= 0xd0 && next <= 0xd7) { at++; byte = bytes[at++]; }
-          else return 0;                       // a real marker: scan is over
+          else throw new Error('JPEG scan ended before all pixels were decoded');
         }
         bitBuffer = byte;
         bitCount = 8;
@@ -319,6 +339,7 @@ export function decodeJpeg(bytes: Uint8Array, maxEdge = 8192): Raster {
         // Step over the RSTn marker if the encoder emitted one here.
         while (at < bytes.length - 1 && !(bytes[at] === 0xff && bytes[at + 1] >= 0xd0 && bytes[at + 1] <= 0xd7)) at++;
         if (at < bytes.length - 1) at += 2;
+        else throw new Error('missing JPEG restart marker');
       }
 
       const mcuRow = (mcu / mcusPerLine) | 0;

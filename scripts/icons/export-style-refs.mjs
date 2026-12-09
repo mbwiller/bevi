@@ -1,8 +1,8 @@
 /**
  * export-style-refs: ship the style reference images the icon generator conditions on.
  *
- *   node scripts/icons/export-style-refs.mjs           # render + upload
- *   node scripts/icons/export-style-refs.mjs --dry-run # render locally, upload nothing
+ *   node --experimental-strip-types scripts/icons/export-style-refs.mjs           # render + upload
+ *   node --experimental-strip-types scripts/icons/export-style-refs.mjs --dry-run # render locally, upload nothing
  *
  * RUN THIS AFTER EVERY ICON BATCH. The worker reads the references from the
  * bucket, not from this repository, so new or redrawn unbranded artwork does
@@ -49,6 +49,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { referenceShape, selectStyleReferences } from './style-ref-selection.ts';
 
 const require = createRequire(import.meta.url);
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../..');
@@ -58,8 +59,6 @@ const BUCKET = 'bev-style-refs';
 
 /** Under the model's 512x512 input limit with room to spare. */
 const MAX_EDGE = 384;
-/** The catalogue's own marker for artwork carrying no brand. */
-const UNBRANDED = 'Generic';
 
 const args = new Set(process.argv.slice(2));
 const DRY = args.has('--dry-run');
@@ -81,19 +80,6 @@ const sha256 = (buf) => createHash('sha256').update(buf).digest('hex');
  * is how the spike produced a correct PET bottle from three glassware
  * references. `default` is therefore a real answer, not a fallback.
  */
-const SHAPE_BY_SLUG = {
-  'matcha-latte-with-boba': 'tall-glass',
-  'agua-fresca-jamaica': 'tall-glass',
-  'agua-fresca-tamarindo': 'tall-glass',
-  'horchata-traditional': 'tall-glass',
-  'generic-espresso-martini': 'stemmed',
-  'generic-margarita': 'stemmed',
-  'generic-pina-colada': 'stemmed',
-  'generic-mojito': 'rocks',
-  'generic-moscow-mule': 'rocks',
-  'generic-old-fashioned': 'rocks',
-};
-
 function render(portableSvgPath) {
   const svg = readFileSync(portableSvgPath, 'utf8');
   // The masters are a 200x260 canvas, so fitting the HEIGHT to MAX_EDGE keeps
@@ -115,13 +101,9 @@ function render(portableSvgPath) {
 
 async function main() {
   const manifest = JSON.parse(readFileSync(join(ICONS, 'manifest.json'), 'utf8'));
-  const chosen = manifest.records
-    .filter((r) => String(r.brand ?? '').trim() === UNBRANDED)
-    .sort((a, z) => (a.slug < z.slug ? -1 : 1));
-
-  if (chosen.length === 0) {
-    throw new Error(`No unbranded records in the manifest (brand === '${UNBRANDED}'). Refusing to ship a branded reference set.`);
-  }
+  // Catalog coverage can exceed the worker's bounded index. Keep a diverse,
+  // deterministic subset rather than publishing an index it will reject.
+  const chosen = selectStyleReferences(manifest.records);
 
   const refs = [];
   for (const record of chosen) {
@@ -130,7 +112,7 @@ async function main() {
     refs.push({
       slug: record.slug,
       name: record.name,
-      shape: SHAPE_BY_SLUG[record.slug] ?? 'tall-glass',
+      shape: referenceShape(record),
       bytes: png.length,
       sha256: sha256(png),
       png,
