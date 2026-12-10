@@ -209,6 +209,7 @@ export const COMPONENT_FILES: Readonly<Record<string, string>> = {
   RankScreen: 'app/src/app/rank/[bevId].tsx',
   RankSheet: 'app/src/features/bug-report/RankSheet.tsx',
   RankingActionsSheet: 'app/src/features/lists/RankingActionsSheet.tsx',
+  RankingPhoto: 'app/src/features/ranking/RankingPhoto.tsx',
   RecentRow: 'app/src/features/search/BevRows.tsx',
   RecommendedTab: 'app/src/features/lists/RecommendedTab.tsx',
   RecoverAccountRoute: 'app/src/app/(auth)/recover.tsx',
@@ -292,6 +293,8 @@ export const COMPONENT_FILES: Readonly<Record<string, string>> = {
   TopTab: 'app/src/features/lists/TopTab.tsx',
   TypeTrigger: 'app/src/features/bug-report/ReportNote.tsx',
   UpdateRequired: 'app/src/features/app-gate/UpdateRequired.tsx',
+  UsageActivity: 'app/src/app/_layout.tsx',
+  UsageSharingScreen: 'app/src/app/settings/usage-sharing.tsx',
   UserProfileScreen: 'app/src/app/user/[id]/index.tsx',
   UserRow: 'app/src/components/UserRow.tsx',
   VenueBevRow: 'app/src/features/map/VenuePanel.tsx',
@@ -359,5 +362,6 @@ export const SCREEN_ROUTES: Readonly<Record<string, string>> = {
   SignUpScreen: 'app/src/app/(auth)/sign-up.tsx',
   TasteComparisonScreen: 'app/src/app/user/[id]/compare.tsx',
   TastingRoute: 'app/src/app/tastings/[bevId].tsx',
+  UsageSharingScreen: 'app/src/app/settings/usage-sharing.tsx',
   UserProfileScreen: 'app/src/app/user/[id]/index.tsx',
 };
