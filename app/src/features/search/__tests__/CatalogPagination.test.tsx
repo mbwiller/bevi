@@ -7,6 +7,7 @@ import { api } from '@/api/client';
 import { keys } from '@/api/keys';
 import { controls } from '@/testing/fakeApi';
 import { SearchPanel } from '../SearchPanel';
+import { setUsageCapture } from '@/features/usage/events';
 
 const mockPush = jest.fn();
 let mockListProps: Record<string, any> = {};
@@ -38,6 +39,7 @@ beforeEach(async () => {
   jest.spyOn(api.profile, 'searchUsers').mockResolvedValue({ items: [], nextCursor: null });
 });
 afterEach(async () => {
+  setUsageCapture(null);
   await waitFor(() => expect(client.isFetching() + client.isMutating()).toBe(0));
   client.clear();
   jest.restoreAllMocks();
@@ -51,6 +53,21 @@ function page(offset = 0) {
   return { items: rows.slice(offset, offset + 25), nextCursor: offset + 25 < rows.length ? String(offset + 25) : null };
 }
 const offered = () => screen.queryAllByLabelText(/^Rank Paging /);
+
+it('measures a completed visible query once without query text, pagination or refetch inflation', async () => {
+  const emit = jest.fn(); setUsageCapture(() => emit);
+  jest.spyOn(api.bevs, 'search').mockImplementation(async p => page(Number(p.cursor ?? 0)));
+  const view = await render(<QueryClientProvider client={client}><SearchPanel q="private search" query="private search" visible={false} /></QueryClientProvider>);
+  await screen.findByLabelText('Load more Bevs');
+  expect(emit).not.toHaveBeenCalled();
+  await view.rerender(<QueryClientProvider client={client}><SearchPanel q="private search" query="private search" visible /></QueryClientProvider>);
+  await waitFor(() => expect(emit).toHaveBeenCalledWith('search', { source: 'catalog', resultCount: 25 }, undefined));
+  await fireEvent.press(screen.getByLabelText('Load more Bevs'));
+  await waitFor(() => expect(offered()).toHaveLength(50));
+  await act(async () => { await client.invalidateQueries({ queryKey: keys.bevs.catalog('private search') }); });
+  expect(emit.mock.calls.filter(([name]) => name === 'search')).toHaveLength(1);
+  expect(JSON.stringify(emit.mock.calls)).not.toContain('private search');
+});
 
 it('loads 25/25/11 Bevs independently of People, then removes each ended control without any detail reads', async () => {
   const read = jest.spyOn(api.bevs, 'search').mockImplementation(async p => page(Number(p.cursor ?? 0)));

@@ -55,7 +55,8 @@ export const FeedPostItem = memo(function FeedPostItem({
       <FeedPost
         actor={item.actor}
         you={you}
-        bev={item.tasting?.photoUrls[0] ? { ...item.bev, photoUrl:item.tasting.photoUrls[0], iconLabelBand:null } : item.bev}
+        bev={item.bev}
+        photos={item.tasting?.photoUrls.map((src) => ({ src }))}
         score={item.score}
         bucket={item.bucket}
         note={item.note}

@@ -46,6 +46,8 @@ import {
 } from '@bevi/ranking';
 import {
   ApiError,
+  ANALYTICS_DEFINITIONS,
+  type UsageEvent,
   NYC_BOUNDS,
   hoursKnown,
   openAt,
@@ -466,6 +468,25 @@ interface UserStreak extends StreakResult {
 }
 
 export class FakeApi implements BeviApi {
+  private usageEvents = new Map<string, UsageEvent>();
+  analytics: NonNullable<BeviApi['analytics']> = {
+    record: (events, expectedUserId) => this.call('analytics.record', () => {
+      const me = this.requireUser();
+      if (me.id !== expectedUserId) fail('unauthorized', 'Account changed');
+      if (events.length > 50) invalid('events', 'Too many usage events');
+      for (const e of events) if (!this.usageEvents.has(`${me.id}:${e.id}`)) this.usageEvents.set(`${me.id}:${e.id}`, { ...e, properties: { ...e.properties } });
+      return { acceptedIds: events.map(e => e.id), receivedAt: this.clock().toISOString() };
+    }),
+    canRead: () => this.call('analytics.canRead', () => { this.requireUser(); return this.bugRanker; }),
+    report: (filter) => this.call('analytics.report', () => {
+      this.requireUser(); if (!this.bugRanker) fail('unauthorized', 'Founder access required');
+      return { schemaVersion: 1 as const, generatedAt: this.clock().toISOString(), timezone: 'America/New_York' as const,
+        filter, previous: { from: filter.from, to: filter.to }, installedAt: this.clock().toISOString(), lastReceivedAt: null,
+        deliveryFailures: 0, rows: [], versions: [], definitions: [...ANALYTICS_DEFINITIONS],
+        coverage: [{ source: 'usage' as const, from: null, through: null, retentionDays: 210, status: 'not_instrumented' as const, note: 'Test double has no aggregate history.' }] };
+    }),
+    exportCsv: async (filter) => { await this.analytics.report(filter); return 'metric,group,value\r\n'; },
+  };
   recovery: NonNullable<AuthApi['recovery']> = {
     createCode:password=>this.call('recovery.createCode',()=>{
       const me=this.requireUser();if(me.password!==password)fail('unauthorized','Could not verify your current password');
@@ -634,6 +655,7 @@ export class FakeApi implements BeviApi {
 
   /** Back to the seeded fixtures, signed out. */
   resetToFixtures(): void {
+    this.usageEvents.clear();
     clearDb(this.storage);
     this.db = buildFixtures(this.clock());
     this.failures = [];
@@ -1633,6 +1655,7 @@ export class FakeApi implements BeviApi {
       () => {
         const me = this.requireUser();
         this.wipeUserData(me.id);
+        for (const key of this.usageEvents.keys()) if (key.startsWith(`${me.id}:`)) this.usageEvents.delete(key);
         if(this.db.recoveryCodes)delete this.db.recoveryCodes[me.id];
         for (const [id,row] of Object.entries(this.db.appErrorReports ?? {})) if (row.userId === me.id) delete this.db.appErrorReports![id];
         if (this.db.hiddenRecommendations) delete this.db.hiddenRecommendations[me.id];
@@ -2388,12 +2411,26 @@ export class FakeApi implements BeviApi {
     return note || null;
   }
 
+  /** Ranking media is validated before any preference, venue or post is changed. */
+  private rankingPhotos(me: FakeUser, input: SubmitRankingInput): string[] {
+    const ids = input.photoAssetIds ?? [];
+    if (!Array.isArray(ids) || ids.length > 3 || new Set(ids).size !== ids.length) {
+      invalid('photoAssetIds', 'Choose up to three different photos');
+    }
+    if (ids.length && !me.onboarded) invalid('photoAssetIds', 'Finish onboarding before adding post photos');
+    return ids.map((id) => {
+      const asset = this.db.assets.find((a) => a.id === id && a.userId === me.id && a.kind === 'bev-photo');
+      if (!asset) invalid('photoAssetIds', 'Choose a photo you uploaded');
+      return asset!.url;
+    });
+  }
+
   /**
    * `post` false is a submission made before onboarding ended: `submit_ranking` writes no feed
    * event for it (DELIVERABLE-44), so it is kept in `unpostedRankings` for the streak instead and
    * there is no event id to return. A re-rank always posts, as `rerank_bev` does.
    */
-  private logPlacement(me: FakeUser, rankingId: string, bevId: string, comparisons: readonly Comparison[], at: string, post = true): string | null {
+  private logPlacement(me: FakeUser, rankingId: string, bevId: string, comparisons: readonly Comparison[], at: string, post = true, photoUrls: string[] = []): string | null {
     for (const c of comparisons) {
       this.db.comparisons.push({ rankingId, userId: me.id, winnerBevId: c.winnerBevId, loserBevId: c.loserBevId, tie: !!c.tie, createdAt: at });
     }
@@ -2404,6 +2441,7 @@ export class FakeApi implements BeviApi {
     const id = this.nextId('feed');
     this.db.feed.push({ id, type: 'RANKING', actorId: me.id, bevId, createdAt: at });
     this.snapshotTasting(this.db.feed.at(-1)!);
+    this.db.tastingPosts![id]!.record.photoUrls = photoUrls;
     return id;
   }
 
@@ -2486,6 +2524,7 @@ export class FakeApi implements BeviApi {
           this.requireVisible(bev, me);
           if (this.rankingOf(me.id, bev.id)) fail('conflict', 'Already ranked; use rerankBev', { reason: 'already_ranked' });
           const note = this.checkPlacement(input) ?? null;
+          const photoUrls = this.rankingPhotos(me, input);
           const ids = this.bucketIds(me.id, input.bucket);
           if (ids.length !== input.expectedBucketSize) {
             fail('conflict', 'Your list changed', { reason: 'bucket_changed', bucketSize: ids.length });
@@ -2512,7 +2551,7 @@ export class FakeApi implements BeviApi {
           if (this.db.wantToTry.some((w) => w.userId === me.id && w.bevId === bev.id)) this.recommendationOutcome(me.id, bev.id, 'unsaved');
           this.db.wantToTry = this.db.wantToTry.filter((w) => !(w.userId === me.id && w.bevId === bev.id));
           if (input.venueId) this.putLocation(me.id, bev.id, input.venueId);
-          const eventId = this.logPlacement(me, row.id, bev.id, input.comparisons, at, me.onboarded);
+          const eventId = this.logPlacement(me, row.id, bev.id, input.comparisons, at, me.onboarded, photoUrls);
           // enqueue_push_on_post (T-31 Release 2): a NEW ranking ('ranked', never a re-rank) queues
           // a post push for everyone who asked for this person's posts. The trigger is on the feed
           // event, so a starter ranking, which has none, pushes nothing.
@@ -2535,6 +2574,7 @@ export class FakeApi implements BeviApi {
           const me = this.requireUser();
           const row = this.rankingOf(me.id, input.bevId) ?? fail('not_found', "You haven't ranked this Bev");
           const note = this.checkPlacement(input);
+          const photoUrls = this.rankingPhotos(me, input);
           const target = this.bucketIds(me.id, input.bucket).filter((id) => id !== row.bevId);
           if (target.length !== input.expectedBucketSize) {
             fail('conflict', 'Your list changed', { reason: 'bucket_changed', bucketSize: target.length });
@@ -2554,11 +2594,8 @@ export class FakeApi implements BeviApi {
           // Left out, the place is kept (it is keyed by user and Bev, not by this row); a venue
           // replaces it and null removes it.
           if (input.venueId !== undefined) this.putLocation(me.id, row.bevId, input.venueId);
-          // On the server the re-rank deletes the ranking row, its old post cascades away, and the
-          // notifications and queued pushes about that post go with it (T-31). The fake keeps the
-          // old feed event, so it drops those two here.
           // Historical posts and their engagement survive re-ranking.
-          this.logPlacement(me, row.id, row.bevId, input.comparisons, at);
+          this.logPlacement(me, row.id, row.bevId, input.comparisons, at, true, photoUrls);
           this.recommendationOutcome(me.id, row.bevId, 'reranked');
           return { ranking: this.toRanking(row), bucketSize: next.length };
         },

@@ -26,6 +26,7 @@ import { footLift, keyboardTop } from './keyboardLift';
 import { bevQueryFor, searchMode } from './panel';
 import { usePopularBevs } from './popular';
 import { useSearchViewerState } from './viewerState';
+import { captureUsage } from '@/features/usage/events';
 
 export const ADD_NEW = "Can't find it? Add a new Bev";
 export const POPULAR_TITLE = 'Popular on Bevi';
@@ -66,6 +67,7 @@ export interface SearchPanelProps {
   q: string;
   /** The bar's text, trimmed and debounced 250ms by the screen. */
   query: string;
+  visible?: boolean;
 }
 
 /**
@@ -79,7 +81,7 @@ export interface SearchPanelProps {
  * "Can't find it? Add a new Bev" closes the bottom, kept above the keyboard, and turns primary when
  * no Bev matches. Your own profile never shows.
  */
-export function SearchPanel({ q, query }: SearchPanelProps) {
+export function SearchPanel({ q, query, visible = true }: SearchPanelProps) {
   const router = useRouter();
   const qc = useQueryClient();
   const { colors } = useTheme();
@@ -120,6 +122,18 @@ export function SearchPanel({ q, query }: SearchPanelProps) {
   const peopleLoading = searching && !peopleFailed && !people.data;
   const popularLoading = !popularFailed && popular.query.isPending;
   const noBev = settled && bevQuery.length > 0 && bevs.isSuccess && !bevs.hasNextPage && bevResults.length === 0;
+
+  // One completed first page per changed debounced query. The query itself is
+  // used only in this ephemeral guard; only result counts leave the screen.
+  const measuredQuery = useRef<{ owner?: string; query: string; sent: boolean }>({ query: '', sent: false });
+  useEffect(() => {
+    if (measuredQuery.current.query !== activeQuery || measuredQuery.current.owner !== meId) measuredQuery.current = { owner: meId, query: activeQuery, sent: false };
+    if (!visible || !meId || !settled || !activeQuery || measuredQuery.current.sent) return;
+    const response = bevQuery ? bevs : people;
+    if (!response.isSuccess || !response.data?.pages[0]) return;
+    measuredQuery.current.sent = true;
+    captureUsage('search', { source: bevQuery ? 'catalog' : 'people', resultCount: Math.min(10000, response.data.pages[0].items.length) });
+  }, [activeQuery, meId, visible, settled, bevQuery, bevs.isSuccess, bevs.data, people.isSuccess, people.data]);
 
   const seeAll = useCallback(() => router.push({ pathname: '/lists', params: { tab: 'top' } }), [router]);
 
@@ -218,7 +232,7 @@ export function SearchPanel({ q, query }: SearchPanelProps) {
         case 'recent':
           return <RecentRow bev={item.bev} onPress={() => open(item.bev)} onForget={() => forget(item.bev.id)} />;
         case 'bev':
-          return <ResultRow bev={item.bev} onOpen={(ranked) => open(item.bev, ranked)} onRank={() => rank(item.bev)} />;
+          return <ResultRow bev={item.bev} source={item.key.startsWith('pop:') ? 'popular' : 'catalog'} onOpen={(ranked) => open(item.bev, ranked)} onRank={() => rank(item.bev)} />;
         case 'person':
           return (
             <UserRow

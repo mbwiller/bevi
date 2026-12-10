@@ -26,6 +26,8 @@ import { Notice } from './Notice';
 import { RankResult } from './RankResult';
 import { DraftPrompt } from '@/features/drafts/DraftPrompt';
 import { draftEpoch, loadRankingDraft, removeRankingDraft, saveRankingDraft, type RankingDraft } from '@/features/drafts/storage';
+import { beginUsage, captureUsage, usageId } from '@/features/usage/events';
+import { usePhotoUpload } from '@/features/create-bev/usePhotoUpload';
 
 type Phase = 'gut' | 'loading' | 'compare' | 'note' | 'result';
 
@@ -59,6 +61,10 @@ export function RankFlow({ bevId, rerank = false, detailIfRanked = false, return
   const me = useMe();
   const submit = useSubmitRanking();
   const rerankBev = useRerankBev();
+  const photo = usePhotoUpload('bev-photo');
+  const saving = useRef(false);
+  const lastSaveWithNote = useRef(true);
+  const [savingPhoto, setSavingPhoto] = useState(false);
 
   const placement = useRankingFlow((s) => s.placement);
   const orderedIds = useRankingFlow((s) => s.orderedIds);
@@ -82,17 +88,36 @@ export function RankFlow({ bevId, rerank = false, detailIfRanked = false, return
   const bucketQ = usePlacementList(bucket ?? undefined, bevQ.data);
   const mode: RankingMode = rerank || !!bevQ.data?.myRanking ? 'rerank' : 'new';
   const owner = me.data?.id;
+  const currentOwner = useRef(owner);
+  currentOwner.current = owner;
+  const currentBev = useRef(bevId);
+  currentBev.current = bevId;
   const [draft, setDraft] = useState<RankingDraft | null>(null);
   const [draftReady, setDraftReady] = useState(false);
   const [draftError, setDraftError] = useState<string | null>(null);
   const draftGeneration = useRef(draftEpoch());
   const draftStopped = useRef(false);
   const loadedOwner = useRef<string | undefined>(undefined);
+  const usageFlow = useMemo(() => usageId(), [owner, bevId]);
+  const usageComparison = useRef({ flow: '', started: false, complete: false });
+  const resumedDraft = useRef(false);
+  useEffect(() => {
+    if (usageComparison.current.flow !== usageFlow) { usageComparison.current = { flow: usageFlow, started: false, complete: false }; resumedDraft.current = false; }
+    if (!owner || loadedOwner.current !== owner) return;
+    if (phase === 'compare' && !usageComparison.current.started) {
+      captureUsage('comparison_start', { bevId }, usageFlow); usageComparison.current.started = true;
+    }
+    if (phase === 'note' && usageComparison.current.started && !usageComparison.current.complete) {
+      captureUsage('comparison_complete', { bevId, resultCount: Math.min(10000, placement?.history.length ?? 0) }, usageFlow);
+      usageComparison.current.complete = true;
+    }
+  }, [phase, usageFlow, owner, bevId, placement]);
   useEffect(() => {
     if (!owner) return;
     let active = true;
     if (loadedOwner.current && loadedOwner.current !== owner) {
       flow().reset(); setPhase('gut'); setBucket(null); setDraft(null); setDraftReady(false);
+      photo.clear();
     }
     draftStopped.current = false;
     void loadRankingDraft(owner, bevId).then((saved) => {
@@ -104,13 +129,17 @@ export function RankFlow({ bevId, rerank = false, detailIfRanked = false, return
     return () => { active = false; };
   }, [owner, bevId]);
   const persistDraft = async () => {
-    if (!owner || loadedOwner.current !== owner || draftStopped.current || !draftReady || draft) return;
-    await saveRankingDraft(owner, bevId, { note, bucket, ...(pickedVenue === undefined ? {} : { venue: pickedVenue }) }, draftGeneration.current);
+    if (!owner || loadedOwner.current !== owner || draftStopped.current || !draftReady || draft) return false;
+    const generation = draftGeneration.current;
+    const saved = await saveRankingDraft(owner, bevId, { note, bucket, ...(pickedVenue === undefined ? {} : { venue: pickedVenue }) }, generation, photo.photo);
+    if (currentOwner.current !== owner || currentBev.current !== bevId || draftEpoch() !== generation) return false;
+    if (!saved) setDraftError('Your caption is saved. This photo is too large to save for later; choose it again when you resume.');
+    return saved;
   };
   useEffect(() => {
     if (!draftReady || draft || !owner || draftStopped.current || phase === 'result' || !bucket && !note && pickedVenue === undefined) return;
     void persistDraft().catch(() => setDraftError('Could not save this draft on your device. Try Save for later again.'));
-  }, [owner, bevId, draftReady, draft, phase, note, bucket, pickedVenue]);
+  }, [owner, bevId, draftReady, draft, phase, note, bucket, pickedVenue, photo.photo]);
 
   // Where it was had (BEV-22). A re-rank shows the place the Bev already has, which it keeps unless
   // the user changes or removes it here; `pickedVenue` is undefined until they do.
@@ -124,9 +153,10 @@ export function RankFlow({ bevId, rerank = false, detailIfRanked = false, return
     if (toDetail) router.replace({ pathname: '/bev/[id]', params: { id: bevId } });
   }, [toDetail, router, bevId]);
 
-  // Placement always starts fresh; only notes and an explicitly chosen place may resume.
+  // Placement always starts fresh; only the caption, personal photo and chosen place may resume.
   useEffect(() => {
     flow().reset();
+    photo.clear();
     return () => flow().reset();
   }, [bevId]);
 
@@ -221,6 +251,10 @@ export function RankFlow({ bevId, rerank = false, detailIfRanked = false, return
       }
       case 'validation':
         if ((e.detail as ValidationErrorDetail | undefined)?.field === 'note') return setNoteError(e.message);
+        if ((e.detail as ValidationErrorDetail | undefined)?.field === 'photoAssetIds') {
+          photo.invalidate();
+          return setSaveError(e);
+        }
         // An index out of range is a client bug: log it and place again on a fresh list.
         console.warn('[rank] placement rejected as invalid, restarting', e.detail);
         return restart(VALIDATION_NOTICE);
@@ -235,8 +269,14 @@ export function RankFlow({ bevId, rerank = false, detailIfRanked = false, return
   };
 
   const save = async (withNote: boolean) => {
+    const emit = beginUsage();
     const r = flow().result();
-    if (!r) return;
+    if (!r || saving.current) return;
+    lastSaveWithNote.current = withNote;
+    saving.current = true;
+    setSavingPhoto(true);
+    const generation = draftEpoch();
+    const isCurrent = () => currentOwner.current === owner && currentBev.current === bevId && draftEpoch() === generation;
     const { mode: m, note: n, venue: v } = flow();
     const text = n.trim();
     const input: SubmitRankingInput = {
@@ -254,14 +294,22 @@ export function RankFlow({ bevId, rerank = false, detailIfRanked = false, return
     setSaveError(null);
     setNoteError(undefined);
     try {
+      if (photo.phase !== 'empty') input.photoAssetIds = [await photo.ensureUploaded()];
+      if (!isCurrent()) return;
       const res = await (m === 'rerank' ? rerankBev : submit).mutateAsync(input);
+      if (!isCurrent()) return;
+      if (resumedDraft.current) { emit('draft_complete', { kind: 'ranking' }, usageFlow); resumedDraft.current = false; }
       draftStopped.current = true;
       if (owner) await removeRankingDraft(owner, bevId).catch(() => setDraftError('Ranking saved. Could not clear its local draft.'));
+      if (!isCurrent()) return;
       setOutcome(res);
       setNotice(null);
       setPhase('result');
     } catch (e) {
-      await onSaveError(e);
+      if (isCurrent()) await onSaveError(e);
+    } finally {
+      saving.current = false;
+      setSavingPhoto(false);
     }
   };
 
@@ -288,14 +336,18 @@ export function RankFlow({ bevId, rerank = false, detailIfRanked = false, return
   };
   const close = () => ((bucket || note || pickedVenue !== undefined) && phase !== 'result' && !fatal ? setConfirm(true) : leave());
   const saveLater = async () => {
-    try { await persistDraft(); discarding.current = true; setConfirm(false); }
+    const emit = beginUsage();
+    try { if (!await persistDraft()) { setConfirm(false); return; } emit('draft_save', { kind: 'ranking' }, usageFlow); discarding.current = true; setConfirm(false); }
     catch { setConfirm(false); setDraftError('Could not save this draft on your device. Try Save for later again.'); }
   };
   const resumeDraft = () => {
     if (!draft) return;
+    resumedDraft.current = true; captureUsage('draft_resume', { kind: 'ranking' }, usageFlow);
     prefilled.current = true;
     flow().setNote(draft.note);
     if (draft.venue !== undefined) flow().setVenue(draft.venue);
+    if (draft.photo) photo.restore(draft.photo);
+    if (draft.missingPhoto) setDraftError('Your caption is restored. Choose your photo again before saving.');
     setNotice('Your note is restored. Compare again using your current list.');
     setDraft(null);
     // Even the bucket is chosen anew: no stored comparisons or submit payload is replayed.
@@ -378,9 +430,11 @@ export function RankFlow({ bevId, rerank = false, detailIfRanked = false, return
           onNoteChange={(v) => flow().setNote(v)}
           onSave={() => void save(true)}
           onSkip={() => void save(false)}
+          onRetry={() => void save(lastSaveWithNote.current)}
           onUndo={placement.history.length > 0 ? undo : undefined}
           onClose={close}
-          saving={submit.isPending || rerankBev.isPending}
+          saving={savingPhoto || submit.isPending || rerankBev.isPending}
+          photo={photo}
           error={saveError}
           noteError={noteError}
           notice={notice}

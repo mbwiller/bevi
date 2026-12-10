@@ -133,16 +133,16 @@ function AlsoBevd({ people, count }) {
 
 /**
  * A ranking in the Feed and on Profile › Activity. Names bold, verb regular.
- * With the Bev's own picture the note sits beside it; with the ranker's photos (`photos`) the strip
- * scrolls and the note follows. Double-tap anywhere outside the picture likes it (never unlikes); the
+ * The catalog icon sits beside the rating; personal photos fill the body and
+ * scroll sideways, with the note below. Without a photo the post keeps its icon and text. Double-tap anywhere outside the picture likes it (never unlikes); the
  * heart in the action row is the way to unlike.
  */
 export function FeedPost({ actor = {}, you = false, bev, score, scoreVariant, note, time, saved = false, liked = false, likeCount = 0, comments = [], commentCount = 0, photos, alsoBevdBy = [], alsoBevdCount, following = false, onFollow, onRank, onSave, onLike, onComment, onOpen, onMore, moreLabel = 'More actions', divider = true, className }) {
   const [open, setOpen] = React.useState(false);
   const [burst, setBurst] = React.useState(0);
   const cat = categoryById(bev.category);
-  // No `photos`: the Bev's own picture, beside the note. `photos`: the ranker's own, as a strip ([] draws none).
-  const side = !photos;
+  // Catalog art identifies the drink beside its score; only personal photos become main media.
+  const side = false;
   const tiles = photos || [];
   const max = side ? NOTE_MAX.side : NOTE_MAX.strip;
   const cutAt = side ? NOTE_CUT.side : NOTE_CUT.strip;
@@ -180,39 +180,29 @@ export function FeedPost({ actor = {}, you = false, bev, score, scoreVariant, no
             {cat ? <Icon name={cat.icon} size={16} strokeWidth={2} /> : null}
             <span className="bv-post-meta-text">{[bev.brand || (cat ? cat.label : ''), time].filter(Boolean).join(' · ')}</span>
           </p>
+          <div className="bv-post-rating">
+            <button type="button" className="bv-post-icon" onClick={onOpen} aria-label={'Open ' + bev.name}>
+              <BevImage size={40} src={bev.src} art={bev.art} alt={bev.name + ' icon'} />
+            </button>
+            {score != null || scoreVariant ? <ScoreBubble score={score} variant={scoreVariant} className="bv-post-score" /> : null}
+          </div>
         </div>
-        {score != null || scoreVariant ? <ScoreBubble score={score} variant={scoreVariant} className="bv-post-score" /> : null}
         {onMore ? <IconButton icon="ellipsis" label={moreLabel} onClick={onMore} className="bv-post-more" /> : null}
       </div>
-      {side ? (
-        <div className="bv-post-media bv-post-body">
-          <button type="button" className="bv-post-tile" onClick={onOpen} aria-label={'Open ' + bev.name}>
-            <BevImage size={112} src={bev.src} art={bev.art} alt={bev.name} />
-          </button>
-          <div className="bv-post-side">
-            {noteEl}
-            {bevi}
+      {tiles.length ? (
+        <div className="bv-post-media">
+          <div className="bv-post-strip" role="list">
+            {tiles.map((t, i) => (
+              <button type="button" key={i} className="bv-post-photo" onClick={onOpen} aria-label={'Open ' + bev.name + ', photo ' + (i + 1)}>
+                {t.src ? <img src={t.src} alt={'Personal photo ' + (i + 1) + ' of ' + bev.name} /> : <BevImage size={155} art={t.art} alt={bev.name} />}
+              </button>
+            ))}
           </div>
           {burst ? <LikeBurst key={burst} /> : null}
         </div>
-      ) : (
-        <>
-          {tiles.length ? (
-            <div className="bv-post-media">
-              <div className="bv-post-strip" role="list">
-                {tiles.map((t, i) => (
-                  <button type="button" role="listitem" key={i} className="bv-post-tile" onClick={onOpen} aria-label={'Open ' + bev.name}>
-                    <BevImage size={155} src={t.src} art={t.art} alt={bev.name} />
-                  </button>
-                ))}
-              </div>
-              {burst ? <LikeBurst key={burst} /> : null}
-            </div>
-          ) : burst ? <LikeBurst key={burst} /> : null}
-          {noteEl}
-          {bevi}
-        </>
-      )}
+      ) : burst ? <LikeBurst key={burst} /> : null}
+      {noteEl}
+      {bevi}
       {alsoBevdBy && alsoBevdBy.length ? <AlsoBevd people={alsoBevdBy} count={alsoBevdCount} /> : null}
       {social || own ? (
         <div className="bv-post-foot">
