@@ -104,6 +104,50 @@ describe.skipIf(!url || !publishableKey)('catalog, photos and privacy, against a
     }
   });
 
+  // #389: use the real API and seeded catalog. The old implementation passed
+  // FakeApi tests but ignored every cursor. pgTAP supplies the exact 61- and
+  // 1006-match fixtures; this checks the REST/API boundary without persisting
+  // any catalog data. No hosted-project writes are needed for this regression.
+  it.skipIf(AGAINST_SHARED_PROJECT)('paginates the seeded catalog and returns only the caller\'s saved/ranked state', async () => {
+    const { api } = await newUser('1990-01-01');
+    try {
+      const baseline = await api.bevs.search({ q: 'soda', categoryId: 'soda', limit: 50 });
+      expect(baseline.items.length).toBeGreaterThan(25);
+      const ids: string[] = [];
+      let cursor: string | undefined;
+      let pages = 0;
+      do {
+        const page = await api.bevs.search({ q: '  SODA  ', categoryId: 'soda', limit: 7, cursor });
+        expect(page.items.length).toBeGreaterThan(0);
+        expect(page.items.length).toBeLessThanOrEqual(7);
+        expect(page.items.every(b => b.categoryId === 'soda' && b.isRanked === false && b.inWantToTry === false)).toBe(true);
+        ids.push(...page.items.map(b => b.id));
+        cursor = page.nextCursor ?? undefined;
+        expect(++pages).toBeLessThan(100); // a repeated cursor cannot loop forever
+      } while (cursor);
+      expect(pages).toBeGreaterThan(3);
+      expect(new Set(ids).size).toBe(ids.length);
+      expect(ids.slice(0, baseline.items.length)).toEqual(baseline.items.map(b => b.id));
+
+      const [ranked, saved] = baseline.items;
+      await api.rankings.submitRanking({ bevId: ranked!.id, bucket: 'FINE', insertIndex: 0, expectedBucketSize: 0, comparisons: [] });
+      await api.wantToTry.add(saved!.id);
+      const state = await api.bevs.getViewerStates!([ranked!.id, saved!.id]);
+      expect(state).toEqual([
+        { bevId: ranked!.id, isRanked: true, inWantToTry: false },
+        { bevId: saved!.id, isRanked: false, inWantToTry: true },
+      ]);
+      const fresh = await api.bevs.search({ q: 'soda', categoryId: 'soda', limit: 50 });
+      expect(fresh.items.find(b => b.id === ranked!.id)).toMatchObject({ isRanked: true, inWantToTry: false });
+      expect(fresh.items.find(b => b.id === saved!.id)).toMatchObject({ isRanked: false, inWantToTry: true });
+      if (baseline.nextCursor) {
+        await expect(api.bevs.search({ q: 'coffee', categoryId: 'soda', limit: 50, cursor: baseline.nextCursor })).rejects.toMatchObject({ code: 'validation' });
+      }
+    } finally {
+      await api.deleteAccount();
+    }
+  });
+
   // S-13 (20261101000500). Reports cascade with the account, so this leaves
   // nothing behind even against a shared project.
   it('reports a duplicate naming the original; rejects naming itself or an unknown Bev', async () => {

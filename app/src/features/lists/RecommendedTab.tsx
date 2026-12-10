@@ -1,11 +1,17 @@
 import { MIN_N_USER } from '@bevi/ranking';
 import type { CategoryId, Recommendation } from '@bevi/shared';
 import { useRouter } from 'expo-router';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import type { FlashListProps } from '@shopify/flash-list';
 import { Text, View } from 'react-native';
 
 import { flattenPages, useAddWantToTry, useRecommendations, useRemoveWantToTry, useWantToTry } from '@/api/hooks';
 import { BevRow } from '@/components/BevRow';
+import { Button } from '@/components/Button';
+import { ErrorState } from '@/components/ErrorState';
+import { api } from '@/api/client';
+import { keys } from '@/api/keys';
 import { EmptyState } from '@/components/EmptyState';
 import { FilterPill } from '@/components/FilterPill';
 import type { CategoryInfo } from '@/lib/categories';
@@ -15,6 +21,8 @@ import { MAX_FONT_SCALE_DENSE, type, useTheme } from '@/theme';
 import { BevList, listStyles } from './BevList';
 import { bevCount, MIN_CONFIDENCE, reasonText, RECS_LOCKED_TITLE } from './copy';
 import { FilterSheet } from './ListSheets';
+
+const IMPRESSION_CONFIG = { itemVisiblePercentThreshold: 50, minimumViewTime: 500 };
 
 export interface RecommendedTabProps {
   categoryId: CategoryId | undefined;
@@ -38,6 +46,19 @@ export function RecommendedTab({ categoryId, categories, onCategory, onCategoryP
   const router = useRouter();
   const { colors } = useTheme();
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const qc = useQueryClient();
+  const [lastHidden, setLastHidden] = useState<{ id: string; name: string } | null>(null);
+  const feedback = useMutation({
+    mutationFn: async (action: { kind: 'hide' | 'undo' | 'reset'; id?: string; name?: string }) => {
+      if (action.kind === 'hide') await api.recs.dismiss!(action.id!);
+      else if (action.kind === 'undo') await api.recs.restore!(action.id!);
+      else await api.recs.resetHidden!();
+    },
+    onSuccess: (_data, action) => {
+      setLastHidden(action.kind === 'hide' ? { id: action.id!, name: action.name! } : null);
+      void qc.invalidateQueries({ queryKey: keys.recommendationsAll });
+    },
+  });
   const query = useRecommendations(20, categoryId);
   const want = useWantToTry();
   const add = useAddWantToTry();
@@ -51,11 +72,26 @@ export function RecommendedTab({ categoryId, categories, onCategory, onCategoryP
     return (result?.items ?? []).filter((r) => allowed.has(r.bev.categoryId) && (!categoryId || r.bev.categoryId === categoryId));
   }, [result, categories, categoryId]);
   const category = categories.find((c) => c.id === categoryId);
+  const current = useRef({ result, items }); current.current = { result, items };
+  const seen = useRef({ requestId: '', ids: new Set<string>() });
+  const viewable = useRef<NonNullable<FlashListProps<Recommendation>['onViewableItemsChanged']>>((info) => {
+    const { result: served, items: visible } = current.current;
+    if (!served?.requestId || !api.recs.recordImpressions) return;
+    if (seen.current.requestId !== served.requestId) seen.current = { requestId: served.requestId, ids: new Set() };
+    const rows = info.viewableItems.flatMap((token) => {
+      const id = token.item.bev.id;
+      const position = visible.findIndex((r) => r.bev.id === id);
+      if (!token.isViewable || position < 0 || seen.current.ids.has(id)) return [];
+      seen.current.ids.add(id); return [{ bevId: id, position }];
+    });
+    if (rows.length) void api.recs.recordImpressions(served.requestId, rows).catch(() => undefined);
+  });
 
   const renderItem = useCallback(
     ({ item }: { item: Recommendation }) => {
       const saved = savedIds.has(item.bev.id);
       return (
+        <View>
         <BevRow
           bev={item.bev}
           showImage
@@ -67,13 +103,26 @@ export function RecommendedTab({ categoryId, categories, onCategory, onCategoryP
           onRank={() => router.push({ pathname: '/rank/[bevId]', params: { bevId: item.bev.id } })}
           onPress={() => router.push({ pathname: '/bev/[id]', params: { id: item.bev.id } })}
         />
+        {api.recs.dismiss ? <Button variant="ghost" disabled={feedback.isPending}
+          accessibilityLabel={`Not interested in ${item.bev.name}`}
+          onPress={() => feedback.mutate({ kind: 'hide', id: item.bev.id, name: item.bev.name })}>
+          Not interested
+        </Button> : null}
+        </View>
       );
     },
-    [add, remove, router, savedIds],
+    [add, remove, router, savedIds, feedback],
   );
 
   const header = locked ? null : (
     <View>
+      {lastHidden ? <View style={listStyles.summary}>
+        <Text style={[type.body, { color: colors.textSecondary }]}>{`${lastHidden.name} hidden.`}</Text>
+        <Button variant="ghost" disabled={feedback.isPending} onPress={() => feedback.mutate({ kind: 'undo', id: lastHidden.id })}>Undo</Button>
+      </View> : null}
+      {(result?.hiddenCount ?? 0) > 0 && api.recs.resetHidden ? <Button variant="ghost" disabled={feedback.isPending}
+        onPress={() => feedback.mutate({ kind: 'reset' })}>Reset hidden suggestions</Button> : null}
+      {feedback.isError ? <ErrorState error={feedback.error} onRetry={() => feedback.variables && feedback.mutate(feedback.variables)} /> : null}
       {result ? (
         <Text
           style={[type.body, listStyles.summary, { color: colors.textSecondary }]}
@@ -118,6 +167,8 @@ export function RecommendedTab({ categoryId, categories, onCategory, onCategoryP
         renderItem={renderItem}
         keyExtractor={(r) => r.bev.id}
         header={header}
+        onViewableItemsChanged={viewable.current}
+        viewabilityConfig={IMPRESSION_CONFIG}
         empty={empty}
       />
       <FilterSheet

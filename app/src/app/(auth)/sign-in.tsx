@@ -76,9 +76,7 @@ export default function SignInScreen() {
       <Button variant="primary" block loading={signIn.isPending || signIn.isSuccess} onPress={submit}>
         Sign in
       </Button>
-      <Text style={[type.caption, styles.center, { color: colors.textSecondary }]}>
-        Forgot your password? Ask an admin to reset it.
-      </Text>
+      <Button variant="ghost" onPress={()=>router.push('/recover')}>Forgot password</Button>
       <View style={styles.switch}>
         <Text style={[type.body, { color: colors.textSecondary }]}>New to Bevi?</Text>
         <Button variant="ghost" onPress={() => router.push('/sign-up')}>
