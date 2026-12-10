@@ -9,6 +9,8 @@ import {
   type BevsApi,
   type BevSimilarity,
   type BevSummary,
+  type BevSearchResult,
+  type BevViewerState,
   type CategoryId,
   type CreateBevInput,
   type FindDuplicatesInput,
@@ -37,6 +39,21 @@ import { fetchFollowIds } from './follows';
 import type { SnapshotCache } from './snapshot';
 import { mapError } from './errors';
 import { requireUserId } from './currentUser';
+import { clampLimit, decodeCursor, encodeCursor } from './paging';
+
+interface CatalogCursor {
+  v: 1;
+  q: string;
+  categoryId: CategoryId | null;
+  limit: number;
+  offset: number;
+}
+
+interface ViewerStateRow {
+  bev_id: string;
+  is_ranked: boolean;
+  in_want_to_try: boolean;
+}
 
 interface SearchBevRpcRow {
   id: string;
@@ -120,17 +137,51 @@ async function readNutrition(client: SupabaseClient, bevId: string): Promise<unk
 }
 
 export function createBevsApi(client: SupabaseClient, snapshots: SnapshotCache): BevsApi {
-  async function search(params: { q: string; categoryId?: CategoryId; limit?: number; cursor?: string }): Promise<Page<BevSummary>> {
+  async function search(params: Parameters<BevsApi['search']>[0]): Promise<Page<BevSearchResult>> {
     await requireUserId(client);
-    const { data, error } = await client.rpc('search_bevs', {
-      p_query: params.q,
-      p_category_id: params.categoryId ?? null,
-      p_limit: params.limit ?? 20,
+    const q = params.q.trim().replace(/\s+/g, ' ').toLowerCase();
+    if (q.length > 200) throw new ApiError('validation', 'Search is limited to 200 characters.', { field: 'q' });
+    const limit = Math.max(1, clampLimit(params.limit));
+    const categoryId = params.categoryId ?? null;
+    let offset = 0;
+    if (params.cursor) {
+      const cursor = params.cursor.length <= 4096 && /^[A-Za-z0-9_-]+$/.test(params.cursor)
+        ? decodeCursor<Partial<CatalogCursor>>(params.cursor) : undefined;
+      if (!cursor || cursor.v !== 1 || cursor.q !== q || cursor.categoryId !== categoryId || cursor.limit !== limit
+        || !Number.isInteger(cursor.offset) || cursor.offset! < 0 || cursor.offset! > 2_147_483_647) {
+        throw new ApiError('validation', 'This search cursor is invalid. Start a new search.', { field: 'cursor' });
+      }
+      offset = cursor.offset!;
+    }
+    let request = client.rpc('search_bevs_page', {
+      p_query: q,
+      p_category_id: categoryId,
+      p_offset: offset,
+      // One extra row distinguishes a full final page from a continuation.
+      p_limit: limit + 1,
     });
+    if (params.signal) request = request.abortSignal(params.signal);
+    const { data, error } = await request;
     if (error) throw mapError(error);
-    // Ordered by similarity, not a stable key -- no cursor yet (see the
-    // migration's note above search_bevs).
-    return { items: ((data ?? []) as SearchBevRpcRow[]).map((row) => mapSearchRow(client, row)), nextCursor: null };
+    const rows = (data ?? []) as Array<SearchBevRpcRow & Omit<ViewerStateRow, 'bev_id'>>;
+    return {
+      items: rows.slice(0, limit).map(row => ({ ...mapSearchRow(client, row), isRanked: row.is_ranked, inWantToTry: row.in_want_to_try })),
+      nextCursor: rows.length > limit ? encodeCursor({ v: 1, q, categoryId, limit, offset: offset + limit } satisfies CatalogCursor) : null,
+    };
+  }
+
+  async function getViewerStates(bevIds: readonly string[], signal?: AbortSignal): Promise<BevViewerState[]> {
+    await requireUserId(client);
+    const ids = [...new Set(bevIds.map(id => id.toLowerCase()))];
+    if (ids.length > 50 || ids.some(id => !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(id))) {
+      throw new ApiError('validation', 'Request at most 50 distinct Bev IDs.', { field: 'bevIds' });
+    }
+    if (ids.length === 0) return [];
+    let request = client.rpc('get_bev_viewer_states', { p_bev_ids: ids });
+    if (signal) request = request.abortSignal(signal);
+    const { data, error } = await request;
+    if (error) throw mapError(error);
+    return ((data ?? []) as ViewerStateRow[]).map(row => ({ bevId: row.bev_id, isRanked: row.is_ranked, inWantToTry: row.in_want_to_try }));
   }
 
   // Defined as a standalone function (not an object-literal method) so
@@ -296,6 +347,14 @@ export function createBevsApi(client: SupabaseClient, snapshots: SnapshotCache):
       p_photo_asset_id: input.photoAssetId ?? null,
       p_label_asset_id: input.labelAssetId ?? null,
     };
+    if (input.barcode !== undefined) {
+      const { data, error } = await client.rpc('create_bev_with_barcode', {
+        ...args, p_barcode: input.barcode, p_nutrition: input.nutrition ?? null,
+      }).single();
+      if (error) throw mapError(error);
+      snapshots.invalidate();
+      return get((data as { id: string }).id);
+    }
     // Both nutrition migrations are applied by hand after the backend deploy,
     // so `create` steps down one rung at a time on PGRST202 ("no such
     // function") rather than assuming either is there:
@@ -418,5 +477,16 @@ export function createBevsApi(client: SupabaseClient, snapshots: SnapshotCache):
     return ((data ?? []) as GeneratedBevIconRow[]).map((row) => mapBevIcon(client, row));
   }
 
-  return { search, get, findLikelyDuplicates, create, report, getStarterCandidates, similarities, similar, leaves, icons };
+  async function lookupBarcode(barcode: string, signal?: AbortSignal): Promise<BevSummary[]> {
+    await requireUserId(client);
+    const code = barcode.trim();
+    if (!/^(?:\d{8}|\d{12}|\d{13})$/.test(code)) throw new ApiError('validation', 'Enter an 8, 12 or 13 digit barcode.', { field: 'barcode' });
+    let request = client.rpc('lookup_bevs_barcode', { p_barcode: code });
+    if (signal) request = request.abortSignal(signal);
+    const { data, error } = await request;
+    if (error) throw mapError(error);
+    return ((data ?? []) as SearchBevRpcRow[]).map((row) => mapSearchRow(client, row));
+  }
+
+  return { lookupBarcode, search, getViewerStates, get, findLikelyDuplicates, create, report, getStarterCandidates, similarities, similar, leaves, icons };
 }

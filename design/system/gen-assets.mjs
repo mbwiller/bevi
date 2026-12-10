@@ -18,7 +18,7 @@ export const ICONS = {
   flame: 'flame', lock: 'lock', 'arrow-up-down': 'arrow-up-down', 'list-filter': 'list-filter', clock: 'clock',
   image: 'image', check: 'check', 'triangle-alert': 'triangle-alert', 'wifi-off': 'wifi-off', 'refresh-cw': 'refresh-cw',
   'file-text': 'file-text', 'chart-no-axes-column': 'chart-no-axes-column', sparkles: 'sparkles',
-  laugh: 'laugh', meh: 'meh', frown: 'frown',
+  laugh: 'laugh', meh: 'meh', frown: 'frown', 'scan-barcode': 'scan-barcode',
   // categories (vision.md §2)
   'cup-soda': 'cup-soda', 'candy-off': 'candy-off', citrus: 'citrus', 'glass-water': 'glass-water', droplets: 'droplets',
   zap: 'zap', coffee: 'coffee', leaf: 'leaf', milk: 'milk', bubbles: 'bubbles', dumbbell: 'dumbbell', banana: 'banana', beer: 'beer',

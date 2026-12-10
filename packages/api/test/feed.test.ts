@@ -65,6 +65,7 @@ function fakeClient(
   return {
     auth: { getUser: async () => ({ data: { user: { id: 'me' } }, error: null }) },
     rpc: (name: string, args: unknown) => {
+      if (name === 'get_tasting_snapshots') return Promise.resolve({ data: [], error: null });
       if (name === 'get_bev_locations') {
         calls.venues = args;
         return Promise.resolve({ data: result.venuesError ? null : (result.venues ?? []), error: result.venuesError ?? null });

@@ -24,10 +24,10 @@ function Loading() {
 
 /** Create a new Bev (DEVELOPMENT-MATT §6.10), full-screen modal. `?name=` prefills the name from search. */
 export default function NewBevScreen() {
-  const { name } = useLocalSearchParams<{ name?: string }>();
+  const { name, barcode } = useLocalSearchParams<{ name?: string; barcode?: string }>();
   return (
     <Suspense fallback={<Loading />}>
-      <CreateBevWizard initialName={typeof name === 'string' ? name : ''} />
+      <CreateBevWizard initialName={typeof name === 'string' ? name : ''} initialBarcode={typeof barcode === 'string' ? barcode : undefined} />
     </Suspense>
   );
 }

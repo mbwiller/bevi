@@ -147,12 +147,12 @@ const R = {
 - **One secondary line, no price.** "Soda · Coca-Cola" after the category icon; just the category when there's no brand. The flavour joins the brand ("LaCroix · Pamplemousse") unless it is "Original". The price tier stays off rows (D-06).
 - One list sorted by score: buckets show through the bubble colour, not as sections.
 - A press gives way a little (scale 0.98, opacity 0.7 over \`fast\`), and the bookmark pops when it is toggled, like the heart.`,
-  FeedPost: `A ranking in the Feed and on Profile › Activity: "**Arjun** Bev'd **Horchata**" beside an Avatar 44 and a ScoreBubble, the Bev's picture with the note next to it, who else Bev'd it, and the actions.
+  FeedPost: `A ranking in the Feed and on Profile › Activity: "**Arjun** Bev'd **Horchata**" beside an Avatar 44, with a 40pt drink icon beside the ScoreBubble, personal photos with the note below, who else Bev'd it, and the actions.
 
 - Provide: \`actor\` (or \`you\` for "You"), \`bev\`, \`score\`, \`note\`, \`time\` ("5 hours ago", "Wednesday"), \`saved\`, \`liked\`, \`likeCount\`, \`comments\`, \`commentCount\`, \`alsoBevdBy\`, \`alsoBevdCount\`, \`onLike\`, \`onComment\`, \`onRank\`, \`onSave\`, \`onOpen\`, and in Explore \`following\` and \`onFollow\`, and on other people's posts \`onMore\` and \`moreLabel\`.
 - **Head.** Avatar 44, then the sentence in \`heading\` (17pt) with the names bold and the verb regular, and under it one meta line: the category icon, the brand (the category's name when there's no brand) and the time, "Starbucks · 2 days ago". No price on a post (D-06).
-- **Body.** The Bev's own picture is a 112pt tile on the left with the note beside it in \`bodyLarge\`, in the ranker's own voice and with no "Notes:" label. Under the note, "8.4 on Bevi · 41 ratings" in \`caption\` (the Bev's \`bayesScore\` and \`ratingCount\`), so the ranker's score has something to be read against; it is left out until the Bev has a Bayesian score. A note of more than about four lines truncates with "See more".
-- **With the ranker's own photos** (\`photos\`) the 155pt strip scrolls sideways as before and the note follows under it.
+- **Rating.** A 40pt catalog icon sits beside the 40pt ScoreBubble in a row under the meta line. The icon is a 44pt target opening the drink. This separate row leaves long names and large text room to wrap. If no icon exists, use category art.
+- **Body.** Personal photos only: full-width 4:3 frames, rounded by \`radius-photo\`, with horizontal scrolling for multiple photos. Render the real scene with cover fit, without illustration padding or label lettering. The note follows in \`bodyLarge\`; without photos it follows the header. Show the Bevi score comparison beneath the note when available. More than about four lines truncates with See more. A post with no photo keeps its icon and text; do not repeat the large catalog icon.
 - **"Bev'd it too."** People the viewer follows who ranked this Bev as well (never the author, never the viewer): the first two as Avatars 24 and bold first names, "**Arjun** and **Priya** Bev'd it too", "**Arjun** Bev'd it too", "**Arjun**, **Priya** and 3 others Bev'd it too". Nothing shows when \`alsoBevdBy\` is empty.
 - **Action row.** On the left what you say to your friend, the LikeButton and the CommentButton; on the right what you do for yourself, Rank it and Want to Try. Each shows only with its handler: no \`onLike\` means no heart and no double-tap, no \`onComment\` no comment icon, and likewise Rank it and Want to Try. With no handler at all there is no row.
 - **The plain post** is a read-only ranking by someone you don't follow (Explore, and a stranger's Profile › Activity): head, body and the "Bev'd it too" line, with no heart, no counts, no comments and no Rank it or Want to Try. With no handler at all it has no action row, so it is shorter than a feed post and ends at its body (or the "Bev'd it too" line); in Explore the Follow pill gives it a row again. Tapping the picture opens the Bev. Likes and comments stay between followers (D-15).
@@ -343,15 +343,21 @@ const S = {
 - **Search in Bev'd and Want to Try:** a filled SearchBar ("Search name, brand or flavor") with gutter padding. Text combines with the current category, reaction and sort and searches the whole list before pagination. Clear search keeps the filters. No results: "No Bevs match your search", "Try another name, brand or flavor", Clear search. Loading/error/retry keep the list's normal states.
 - **Want to Try:** rows show the global score and a filled bookmark, with when or from whom you saved it in the meta line.
 - **For you:** the list is Recommended for you; only the tab is shortened. Rows show predicted bubbles and a reason in the meta line. Describe the evidence without assuming a Loved ranking: "Based on your coffee tastes", "Based on similar Bevs", "People who rank like you", or "Based on Bevi ratings". With no positive evidence use "Something to try"; exploration uses "Something different". Confidence is a heuristic, not a probability.
+- **Recommendation feedback:** Not interested below a suggestion hides it until Undo or Reset hidden suggestions. The header confirms the drink name with Undo. Failed writes leave the row intact and offer Retry. Hiding never records a tasting or Disliked ranking.
 - **Top:** the Bevs leaderboard, scoped by the same category dropdown: numbered BevRows with the Bev's image (\`showImage\`) and the Bayesian score, and "Your score 7.6" (or "Not ranked yet") in the meta line, with no rating count. Only Bevs with enough rankings are on it.
 - Rows are the compact BevRow, so about two more Bevs fit on a screen than before.`,
   ScreenSearchResults: `Add Bev while typing: the same Header, bar and "Snap it", with the results under them and a ghost **Cancel** beside the bar.
 
 - Typing (debounced 250ms): one query searches both, grouped under "BEVS" (BevRows with \`showImage\` and the rating count) and "PEOPLE" (UserRows with Follow); an empty group is left out, and nothing in either shows one empty state. A query that starts with "@" searches people only.
+- Each group ends in its own full-width ghost button: "Load more Bevs" or "Load more People". Loading disables that button with a spinner; a failed next page keeps the loaded rows and shows "Couldn't load more Bevs" / "Couldn't load more people", with "Retry Bevs" / "Retry People". A completed group has no button. These controls have at least 44pt targets and do not load the other group.
+- New text resets results and scroll position. Pull to refresh restarts both groups. Repeated drinks or people across live pages appear only once.
+- A result's known saved state controls its bookmark; while unknown, the bookmark is absent and opening/ranking still works. Popular uses the same behavior. A failed state read keeps the drinks and offers "Retry saved state". Tapping a ranked drink opens detail; an unranked drink opens ranking. If ranking state is still unknown, the destination checks it before choosing the flow.
 - A sticky "Can't find it? Add a new Bev" closes the screen's bottom and turns \`primary\` when no Bev matches. It always sits above the keyboard.
 - Cancel clears the bar and drops the keyboard, back to Recents and Popular on Bevi.
 - There is no map behind the results: they are the screen's body.`,
   ScreenAddBev: `Add Bev, the centre tab (it was the Search tab; the URL is still /add): Header titled "Add a Bev", the outlined SearchBar "Search a Bev or a person", a "Snap it" Pill, then the fastest routes to ranking something.
+
+- **Scan barcode** sits beside Snap it and opens the camera with numeric entry as a fallback. Known drinks open ranking or detail when already ranked; ambiguous results let the person choose. No match offers Add a new Bev, carrying the code into creation. Loading, Retry and Cancel are always deliberate states.
 
 - **No map.** The venue map left this screen on 2026-11-11 (it reverses TASKS.md decision 32). Nobody searches a Bev except to rank it, so the screen is named for that and the tab's circle is a plus.
 - **Idle:** "RECENTS" (the Bevs you opened or ranked last, each with a clock and a way to forget it), then "POPULAR ON BEVI" with "See all" (which opens Lists › Top): the most-ranked Bevs you haven't ranked yet, as BevRows with the image, the Bayesian score, the rating count, Rank it and Want to Try.
@@ -396,7 +402,7 @@ const S = {
   ScreenRanking: `Ranking flow, step 2 (no reference): ProgressDots and the close circle, "Which was better?", two CompareCards (new on top), "Too close to call" and Undo.
 
 - After placement, the note step (ScreenRankingNote) reveals the score at once, then the result confirms it: ScoreBubble 56 and "#4 of 31 in Loved · 8.9".`,
-  ScreenRankingNote: `Ranking flow, step 3 (no reference): Undo and the close circle, then the score the moment placement finishes: a ScoreBubble 72 over "#4 of 31 in Loved", in place of a title, because the note field takes focus and the keyboard covers the rest. Then "Optional. Your friends see it with your ranking.", the 140-character note, Save and Skip.
+  ScreenRankingNote: `Ranking flow, step 3 (no reference): Undo and the close circle, then the score the moment placement finishes: a ScoreBubble 72 over "#4 of 31 in Loved", in place of a title, because the note field takes focus and the keyboard covers the rest. Then "Optional. Your friends see it with your ranking.", the 140-character note, an optional personal photo from camera or library, Save and Skip caption. Existing catalog icons never hide the photo picker. A selected photo remains attached when skipping only the caption. Upload or save failures keep the draft for retry.
 
 - First Bev in an empty bucket: the same bubble over "First one in Loved", and "Nothing to compare yet. Add a note if you like."
 - Motion: the bubble pours in and its number counts up from the bucket's lower edge (7.0 Loved, 4.0 Fine, 0.0 Didn't like) to the score, both over \`pour\` (450ms). Under Reduce Motion the final number shows at once, with no count-up.
@@ -411,7 +417,7 @@ const S = {
 - Each thing is said once: the rank lives in its StatCard, not in the counts row as well, and the Bev'd count opens the Bev'd list, so there is no Bev'd row repeating the number.
 - Two buttons fill the row. Settings is the menu in the Header; there is no third button for it.
 - Tapping the photo opens it full screen as a large circle that grows out of the Avatar, on your own profile and on another person's; Close or a swipe down sends it back. Initials are not tappable.
-- Another person's profile keeps the same order, with Follow where your own has Edit profile.`,
+- Another person's profile keeps the same order, with Follow where your own has Edit profile. Compare tastes sits below that button pair. It opens actual common ratings, with the complete overlap count, shared Loved drinks, Loved/Disliked disagreements and other shared Bevs. Both actual scores show; fewer than three common rankings has a limited-evidence message. No unvalidated match percentage.`,
 };
 
 for (const [name, body] of Object.entries({ ...R, ...S })) {
