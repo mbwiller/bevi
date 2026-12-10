@@ -27,6 +27,7 @@ import {
 } from './mappers';
 import { clampLimit, decodeCursor, encodeCursor } from './paging';
 import { loadVenuesForPairs, venueKey } from './places';
+import { loadTastingSnapshots } from './tastings';
 
 interface FeedCursor {
   beforeId: number;
@@ -97,8 +98,13 @@ function venueOf(venues: Map<string, Venue>, row: { actor_id: string; bev_id: st
 
 /** get_feed and get_user_feed rows (same columns) → a page of FeedItems, actors joined from profiles_view. */
 async function toFeedPage(client: SupabaseClient, rpc: string, rows: FeedRpcRow[], limit: number): Promise<Page<FeedItem>> {
-  const [actorById, venues] = await Promise.all([loadActors(client, rows), loadVenues(client, rows)]);
-  const items = rows.map((row) => mapFeedItem(client, row, actorOf(actorById, rpc, row), venueOf(venues, row)));
+  const [actorById, snapshots] = await Promise.all([loadActors(client, rows), loadTastingSnapshots(client, rows.map(row=>row.id))]);
+  const venues = await loadVenues(client, rows.filter(row=>!snapshots.has(String(row.id))));
+  const items = rows.map((row) => {
+    const tasting=snapshots.get(String(row.id));
+    const item=mapFeedItem(client,row,actorOf(actorById,rpc,row),tasting?tasting.venue:venueOf(venues,row));
+    return tasting?{...item,note:tasting.note,score:tasting.score,bucket:tasting.bucket,tasting}:item;
+  });
 
   const last = rows[rows.length - 1];
   const nextCursor = rows.length === limit && last ? encodeCursor({ beforeId: last.id } satisfies FeedCursor) : null;
@@ -152,9 +158,10 @@ export function createFeedApi(client: SupabaseClient): FeedApi {
       if (error) throw mapError(error);
 
       const rows = (data ?? []) as ExploreRpcRow[];
-      const [actorById, venues] = await Promise.all([loadActors(client, rows), loadVenues(client, rows)]);
+      const [actorById, snapshots] = await Promise.all([loadActors(client, rows),loadTastingSnapshots(client,rows.map(row=>row.id))]);
+      const venues = await loadVenues(client,rows.filter(row=>!snapshots.has(String(row.id))));
       const items = rows.map((row) =>
-        mapExplorePost(client, row, actorOf(actorById, 'get_explore', row), venueOf(venues, row)),
+        (()=>{const tasting=snapshots.get(String(row.id));return {...mapExplorePost(client,row,actorOf(actorById,'get_explore',row),tasting?tasting.venue:venueOf(venues,row)),...(tasting?{tasting,note:tasting.note,score:tasting.score,bucket:tasting.bucket}:{})};})(),
       );
       const nextCursor =
         rows.length === limit ? encodeCursor({ before, offset: offset + rows.length } satisfies ExploreCursor) : null;

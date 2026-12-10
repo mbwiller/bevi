@@ -111,6 +111,11 @@ export default function UserProfileScreen() {
                 Share profile
               </Button>
             </ProfileButtonRow>
+            <View style={styles.compare}>
+              <Button variant="outlined" block onPress={() => router.push({ pathname: '/user/[id]/compare', params: { id: profile.id } })}>
+                Compare tastes
+              </Button>
+            </View>
             <Announce text={notice} />
             {notice ? (
               <Text style={[type.body, styles.notice, { color: colors.textSecondary }]} accessibilityLiveRegion="polite" role="status">
@@ -144,6 +149,7 @@ export default function UserProfileScreen() {
 }
 
 const styles = StyleSheet.create({
+  compare: { paddingHorizontal: spacing.gutter, paddingTop: spacing.sm },
   screen: { flex: 1 },
   body: { flex: 1 },
   notice: { textAlign: 'center', paddingHorizontal: spacing.gutter, paddingTop: spacing.sm },

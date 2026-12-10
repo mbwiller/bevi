@@ -195,10 +195,21 @@
 // 3.14.0: BevdPin.people, up to three other people per map pin (IDEA-50), additive.
 // 3.15.0: optional recommendation category scope and neutral DISCOVER reason, additive.
 // 3.16.0: literal personal-list search, category-filtered Want to Try and optional read cancellation (#357), additive.
-export const CONTRACT_VERSION = '3.16.0';
+// 3.17.0: optional catalog barcode lookup, returning visible surviving Bevs (#355), additive.
+// 3.18.0: evidence-based friend taste comparison, optional on older implementations (#360), additive.
+// 3.19.0: reversible recommendation hiding and served/viewed identities (#356), additive.
+// 3.20.0: private named lists, ordered membership and authenticated share links (#358), additive.
+// 3.21.0: optional first-party JS diagnostics, bounded scrubbed reports (#363), additive.
+// 3.22.0: independent tasting/post snapshots; one current preference ranking remains (#361).
+// 3.23.0: optional saved-code account recovery, retaining usernames/no email (#362).
+// 3.24.0: catalog search paging/cancellation and lightweight viewer state (#389), additive.
+// 3.25.0: allowlisted usage observations and admin-only aggregate analytics (#393).
+// 3.26.0: optional personal photos saved atomically on a ranking post, independent of the Bev's icon.
+export const CONTRACT_VERSION = '3.26.0';
 
 export * from './enums';
 export * from './errors';
 export * from './hours';
 export * from './types';
 export * from './api';
+export * from './analytics';

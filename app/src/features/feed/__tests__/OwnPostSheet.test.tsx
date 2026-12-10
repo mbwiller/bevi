@@ -42,30 +42,31 @@ async function renderSheet(post: FeedItem) {
   return { onClose, onDeleted };
 }
 
-it('asks before deleting, and Delete removes that Bev and closes', async () => {
+it('asks before deleting only this post and keeps the current ranking', async () => {
   const post = await ownPost();
-  const spy = jest.spyOn(api.rankings, 'removeRanking');
+  const spy = jest.spyOn(api.tastings!, 'remove');
   const { onClose } = await renderSheet(post);
 
   await fireEvent.press(screen.getByRole('button', { name: DELETE_POST }));
-  expect(screen.getByText(DELETE_TITLE)).toBeTruthy();
-  expect(screen.getByText(DELETE_BODY)).toBeTruthy();
+  expect(screen.getByText('Delete this post?')).toBeTruthy();
+  expect(screen.getByText('This post, its likes and comments will be deleted. Your ranking stays.')).toBeTruthy();
   expect(spy).not.toHaveBeenCalled();
 
   await fireEvent.press(screen.getByRole('button', { name: `Delete ${post.bev.name}` }));
   await waitFor(() => expect(onClose).toHaveBeenCalled());
-  expect(spy).toHaveBeenCalledWith(post.bev.id);
+  expect(spy).toHaveBeenCalledWith(post.id);
+  expect((await api.bevs.get(post.bev.id)).myRanking).not.toBeNull();
 });
 
 it('a failed delete says so and keeps the sheet open on the confirm', async () => {
   const post = await ownPost();
-  controls.failNext('network', 'rankings.removeRanking');
+  controls.failNext('network', 'tastings.remove');
   const { onClose } = await renderSheet(post);
 
   await fireEvent.press(screen.getByRole('button', { name: DELETE_POST }));
   await fireEvent.press(screen.getByRole('button', { name: `Delete ${post.bev.name}` }));
   expect(await screen.findByRole('alert')).toBeTruthy();
-  expect(screen.getByText(DELETE_TITLE)).toBeTruthy();
+  expect(screen.getByText('Delete this post?')).toBeTruthy();
   expect(onClose).not.toHaveBeenCalled();
   expect((await api.rankings.listMine()).items.some((r) => r.bevId === post.bev.id)).toBe(true);
 });
@@ -77,7 +78,7 @@ describe('captions', () => {
     ['Before', '   '],
   ])('saves %p as %p without changing the score or social activity', async (before, after) => {
     const original = await ownPost();
-    await api.rankings.updateNote(original.bev.id, before ?? '');
+    await api.tastings!.updateNote(original.id, before ?? '');
     await api.feed.like(original.id);
     await api.comments.add(original.id, 'Keep this comment');
     const post = await api.feed.getPost(original.id);
@@ -101,7 +102,7 @@ describe('captions', () => {
 
   it('caps pasted text at 140, shows the counter, and Cancel discards the draft', async () => {
     const post = await ownPost();
-    const update = jest.spyOn(api.rankings, 'updateNote');
+    const update = jest.spyOn(api.tastings!, 'updateNote');
     const { onClose } = await renderSheet(post);
     await fireEvent.press(screen.getByRole('button', { name: post.note ? EDIT_CAPTION : ADD_CAPTION }));
     const input = screen.getByLabelText('Caption');
@@ -121,7 +122,7 @@ describe('captions', () => {
     const { onClose } = await renderSheet(post);
     await fireEvent.press(screen.getByRole('button', { name: post.note ? EDIT_CAPTION : ADD_CAPTION }));
     await fireEvent.changeText(screen.getByLabelText('Caption'), 'New caption');
-    controls.failNext('network', 'rankings.updateNote');
+    controls.failNext('network', 'tastings.updateNote');
     await fireEvent.press(screen.getByRole('button', { name: 'Save' }));
     expect(await screen.findByText('Check your connection and try again.')).toBeTruthy();
     expect((await api.feed.getPost(post.id)).note).toBe(post.note);
