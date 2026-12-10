@@ -1,6 +1,6 @@
 import path from 'path';
 
-import { act, fireEvent, renderRouter, screen, waitFor, within } from 'expo-router/testing-library';
+import { act, cleanup, fireEvent, renderRouter, screen, waitFor, within } from 'expo-router/testing-library';
 
 import * as Notifications from 'expo-notifications';
 
@@ -27,6 +27,9 @@ const APP_DIR = path.resolve(__dirname, '../app');
  * `expect(screen).toHavePathname` can't see it.)
  */
 async function start(status: SessionStatus, initialUrl = '/') {
+  // Some cases render several deep links. Unmount the old navigator before changing
+  // its global session, so it cannot enqueue a redirect into the next router.
+  await cleanup();
   useSession.setState({ status, profile: undefined, checked: true, devForced: true });
   const result = renderRouter(APP_DIR, { initialUrl });
   await result;

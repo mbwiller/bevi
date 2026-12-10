@@ -9,6 +9,7 @@ import { Icon } from '@/components/Icon';
 import { IconButton } from '@/components/IconButton';
 import type { RecentBev } from '@/features/add-bev/recents';
 import { MAX_FONT_SCALE_DENSE, size, spacing, type, useTheme } from '@/theme';
+import { captureUsage } from '@/features/usage/events';
 
 /**
  * Where a Bev from search goes (§6.8): tapping it starts ranking it, or opens its detail when you've
@@ -39,10 +40,11 @@ export function useOpenBev(remember: (bev: RecentBev) => void) {
  * A search result needs no full detail request. Unknown flags keep the safe
  * entry=search route and omit the bookmark until the batch state read resolves.
  */
-export function ResultRow({ bev, onOpen, onRank }: { bev: BevSearchResult; onOpen: (ranked: boolean | undefined) => void; onRank: () => void }) {
+export function ResultRow({ bev, onOpen, onRank, source = 'catalog' }: { bev: BevSearchResult; onOpen: (ranked: boolean | undefined) => void; onRank: () => void; source?: 'catalog' | 'popular' }) {
   const add = useAddWantToTry();
   const remove = useRemoveWantToTry();
   const saved = bev.inWantToTry;
+  const interacted = () => captureUsage('search_open', { source, bevId: bev.id, categoryId: bev.categoryId });
   return (
     <BevRow
       bev={bev}
@@ -50,10 +52,11 @@ export function ResultRow({ bev, onOpen, onRank }: { bev: BevSearchResult; onOpe
       score={bev.bayesScore}
       count={bev.ratingCount}
       saved={saved}
-      onPress={() => onOpen(bev.isRanked)}
-      onRank={onRank}
+      onPress={() => { interacted(); onOpen(bev.isRanked); }}
+      onRank={() => { interacted(); onRank(); }}
       onSave={saved === undefined ? undefined : () => {
         if (!add.isPending && !remove.isPending) {
+          interacted();
           if (saved) remove.mutate(bev.id);
           else add.mutate({ bevId: bev.id });
         }
