@@ -8,7 +8,9 @@ Codex discovers this workflow through `.agents/skills/bevi-beverage-icons`, whic
 
 [Overview 2](review/overview-02.png) · [Overview 3](review/overview-03.png) · [Overview 4](review/overview-04.png) · [Overview 5](review/overview-05.png) · [Overview 6](review/overview-06.png) · [Overview 7](review/overview-07.png) · [Overview 8](review/overview-08.png) · [Overview 9](review/overview-09.png)
 
-The current collection contains 335 reference-checked drafts, including 40 starter drinks. [The manifest](manifest.json) maps catalog UUIDs to editable SVGs, font-independent SVGs and transparent PNGs. [The work queue](coverage.json) lists the 43 remaining catalog drinks. These counts describe the repository catalog; the publish job's report reconciles it against the live database (see [Publish to the backend](#publish-to-the-backend)). The app reads the published icons through the backend.
+The current collection contains 348 authored icons, including 40 starter drinks and all 21 Generic catalog drinks. Of these, 338 have a human Good verdict; the 10 new generic drinks await that review. [The manifest](manifest.json) maps catalog UUIDs to editable SVGs, font-independent SVGs and transparent PNGs. [The work queue](coverage.json) lists the 33 remaining catalog drinks. These counts describe the repository catalog; the publish job's report reconciles it against the live database (see [Publish to the backend](#publish-to-the-backend)). The app reads the published icons through the backend.
+
+**10 generic drinks (2026-12-09)**: [full artwork](review/generic-drinks-2026-12-09.png) · [40/56/96/155 px, light 1](review/generic-drinks-2026-12-09-sizes-light-1.png) · [light 2](review/generic-drinks-2026-12-09-sizes-light-2.png) · [dark 1](review/generic-drinks-2026-12-09-sizes-dark-1.png) · [dark 2](review/generic-drinks-2026-12-09-sizes-dark-2.png). Six boba teas and four unbranded wine servings complete the repository’s Generic coverage. New art is `needs-review`; no hosted publication was performed.
 
 Latest **30-icon batch (2026-11-14)**: [full artwork](review/batch-13-2026-11-14-01.png) · [small-size tiles on light](review/batch-13-2026-11-14-sizes-light.png) · [small-size tiles on dark](review/batch-13-2026-11-14-sizes-dark.png). Added Diet Coke's four documented historical flavors, diet/classic soda cans, RTD coffee, tea, smoothies, wine bottles and a served glass of house Cabernet. Full reference choices and notes are in the recipe module and `review/review.json`.
 
@@ -28,7 +30,7 @@ Latest **20 Fresca, soda and juice icons (2026-11-12)**: [large sheet 1](review/
 
 Latest **20 beer and refreshment icons plus Diet 7UP (2026-11-13)**: [large sheet 1](review/batch-11-large-2026-11-12-01.png) · [large sheet 2](review/batch-11-large-2026-11-12-02.png) · [large sheet 3](review/batch-11-large-2026-11-12-03.png). Includes both Hata Kosen Ramune varieties and the current 7UP Zero Sugar can mapped to the Diet 7UP catalog entry. Final aesthetic approval remains pending.
 
-**Human review: [REVIEW.md](REVIEW.md).** Every icon has been sorted Good or Needs work by a person. The Good icons are the examples new work has to match; the Needs work icons are the redraw queue. See [Sort the icons](#sort-the-icons-good-or-needs-work).
+**Human review: [REVIEW.md](REVIEW.md).** The 338 existing icons have been sorted Good by a person; the 10 new generic icons are not yet sorted. The Good icons are the examples new work has to match; the Needs work icons are the redraw queue. See [Sort the icons](#sort-the-icons-good-or-needs-work).
 
 ## Give this to your coding agent
 
