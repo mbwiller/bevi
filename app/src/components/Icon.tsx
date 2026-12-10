@@ -47,6 +47,7 @@ import Newspaper from 'lucide-react-native/icons/newspaper';
 import Plus from 'lucide-react-native/icons/plus';
 import RefreshCw from 'lucide-react-native/icons/refresh-cw';
 import Search from 'lucide-react-native/icons/search';
+import ScanBarcode from 'lucide-react-native/icons/scan-barcode';
 import Settings from 'lucide-react-native/icons/settings';
 import Share from 'lucide-react-native/icons/share';
 import Sparkle from 'lucide-react-native/icons/sparkle';
@@ -78,6 +79,7 @@ const ICONS = {
   share: Share,
   menu: Menu,
   search: Search,
+  'scan-barcode': ScanBarcode,
   x: X,
   'user-plus': UserPlus,
   camera: Camera,

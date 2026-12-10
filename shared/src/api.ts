@@ -19,7 +19,9 @@ import type {
   BevLocationSummary,
   BevOfPeriod,
   BevSimilarity,
+  BevSearchResult,
   BevSummary,
+  BevViewerState,
   BlockedUser,
   BucketBev,
   Category,
@@ -48,6 +50,9 @@ import type {
   Session,
   SuggestedProfile,
   TasteProfileRow,
+  TasteComparison,
+  NamedBevList,
+  NamedBevListDetail,
   UserLeaderboardRow,
   Venue,
   VenueDetail,
@@ -87,6 +92,13 @@ export interface SignInInput {
 }
 
 export interface AuthApi {
+  /** Saved-code recovery, with usernames and no email. Older implementations may lack it. */
+  recovery?: {
+    /** Requires a signed-in account and its current password. Replaces the previous code. */
+    createCode(currentPassword: string): Promise<import('./types').RecoveryCode>;
+    /** Single-use code; preserve the same requestId/password for a five-minute safe retry. */
+    resetPassword(input: import('./types').RecoverAccountInput): Promise<void>;
+  };
   /**
    * Creates the account and its profile (`handle = username`) and signs in.
    * @throws 'validation' — malformed or reserved username (`detail.field = 'username'`),
@@ -188,6 +200,10 @@ export interface ProfileApi {
 }
 
 export interface StatsApi {
+  /** Actual eligible common rankings, shared Loved drinks first, then Loved/Disliked disagreements.
+   * No probabilistic match score. Optional on older implementations.
+   * @throws 'unauthorized', 'not_found' (missing or blocked profile). */
+  compareTastes?(userId: string, page?: PageParams): Promise<TasteComparison>;
   /** @throws 'unauthorized'. */
   getMine(): Promise<ProfileStats>;
 
@@ -273,6 +289,8 @@ export interface CreateBevInput {
   labelAssetId?: string;
   /** User-confirmed barcode result; saved atomically with this new Bev. */
   nutrition?: NutritionPreview;
+  /** Retail barcode from catalog scanning, retained even when external metadata is unavailable. */
+  barcode?: string;
 }
 
 export interface FindDuplicatesInput {
@@ -288,8 +306,31 @@ export interface FindDuplicatesInput {
 }
 
 export interface BevsApi {
-  /** Age-filtered server-side. @throws 'unauthorized'. */
-  search(params: { q: string; categoryId?: CategoryId; limit?: number; cursor?: string }): Promise<Page<BevSummary>>;
+  /**
+   * Catalog matches for a retail barcode, canonicalized across UPC-A / leading-zero EAN-13.
+   * Follows merges, deduplicates surviving ids and returns only visible, age-eligible Bevs.
+   * Empty means no visible match; a product provider's match is never a catalog identity.
+   * Optional capability for older implementations. @throws 'validation', 'unauthorized'.
+   */
+  lookupBarcode?(barcode: string, signal?: AbortSignal): Promise<BevSummary[]>;
+  /**
+   * Catalog matches in relevance order, filtered for visibility/age before paging.
+   * Query is trimmed, whitespace-collapsed and case-insensitive (max 200 characters).
+   * Pages default to 20, at most 50. A nonempty cursor is versioned and bound to
+   * the query, category and page size; invalid/mismatched cursors throw validation.
+   * Refresh starts a new search: catalog edits/ratings can reorder live pages,
+   * so callers deduplicate IDs rather than treating the cursor as a frozen snapshot.
+   * New implementations include isRanked/inWantToTry without full detail reads.
+   * @throws 'validation', 'unauthorized'.
+   */
+  search(params: { q: string; categoryId?: CategoryId; limit?: number; cursor?: string; signal?: AbortSignal }): Promise<Page<BevSearchResult>>;
+
+  /**
+   * Lightweight state for up to 50 distinct catalog IDs. Hidden, merged, unknown
+   * and age-ineligible IDs are omitted. Results belong only to the caller.
+   * Optional on older implementations. @throws 'validation', 'unauthorized'.
+   */
+  getViewerStates?(bevIds: readonly string[], signal?: AbortSignal): Promise<BevViewerState[]>;
 
   /**
    * A Bev that was merged into another (a duplicate, resolved by hand) resolves to
@@ -470,6 +511,17 @@ export interface SubmitRankingInput {
    * is the same as leaving it out.
    */
   venueId?: string | null;
+  /**
+   * Up to three distinct personal photo asset ids returned by `media.upload`
+   * with kind `bev-photo`, owned by the caller. Saved on this ranking's post
+   * in the same transaction as the ranking and optional venue; a failure saves
+   * neither. Works whether the Bev already has an icon or photo. Never changes
+   * the Bev's catalog media or icon-generation source. Omitted/empty means no
+   * photos on the new post. Re-ranking leaves previous posts' photos intact.
+   * Photos require an onboarded profile (starter rankings do not create posts).
+   * @since 3.26.0
+   */
+  photoAssetIds?: string[];
 }
 
 export interface SubmitRankingResult {
@@ -708,6 +760,14 @@ export interface LeaderboardApi {
 }
 
 export interface RecsApi {
+  /** Hide until Undo/reset; never writes a ranking or a dislike. Optional on older implementations. */
+  dismiss?(bevId: string): Promise<void>;
+  /** Idempotent, including merged/unavailable own entries. */
+  restore?(bevId: string): Promise<void>;
+  resetHidden?(): Promise<void>;
+  /** Actual viewable rows, separate from a served list; duplicate observations are idempotent.
+   * Instrumentation failure must not block a product action. Optional on older implementations. */
+  recordImpressions?(requestId: string, rows: readonly { bevId: string; position: number }[]): Promise<void>;
   /**
    * Empty `items` below 3 rankings. Optional root-category scope is applied to
    * eligible candidates before scoring/top-N and exploration, not to a global
@@ -1340,7 +1400,38 @@ export interface NutritionApi {
   lookupProduct(barcode: string, signal?: AbortSignal): Promise<BarcodeProduct | null>;
 }
 
+/** Private by default; shared links require sign-in, obey blocks and age eligibility.
+ * At most 20 lists per account and 200 drinks per list. Writes are owner-only.
+ * Membership is independent of rankings, Want to Try and tasting posts. */
+export interface NamedListsApi {
+  listMine(): Promise<NamedBevList[]>;
+  create(name: string): Promise<NamedBevList>;
+  rename(id: string, name: string): Promise<NamedBevList>;
+  remove(id: string): Promise<void>;
+  get(id: string, shareToken?: string): Promise<NamedBevListDetail>;
+  addBev(id: string, bevId: string): Promise<void>;
+  removeBev(id: string, bevId: string): Promise<void>;
+  /** Insert before another drink, or append with null. No stale absolute index from the app. */
+  moveBev(id: string, bevId: string, beforeBevId: string | null): Promise<void>;
+  /** Disabling revokes the link; re-enabling creates a new token. */
+  setSharing(id: string, shared: boolean): Promise<NamedBevList>;
+}
+
 export interface BeviApi extends AuthApi {
+  /** Optional authenticated usage collection and founder-only aggregate reporting (#393). */
+  analytics?: import('./analytics').AnalyticsApi;
+  /** Log only after ranking once. Logs never change preferences, maps, streaks or points. */
+  tastings?: {
+    list(bevId: string, page?: PageParams): Promise<Page<import('./types').TastingRecord>>;
+    log(input: import('./types').LogTastingInput): Promise<import('./types').TastingRecord>;
+    /** Changes this post's caption only, preserving all other occasions and the ranking. */
+    updateNote(id: string, note: string): Promise<void>;
+    /** Removes the post/engagement and its unreferenced media; keeps the preference ranking. */
+    remove(id: string): Promise<void>;
+  };
+  /** Authenticated first-party reporting; optional on older implementations. */
+  diagnostics?: { record(report: import('./types').AppErrorReport): Promise<string> };
+  lists?: NamedListsApi;
   /** Optional capability for compatibility with older API implementations. */
   nutrition?: NutritionApi;
   profile: ProfileApi;
