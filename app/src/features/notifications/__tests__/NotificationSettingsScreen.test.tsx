@@ -366,7 +366,7 @@ describe('with the gate on', () => {
     fakePhone({ permission: 'granted' });
     const r = await open('/settings');
     const labels = (await screen.findAllByRole('link')).map((l) => l.props.accessibilityLabel as string);
-    expect(labels.slice(0, 4)).toEqual(['Account', 'Privacy', 'Notifications', 'Blocked accounts']);
+    expect(labels.slice(0, 6)).toEqual(['Account', 'Privacy', 'Error reporting', 'Usage sharing', 'Notifications', 'Blocked accounts']);
     await fireEvent.press(screen.getByLabelText('Notifications'));
     expect(r.path()).toBe('/settings/notifications');
     expect(await screen.findByRole('switch', { name: 'Pause all' })).toBeTruthy();

@@ -142,7 +142,9 @@ export function createRankingsApi(client: SupabaseClient, snapshots: SnapshotCac
       // (20261119193100). Without one, the function every older client calls,
       // so a ranking with no place does not depend on that migration.
       const { data, error } = await (
-        input.venueId
+        input.photoAssetIds?.length
+          ? client.rpc('submit_ranking_with_photos', { ...args, p_venue_id: input.venueId ?? null, p_photo_paths: input.photoAssetIds })
+          : input.venueId
           ? client.rpc('submit_ranking_with_location', { ...args, p_venue_id: input.venueId })
           : client.rpc('submit_ranking', args)
       ).single();
@@ -165,7 +167,10 @@ export function createRankingsApi(client: SupabaseClient, snapshots: SnapshotCac
       // `venueId` left out keeps the place, which plain rerank_bev does by not
       // touching it. Given, a string replaces it and null removes it.
       const { data, error } = await (
-        input.venueId === undefined
+        input.photoAssetIds?.length
+          ? client.rpc('rerank_bev_with_photos', { ...args, p_photo_paths: input.photoAssetIds,
+              p_venue_id: input.venueId ?? null, p_update_venue: input.venueId !== undefined })
+          : input.venueId === undefined
           ? client.rpc('rerank_bev', args)
           : client.rpc('rerank_bev_with_location', { ...args, p_venue_id: input.venueId })
       ).single();

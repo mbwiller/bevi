@@ -44,6 +44,9 @@ import { isUnsupportedImage, type PhotoSource } from './photo';
 import { CategorySheet, DiscardBevSheet } from './Sheets';
 import { usePhotoUpload } from './usePhotoUpload';
 import { normalizeBarcode } from './barcodeCommon';
+import { DraftPrompt } from '@/features/drafts/DraftPrompt';
+import { draftEpoch, loadCreationDraft, removeCreationDraft, saveCreationDraft } from '@/features/drafts/storage';
+import { beginUsage, captureUsage, usageId } from '@/features/usage/events';
 
 /** Duplicate lookups wait this long after the last keystroke. */
 export const DUPLICATES_DEBOUNCE_MS = 400;
@@ -110,6 +113,71 @@ export function CreateBevWizard({ initialName = '', initialBarcode }: CreateBevW
   const [createdWithoutNutritionId, setCreatedWithoutNutritionId] = useState<string | null>(null);
   const [existingId, setExistingId] = useState<string | null>(null);
   const existingQ = useBev(existingId ?? undefined);
+  const owner = me.data?.id;
+  const [draft, setDraft] = useState<Awaited<ReturnType<typeof loadCreationDraft>>>(null);
+  const [draftReady, setDraftReady] = useState(false);
+  const [draftNotice, setDraftNotice] = useState<string | null>(null);
+  const draftGeneration = useRef(draftEpoch());
+  const draftStopped = useRef(false);
+  const loadedOwner = useRef<string | undefined>(undefined);
+  const usageFlow = useRef(usageId());
+  const resumedDraft = useRef(false);
+  const [barcode, setBarcode] = useState(initialBarcode);
+  useEffect(() => {
+    if (!owner) return;
+    let active = true;
+    if (loadedOwner.current && loadedOwner.current !== owner) {
+      usageFlow.current = usageId(); resumedDraft.current = false;
+      setForm({ name: '', brand: '', flavor: '', categoryId: null, priceTier: null, priceEstimated: false });
+      setNutrition(null); setScanned(null); setStep(0); setBarcode(undefined);
+      photo.clear(); label.clear(); setDraft(null); setDraftReady(false);
+      setCreatedWithoutNutritionId(null); setExistingId(null);
+    }
+    draftStopped.current = false;
+    void loadCreationDraft(owner).then((saved) => {
+      if (!active) return;
+      draftGeneration.current = draftEpoch();
+      loadedOwner.current = owner;
+      setDraft(saved);
+      setDraftReady(true);
+    }).catch(() => { if (active) { setDraftReady(true); setDraftNotice('Could not read drafts on this device.'); } });
+    return () => { active = false; };
+  }, [owner]);
+
+  const persistDraft = async () => {
+    if (!owner || loadedOwner.current !== owner || draftStopped.current || !draftReady || draft) return false;
+    const allPhotos = await saveCreationDraft(owner, {
+      form, step, barcode, nutrition, scanned,
+      ...(createdWithoutNutritionId ? { createdBevId: createdWithoutNutritionId } : {}),
+    }, photo.photo, label.photo, draftGeneration.current);
+    setDraftNotice(allPhotos ? null : 'Details saved. Choose large or unavailable photos again when you resume.');
+    return true;
+  };
+  useEffect(() => {
+    if (!draftReady || draft || !owner || draftStopped.current) return;
+    if (!photo.photo && !label.photo && !form.name && !form.brand && !form.flavor && !form.categoryId && !nutrition && !scanned) return;
+    void persistDraft().catch(() => setDraftNotice('Could not save this draft on your device. Keep editing or try Save for later again.'));
+  }, [owner, draftReady, draft, form, step, barcode, nutrition, scanned, photo.photo, label.photo, createdWithoutNutritionId]);
+  const resumeDraft = () => {
+    if (!draft) return;
+    resumedDraft.current = true; captureUsage('draft_resume', { kind: 'creation' }, usageFlow.current);
+    if (draft.createdBevId) { goRank(draft.createdBevId, true); return; }
+    setForm(draft.form);
+    setNutrition(draft.nutrition);
+    setScanned(draft.scanned);
+    setBarcode(draft.barcode);
+    setStep(draft.photo ? draft.step : 0);
+    if (draft.photo) photo.restore(draft.photo);
+    if (draft.label) label.restore(draft.label);
+    if (draft.createdBevId) setCreatedWithoutNutritionId(draft.createdBevId);
+    setDraftNotice(draft.missingPhotos ? 'A saved photo is unavailable. Choose it again before continuing.' : null);
+    setDraft(null);
+  };
+  const discardSavedDraft = async () => {
+    if (!owner) return;
+    try { await removeCreationDraft(owner); setDraft(null); }
+    catch { setDraftNotice('Could not discard this draft. Try again.'); }
+  };
 
   // Stop the processing wait if the wizard closes mid-create.
   const abort = useRef({ aborted: false });
@@ -171,7 +239,10 @@ export function CreateBevWizard({ initialName = '', initialBarcode }: CreateBevW
   // Discard closes its sheet first and leaves once that sheet is gone: popping the screen under a
   // Modal that is still presented leaves iOS with a stuck or blank screen (as in RankFlow).
   const discarding = useRef(false);
-  const discard = () => {
+  const discard = async () => {
+    draftStopped.current = true;
+    try { if (owner) await removeCreationDraft(owner); }
+    catch { draftStopped.current = false; setConfirmDiscard(false); setDraftNotice('Could not discard this draft. Try again.'); return; }
     discarding.current = true;
     abort.current.aborted = true;
     setConfirmDiscard(false);
@@ -182,8 +253,20 @@ export function CreateBevWizard({ initialName = '', initialBarcode }: CreateBevW
     leave();
   };
   const close = () => (dirty && !existingId ? setConfirmDiscard(true) : leave());
+  const saveLater = async () => {
+    const emit = beginUsage();
+    try {
+      if (!await persistDraft()) return;
+      emit('draft_save', { kind: 'creation' }, usageFlow.current);
+      discarding.current = true;
+      setConfirmDiscard(false);
+    } catch { setConfirmDiscard(false); setDraftNotice('Could not save this draft on your device. Keep editing or try Save for later again.'); }
+  };
 
   const goRank = (bevId: string, created = false) => {
+    if (created && resumedDraft.current) { captureUsage('draft_complete', { kind: 'creation' }, usageFlow.current); resumedDraft.current = false; }
+    draftStopped.current = true;
+    if (owner) void removeCreationDraft(owner).catch(() => undefined);
     abort.current.aborted = true;
     // Replace, so back from the ranking flow doesn't return to the wizard.
     router.replace({ pathname: '/rank/[bevId]', params: { bevId, ...(created ? { entry: 'created' } : {}) } });
@@ -235,11 +318,11 @@ export function CreateBevWizard({ initialName = '', initialBarcode }: CreateBevW
   const fillProduct = useRef(fillFromProduct);
   fillProduct.current = fillFromProduct;
   useEffect(() => {
-    if (!initialBarcode || !me.data?.id || categoriesQ.isPending) return;
-    const barcode = normalizeBarcode(initialBarcode);
-    if (!barcode) return;
+    if (!barcode || !me.data?.id || categoriesQ.isPending || !draftReady || draft) return;
+    const normalized = normalizeBarcode(barcode);
+    if (!normalized) return;
     const controller = new AbortController();
-    void api.nutrition?.lookupProduct(barcode, controller.signal).then((product) => {
+    void api.nutrition?.lookupProduct(normalized, controller.signal).then((product) => {
       if (controller.signal.aborted) return;
       if (product && fillProduct.current(product)) setScanned(product.nutrition);
       else setScanNotice('No product details found. Enter the details below.');
@@ -247,7 +330,7 @@ export function CreateBevWizard({ initialName = '', initialBarcode }: CreateBevW
       if (!controller.signal.aborted) setScanNotice('Product details are unavailable. Enter the details below.');
     });
     return () => controller.abort();
-  }, [initialBarcode, me.data?.id, categoriesQ.isPending]);
+  }, [barcode, me.data?.id, categoriesQ.isPending, draftReady, draft]);
 
   const pickPhoto = async (source: PhotoSource) => {
     setErrors((e) => ({ ...e, photo: undefined }));
@@ -378,16 +461,20 @@ export function CreateBevWizard({ initialName = '', initialBarcode }: CreateBevW
         photoAssetId,
         ...(labelAssetId ? { labelAssetId } : {}),
         ...(nutrition ? { nutrition: nutritionWithDraftName(nutrition, form.name) } : {}),
-        ...(initialBarcode && normalizeBarcode(initialBarcode) ? { barcode: normalizeBarcode(initialBarcode)! } : {}),
+        ...(barcode && normalizeBarcode(barcode) ? { barcode: normalizeBarcode(barcode)! } : {}),
       };
       try {
         const bev = await createWhenReady(createBev.mutateAsync, input, {
           onWaiting: () => setProcessing(true),
           signal: abort.current,
         });
+        // Remember a completed create even if the screen closed while the request was in flight.
+        draftStopped.current = true;
+        if (owner) await saveCreationDraft(owner, { form, step: 2, barcode, nutrition, scanned, createdBevId: bev.id }, photo.photo, label.photo, draftGeneration.current).catch(() => undefined);
         if (!abort.current.aborted) {
           if (nutrition && !bev.nutrition) {
             setCreatedWithoutNutritionId(bev.id);
+            draftStopped.current = false;
             setSubmitMessage('Your Bev was added, but we couldn’t save its nutrition label. Continue without nutrition?');
           } else {
             goRank(bev.id, true);
@@ -403,6 +490,11 @@ export function CreateBevWizard({ initialName = '', initialBarcode }: CreateBevW
   };
 
   const pickExisting = (bev: BevSummary) => goRank(bev.id);
+
+  if (draft) return <SafeAreaView edges={['top', 'bottom', 'left', 'right']} style={styles.fill}>
+    <DraftPrompt onResume={resumeDraft} onDiscard={() => void discardSavedDraft()} onClose={back} />
+    {draftNotice ? <Text accessibilityRole="alert" style={[type.body, { color: colors.text }]}>{draftNotice}</Text> : null}
+  </SafeAreaView>;
 
   let body;
   if (existingId) {
@@ -457,6 +549,7 @@ export function CreateBevWizard({ initialName = '', initialBarcode }: CreateBevW
         onBack={!createdWithoutNutritionId && (step > 0 || existingId) ? goBack : undefined}
         actions={createdWithoutNutritionId ? [] : [{ icon: 'x', label: 'Close', variant: 'filled', onPress: close }]}
       />
+      {draftNotice ? <Text accessibilityRole="alert" style={[type.body, styles.heading, { color: colors.text }]}>{draftNotice}</Text> : null}
       <View style={styles.progress}>
         <View aria-hidden importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
           <ProgressDots total={STEP_COUNT} current={step} />
@@ -501,7 +594,7 @@ export function CreateBevWizard({ initialName = '', initialBarcode }: CreateBevW
         }}
         onClose={() => setCategoryOpen(false)}
       />
-      <DiscardBevSheet open={confirmDiscard} onDiscard={discard} onKeep={() => setConfirmDiscard(false)} onClosed={discardClosed} />
+      <DiscardBevSheet open={confirmDiscard} onDiscard={() => void discard()} onKeep={() => setConfirmDiscard(false)} onClosed={discardClosed} onSaveLater={() => void saveLater()} />
     </SafeAreaView>
   );
 }
