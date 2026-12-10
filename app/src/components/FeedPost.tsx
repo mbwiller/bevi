@@ -1,4 +1,5 @@
 import type { BevSummary, Bucket, Comment, Profile } from '@bevi/shared';
+import { Image } from 'expo-image';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, Text, View, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
 import Animated, {
@@ -13,7 +14,8 @@ import Animated, {
 import { categoryById } from '@/lib/categories';
 import { formatRatings, formatScore } from '@/lib/format';
 import { formatRelativeTime } from '@/lib/time';
-import { size, spacing, type, useTheme } from '@/theme';
+import { radius, size, spacing, type, useTheme } from '@/theme';
+import { useColumnWidth } from '@/lib/column';
 
 import { Avatar } from './Avatar';
 import { AvatarStack } from './AvatarStack';
@@ -77,8 +79,8 @@ export interface FeedPostProps {
    */
   onFollow?: () => void;
   /**
-   * People's own photos of the Bev: a scrolling strip with the note under it. Without it the post
-   * shows the Bev's own picture (112pt) with the note beside it. An empty list draws neither.
+   * Personal photos fill 4:3 frames, with the note below. Omit or pass [] for
+   * icon and text only. Catalog art always appears beside the rating.
    */
   photos?: { src?: string; art?: BevArtProps }[];
   /**
@@ -114,19 +116,13 @@ export const INLINE_COMMENTS = 7;
 /** The head's Avatar. FeedPostItem lays its actor link over it. */
 export const POST_AVATAR = 44;
 
-/** The Bev's own picture beside the note, in pt (no size token names it). */
-export const POST_PICTURE = 112;
+/** Catalog identity beside the score, from the design system's FeedPost. */
+export const POST_ICON = 40;
+/** Main personal-photo frame, matching .bv-post-photo in the design system. */
+const PHOTO_ASPECT_RATIO = 4 / 3;
 
-/**
- * Notes longer than `max` characters truncate to about `cut` with "See more". The cut is by
- * character count, not by line. Under a photo strip the note has the post's full width (the design
- * system's FeedPost README: 160). Beside the picture the column is the screen width less the two
- * gutters, the picture and the gap: 164pt on a 320pt screen, 237pt on a 393pt one. The shorter cut
- * keeps the collapsed note near four `bodyLarge` lines on a typical phone, but it can run past four
- * on a narrow screen or at large text sizes. Nothing is clipped: the note has no line limit.
- */
+/** Full-width caption; no line clipping at large text sizes. */
 const NOTE_FULL = { max: 160, cut: 150 };
-const NOTE_SIDE = { max: 84, cut: 72 };
 
 /** The meta line's gap under the sentence and the note column's top and bottom inset, in pt (no spacing token is 2). */
 const HAIRLINE_OFFSET = 2;
@@ -178,14 +174,14 @@ export function alsoBevdParts(people: FeedActor[] | undefined, count?: number): 
  * A ranking in the Feed and on Profile › Activity: "**Arjun** Bev'd **Horchata**".
  *
  * Head: Avatar 44, the sentence (two lines at most) over the meta line (category icon, brand, time),
- * the ScoreBubble. Body: the Bev's 112pt picture with the note beside it and the Bevi score line at
- * the bottom of that column; or, with people's photos, the strip with the note under it. Then the
+ * catalog icon beside the ScoreBubble. Body: personal photos in full-width frames, the
+ * note below, and the Bevi score comparison. Without a photo, icon and text. Then the
  * optional "Bev'd it too" line, the foot (heart and comment on the left, Rank it and Want to Try on
  * the right) and the comments.
  *
  * Double-tap anywhere outside the photos likes it (never unlikes; the heart does that). The post's
  * background is a Pressable that only counts taps: two within `DOUBLE_TAP_MS` like. Every control
- * inside (the picture or the strip's tiles, the heart, the comment bubble, Rank, Want to Try,
+ * inside (the icon or the strip's photos, the heart, the comment bubble, Rank, Want to Try,
  * "See more", "View all N comments") is its own Pressable, so it takes the tap itself with no delay:
  * on the web the innermost Pressable handles the `click` and stops it bubbling, and natively the
  * deepest responder wins. The strip sits in a tap sink that swallows taps between and around its
@@ -233,16 +229,16 @@ export function FeedPost({
   const cat = categoryById(bev.categoryId);
   const name = actor?.displayName ?? '';
   const who = you ? 'You' : actor ? firstName(actor) : '';
-  const image = bevImageProps(bev);
-  // The Bev's own picture unless the post brings people's photos; an empty list draws neither.
-  const media: 'picture' | 'strip' | 'none' = !photos ? 'picture' : photos.length ? 'strip' : 'none';
-  const limit = media === 'picture' ? NOTE_SIDE : NOTE_FULL;
+  const image = bevImageProps({ ...bev, photoUrl: null, photoStatus: 'ready' });
+  const photoWidth = Math.max(size.bevImageStrip, useColumnWidth() - spacing.gutter * 2);
+  const media = photos?.length ? 'strip' : 'none';
+  const limit = NOTE_FULL;
   const long = !!note && note.length > limit.max;
   const shown = note && long && !open ? `${note.slice(0, limit.cut).replace(/\s+\S*$/, '')} …` : note;
   const textColor = { color: colors.text };
   const secondary = { color: colors.textSecondary };
   const meta = metaParts(bev, cat?.label, time);
-  const beviLine = media === 'picture' ? beviScoreLine(bev) : null;
+  const beviLine = beviScoreLine(bev);
   const also = alsoBevdParts(alsoBevdBy, alsoBevdCount);
   const social = !!(onFollow || onLike || onComment);
   const hasFoot = social || !!(onRank || onSave);
@@ -347,57 +343,37 @@ export function FeedPost({
               </Text>
             </Pressable>
           ) : null}
+          <View style={styles.rating} testID="post-rating">
+            <FeedbackPressable onPress={onOpen} accessibilityRole="button" accessibilityLabel={`Open ${bev.name}`} style={styles.iconTarget} testID="post-icon">
+              <BevImage size={POST_ICON} {...image} alt={`${bev.name} icon`} />
+            </FeedbackPressable>
+            {score != null || scoreVariant ? <ScoreBubble score={score} variant={scoreVariant} bucket={bucket ?? undefined} /> : null}
+          </View>
         </View>
-        {score != null || scoreVariant ? <ScoreBubble score={score} variant={scoreVariant} bucket={bucket ?? undefined} /> : null}
         {onMore ? <IconButton icon="ellipsis" label={moreLabel} onPress={onMore} style={styles.more} /> : null}
       </View>
 
-      {media === 'picture' ? (
-        <View style={styles.body} testID="post-body">
-          {/* Top-aligned and no taller than the picture, so the burst stays centred on it when the note runs long. */}
-          <View style={styles.picture}>
-            <FeedbackPressable onPress={onOpen} accessibilityRole="button" accessibilityLabel={`Open ${bev.name}`} testID="post-picture">
-              <BevImage size={POST_PICTURE} {...image} />
-            </FeedbackPressable>
-            {burst ? <LikeBurst key={burst} /> : null}
-          </View>
-          {noteText || beviLine ? (
-            <View style={styles.side} testID="post-side">
-              {noteBlock(null)}
-              {beviLine ? (
-                <Text style={[type.caption, styles.beviLine, secondary]} testID="post-bevi-score">
-                  {beviLine}
-                </Text>
-              ) : null}
-            </View>
-          ) : null}
+      {media === 'strip' ? (
+        <View style={styles.media}>
+          <Pressable onPress={swallowTap} accessible={false} focusable={false} tabIndex={-1} testID="feed-post-strip" style={styles.sink}>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.stripContent}
+              snapToInterval={photoWidth + spacing.sm} decelerationRate="fast">
+              {photos!.map((photo, index) => (
+                <FeedbackPressable key={photo.src ?? index} onPress={onOpen} accessibilityRole="button"
+                  accessibilityLabel={`Open ${bev.name}, photo ${index + 1}`} testID={`post-photo-${index + 1}`}
+                  style={[styles.photo, { width: photoWidth, aspectRatio: PHOTO_ASPECT_RATIO, backgroundColor: colors.input }]}>
+                  {photo.src ? <Image source={{ uri: photo.src }} style={StyleSheet.absoluteFill} contentFit="cover"
+                    cachePolicy="memory-disk" recyclingKey={photo.src} accessible={false} testID={`post-photo-image-${index + 1}`} />
+                    : <BevImage size={size.bevImageStrip} art={photo.art} alt={`Photo ${index + 1} of ${bev.name}`} />}
+                </FeedbackPressable>
+              ))}
+            </ScrollView>
+          </Pressable>
+          {burst ? <LikeBurst key={burst} /> : null}
         </View>
-      ) : media === 'strip' ? (
-        <>
-          <View style={styles.media}>
-            <Pressable
-              onPress={swallowTap}
-              accessible={false}
-              focusable={false}
-              tabIndex={-1}
-              testID="feed-post-strip"
-              style={styles.sink}
-            >
-              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.stripContent}>
-                {photos!.map((t, i) => (
-                  <FeedbackPressable key={i} onPress={onOpen} accessibilityRole="button" accessibilityLabel={`Open ${bev.name}`}>
-                    <BevImage size={size.bevImageStrip} src={t.src} art={t.art} alt={bev.name} />
-                  </FeedbackPressable>
-                ))}
-              </ScrollView>
-            </Pressable>
-            {burst ? <LikeBurst key={burst} /> : null}
-          </View>
-          {noteBlock(styles.noteUnder)}
-        </>
-      ) : (
-        noteBlock(styles.noteUnder)
-      )}
+      ) : null}
+      {noteBlock(styles.noteUnder)}
+      {beviLine ? <Text style={[type.caption, styles.beviLine, secondary]} testID="post-bevi-score">{beviLine}</Text> : null}
 
       {also ? (
         <View style={styles.also} testID="post-also">
@@ -471,8 +447,8 @@ const BURST_FROM = 0.4;
 const BURST_OVERSHOOT = 1.1;
 
 /**
- * The big heart a double-tap bursts over the Bev's picture or the photo strip (the post's centre
- * with neither). It grows on a slight overshoot, holds and fades within 800ms, transform and opacity
+ * The big heart a double-tap bursts over the personal photos (the post's centre without photos).
+ * It grows on a slight overshoot, holds and fades within 800ms, transform and opacity
  * only; Reduce Motion leaves the fade alone (bundle.css `bv-like-fade`). Remounted with a new key on
  * every burst.
  */
@@ -540,12 +516,10 @@ const styles = StyleSheet.create({
   place: { alignSelf: 'flex-start', maxWidth: '100%' },
   // `overflow-wrap: anywhere` so a long unbroken word wraps instead of widening the post.
   wrap: Platform.OS === 'web' ? ({ overflowWrap: 'anywhere' } as TextStyle) : {},
-  // The picture, and beside it a column with the note over the Bevi score line.
-  body: { flexDirection: 'row', alignItems: 'stretch', gap: spacing.md, marginTop: spacing.md },
-  picture: { alignSelf: 'flex-start' },
-  side: { flex: 1, minWidth: 0, justifyContent: 'space-between', gap: spacing.sm, paddingVertical: HAIRLINE_OFFSET },
-  // At the bottom of the column, also when there is no note above it.
-  beviLine: { marginTop: 'auto' },
+  rating: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginTop: spacing.sm },
+  iconTarget: { width: size.target, minHeight: size.target, alignItems: 'center', justifyContent: 'center' },
+  photo: { borderRadius: radius.photo, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
+  beviLine: { marginTop: spacing.xs },
   media: { marginTop: spacing.md, marginHorizontal: -spacing.gutter },
   sink: { cursor: 'auto' },
   stripContent: { gap: spacing.sm, paddingHorizontal: spacing.gutter },
