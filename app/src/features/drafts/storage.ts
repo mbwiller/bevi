@@ -20,7 +20,7 @@ export interface CreationDraft {
   scanned: NutritionPreview | null;
   createdBevId?: string;
 }
-export interface RankingDraft { note: string; bucket: Bucket | null; venue?: Venue | null }
+export interface RankingDraft { note: string; bucket: Bucket | null; venue?: Venue | null; photo?: PreparedPhoto | null; missingPhoto?: boolean }
 interface Envelope<T> { savedAt: number; value: T }
 export function draftEpoch() { return epoch; }
 function key(owner: string, kind: string) { return `${PREFIX}${encodeURIComponent(owner)}.${kind}`; }
@@ -127,22 +127,30 @@ export function saveCreationDraft(owner: string, value: CreationDraft, photo: Pr
 export function removeCreationDraft(owner: string) { return serial(() => drop(key(owner, 'create'))); }
 export function loadRankingDraft(owner: string, bevId: string) {
   return serial(async () => {
-    const value = await read<RankingDraft>(key(owner, `rank.${encodeURIComponent(bevId)}`));
-    return value && typeof value.note === 'string' && value.note.length <= 140
-      && [null, 'LOVED', 'FINE', 'DISLIKED'].includes(value.bucket) ? value : null;
+    const draftKey = key(owner, `rank.${encodeURIComponent(bevId)}`);
+    const value = await read<Omit<RankingDraft, 'photo' | 'missingPhoto'> & { hadPhoto?: boolean }>(draftKey);
+    if (!value || typeof value.note !== 'string' || value.note.length > 140 || ![null, 'LOVED', 'FINE', 'DISLIKED'].includes(value.bucket)) return null;
+    const { hadPhoto, ...fields } = value;
+    if (hadPhoto === undefined) return fields; // Older caption-only drafts.
+    const photo = await readPhoto(`${draftKey}.photo`);
+    return { ...fields, photo, missingPhoto: !!hadPhoto && !photo };
   });
 }
-export function saveRankingDraft(owner: string, bevId: string, value: RankingDraft, generation: number) {
+export function saveRankingDraft(owner: string, bevId: string, value: RankingDraft, generation: number, photo?: PreparedPhoto | null) {
   return serial(async () => {
-    if (generation !== epoch) return;
+    if (generation !== epoch) return false;
     const draftKey = key(owner, `rank.${encodeURIComponent(bevId)}`);
-    await AsyncStorage.setItem(draftKey, JSON.stringify({ savedAt: Date.now(), value }));
-    const keys = (await AsyncStorage.getAllKeys()).filter((k) => k.startsWith(key(owner, 'rank.')));
+    const photoSaved = await savePhoto(`${draftKey}.photo`, photo ?? null);
+    const fields = { note: value.note, bucket: value.bucket, ...(value.venue === undefined ? {} : { venue: value.venue }),
+      ...(photo === undefined ? {} : { hadPhoto: !!photo }) };
+    await AsyncStorage.setItem(draftKey, JSON.stringify({ savedAt: Date.now(), value: fields }));
+    const keys = (await AsyncStorage.getAllKeys()).filter((k) => k.startsWith(key(owner, 'rank.')) && !k.endsWith('.photo') && !k.endsWith('.label'));
     if (keys.length > MAX_RANKING_DRAFTS) {
       const rows = [...await AsyncStorage.multiGet(keys)];
       rows.sort((a, b) => { try { return JSON.parse(a[1]!).savedAt - JSON.parse(b[1]!).savedAt; } catch { return 0; } });
-      await AsyncStorage.multiRemove(rows.slice(0, keys.length - MAX_RANKING_DRAFTS).map(([k]) => k));
+      for (const [draftKey] of rows.slice(0, keys.length - MAX_RANKING_DRAFTS)) await drop(draftKey);
     }
+    return photoSaved;
   });
 }
 export function removeRankingDraft(owner: string, bevId: string) { return serial(() => drop(key(owner, `rank.${encodeURIComponent(bevId)}`))); }

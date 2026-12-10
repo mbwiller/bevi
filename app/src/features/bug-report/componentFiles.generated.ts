@@ -209,6 +209,7 @@ export const COMPONENT_FILES: Readonly<Record<string, string>> = {
   RankScreen: 'app/src/app/rank/[bevId].tsx',
   RankSheet: 'app/src/features/bug-report/RankSheet.tsx',
   RankingActionsSheet: 'app/src/features/lists/RankingActionsSheet.tsx',
+  RankingPhoto: 'app/src/features/ranking/RankingPhoto.tsx',
   RecentRow: 'app/src/features/search/BevRows.tsx',
   RecommendedTab: 'app/src/features/lists/RecommendedTab.tsx',
   RecoverAccountRoute: 'app/src/app/(auth)/recover.tsx',
