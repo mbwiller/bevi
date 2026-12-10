@@ -1,0 +1,49 @@
+name: founders dashboard
+
+on:
+  pull_request:
+    paths:
+      - 'founders-dashboard/**'
+      - 'shared/**'
+      - 'packages/api/**'
+      - 'packages/ranking/src/**'
+      - 'design/system/project/tokens.json'
+      - 'design/brand/wordmark*.svg'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/founders-dashboard.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'founders-dashboard/**'
+      - 'shared/**'
+      - 'packages/api/**'
+      - 'packages/ranking/src/**'
+      - 'design/system/project/tokens.json'
+      - 'design/brand/wordmark*.svg'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/founders-dashboard.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  dashboard:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck -w founders-dashboard
+      - run: npm test -w founders-dashboard
+      - name: Build and verify fixture isolation
+        env:
+          PUBLIC_SUPABASE_URL: https://ci-placeholder.supabase.co
+          PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_ci
+        run: npm run build -w founders-dashboard
+      - name: Build synthetic preview separately
+        run: npm run build:preview -w founders-dashboard

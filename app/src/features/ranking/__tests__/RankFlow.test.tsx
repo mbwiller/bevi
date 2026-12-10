@@ -5,9 +5,12 @@ import { maxAnchoredComparisons, maxComparisons, storedScore } from '@bevi/ranki
 import { ApiError, BUCKET_LABEL, type BevSummary, type Bucket, type SubmitRankingResult } from '@bevi/shared';
 
 import { api } from '@/api/client';
+import { keys } from '@/api/keys';
 import { formatScore } from '@/lib/format';
 import { controls } from '@/testing/fakeApi';
 import { grabModalDismiss } from '@/testing/modalDismiss';
+import { pickImage, preparePhoto } from '@/features/create-bev/photo';
+import type { PreparedPhoto } from '@/features/create-bev/photoCommon';
 
 import { RankFlow } from '../RankFlow';
 
@@ -15,6 +18,14 @@ const mockBack = jest.fn();
 const mockReplace = jest.fn();
 const mockRouter = { canGoBack: () => true, back: mockBack, replace: mockReplace, push: jest.fn() };
 jest.mock('expo-router', () => ({ useRouter: () => mockRouter }));
+jest.mock('@/features/create-bev/photo', () => ({
+  ...jest.requireActual('@/features/create-bev/photo'),
+  pickImage: jest.fn(),
+  preparePhoto: jest.fn(),
+}));
+const mockPick = jest.mocked(pickImage);
+const mockPrepare = jest.mocked(preparePhoto);
+const POST_PHOTO: PreparedPhoto = { uri: 'file://personal-photo.jpg', file: new Uint8Array([255, 216, 255, 217]), mimeType: 'image/jpeg', width: 600, height: 800 };
 // Reduce Motion is off unless a test turns it on (then the score shows without the count-up).
 let mockReduced = false;
 jest.mock('react-native-reanimated', () => ({
@@ -32,6 +43,8 @@ beforeEach(async () => {
   controls.setLatency(0);
   controls.resetToFixtures();
   controls.signInAs('tester');
+  mockPick.mockResolvedValue({ uri: 'file://selected.jpg', width: 1800, height: 2400, mimeType: 'image/jpeg' });
+  mockPrepare.mockResolvedValue(POST_PHOTO);
   client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity }, mutations: { retry: false, gcTime: Infinity } } });
 });
 
@@ -40,6 +53,8 @@ afterEach(() => {
   jest.restoreAllMocks();
   mockBack.mockClear();
   mockReplace.mockClear();
+  mockPick.mockReset();
+  mockPrepare.mockReset();
 });
 
 /** Unranked, non-alcoholic Bevs for the test user. */
@@ -142,7 +157,7 @@ it('an empty bucket skips comparisons: "First one in …"', async () => {
   await renderRank(bev!.id);
   await chooseBucket('It was okay');
   await screen.findByText('First one in Fine', {}, { timeout: 3000 });
-  await fireEvent.press(screen.getByLabelText('Skip'));
+  await fireEvent.press(screen.getByLabelText('Skip caption'));
   await screen.findByText(/^#1 of 1 in Fine · /);
   expect(submit.mock.calls[0]![0]).toEqual({ bevId: bev!.id, bucket: 'FINE', insertIndex: 0, expectedBucketSize: 0, comparisons: [] });
 });
@@ -197,7 +212,7 @@ it('re-ranks a Bev already ranked with rerankBev, excluding it from expectedBuck
   await renderRank(target);
   await chooseBucket('Loved it');
   await answerAllNewBetter(name);
-  await fireEvent.press(screen.getByLabelText('Skip'));
+  await fireEvent.press(screen.getByLabelText('Skip caption'));
   await screen.findByText('Done');
   expect(rerank.mock.calls[0]![0]).toMatchObject({ bevId: target, bucket: 'LOVED', insertIndex: 0, expectedBucketSize: loved.length - 1 });
   expect(screen.getByText(new RegExp(`^#1 of ${loved.length} in Loved`))).toBeTruthy();
@@ -350,7 +365,7 @@ describe('the score on the note step (Reduce Motion: no count-up)', () => {
     const local = storedScore(0, loved.length + 1, 'LOVED');
     expectRevealed(local, `#1 of ${loved.length + 1} in Loved`);
 
-    await fireEvent.press(screen.getByLabelText('Skip'));
+    await fireEvent.press(screen.getByLabelText('Skip caption'));
     await screen.findByText('Done');
     expect(submit.mock.calls[0]![0]).toMatchObject({ insertIndex: 0, expectedBucketSize: loved.length });
     expect(await savedScore(submit)).toBe(local);
@@ -369,7 +384,7 @@ describe('the score on the note step (Reduce Motion: no count-up)', () => {
     const local = storedScore(0, loved.length, 'LOVED');
     expectRevealed(local, `#1 of ${loved.length} in Loved`);
 
-    await fireEvent.press(screen.getByLabelText('Skip'));
+    await fireEvent.press(screen.getByLabelText('Skip caption'));
     await screen.findByText('Done');
     expect(rerank.mock.calls[0]![0]).toMatchObject({ insertIndex: 0, expectedBucketSize: loved.length - 1 });
     expect(await savedScore(rerank)).toBe(local);
@@ -387,7 +402,7 @@ describe('the score on the note step (Reduce Motion: no count-up)', () => {
     expectRevealed(local, 'First one in Fine');
     expect(screen.queryByText('#1 of 1 in Fine')).toBeNull();
 
-    await fireEvent.press(screen.getByLabelText('Skip'));
+    await fireEvent.press(screen.getByLabelText('Skip caption'));
     await screen.findByText('Done');
     expect(await savedScore(submit)).toBe(local);
   });
@@ -487,7 +502,7 @@ describe('anchored placement (M-21): like-for-like questions first', () => {
     // Without it the list is 8 long; the other cold brews are #1 and #2, and #2 is asked first.
     await expectAskedAbout('stok-cold-brew-not-too-sweet', 2);
     await answerAllNewBetter(name);
-    await fireEvent.press(screen.getByLabelText('Skip'));
+    await fireEvent.press(screen.getByLabelText('Skip caption'));
     await screen.findByText('Done');
     expect(rerank.mock.calls[0]![0]).toMatchObject({ bevId: target, insertIndex: 0, expectedBucketSize: 8 });
   });
@@ -556,5 +571,143 @@ it('resumes notes after relaunch but reloads placement and requires fresh compar
   await fireEvent.press(screen.getByLabelText('Save'));
   await screen.findByText('Done');
   expect(submit.mock.calls[0]![0].comparisons.length).toBeGreaterThan(0);
+  expect(await loadRankingDraft(session.userId, bev!.id)).toBeNull();
+});
+
+async function photoRanking() {
+  const [bev] = await unranked(1);
+  controls.emptyUser();
+  await api.profile.updateMe({ onboarded: true });
+  controls.setIconStatus(bev!.id, 'completed');
+  await renderRank(bev!.id);
+  await chooseBucket('Loved it');
+  await screen.findByText('First one in Loved');
+  return bev!;
+}
+
+it.each([['library', 'Add a photo'], ['camera', 'Take photo']] as const)(
+  'adds a personal %s photo to one ranking post while keeping the existing icon', async (source, button) => {
+    const bev = await photoRanking();
+    const before = await api.bevs.get(bev.id);
+    expect(before.iconUrl).toBeTruthy();
+    const submit = jest.spyOn(api.rankings, 'submitRanking');
+    await fireEvent.changeText(screen.getByLabelText('Note'), 'My drink today');
+    await fireEvent.press(screen.getByRole('button', { name: button }));
+    await screen.findByLabelText('Your post photo');
+    await fireEvent.press(screen.getByLabelText('Save'));
+    await screen.findByText('Done');
+    expect(mockPick).toHaveBeenCalledWith(source);
+    expect(submit).toHaveBeenCalledTimes(1);
+    expect(submit.mock.calls[0]![0].photoAssetIds).toHaveLength(1);
+    const posts = (await api.tastings!.list(bev.id)).items;
+    expect(posts).toHaveLength(1);
+    expect(posts[0]).toMatchObject({ note: 'My drink today', kind: 'ranking' });
+    expect(posts[0]!.photoUrls).toHaveLength(1);
+    const after = await api.bevs.get(bev.id);
+    expect(after.iconUrl).toBe(before.iconUrl);
+    expect(after.photoUrl).toBe(before.photoUrl);
+  },
+);
+
+it('Skip caption saves the selected photo without the typed caption', async () => {
+  const bev = await photoRanking();
+  await fireEvent.changeText(screen.getByLabelText('Note'), 'Do not post this caption');
+  await fireEvent.press(screen.getByLabelText('Add a photo'));
+  await screen.findByLabelText('Your post photo');
+  await fireEvent.press(screen.getByLabelText('Skip caption'));
+  await screen.findByText('Done');
+  const [post] = (await api.tastings!.list(bev.id)).items;
+  expect(post!.note).toBeNull();
+  expect(post!.photoUrls).toHaveLength(1);
+});
+
+it.each([['Save', 'Keep my caption'], ['Skip caption', null]] as const)('a failed photo upload retries the %s choice without another post', async (button, expectedCaption) => {
+  const bev = await photoRanking();
+  const submit = jest.spyOn(api.rankings, 'submitRanking');
+  const upload = jest.spyOn(api.media, 'upload')
+    .mockRejectedValueOnce(new ApiError('network', 'offline'))
+    .mockRejectedValueOnce(new ApiError('network', 'offline'));
+  await fireEvent.changeText(screen.getByLabelText('Note'), 'Keep my caption');
+  await fireEvent.press(screen.getByLabelText('Add a photo'));
+  await screen.findByLabelText('Retry upload');
+  await fireEvent.press(screen.getByLabelText(button));
+  await screen.findByText("You're offline");
+  expect(submit).not.toHaveBeenCalled();
+  expect(screen.getByLabelText('Note').props.value).toBe('Keep my caption');
+  expect(screen.getByLabelText('Your post photo')).toBeTruthy();
+  await fireEvent.press(screen.getByRole('button', { name: 'Retry' }));
+  await screen.findByText('Done');
+  expect(upload).toHaveBeenCalledTimes(3);
+  expect(submit).toHaveBeenCalledTimes(1);
+  const posts = (await api.tastings!.list(bev.id)).items;
+  expect(posts).toHaveLength(1);
+  expect(posts[0]!.note).toBe(expectedCaption);
+});
+
+it('does not submit a previous account’s ranking when its pending photo upload finishes', async () => {
+  await photoRanking();
+  let finish!: (value: Awaited<ReturnType<typeof api.media.upload>>) => void;
+  jest.spyOn(api.media, 'upload').mockImplementationOnce(() => new Promise(resolve => { finish = resolve; }));
+  const submit = jest.spyOn(api.rankings, 'submitRanking');
+  await fireEvent.press(screen.getByLabelText('Add a photo'));
+  await screen.findByLabelText('Your post photo');
+  await fireEvent.press(screen.getByLabelText('Save'));
+  await act(async () => {
+    controls.signInAs('friend_a');
+    const next = await api.profile.getMe();
+    await clearWorkDrafts(next.id);
+    client.setQueryData(keys.me(), next);
+  });
+  await act(async () => finish({ assetId: 'old-account-photo', url: 'https://example.com/old-photo.jpg', status: 'ready' }));
+  expect(submit).not.toHaveBeenCalled();
+  expect(await screen.findByText('How was it?')).toBeTruthy();
+  expect(screen.queryByLabelText('Your post photo')).toBeNull();
+});
+
+it('ignores a photo picker opened by a previous account before any upload starts', async () => {
+  await photoRanking();
+  let finish!: (value: Awaited<ReturnType<typeof pickImage>>) => void;
+  mockPick.mockImplementationOnce(() => new Promise(resolve => { finish = resolve; }));
+  const upload = jest.spyOn(api.media, 'upload');
+  await fireEvent.press(screen.getByLabelText('Add a photo'));
+  await act(async () => {
+    controls.signInAs('friend_a');
+    const next = await api.profile.getMe();
+    await clearWorkDrafts(next.id);
+    client.setQueryData(keys.me(), next);
+  });
+  await screen.findByText('How was it?');
+  await act(async () => finish({ uri: 'file://previous-account.jpg', width: 600, height: 800, mimeType: 'image/jpeg' }));
+  expect(mockPrepare).not.toHaveBeenCalled();
+  expect(upload).not.toHaveBeenCalled();
+  expect(screen.queryByLabelText('Your post photo')).toBeNull();
+});
+
+it('removing a selected photo saves a caption-only ranking', async () => {
+  const bev = await photoRanking();
+  const submit = jest.spyOn(api.rankings, 'submitRanking');
+  await fireEvent.press(screen.getByLabelText('Add a photo'));
+  await screen.findByLabelText('Your post photo');
+  await fireEvent.press(screen.getByLabelText('Remove photo'));
+  await fireEvent.press(screen.getByLabelText('Save'));
+  await screen.findByText('Done');
+  expect(submit.mock.calls[0]![0].photoAssetIds).toBeUndefined();
+  expect((await api.tastings!.list(bev.id)).items[0]!.photoUrls).toEqual([]);
+});
+
+it('resumes a personal photo by uploading its saved bytes with fresh placement', async () => {
+  const [bev] = await unranked(1);
+  const session = (await api.getSession())!;
+  await saveRankingDraft(session.userId, bev!.id, { note: 'Saved with photo', bucket: 'LOVED' }, draftEpoch(), POST_PHOTO);
+  const upload = jest.spyOn(api.media, 'upload');
+  await renderRank(bev!.id);
+  await fireEvent.press(await screen.findByLabelText('Resume draft'));
+  await chooseBucket('Loved it');
+  await answerAllNewBetter(bev!.name);
+  expect(screen.getByLabelText('Your post photo').props.source[0].uri).toMatch(/^data:image\/jpeg;base64,/);
+  expect(upload.mock.calls[0]![0].file).toEqual(POST_PHOTO.file);
+  await fireEvent.press(screen.getByLabelText('Save'));
+  await screen.findByText('Done');
+  expect((await api.tastings!.list(bev!.id)).items[0]!.photoUrls).toHaveLength(1);
   expect(await loadRankingDraft(session.userId, bev!.id)).toBeNull();
 });
