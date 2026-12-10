@@ -30,7 +30,9 @@ select is((select note from public.get_post((select first_id from tasting_case))
 select is((select bucket::int from public.get_post((select second_id from tasting_case))),3,'an occasion keeps its captured score and bucket after reranking');
 select public.remove_ranking('00000000-0000-4000-8000-000000361001');
 select is((select note from public.get_post((select second_id from tasting_case))),'Edited second','separate occasions survive preference removal');
+select is(jsonb_array_length(public.get_tasting_snapshots(array[(select second_id from tasting_case)])),1,'the owner reads their own occasion snapshot');
 set local request.jwt.claims='{"sub":"00000000-0000-4000-8000-000000003612","role":"authenticated"}';
+select is(jsonb_array_length(public.get_tasting_snapshots(array[(select second_id from tasting_case)])),0,'a non-follower cannot read another user''s occasion by id');
 select throws_ok($$select public.edit_tasting((select second_id from tasting_case),'Other user')$$,'P0002','BEVI_NOT_FOUND','other users cannot edit a post');
 select is(jsonb_array_length(public.list_bev_tastings('00000000-0000-4000-8000-000000361001')),0,'per-drink history is account scoped');
 reset role;
@@ -38,6 +40,7 @@ delete from auth.users where id='00000000-0000-4000-8000-000000003611';
 select is((select count(*)::int from public.tasting_posts where owner_id='00000000-0000-4000-8000-000000003611'),0,'account deletion removes occasion records');
 select is((select count(*)::int from public.tasting_media_cleanup where owner_id='00000000-0000-4000-8000-000000003611'),1,'account deletion retains queued physical photo cleanup');
 select ok(not has_table_privilege('authenticated','public.tasting_posts','INSERT'),'content writes require validated RPCs');
+select ok(not has_table_privilege('authenticated','public.tasting_posts','SELECT'),'occasions are read only through visibility-checked RPCs');
 select ok(not has_function_privilege('authenticated','public.claim_tasting_media_cleanup()','EXECUTE'),'cleanup claims are service-role only');
 select ok(not has_function_privilege('authenticated','private.tasting_json(public.tasting_posts)','EXECUTE')
  and not has_function_privilege('authenticated','private.snapshot_tasting_post()','EXECUTE')

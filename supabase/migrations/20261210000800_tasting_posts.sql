@@ -15,14 +15,8 @@ create table public.tasting_posts (
 );
 alter table public.tasting_posts enable row level security;
 revoke all on public.tasting_posts from anon, authenticated;
-grant select on public.tasting_posts to authenticated;
-create policy tasting_posts_visible on public.tasting_posts for select to authenticated using (
-  not private.is_blocked(owner_id) and exists(
-    select 1 from public.feed_events e join public.bevs b on b.id=e.bev_id join public.categories c on c.id=b.category_id
-    where e.id=event_id and (not c.is_alcoholic or public.viewer_is_adult())
-      and (b.status='active' or b.created_by=auth.uid())
-  )
-);
+-- No direct client reads: occasions (note, venue, personal photo paths) are served only through
+-- definer RPCs that apply the post's own visibility (feed_event_visible) or owner scope.
 create index tasting_posts_owner_idx on public.tasting_posts(owner_id,event_id desc);
 
 -- Preserve only the content that still exists at cutover; historical changes cannot be inferred.
@@ -107,6 +101,7 @@ begin
  return coalesce((select jsonb_agg(private.tasting_json(t)) from public.tasting_posts t
   join public.feed_events e on e.id=t.event_id join public.bevs b on b.id=e.bev_id join public.categories c on c.id=b.category_id
   where t.event_id=any(p_ids) and not private.is_blocked(t.owner_id)
+    and (t.owner_id=auth.uid() or public.feed_event_visible(t.event_id))
     and (not c.is_alcoholic or public.viewer_is_adult()) and (b.status='active' or b.created_by=auth.uid())), '[]'::jsonb);
 end; $$;
 revoke all on function public.get_tasting_snapshots(bigint[]) from public,anon;

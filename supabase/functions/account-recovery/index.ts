@@ -11,7 +11,12 @@ Deno.serve(request=>{
    if(data.session)await verifier.auth.signOut({scope:'local'});return valid;},
   async rotate(userId,hash){const {data,error}=await admin.rpc('rotate_recovery_code',{p_user_id:userId,p_hash:hash});if(error)throw error;return data;},
   async claim(username,hash,requestId,intentHash){const {data,error}=await admin.rpc('claim_account_recovery',{p_username:username,p_hash:hash,p_request_id:requestId,p_intent_hash:intentHash});if(error)throw error;return data;},
-  async updatePassword(userId,password){const {error}=await admin.auth.admin.updateUserById(userId,{password});if(error)throw error;},
+  async updatePassword(userId,password){const {data,error}=await admin.auth.admin.updateUserById(userId,{password});if(error)throw error;
+   // Revoke every existing session (refresh tokens) so whoever held the account before recovery is signed out.
+   const email=data.user?.email;if(!email)return;
+   const revoker=createClient(url,anon,{auth:{persistSession:false,autoRefreshToken:false}});
+   const {error:signInError}=await revoker.auth.signInWithPassword({email,password});
+   if(!signInError)await revoker.auth.signOut({scope:'global'});},
   async finish(userId,requestId,intentHash){const {data,error}=await admin.rpc('finish_account_recovery',{p_user_id:userId,p_request_id:requestId,p_intent_hash:intentHash});if(error)throw error;return data;},
   async abort(userId,requestId,intentHash){const {error}=await admin.rpc('abort_account_recovery',{p_user_id:userId,p_request_id:requestId,p_intent_hash:intentHash});if(error)throw error;},
  });
