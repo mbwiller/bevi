@@ -123,12 +123,12 @@ it("switching someone on turns Posts on, and only their NEW ranking would be pus
   controls.signInAs(ME.handle);
   expect(controls.pendingPushes(meId)).toEqual([{ kind: 'post', actorHandle: FRIEND.handle, postId: post.id }]);
 
-  // friend_a re-ranks it: no new push, and the old post's push goes with the old post.
+  // Re-ranking adds no push and preserves the original post's pending push.
   controls.signInAs(FRIEND.handle);
   const ids = (await api.rankings.listBucket('LOVED')).filter((x) => x !== bevId);
   await api.rankings.rerankBev({ bevId, bucket: 'LOVED', insertIndex: 0, expectedBucketSize: ids.length, comparisons: [] });
   controls.signInAs(ME.handle);
-  expect(controls.pendingPushes(meId)).toEqual([]);
+  expect(controls.pendingPushes(meId)).toEqual([{ kind: 'post', actorHandle: FRIEND.handle, postId: post.id }]);
 });
 
 it('switching someone on while paused ends the pause with only Posts on', async () => {
