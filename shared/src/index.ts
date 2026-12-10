@@ -203,10 +203,13 @@
 // 3.22.0: independent tasting/post snapshots; one current preference ranking remains (#361).
 // 3.23.0: optional saved-code account recovery, retaining usernames/no email (#362).
 // 3.24.0: catalog search paging/cancellation and lightweight viewer state (#389), additive.
-export const CONTRACT_VERSION = '3.24.0';
+// 3.25.0: allowlisted usage observations and admin-only aggregate analytics (#393).
+// 3.26.0: optional personal photos saved atomically on a ranking post, independent of the Bev's icon.
+export const CONTRACT_VERSION = '3.26.0';
 
 export * from './enums';
 export * from './errors';
 export * from './hours';
 export * from './types';
 export * from './api';
+export * from './analytics';

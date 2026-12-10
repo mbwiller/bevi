@@ -46,6 +46,7 @@ import { usePhotoUpload } from './usePhotoUpload';
 import { normalizeBarcode } from './barcodeCommon';
 import { DraftPrompt } from '@/features/drafts/DraftPrompt';
 import { draftEpoch, loadCreationDraft, removeCreationDraft, saveCreationDraft } from '@/features/drafts/storage';
+import { beginUsage, captureUsage, usageId } from '@/features/usage/events';
 
 /** Duplicate lookups wait this long after the last keystroke. */
 export const DUPLICATES_DEBOUNCE_MS = 400;
@@ -119,11 +120,14 @@ export function CreateBevWizard({ initialName = '', initialBarcode }: CreateBevW
   const draftGeneration = useRef(draftEpoch());
   const draftStopped = useRef(false);
   const loadedOwner = useRef<string | undefined>(undefined);
+  const usageFlow = useRef(usageId());
+  const resumedDraft = useRef(false);
   const [barcode, setBarcode] = useState(initialBarcode);
   useEffect(() => {
     if (!owner) return;
     let active = true;
     if (loadedOwner.current && loadedOwner.current !== owner) {
+      usageFlow.current = usageId(); resumedDraft.current = false;
       setForm({ name: '', brand: '', flavor: '', categoryId: null, priceTier: null, priceEstimated: false });
       setNutrition(null); setScanned(null); setStep(0); setBarcode(undefined);
       photo.clear(); label.clear(); setDraft(null); setDraftReady(false);
@@ -141,12 +145,13 @@ export function CreateBevWizard({ initialName = '', initialBarcode }: CreateBevW
   }, [owner]);
 
   const persistDraft = async () => {
-    if (!owner || loadedOwner.current !== owner || draftStopped.current || !draftReady || draft) return;
+    if (!owner || loadedOwner.current !== owner || draftStopped.current || !draftReady || draft) return false;
     const allPhotos = await saveCreationDraft(owner, {
       form, step, barcode, nutrition, scanned,
       ...(createdWithoutNutritionId ? { createdBevId: createdWithoutNutritionId } : {}),
     }, photo.photo, label.photo, draftGeneration.current);
     setDraftNotice(allPhotos ? null : 'Details saved. Choose large or unavailable photos again when you resume.');
+    return true;
   };
   useEffect(() => {
     if (!draftReady || draft || !owner || draftStopped.current) return;
@@ -155,6 +160,7 @@ export function CreateBevWizard({ initialName = '', initialBarcode }: CreateBevW
   }, [owner, draftReady, draft, form, step, barcode, nutrition, scanned, photo.photo, label.photo, createdWithoutNutritionId]);
   const resumeDraft = () => {
     if (!draft) return;
+    resumedDraft.current = true; captureUsage('draft_resume', { kind: 'creation' }, usageFlow.current);
     if (draft.createdBevId) { goRank(draft.createdBevId, true); return; }
     setForm(draft.form);
     setNutrition(draft.nutrition);
@@ -248,14 +254,17 @@ export function CreateBevWizard({ initialName = '', initialBarcode }: CreateBevW
   };
   const close = () => (dirty && !existingId ? setConfirmDiscard(true) : leave());
   const saveLater = async () => {
+    const emit = beginUsage();
     try {
-      await persistDraft();
+      if (!await persistDraft()) return;
+      emit('draft_save', { kind: 'creation' }, usageFlow.current);
       discarding.current = true;
       setConfirmDiscard(false);
     } catch { setConfirmDiscard(false); setDraftNotice('Could not save this draft on your device. Keep editing or try Save for later again.'); }
   };
 
   const goRank = (bevId: string, created = false) => {
+    if (created && resumedDraft.current) { captureUsage('draft_complete', { kind: 'creation' }, usageFlow.current); resumedDraft.current = false; }
     draftStopped.current = true;
     if (owner) void removeCreationDraft(owner).catch(() => undefined);
     abort.current.aborted = true;

@@ -511,6 +511,17 @@ export interface SubmitRankingInput {
    * is the same as leaving it out.
    */
   venueId?: string | null;
+  /**
+   * Up to three distinct personal photo asset ids returned by `media.upload`
+   * with kind `bev-photo`, owned by the caller. Saved on this ranking's post
+   * in the same transaction as the ranking and optional venue; a failure saves
+   * neither. Works whether the Bev already has an icon or photo. Never changes
+   * the Bev's catalog media or icon-generation source. Omitted/empty means no
+   * photos on the new post. Re-ranking leaves previous posts' photos intact.
+   * Photos require an onboarded profile (starter rankings do not create posts).
+   * @since 3.26.0
+   */
+  photoAssetIds?: string[];
 }
 
 export interface SubmitRankingResult {
@@ -1407,6 +1418,8 @@ export interface NamedListsApi {
 }
 
 export interface BeviApi extends AuthApi {
+  /** Optional authenticated usage collection and founder-only aggregate reporting (#393). */
+  analytics?: import('./analytics').AnalyticsApi;
   /** Log only after ranking once. Logs never change preferences, maps, streaks or points. */
   tastings?: {
     list(bevId: string, page?: PageParams): Promise<Page<import('./types').TastingRecord>>;

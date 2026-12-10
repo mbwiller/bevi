@@ -152,7 +152,10 @@ select is(
       -- row of the user id its definer caller passes.
       and p.proname not in ('is_blocked', 'distance_m', 'venue_json', 'put_bev_location', 'scrub_app_error_text',
         'snapshot_tasting_post','finish_tasting_venue','tasting_json','queue_tasting_media_cleanup','drain_tasting_media_cleanup',
-        'bump_recovery_attempt')),
+        'bump_recovery_attempt', 'analytics_milestone', 'analytics_reaction', 'analytics_row', 'analytics_period',
+        -- Ranking media helpers validate auth.uid() ownership and attach only to its new post.
+        -- Neither reads blocks or is client-executable (74_ranking_post_photos.test.sql).
+        'assert_ranking_post_photos', 'attach_ranking_post_photos')),
   0,
   'schema private holds only explicitly reviewed helpers (including the non-client diagnostics scrubber)'
 );
