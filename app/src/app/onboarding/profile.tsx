@@ -17,6 +17,7 @@ import { errorField, formErrorMessage } from '@/features/auth/formError';
 import { AvatarCropStep } from '@/features/profile/AvatarCropStep';
 import { useAvatarUpload } from '@/features/profile/useAvatarUpload';
 import { birthdateProblem, deviceTimezone, isUnder21, maskBirthdate } from '@/features/onboarding/birthdate';
+import { beginUsage } from '@/features/usage/events';
 import { FORM_SCROLL } from '@/lib/formScroll';
 import { spacing, type, useTheme } from '@/theme';
 
@@ -74,12 +75,14 @@ function ProfileForm({ me }: { me: Profile }) {
 
   const submit = async () => {
     if (!valid || saving) return;
+    const emit = beginUsage();
     setSaving(true);
     setError(null);
     try {
       const timezone = deviceTimezone();
       await updateMe.mutateAsync({ displayName: name, ...(timezone ? { timezone } : null) });
       if (!birthdateLocked) await setBirthDate.mutateAsync(birthdate);
+      emit('onboarding', { step: 'profile' });
       router.push('/onboarding/picks');
     } catch (e) {
       const field = errorField(e);
