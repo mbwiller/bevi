@@ -18,7 +18,7 @@ begin
     select to_jsonb(r) || jsonb_build_object('bevs',
       to_jsonb(b) || jsonb_build_object('bev_stats', to_jsonb(s), 'bev_icons', to_jsonb(i)))
     from public.rankings r
-    join public.bevs b on b.id = r.bev_id and b.status = 'active'
+    join public.bevs b on b.id = r.bev_id and (b.status = 'active' or (b.status = 'pending_photo' and b.created_by = auth.uid()))
     left join public.bev_stats s on s.bev_id = b.id
     left join public.bev_icons i on i.bev_id = b.id
     where r.user_id = auth.uid()
@@ -53,7 +53,7 @@ begin
     select jsonb_build_object('created_at', w.created_at, 'source_user_id', w.source_user_id,
       'bevs', to_jsonb(b) || jsonb_build_object('bev_stats', to_jsonb(s), 'bev_icons', to_jsonb(i)))
     from public.want_to_try w
-    join public.bevs b on b.id = w.bev_id and b.status = 'active'
+    join public.bevs b on b.id = w.bev_id and (b.status = 'active' or (b.status = 'pending_photo' and b.created_by = auth.uid()))
     left join public.bev_stats s on s.bev_id = b.id
     left join public.bev_icons i on i.bev_id = b.id
     where w.user_id = auth.uid()
