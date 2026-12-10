@@ -10,12 +10,14 @@ export interface MyRankingsParams {
   bucket?: Bucket;
   categoryId?: CategoryId;
   sort?: RankingSort;
+  query?: string;
   /** Page size; the cursor is managed by the infinite query. */
   limit?: number;
 }
 
 export const keys = {
   all: root,
+  tastings: { all: [...root, 'tastings'] as const, bev: (id:string)=>[...root,'tastings',id] as const },
 
   session: () => [...root, 'session'] as const,
   appConfig: () => [...root, 'appConfig'] as const,
@@ -45,6 +47,7 @@ export const keys = {
     categoryProgress: () => [...root, 'stats', 'categoryProgress'] as const,
     /** `stats.getTasteProfile(userId)`; also under `stats.all`. */
     tasteProfile: (userId: string) => [...root, 'stats', 'tasteProfile', userId] as const,
+    comparison: (userId: string) => [...root, 'stats', 'comparison', userId] as const,
   },
 
   follows: {
@@ -66,7 +69,11 @@ export const keys = {
     all: [...root, 'bevs'] as const,
     detail: (id: string) => [...root, 'bevs', 'detail', id] as const,
     icon: (id: string) => [...root, 'bevs', 'icon', id] as const,
-    search: (q: string, categoryId?: CategoryId) => [...root, 'bevs', 'search', q, categoryId ?? null] as const,
+    searchAll: [...root, 'bevs', 'search'] as const,
+    search: (q: string, categoryId?: CategoryId, limit = 25) => [...root, 'bevs', 'search', 'finite', q, categoryId ?? null, limit] as const,
+    catalog: (q: string, categoryId?: CategoryId, limit = 25) => [...root, 'bevs', 'search', 'infinite', q, categoryId ?? null, limit] as const,
+    viewerStatesAll: [...root, 'bevs', 'viewerStates'] as const,
+    viewerStates: (ids: readonly string[]) => [...root, 'bevs', 'viewerStates', [...new Set(ids)].sort()] as const,
     duplicates: (input: FindDuplicatesInput) => [...root, 'bevs', 'duplicates', input] as const,
     starterCandidates: () => [...root, 'bevs', 'starterCandidates'] as const,
     similar: (bevId: string, n: number) => [...root, 'bevs', 'similar', bevId, n] as const,
@@ -88,7 +95,8 @@ export const keys = {
     unplaced: () => [...root, 'rankings', 'unplaced'] as const,
   },
 
-  wantToTry: () => [...root, 'wantToTry'] as const,
+  wantToTry: (params?: { query?: string; categoryId?: CategoryId }) =>
+    params ? [...root, 'wantToTry', params] as const : [...root, 'wantToTry'] as const,
 
   feed: () => [...root, 'feed'] as const,
   /** `feed.listUser` for one person; nested under `feed()` so every FeedItem cache operation on that prefix covers it. */
