@@ -123,7 +123,7 @@ describe('fixtures through the API', () => {
     expect((await api.profile.getMe()).canSeeAlcohol).toBe(false);
     expect((await api.categories.list()).some((c) => c.isAlcoholic)).toBe(false);
     expect((await api.feed.getFeatured()).map((f) => f.bev.id)).not.toContain(ALCOHOLIC_BEV_ID);
-    expect((await api.bevs.search({ q: '', limit: 100 })).items.map((b) => b.id)).not.toContain(ALCOHOLIC_BEV_ID);
+    expect((await api.bevs.search({ q: 'beer', limit: 50 })).items.map((b) => b.id)).not.toContain(ALCOHOLIC_BEV_ID);
     const minorStarters = await api.bevs.getStarterCandidates();
     expect(minorStarters.length).toBeGreaterThanOrEqual(30);
     expect(minorStarters.filter((b) => ['beer', 'wine', 'spirits_cocktails', 'hard_seltzer', 'cider'].includes(b.categoryId))).toEqual([]);
@@ -371,7 +371,7 @@ describe('@bevi/ranking-backed predictions, recommendations, streaks and points'
     const mine = (await api.rankings.listMine()).items;
     expect(mine.length).toBeGreaterThanOrEqual(MIN_N_USER);
     const ranked = new Set(mine.map((r) => r.bevId));
-    const unranked = (await api.bevs.search({ q: '', limit: 100 })).items.find((b) => !ranked.has(b.id))!;
+    const unranked = (await api.bevs.getStarterCandidates()).find((b) => !ranked.has(b.id))!;
     const bev = await api.bevs.get(unranked.id);
     expect(bev.prediction).toMatchObject({ rankingVersion: RANKING_VERSION, generatedAt: new Date(NOW).toISOString() });
     expect(bev.prediction!.score).toBeGreaterThanOrEqual(0);
@@ -714,7 +714,7 @@ describe('feed.getExplore (S-04 + A-04)', () => {
     return session;
   };
   /** Two non-alcoholic Bevs: a fresh signup has no birthdate, so search already hides alcohol. */
-  const twoBevs = async (api: FakeApi) => (await api.bevs.search({ q: '', limit: 2 })).items.map((b) => b.id);
+  const twoBevs = async (api: FakeApi) => (await api.bevs.getStarterCandidates()).slice(0, 2).map((b) => b.id);
   const rankFirstIn = (api: FakeApi, bevId: string, bucket: Bucket) =>
     api.rankings.submitRanking({ bevId, bucket, insertIndex: 0, expectedBucketSize: 0, comparisons: [] });
 

@@ -1,9 +1,10 @@
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef } from 'react';
 import type { BevSummary, CategoryId, CreateBevInput, FindDuplicatesInput, IconStatus, UploadMediaInput } from '@bevi/shared';
 
 import { api } from '../client';
 import { keys } from '../keys';
+import { cursorPaging } from './util';
 
 /** Bev detail. Pass `refetchInterval` to poll while `photoStatus === 'processing'`. */
 export function useBev(id: string | undefined, opts: { refetchInterval?: number | false; staleTime?: number } = {}) {
@@ -77,15 +78,43 @@ export function useBevIcon(id: string | undefined, opts: { enabled?: boolean } =
 }
 
 /**
- * First page of Bev search (25 results, age-filtered by the server). Debounce `q` in the screen;
- * keeps the previous results on screen while the next query loads.
+ * Finite search for small pickers (ReportSheet uses nine). Kept separate from
+ * the catalog's infinite pages; both the shape and page size belong in the key.
  */
 export function useBevSearch(q: string, categoryId?: CategoryId, opts: { enabled?: boolean; limit?: number } = {}) {
   return useQuery({
-    queryKey: keys.bevs.search(q, categoryId),
-    queryFn: () => api.bevs.search({ q, categoryId, limit: opts.limit ?? 25 }),
+    queryKey: keys.bevs.search(q, categoryId, opts.limit ?? 25),
+    queryFn: ({ signal }) => api.bevs.search({ q, categoryId, limit: opts.limit ?? 25, signal }),
     enabled: opts.enabled,
     placeholderData: keepPreviousData,
+  });
+}
+
+/** Catalog pages have their own key and never display a different query's rows. */
+export function useCatalogSearch(q: string, categoryId?: CategoryId, opts: { enabled?: boolean; limit?: number } = {}) {
+  const query = q.trim().replace(/\s+/g, ' ').toLowerCase();
+  const limit = opts.limit ?? 25;
+  return useInfiniteQuery({
+    queryKey: keys.bevs.catalog(query, categoryId, limit),
+    queryFn: ({ pageParam, signal }) => api.bevs.search({ q: query, categoryId, limit, cursor: pageParam, signal }),
+    ...cursorPaging,
+    enabled: (opts.enabled ?? true) && query.length > 0,
+  });
+}
+
+/** Lightweight flags for summary-only surfaces, at most 50 IDs per request. */
+export function useBevViewerStates(bevIds: readonly string[], opts: { enabled?: boolean } = {}) {
+  const ids = [...new Set(bevIds)].sort();
+  return useQuery({
+    queryKey: keys.bevs.viewerStates(ids),
+    queryFn: async ({ signal }) => {
+      const read = api.bevs.getViewerStates;
+      if (!read) return [];
+      const chunks = [];
+      for (let i = 0; i < ids.length; i += 50) chunks.push(read.call(api.bevs, ids.slice(i, i + 50), signal));
+      return (await Promise.all(chunks)).flat();
+    },
+    enabled: (opts.enabled ?? true) && ids.length > 0 && !!api.bevs.getViewerStates,
   });
 }
 

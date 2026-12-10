@@ -3,6 +3,7 @@ import { ApiError, HANDLE_PATTERN, RESERVED_HANDLES, type AuthApi, type Session,
 import { emailToUsername, usernameToEmail } from './client';
 import { mapError } from './errors';
 import { SESSION_CHECK_TIMEOUT_MS } from './net';
+import { createRecoveryApi } from './recovery';
 
 function sessionFromUser(user: { id: string; email?: string | null } | null): Session | null {
   if (!user) return null;
@@ -85,6 +86,7 @@ function forgetRefreshFailure(client: SupabaseClient): void {
 
 export function createAuthApi(client: SupabaseClient): AuthApi {
   return {
+    recovery: createRecoveryApi(client),
     async signUp(input: SignUpInput): Promise<Session> {
       // Pre-validated here, not left to handle_new_user's raise, because
       // GoTrue doesn't pass a trigger's raised message through to the

@@ -48,6 +48,10 @@ export interface BeviApiConfig {
   publishableKey: string;
   /** Session persistence, e.g. a `localStorage` wrapper (the app is web-only). */
   authStorage: AuthStorageAdapter;
+  /** Optional SDK storage/channel namespace. Independent tab-scoped sessions need
+   * a unique per-page key: a storage adapter alone does not isolate BroadcastChannel.
+   * The adapter may map this transient key to a stable tab-local persistence key. */
+  authStorageKey?: string;
 }
 
 /** The username is the handle; `handle_new_user` derives it from this local part. */
@@ -65,6 +69,7 @@ export function createSupabaseClientFor(config: BeviApiConfig): SupabaseClient {
   return createSupabaseClient(config.url, config.publishableKey, {
     auth: {
       storage: config.authStorage,
+      ...(config.authStorageKey ? { storageKey: config.authStorageKey } : {}),
       // Proactive refresh. On native this ticker only runs while the app has
       // told us it is foregrounded -- see `session.ts` and the
       // `startAutoRefresh`/`stopAutoRefresh` pair exported from `index.ts`.
