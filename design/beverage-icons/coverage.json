@@ -1,10 +1,10 @@
 {
   "summary": {
-    "catalog": 381,
-    "authored": 338,
+    "catalog": 390,
+    "authored": 347,
     "pending": 43,
-    "starterAuthored": 40,
-    "starterTotal": 43,
+    "starterAuthored": 70,
+    "starterTotal": 77,
     "livePostgresReconciled": false
   },
   "pending": [
@@ -213,7 +213,7 @@
       "slug": "thai-milk-tea-boba",
       "name": "Thai Milk Tea",
       "brand": "Generic",
-      "isStarter": false,
+      "isStarter": true,
       "status": "needs-reference"
     },
     {
@@ -245,7 +245,7 @@
       "slug": "mango-green-tea-with-boba",
       "name": "Mango Green Tea with Boba",
       "brand": "Generic",
-      "isStarter": false,
+      "isStarter": true,
       "status": "needs-reference"
     },
     {
@@ -325,7 +325,7 @@
       "slug": "generic-house-white-chardonnay",
       "name": "House White Chardonnay",
       "brand": "Generic",
-      "isStarter": false,
+      "isStarter": true,
       "status": "needs-reference"
     },
     {
@@ -349,7 +349,7 @@
       "slug": "generic-rose",
       "name": "Rose",
       "brand": "Generic",
-      "isStarter": false,
+      "isStarter": true,
       "status": "needs-reference"
     }
   ]

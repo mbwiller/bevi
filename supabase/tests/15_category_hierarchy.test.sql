@@ -177,8 +177,8 @@ select is(
 
 select is(
   (select count(*)::int from public.bevs where source = 'seed' and leaf_category_id is not null),
-  338,
-  '338 seeded Bevs were reassigned to a leaf'
+  347,
+  '347 seeded Bevs were reassigned to a leaf'
 );
 
 select is(

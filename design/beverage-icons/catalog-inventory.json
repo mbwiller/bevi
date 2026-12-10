@@ -9,15 +9,15 @@
     "sources": [
       {
         "path": "data/catalog/bevs.csv",
-        "sha256": "ad976a1f1811cde180525905793d8ba3b3b0ea3c340635f7dcc56d4736fe3d36"
+        "sha256": "703e315f006310ff766bfd8115fec031dc5535b7cf1e3dbc040fd92545537024"
       },
       {
         "path": "data/catalog/flavor-profiles.csv",
-        "sha256": "ad9b7783b70a450a204ca6b702a724a77e03e9394bef4c019a0b3887792bb85b"
+        "sha256": "e96f07ee1b1543eafd0653f4f6b492816bf82cadc4a79a320f57ea2b31e5506d"
       },
       {
         "path": "design/taxonomy/bev-leaves.csv",
-        "sha256": "2c7ac0d2f2d3f3c7d595c16e248bfa9b5ed3885213d1b2d5493ac3619f114ae9"
+        "sha256": "8b6452e2cd589a7f1606ffdeb10f961992ebd50097071f06da1fa1526c0193e8"
       },
       {
         "path": "design/taxonomy/categories-tree.json",
@@ -26,17 +26,18 @@
     ]
   },
   "summary": {
-    "beverages": 381,
-    "uniqueBevIds": 381,
-    "brands": 146,
-    "starters": 43,
-    "pendingCategoryChanges": 0,
+    "beverages": 390,
+    "uniqueBevIds": 390,
+    "brands": 147,
+    "starters": 77,
+    "pendingCategoryChanges": 6,
     "byCurrentCategory": {
-      "beer": 18,
+      "beer": 12,
       "boba": 15,
       "coffee": 30,
       "diet_soda": 40,
-      "energy": 40,
+      "energy": 49,
+      "hard_seltzer": 6,
       "juice": 29,
       "other": 13,
       "smoothie": 11,
@@ -53,7 +54,7 @@
       "boba": 15,
       "coffee": 30,
       "diet_soda": 40,
-      "energy": 40,
+      "energy": 49,
       "juice": 29,
       "other": 13,
       "smoothie": 11,
@@ -78,6 +79,7 @@
       "Barefoot Cellars": 1,
       "Barq's": 2,
       "Big Red": 1,
+      "Bloom Nutrition": 9,
       "Blue Moon": 1,
       "Boba Guys": 1,
       "BodyArmor": 4,
@@ -214,12 +216,12 @@
       "Zevia": 8
     },
     "missingSourceFields": {
-      "imageAttribution": 381,
-      "imageLicense": 381,
-      "imageSourceUrl": 381,
-      "upc": 381
+      "imageAttribution": 390,
+      "imageLicense": 390,
+      "imageSourceUrl": 390,
+      "upc": 390
     },
-    "pendingReferenceResearch": 381
+    "pendingReferenceResearch": 390
   },
   "beverages": [
     {
@@ -4264,7 +4266,7 @@
         "base": "citrus",
         "serve": "cold"
       },
-      "isStarter": false,
+      "isStarter": true,
       "catalogSource": {
         "upc": null,
         "imageSourceUrl": null,
@@ -4416,7 +4418,7 @@
         "base": "apple",
         "serve": "cold"
       },
-      "isStarter": false,
+      "isStarter": true,
       "catalogSource": {
         "upc": null,
         "imageSourceUrl": null,
@@ -4948,7 +4950,7 @@
         "base": "berry",
         "serve": "cold"
       },
-      "isStarter": false,
+      "isStarter": true,
       "catalogSource": {
         "upc": null,
         "imageSourceUrl": null,
@@ -5252,7 +5254,7 @@
         "base": "mineral",
         "serve": "cold"
       },
-      "isStarter": false,
+      "isStarter": true,
       "catalogSource": {
         "upc": null,
         "imageSourceUrl": null,
@@ -5442,7 +5444,7 @@
         "base": "mineral",
         "serve": "cold"
       },
-      "isStarter": false,
+      "isStarter": true,
       "catalogSource": {
         "upc": null,
         "imageSourceUrl": null,
@@ -5518,7 +5520,7 @@
         "base": "mineral",
         "serve": "cold"
       },
-      "isStarter": false,
+      "isStarter": true,
       "catalogSource": {
         "upc": null,
         "imageSourceUrl": null,
@@ -9014,7 +9016,7 @@
         "base": "coffee",
         "serve": "cold"
       },
-      "isStarter": false,
+      "isStarter": true,
       "catalogSource": {
         "upc": null,
         "imageSourceUrl": null,
@@ -9242,7 +9244,7 @@
         "base": "coffee",
         "serve": "cold"
       },
-      "isStarter": false,
+      "isStarter": true,
       "catalogSource": {
         "upc": null,
         "imageSourceUrl": null,
@@ -9432,7 +9434,7 @@
         "base": "coffee",
         "serve": "cold"
       },
-      "isStarter": false,
+      "isStarter": true,
       "catalogSource": {
         "upc": null,
         "imageSourceUrl": null,
@@ -10116,7 +10118,7 @@
         "base": "berry",
         "serve": "cold"
       },
-      "isStarter": false,
+      "isStarter": true,
       "catalogSource": {
         "upc": null,
         "imageSourceUrl": null,
@@ -10192,7 +10194,7 @@
         "base": "herbal",
         "serve": "cold"
       },
-      "isStarter": false,
+      "isStarter": true,
       "catalogSource": {
         "upc": null,
         "imageSourceUrl": null,
@@ -10534,7 +10536,7 @@
         "base": "tea",
         "serve": "cold"
       },
-      "isStarter": false,
+      "isStarter": true,
       "catalogSource": {
         "upc": null,
         "imageSourceUrl": null,
@@ -10724,7 +10726,7 @@
         "base": "tea",
         "serve": "cold"
       },
-      "isStarter": false,
+      "isStarter": true,
       "catalogSource": {
         "upc": null,
         "imageSourceUrl": null,
@@ -11142,7 +11144,7 @@
         "base": "tea",
         "serve": "cold"
       },
-      "isStarter": false,
+      "isStarter": true,
       "catalogSource": {
         "upc": null,
         "imageSourceUrl": null,
@@ -11370,7 +11372,7 @@
         "base": "tea",
         "serve": "either"
       },
-      "isStarter": false,
+      "isStarter": true,
       "catalogSource": {
         "upc": null,
         "imageSourceUrl": null,
@@ -11408,7 +11410,7 @@
         "base": "matcha",
         "serve": "either"
       },
-      "isStarter": false,
+      "isStarter": true,
       "catalogSource": {
         "upc": null,
         "imageSourceUrl": null,
@@ -11560,7 +11562,7 @@
         "base": "tea",
         "serve": "either"
       },
-      "isStarter": false,
+      "isStarter": true,
       "catalogSource": {
         "upc": null,
         "imageSourceUrl": null,
@@ -12130,7 +12132,7 @@
         "base": "berry",
         "serve": "cold"
       },
-      "isStarter": false,
+      "isStarter": true,
       "catalogSource": {
         "upc": null,
         "imageSourceUrl": null,
@@ -12282,7 +12284,7 @@
         "base": "tropical",
         "serve": "cold"
       },
-      "isStarter": false,
+      "isStarter": true,
       "catalogSource": {
         "upc": null,
         "imageSourceUrl": null,
@@ -12472,7 +12474,7 @@
         "base": "berry",
         "serve": "cold"
       },
-      "isStarter": false,
+      "isStarter": true,
       "catalogSource": {
         "upc": null,
         "imageSourceUrl": null,
@@ -13156,7 +13158,7 @@
         "base": "hop",
         "serve": "cold"
       },
-      "isStarter": false,
+      "isStarter": true,
       "catalogSource": {
         "upc": null,
         "imageSourceUrl": null,
@@ -13194,7 +13196,7 @@
         "base": "hop",
         "serve": "cold"
       },
-      "isStarter": false,
+      "isStarter": true,
       "catalogSource": {
         "upc": null,
         "imageSourceUrl": null,
@@ -13308,7 +13310,7 @@
         "base": "hop",
         "serve": "cold"
       },
-      "isStarter": false,
+      "isStarter": true,
       "catalogSource": {
         "upc": null,
         "imageSourceUrl": null,
@@ -13460,7 +13462,7 @@
         "base": "hop",
         "serve": "cold"
       },
-      "isStarter": false,
+      "isStarter": true,
       "catalogSource": {
         "upc": null,
         "imageSourceUrl": null,
@@ -13604,15 +13606,15 @@
       "name": "White Claw Hard Seltzer",
       "brand": "White Claw",
       "flavor": "Black Cherry",
-      "currentCategory": "beer",
+      "currentCategory": "hard_seltzer",
       "plannedCategory": "beer",
       "plannedLeaf": "hard_seltzer",
-      "categoryChangePending": false,
+      "categoryChangePending": true,
       "flavorProfile": {
         "base": "berry",
         "serve": "cold"
       },
-      "isStarter": false,
+      "isStarter": true,
       "catalogSource": {
         "upc": null,
         "imageSourceUrl": null,
@@ -13642,10 +13644,10 @@
       "name": "White Claw Hard Seltzer",
       "brand": "White Claw",
       "flavor": "Mango",
-      "currentCategory": "beer",
+      "currentCategory": "hard_seltzer",
       "plannedCategory": "beer",
       "plannedLeaf": "hard_seltzer",
-      "categoryChangePending": false,
+      "categoryChangePending": true,
       "flavorProfile": {
         "base": "tropical",
         "serve": "cold"
@@ -13680,10 +13682,10 @@
       "name": "White Claw Hard Seltzer",
       "brand": "White Claw",
       "flavor": "Lime",
-      "currentCategory": "beer",
+      "currentCategory": "hard_seltzer",
       "plannedCategory": "beer",
       "plannedLeaf": "hard_seltzer",
-      "categoryChangePending": false,
+      "categoryChangePending": true,
       "flavorProfile": {
         "base": "citrus",
         "serve": "cold"
@@ -13718,10 +13720,10 @@
       "name": "White Claw Hard Seltzer",
       "brand": "White Claw",
       "flavor": "Natural Lime",
-      "currentCategory": "beer",
+      "currentCategory": "hard_seltzer",
       "plannedCategory": "beer",
       "plannedLeaf": "hard_seltzer",
-      "categoryChangePending": false,
+      "categoryChangePending": true,
       "flavorProfile": {
         "base": "citrus",
         "serve": "cold"
@@ -13756,10 +13758,10 @@
       "name": "Truly Hard Seltzer",
       "brand": "Truly",
       "flavor": "Wild Berry",
-      "currentCategory": "beer",
+      "currentCategory": "hard_seltzer",
       "plannedCategory": "beer",
       "plannedLeaf": "hard_seltzer",
-      "categoryChangePending": false,
+      "categoryChangePending": true,
       "flavorProfile": {
         "base": "berry",
         "serve": "cold"
@@ -13794,10 +13796,10 @@
       "name": "Truly Hard Seltzer",
       "brand": "Truly",
       "flavor": "Lemonade",
-      "currentCategory": "beer",
+      "currentCategory": "hard_seltzer",
       "plannedCategory": "beer",
       "plannedLeaf": "hard_seltzer",
-      "categoryChangePending": false,
+      "categoryChangePending": true,
       "flavorProfile": {
         "base": "citrus",
         "serve": "cold"
@@ -13840,7 +13842,7 @@
         "base": "wine",
         "serve": "either"
       },
-      "isStarter": false,
+      "isStarter": true,
       "catalogSource": {
         "upc": null,
         "imageSourceUrl": null,
@@ -13878,7 +13880,7 @@
         "base": "wine",
         "serve": "cold"
       },
-      "isStarter": false,
+      "isStarter": true,
       "catalogSource": {
         "upc": null,
         "imageSourceUrl": null,
@@ -13992,7 +13994,7 @@
         "base": "wine",
         "serve": "cold"
       },
-      "isStarter": false,
+      "isStarter": true,
       "catalogSource": {
         "upc": null,
         "imageSourceUrl": null,
@@ -14106,7 +14108,7 @@
         "base": "wine",
         "serve": "cold"
       },
-      "isStarter": false,
+      "isStarter": true,
       "catalogSource": {
         "upc": null,
         "imageSourceUrl": null,
@@ -14144,7 +14146,7 @@
         "base": "agave",
         "serve": "cold"
       },
-      "isStarter": false,
+      "isStarter": true,
       "catalogSource": {
         "upc": null,
         "imageSourceUrl": null,
@@ -14182,7 +14184,7 @@
         "base": "grain",
         "serve": "either"
       },
-      "isStarter": false,
+      "isStarter": true,
       "catalogSource": {
         "upc": null,
         "imageSourceUrl": null,
@@ -14220,7 +14222,7 @@
         "base": "coffee",
         "serve": "cold"
       },
-      "isStarter": false,
+      "isStarter": true,
       "catalogSource": {
         "upc": null,
         "imageSourceUrl": null,
@@ -14258,7 +14260,7 @@
         "base": "ginger",
         "serve": "cold"
       },
-      "isStarter": false,
+      "isStarter": true,
       "catalogSource": {
         "upc": null,
         "imageSourceUrl": null,
@@ -14448,7 +14450,7 @@
         "base": "grain",
         "serve": "cold"
       },
-      "isStarter": false,
+      "isStarter": true,
       "catalogSource": {
         "upc": null,
         "imageSourceUrl": null,
@@ -14674,6 +14676,348 @@
       "categoryChangePending": false,
       "flavorProfile": {
         "base": "tropical",
+        "serve": "cold"
+      },
+      "isStarter": false,
+      "catalogSource": {
+        "upc": null,
+        "imageSourceUrl": null,
+        "imageLicense": null,
+        "imageAttribution": null
+      },
+      "missingSourceFields": [
+        "upc",
+        "imageSourceUrl",
+        "imageLicense",
+        "imageAttribution"
+      ],
+      "research": {
+        "status": "pending",
+        "packageFamily": null,
+        "packageSize": null,
+        "market": null,
+        "verifiedReferences": [],
+        "visualConfidence": "unverified"
+      },
+      "liveGraphStatus": "unverified",
+      "liveCatalogStatus": "unverified"
+    },
+    {
+      "bevId": "9e1dd254-36a0-5c77-b69b-260a8ad57c68",
+      "slug": "bloom-sparkling-energy-crisp-apple",
+      "name": "Bloom Sparkling Energy Crisp Apple",
+      "brand": "Bloom Nutrition",
+      "flavor": "Crisp Apple",
+      "currentCategory": "energy",
+      "plannedCategory": "energy",
+      "plannedLeaf": "performance_energy",
+      "categoryChangePending": false,
+      "flavorProfile": {
+        "base": "apple",
+        "serve": "cold"
+      },
+      "isStarter": false,
+      "catalogSource": {
+        "upc": null,
+        "imageSourceUrl": null,
+        "imageLicense": null,
+        "imageAttribution": null
+      },
+      "missingSourceFields": [
+        "upc",
+        "imageSourceUrl",
+        "imageLicense",
+        "imageAttribution"
+      ],
+      "research": {
+        "status": "pending",
+        "packageFamily": null,
+        "packageSize": null,
+        "market": null,
+        "verifiedReferences": [],
+        "visualConfidence": "unverified"
+      },
+      "liveGraphStatus": "unverified",
+      "liveCatalogStatus": "unverified"
+    },
+    {
+      "bevId": "9b9072f6-134a-567a-9ca0-b3cb37581b4c",
+      "slug": "bloom-sparkling-energy-strawberry-watermelon",
+      "name": "Bloom Sparkling Energy Strawberry Watermelon",
+      "brand": "Bloom Nutrition",
+      "flavor": "Strawberry Watermelon",
+      "currentCategory": "energy",
+      "plannedCategory": "energy",
+      "plannedLeaf": "performance_energy",
+      "categoryChangePending": false,
+      "flavorProfile": {
+        "base": "berry",
+        "serve": "cold"
+      },
+      "isStarter": false,
+      "catalogSource": {
+        "upc": null,
+        "imageSourceUrl": null,
+        "imageLicense": null,
+        "imageAttribution": null
+      },
+      "missingSourceFields": [
+        "upc",
+        "imageSourceUrl",
+        "imageLicense",
+        "imageAttribution"
+      ],
+      "research": {
+        "status": "pending",
+        "packageFamily": null,
+        "packageSize": null,
+        "market": null,
+        "verifiedReferences": [],
+        "visualConfidence": "unverified"
+      },
+      "liveGraphStatus": "unverified",
+      "liveCatalogStatus": "unverified"
+    },
+    {
+      "bevId": "cd29523e-bca1-571e-9687-73a6f36e653f",
+      "slug": "bloom-sparkling-energy-shirley-temple",
+      "name": "Bloom Sparkling Energy Shirley Temple",
+      "brand": "Bloom Nutrition",
+      "flavor": "Shirley Temple",
+      "currentCategory": "energy",
+      "plannedCategory": "energy",
+      "plannedLeaf": "performance_energy",
+      "categoryChangePending": false,
+      "flavorProfile": {
+        "base": "berry",
+        "serve": "cold"
+      },
+      "isStarter": false,
+      "catalogSource": {
+        "upc": null,
+        "imageSourceUrl": null,
+        "imageLicense": null,
+        "imageAttribution": null
+      },
+      "missingSourceFields": [
+        "upc",
+        "imageSourceUrl",
+        "imageLicense",
+        "imageAttribution"
+      ],
+      "research": {
+        "status": "pending",
+        "packageFamily": null,
+        "packageSize": null,
+        "market": null,
+        "verifiedReferences": [],
+        "visualConfidence": "unverified"
+      },
+      "liveGraphStatus": "unverified",
+      "liveCatalogStatus": "unverified"
+    },
+    {
+      "bevId": "bfa83cac-e311-5244-b70f-a7b97fa0ae5c",
+      "slug": "bloom-sparkling-energy-raspberry-lemon",
+      "name": "Bloom Sparkling Energy Raspberry Lemon",
+      "brand": "Bloom Nutrition",
+      "flavor": "Raspberry Lemon",
+      "currentCategory": "energy",
+      "plannedCategory": "energy",
+      "plannedLeaf": "performance_energy",
+      "categoryChangePending": false,
+      "flavorProfile": {
+        "base": "berry",
+        "serve": "cold"
+      },
+      "isStarter": false,
+      "catalogSource": {
+        "upc": null,
+        "imageSourceUrl": null,
+        "imageLicense": null,
+        "imageAttribution": null
+      },
+      "missingSourceFields": [
+        "upc",
+        "imageSourceUrl",
+        "imageLicense",
+        "imageAttribution"
+      ],
+      "research": {
+        "status": "pending",
+        "packageFamily": null,
+        "packageSize": null,
+        "market": null,
+        "verifiedReferences": [],
+        "visualConfidence": "unverified"
+      },
+      "liveGraphStatus": "unverified",
+      "liveCatalogStatus": "unverified"
+    },
+    {
+      "bevId": "9f614026-8495-517c-abae-7c53ce30456c",
+      "slug": "bloom-sparkling-energy-glacier-crush",
+      "name": "Bloom Sparkling Energy Glacier Crush",
+      "brand": "Bloom Nutrition",
+      "flavor": "Glacier Crush",
+      "currentCategory": "energy",
+      "plannedCategory": "energy",
+      "plannedLeaf": "performance_energy",
+      "categoryChangePending": false,
+      "flavorProfile": {
+        "base": "other",
+        "serve": "cold"
+      },
+      "isStarter": false,
+      "catalogSource": {
+        "upc": null,
+        "imageSourceUrl": null,
+        "imageLicense": null,
+        "imageAttribution": null
+      },
+      "missingSourceFields": [
+        "upc",
+        "imageSourceUrl",
+        "imageLicense",
+        "imageAttribution"
+      ],
+      "research": {
+        "status": "pending",
+        "packageFamily": null,
+        "packageSize": null,
+        "market": null,
+        "verifiedReferences": [],
+        "visualConfidence": "unverified"
+      },
+      "liveGraphStatus": "unverified",
+      "liveCatalogStatus": "unverified"
+    },
+    {
+      "bevId": "33f9f716-7877-5e1d-b37a-053f10ccfdec",
+      "slug": "bloom-sparkling-energy-peach-mango",
+      "name": "Bloom Sparkling Energy Peach Mango",
+      "brand": "Bloom Nutrition",
+      "flavor": "Peach Mango",
+      "currentCategory": "energy",
+      "plannedCategory": "energy",
+      "plannedLeaf": "performance_energy",
+      "categoryChangePending": false,
+      "flavorProfile": {
+        "base": "tropical",
+        "serve": "cold"
+      },
+      "isStarter": false,
+      "catalogSource": {
+        "upc": null,
+        "imageSourceUrl": null,
+        "imageLicense": null,
+        "imageAttribution": null
+      },
+      "missingSourceFields": [
+        "upc",
+        "imageSourceUrl",
+        "imageLicense",
+        "imageAttribution"
+      ],
+      "research": {
+        "status": "pending",
+        "packageFamily": null,
+        "packageSize": null,
+        "market": null,
+        "verifiedReferences": [],
+        "visualConfidence": "unverified"
+      },
+      "liveGraphStatus": "unverified",
+      "liveCatalogStatus": "unverified"
+    },
+    {
+      "bevId": "733955e4-443d-58c0-bc45-2562ad07d4c6",
+      "slug": "bloom-sparkling-energy-cherry-lime",
+      "name": "Bloom Sparkling Energy Cherry Lime",
+      "brand": "Bloom Nutrition",
+      "flavor": "Cherry Lime",
+      "currentCategory": "energy",
+      "plannedCategory": "energy",
+      "plannedLeaf": "performance_energy",
+      "categoryChangePending": false,
+      "flavorProfile": {
+        "base": "berry",
+        "serve": "cold"
+      },
+      "isStarter": false,
+      "catalogSource": {
+        "upc": null,
+        "imageSourceUrl": null,
+        "imageLicense": null,
+        "imageAttribution": null
+      },
+      "missingSourceFields": [
+        "upc",
+        "imageSourceUrl",
+        "imageLicense",
+        "imageAttribution"
+      ],
+      "research": {
+        "status": "pending",
+        "packageFamily": null,
+        "packageSize": null,
+        "market": null,
+        "verifiedReferences": [],
+        "visualConfidence": "unverified"
+      },
+      "liveGraphStatus": "unverified",
+      "liveCatalogStatus": "unverified"
+    },
+    {
+      "bevId": "a6b16a8d-4e51-5cd9-a0d4-9497ded80e87",
+      "slug": "bloom-sparkling-energy-juicy-orange",
+      "name": "Bloom Sparkling Energy Juicy Orange",
+      "brand": "Bloom Nutrition",
+      "flavor": "Juicy Orange",
+      "currentCategory": "energy",
+      "plannedCategory": "energy",
+      "plannedLeaf": "performance_energy",
+      "categoryChangePending": false,
+      "flavorProfile": {
+        "base": "orange",
+        "serve": "cold"
+      },
+      "isStarter": false,
+      "catalogSource": {
+        "upc": null,
+        "imageSourceUrl": null,
+        "imageLicense": null,
+        "imageAttribution": null
+      },
+      "missingSourceFields": [
+        "upc",
+        "imageSourceUrl",
+        "imageLicense",
+        "imageAttribution"
+      ],
+      "research": {
+        "status": "pending",
+        "packageFamily": null,
+        "packageSize": null,
+        "market": null,
+        "verifiedReferences": [],
+        "visualConfidence": "unverified"
+      },
+      "liveGraphStatus": "unverified",
+      "liveCatalogStatus": "unverified"
+    },
+    {
+      "bevId": "904a556d-efb2-5810-a656-311e6facb2a0",
+      "slug": "bloom-sparkling-energy-strawberry-shortie",
+      "name": "Bloom Sparkling Energy Strawberry Shortie",
+      "brand": "Bloom Nutrition",
+      "flavor": "Strawberry Shortie",
+      "currentCategory": "energy",
+      "plannedCategory": "energy",
+      "plannedLeaf": "performance_energy",
+      "categoryChangePending": false,
+      "flavorProfile": {
+        "base": "berry",
         "serve": "cold"
       },
       "isStarter": false,
