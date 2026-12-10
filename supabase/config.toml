@@ -356,6 +356,12 @@ verify_jwt = true
 enabled = true
 verify_jwt = false
 
+# Reset is signed-out and verifies a saved code. Generate verifies both a user
+# JWT and the current password inside the handler. No email or public admin RPC.
+[functions.account-recovery]
+enabled = true
+verify_jwt = false
+
 [analytics]
 enabled = true
 port = 54327

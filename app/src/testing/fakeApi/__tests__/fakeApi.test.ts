@@ -123,7 +123,7 @@ describe('fixtures through the API', () => {
     expect((await api.profile.getMe()).canSeeAlcohol).toBe(false);
     expect((await api.categories.list()).some((c) => c.isAlcoholic)).toBe(false);
     expect((await api.feed.getFeatured()).map((f) => f.bev.id)).not.toContain(ALCOHOLIC_BEV_ID);
-    expect((await api.bevs.search({ q: '', limit: 100 })).items.map((b) => b.id)).not.toContain(ALCOHOLIC_BEV_ID);
+    expect((await api.bevs.search({ q: 'beer', limit: 50 })).items.map((b) => b.id)).not.toContain(ALCOHOLIC_BEV_ID);
     const minorStarters = await api.bevs.getStarterCandidates();
     expect(minorStarters.length).toBeGreaterThanOrEqual(30);
     expect(minorStarters.filter((b) => ['beer', 'wine', 'spirits_cocktails', 'hard_seltzer', 'cider'].includes(b.categoryId))).toEqual([]);
@@ -371,7 +371,7 @@ describe('@bevi/ranking-backed predictions, recommendations, streaks and points'
     const mine = (await api.rankings.listMine()).items;
     expect(mine.length).toBeGreaterThanOrEqual(MIN_N_USER);
     const ranked = new Set(mine.map((r) => r.bevId));
-    const unranked = (await api.bevs.search({ q: '', limit: 100 })).items.find((b) => !ranked.has(b.id))!;
+    const unranked = (await api.bevs.getStarterCandidates()).find((b) => !ranked.has(b.id))!;
     const bev = await api.bevs.get(unranked.id);
     expect(bev.prediction).toMatchObject({ rankingVersion: RANKING_VERSION, generatedAt: new Date(NOW).toISOString() });
     expect(bev.prediction!.score).toBeGreaterThanOrEqual(0);
@@ -714,7 +714,7 @@ describe('feed.getExplore (S-04 + A-04)', () => {
     return session;
   };
   /** Two non-alcoholic Bevs: a fresh signup has no birthdate, so search already hides alcohol. */
-  const twoBevs = async (api: FakeApi) => (await api.bevs.search({ q: '', limit: 2 })).items.map((b) => b.id);
+  const twoBevs = async (api: FakeApi) => (await api.bevs.getStarterCandidates()).slice(0, 2).map((b) => b.id);
   const rankFirstIn = (api: FakeApi, bevId: string, bucket: Bucket) =>
     api.rankings.submitRanking({ bevId, bucket, insertIndex: 0, expectedBucketSize: 0, comparisons: [] });
 
@@ -756,7 +756,7 @@ describe('feed.getExplore (S-04 + A-04)', () => {
     // D-15: a read-only post, so no heart, no counts and no comments can be rendered. `venue`
     // (3.5.0) is where the Bev was had: part of the post, not engagement with it.
     expect(Object.keys(explore.items[0]!).sort()).toEqual(
-      ['actor', 'bev', 'bucket', 'createdAt', 'id', 'inMyWantToTry', 'note', 'score', 'type', 'venue'].sort(),
+      ['actor', 'bev', 'bucket', 'createdAt', 'id', 'inMyWantToTry', 'note', 'score', 'tasting', 'type', 'venue'].sort(),
     );
   });
 
@@ -1365,7 +1365,7 @@ describe('push notifications (T-31 Release 2)', () => {
     const ids = (await api.rankings.listBucket('LOVED')).filter((x) => x !== bevId);
     await api.rankings.rerankBev({ bevId, bucket: 'LOVED', insertIndex: 0, expectedBucketSize: ids.length, comparisons: [] });
     api.signInAs(ME.handle);
-    expect(api.pendingPushes(me.userId)).toEqual([]);
+    expect(api.pendingPushes(me.userId).map(p => p.kind)).toEqual(['post']);
   });
 
   it('pendingPushes: an unlike, an unfollow of the person chosen, and a block each drop a push', async () => {
@@ -1400,7 +1400,7 @@ describe('push notifications (T-31 Release 2)', () => {
     expect((await api.notifications.listPostNotificationPeople({ q: 'friend_b' })).items).toEqual([]);
   });
 
-  it("re-ranking a post drops the notifications about it, as the server's cascade does", async () => {
+  it("re-ranking preserves the historical post and its notifications", async () => {
     const api = make();
     const me = await signInMe(api);
     const [newest] = (await api.feed.listUser(me.userId, { limit: 1 })).items;
@@ -1408,9 +1408,9 @@ describe('push notifications (T-31 Release 2)', () => {
     const bucket = newest!.bucket;
     const ids = (await api.rankings.listBucket(bucket)).filter((x) => x !== newest!.bev.id);
     await api.rankings.rerankBev({ bevId: newest!.bev.id, bucket, insertIndex: 0, expectedBucketSize: ids.length, comparisons: [] });
-    // The pair of likes on that post is gone; the comment and the follow are not.
-    expect((await api.notifications.list()).items.some((n) => n.postId === newest!.id)).toBe(false);
-    expect(await api.notifications.unreadCount()).toBe(2);
+    // Re-ranking preserves the original occasion and its engagement.
+    expect((await api.notifications.list()).items.some((n) => n.postId === newest!.id)).toBe(true);
+    expect(await api.notifications.unreadCount()).toBe(3);
   });
 
   it('device tokens: one device, one account; ten per user; only your own can be unregistered', async () => {

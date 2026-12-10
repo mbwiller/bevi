@@ -94,7 +94,7 @@ it("searches Bev'd through the API, then clears search", async () => {
 });
 
 it('searches saved drinks beyond the loaded rows and keeps category when clearing', async () => {
-  const coffee = (await api.bevs.search({ q: '', categoryId: 'coffee' })).items[0]!;
+  const coffee = (await api.bevs.search({ q: 'coffee', categoryId: 'coffee' })).items[0]!;
   const other = (await api.wantToTry.list()).items[0]!;
   const read = jest.spyOn(api.wantToTry, 'list').mockImplementation(async params => ({
     items: params?.query === 'needle' ? [{ bev: coffee, savedAt: '2026-12-07T00:00:00Z', via: null }]
@@ -119,7 +119,7 @@ it('searches saved drinks beyond the loaded rows and keeps category when clearin
 it('requests category recommendations after scope changes instead of filtering the global top 20', async () => {
   const base = await api.recs.getRecommendations();
   const globalBev = base.items.find(r => r.bev.categoryId !== 'coffee')!.bev;
-  const coffeeBev = (await api.bevs.search({ q: '', categoryId: 'coffee', limit: 25 })).items[0]!;
+  const coffeeBev = (await api.bevs.search({ q: 'coffee', categoryId: 'coffee', limit: 25 })).items[0]!;
   const coffee = { ...base.items[0]!, bev: coffeeBev };
   const read = jest.spyOn(api.recs, 'getRecommendations').mockImplementation(async params => ({
     ...base, items: params?.categoryId === 'coffee' ? [coffee] : params?.categoryId === 'water' ? [] : [{ ...base.items[0]!, bev: globalBev }],
