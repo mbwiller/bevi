@@ -68,8 +68,10 @@
     h('div', { className: 'nt-body' },
       h('p', { className: 'body bv-meta', style: { textAlign: 'center' } }, 'Optional. Your friends see it with your ranking.'),
       h(B.TextField, { label: 'Note', placeholder: 'Tastes like flat Sprite', hint: '0/140', id: 'nt-note' }),
+      h(B.Button, { variant: 'outlined', block: true, icon: 'image' }, 'Add a photo'),
+      h(B.Button, { variant: 'outlined', block: true, icon: 'camera' }, 'Take photo'),
       h(B.Button, { variant: 'primary', block: true }, 'Save'),
-      h(B.Button, { variant: 'ghost', block: true }, 'Skip')),
+      h(B.Button, { variant: 'ghost', block: true }, 'Skip caption')),
     h('div', { className: 'nt-kb', 'aria-hidden': true }))),
   null));
 </script>
