@@ -5,16 +5,24 @@ Bevi is a small app for a group of friends to rank drinks. This note says what i
 ## What we store
 
 - Your username and display name, so friends can find you.
+- A hash of a recovery code you generate, its expiry, and a short-lived reset reservation. The raw code is shown once for you to save; passwords and raw recovery codes are not stored in drafts or error reports. Recovery uses your username without email. Failed-attempt counters expire after two days.
 - Your birth date, only to decide whether to show beer, wine and spirits (21 and over). Other people never see it.
 - Your timezone, to count streak days.
 - Your rankings, notes, Want to Try list, who you follow, and the comparisons you make while ranking.
 - Photos you add of a Bev or a nutrition label.
+- Separate tasting posts, with their own captions, photos, dates and optional places. Your current preference ranking remains separate.
+- Named drink lists, private until you explicitly enable a share link. Shared links require a Bevi sign-in and respect blocked accounts and age restrictions.
+- Recommendation feedback, which suggestions were served or viewed, and later save/ranking actions, to evaluate suggestions. These observations are retained for up to 90 days; hiding a suggestion stays until you undo or reset it. They are private to you and Bevi administrators.
+- Unfinished creation details, recoverable photos and ranking notes on this device for up to seven days. Drafts clear on sign-out or account deletion.
 - Where you got a drink, when you add one: the shop, cafe or bar you pick is saved with that ranking.
 - If you turn on notifications: a push token for your phone, so we can send them to it, and your choices about which ones you want. The token is removed when you sign out.
+- Unexpected JavaScript errors, with app version, build and runtime, to help fix defects. Credentials are scrubbed; form input and browsing trails are excluded. Bevi administrators can read reports for up to 30 days. Settings › Error reporting lets you turn this off. A bounded queue stays on your device for at most 24 hours and clears on sign-out or disabling reporting. Native crash reports continue through Apple.
+- Signed-in app activity, sessions, onboarding steps, feature actions and failures, search result counts, barcode match outcomes, app version/build and delivery health, so founders can understand usage. No search text, barcode values, captions, passwords, recovery codes, precise location or images enter these events. Settings › Usage sharing controls this device's optional collection and clears its queue when disabled. The bounded device queue expires after seven days and clears on sign-out or an account change. Server observations and derived usage summaries are retained for up to 210 days and removed on account deletion.
+- First and third distinct-ranking milestones derived from account and ranking records, retained with your account. These server records remain when optional device usage sharing is disabled. Recommendation reactions are captured at the time of the action; later edits do not rewrite them. Founders see aggregate analytics behind an administrator sign-in.
 
 ## Where it lives
 
-Everything is stored in our Supabase database and file storage. Your sign-in session is kept on your device. Notifications are delivered through Expo's push service and Apple's, which receive the push token and the text of each notification.
+Account content is stored in our Supabase database and file storage. Your sign-in session is kept on your device. Unfinished drafts and queued usage/error reports are kept there too. Notifications are delivered through Expo's push service and Apple's, which receive the push token and the text of each notification.
 
 ## Who can see it
 
@@ -22,13 +30,15 @@ People signed in to Bevi can see your display name, username, rankings and notes
 
 ## What we don't do
 
-- No ads, no tracking, no analytics.
+- No ads or advertising trackers. We keep the limited usage, recommendation observations and error reports described above.
 - We never sell or share your data.
 - Your phone's position is never stored. If you allow location, Add location uses it to list the places nearest you: it is sent with that one search and then dropped. When a search falls back to Google's directory, Google gets the search and a rounded position (to about 100 metres).
 
 ## Deleting your account
 
 Settings › Delete account removes your profile, rankings, comparisons, follows, Want to Try and the places on your rankings. Bevs you added, and their photos, stay in the catalog without your name on them.
+It also removes usage observations, their derived summaries, ranking milestones, automatic error reports and unfinished drafts from your account and this device. Deletion can revise past aggregate reports.
+Named lists, recommendation observations and tasting records are removed too. Unreferenced tasting photos are queued for physical deletion; failed cleanup remains pending for administrators to retry. Photos used by a catalog Bev remain in the catalog.
 
 ## Questions
 

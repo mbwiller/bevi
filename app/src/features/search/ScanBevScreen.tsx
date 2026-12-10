@@ -15,6 +15,7 @@ import { BarcodeCamera } from '@/features/create-bev/BarcodeCamera';
 import { normalizeBarcode } from '@/features/create-bev/barcodeCommon';
 import { useBack } from '@/lib/useBack';
 import { spacing, type, useTheme } from '@/theme';
+import { beginUsage, usageErrorCode } from '@/features/usage/events';
 
 /** Catalog first, external product data only in creation after an explicit no-match action. */
 export function ScanBevScreen() {
@@ -46,18 +47,23 @@ export function ScanBevScreen() {
     if (!normalized) { setError(new ApiError('validation', 'Enter an 8, 12 or 13 digit barcode.')); return; }
     setCode(normalized); lastCode.current = normalized;
     const controller = new AbortController(); request.current = controller;
+    const emit = beginUsage(), started = Date.now();
     setBusy(true);
     try {
       if (!api.bevs.lookupBarcode) throw new ApiError('unknown', 'Barcode search is unavailable. Try again after updating Bevi.');
       const result = await api.bevs.lookupBarcode(normalized, controller.signal);
       if (!alive.current || controller.signal.aborted) return;
+      emit('barcode', { ok: true, resultCount: Math.min(10000, result.length), durationMs: Math.min(120000, Math.max(0, Date.now() - started)) });
       setMatches(result);
       if (result.length === 1) {
         // Do not abort the active lookup when handing off to the detail read.
         request.current = null;
         await open(result[0]!.id, controller);
       }
-    } catch (e) { if (alive.current && !controller.signal.aborted) setError(e); }
+    } catch (e) { if (alive.current && !controller.signal.aborted) {
+      emit('barcode', { ok: false, resultCount: 0, errorCode: usageErrorCode(e), durationMs: Math.min(120000, Math.max(0, Date.now() - started)) });
+      setError(e);
+    } }
     finally { if (alive.current && !controller.signal.aborted) setBusy(false); }
   }
   return (

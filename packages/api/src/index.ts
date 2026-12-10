@@ -29,6 +29,8 @@ import { createStatsApi } from './stats';
 import { createWantToTryApi } from './wantToTry';
 import { createNamedListsApi } from './namedLists';
 import { createDiagnosticsApi } from './diagnostics';
+import { createTastingsApi } from './tastings';
+import { createAnalyticsApi } from './analytics';
 
 export type { AuthStorageAdapter, BeviApiConfig } from './client';
 
@@ -58,8 +60,10 @@ export function createBeviApi(config: BeviApiConfig): BeviApi {
   // authored one does. See generatedIcons.ts for why it wraps the whole API.
   return withGeneratedIcons(client, {
     ...auth,
+    analytics: createAnalyticsApi(client),
     lists: createNamedListsApi(client),
     diagnostics: createDiagnosticsApi(client),
+    tastings: createTastingsApi(client),
     nutrition: createNutritionApi(),
     profile: {
       ...profile,
