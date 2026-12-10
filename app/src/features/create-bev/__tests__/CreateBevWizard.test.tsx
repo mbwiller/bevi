@@ -558,6 +558,23 @@ it('keeps confirmed barcode nutrition across steps and persists it with the new 
   expect((await api.bevs.get(made.id)).nutrition).toEqual(nutrition);
 });
 
+it('takes the label photo with the camera from the details step, and sends it with the Bev', async () => {
+  const create = jest.spyOn(api.bevs, 'create');
+  await renderWizard();
+  await addPhoto();
+  await fireEvent.press(screen.getByRole('button', { name: 'Next' }));
+  await fillDetails({ name: 'Qzx Camera Label Soda', category: 'Soda' });
+  mockPick.mockClear();
+  await fireEvent.press(screen.getByLabelText('Take label photo'));
+  await waitFor(() => expect(mockPick).toHaveBeenCalledWith('camera'));
+  await screen.findByLabelText('Retake label photo');
+  await fireEvent.press(screen.getByRole('button', { name: 'Next' }));
+  await screen.findByText('Looks new');
+  await fireEvent.press(await screen.findByRole('button', { name: 'Add and rank it' }));
+  await waitFor(() => expect(mockReplace).toHaveBeenCalled(), READY_TIMEOUT);
+  expect(create.mock.calls.at(-1)![0].labelAssetId).toEqual(expect.any(String));
+});
+
 it('reads a label photo on the device, keeps the typed name over the placeholder, and persists it as a label read', async () => {
   jest.mocked(recogniseText).mockResolvedValue(VISION_FIXTURES['bai-kula-watermelon']!);
   const create = jest.spyOn(api.bevs, 'create');

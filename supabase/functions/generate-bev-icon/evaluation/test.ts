@@ -1,12 +1,12 @@
 import { assess, gallery, parseSuite, type Report, REQUIRED_TAGS, reviewTemplate } from './core.ts';
 import { classifyProviderError, finishRender, generateIcon } from '../generate.ts';
-import { decodePng } from '../png.ts';
+import { decodePng, encodePng } from '../png.ts';
 import synthetic from './synthetic-render.json' with { type: 'json' };
 
 function assert(value: unknown, message = 'assertion failed'): asserts value {
   if (!value) throw new Error(message);
 }
-const photo = new Uint8Array([255, 216, 255, ...new Array(20).fill(0)]);
+const photo = Uint8Array.from(atob(synthetic.base64), (c) => c.charCodeAt(0));
 const input = {
   photo,
   categoryId: 'coffee',
@@ -129,6 +129,27 @@ Deno.test('generation: invalid source bytes never spend a provider call', async 
   assert((await generateIcon({ ...input, photo: new Uint8Array(20) }, request)).kind === 'failed');
   assert(calls === 0);
 });
+Deno.test('generation: normal app photos fit the provider input limit without changing aspect ratio', async () => {
+  const source = await encodePng({ width: 1200, height: 1600, data: new Uint8Array(1200 * 1600 * 4).fill(255) });
+  let calls = 0;
+  const sent: { width: number; height: number; type: string }[] = [];
+  const request: typeof fetch = async (_url, init) => {
+    calls++;
+    const uploaded = (init!.body as FormData).get('input_image_0') as File;
+    const raster = await decodePng(new Uint8Array(await uploaded.arrayBuffer()));
+    sent.push({ width: raster.width, height: raster.height, type: uploaded.type });
+    return jsonResponse({ errors: [{ code: 3043 }] }, 503);
+  };
+  const result = await generateIcon({ ...input, photo: source }, request);
+  assert(calls === 1 && result.kind === 'failed' && result.error.includes('transient'), 'request reached the provider with a prepared photo');
+  assert(sent.length === 1 && sent[0].width < 512 && sent[0].height < 512, 'source photo must be below 512px on both axes');
+  assert(sent[0].width / sent[0].height === 3 / 4, 'never stretch a drink');
+  assert(sent[0].type === 'image/png');
+});
+
+function jsonResponse(body: unknown, status: number): Response {
+  return new Response(JSON.stringify(body), { status });
+}
 Deno.test('generation: sends production prompt, dimensions and selected references without retries', async () => {
   let calls = 0;
   const request = ((_url: unknown, init?: RequestInit) => {

@@ -6,7 +6,72 @@
     40,
     56,
     96,
-    155
+    155,
+    {
+      "batchId": "bloom-sparkling-energy-2026-12-09",
+      "reviewedAt": "2026-12-09",
+      "reviewer": "Claude Code (orchestrator) and Matt",
+      "outcome": "Nine official manufacturer packshots inspected; each icon compared beside its packshot at full size and at 40/56 px on light and dark tiles. Matt reviewed all nine on 2026-12-09 and approved them for publication. Existing 338 portable SVG and PNG hashes unchanged.",
+      "sheets": [
+        "bloom-sparkling-energy-2026-12-09.png"
+      ],
+      "assets": [
+        {
+          "bevId": "733955e4-443d-58c0-bc45-2562ad07d4c6",
+          "slug": "bloom-sparkling-energy-cherry-lime",
+          "pngSha256": "99ba1ee18e7d2310679a2015d251cfafa58daf2e2afd46c2af23ba8ffc1a59c3",
+          "portableSvgSha256": "6bf59ca30405261e2ff12148bb4713728bf428cdb0445e2359b82ce8febd225d"
+        },
+        {
+          "bevId": "9e1dd254-36a0-5c77-b69b-260a8ad57c68",
+          "slug": "bloom-sparkling-energy-crisp-apple",
+          "pngSha256": "ea2bceea71d063b62606ea4ef19de66221a7077dae48c05bccf637a551bea570",
+          "portableSvgSha256": "9965188e95267c68067ba6f4aa19091b1b40ec6aecd4b1801ef81d47e370e06c"
+        },
+        {
+          "bevId": "9f614026-8495-517c-abae-7c53ce30456c",
+          "slug": "bloom-sparkling-energy-glacier-crush",
+          "pngSha256": "5cd43bbb837dc47420b2803b935cdc3bc187975fe66ec70e6a19d862c1400f57",
+          "portableSvgSha256": "c0b0b0f83226b218ba2100d0e5c89ea60fbe75a49f4e7f5544c910b3dd382197"
+        },
+        {
+          "bevId": "a6b16a8d-4e51-5cd9-a0d4-9497ded80e87",
+          "slug": "bloom-sparkling-energy-juicy-orange",
+          "pngSha256": "5ba10a5420c991957d1239cf81d6ec36b2ec1b15221141f4dc6f6094d20608a7",
+          "portableSvgSha256": "852ca147027ae8c6b23f6ecf9fc6e756d8ba7663d0a273e6f524f1bae12b4a61"
+        },
+        {
+          "bevId": "33f9f716-7877-5e1d-b37a-053f10ccfdec",
+          "slug": "bloom-sparkling-energy-peach-mango",
+          "pngSha256": "a78ee9a8263e5ec3a09b6882075277df206df5e9db0c51e76f9b3a951db7996a",
+          "portableSvgSha256": "0c48552749722992af067ffb6244eb68f0b210484a5e03527de91a5389324083"
+        },
+        {
+          "bevId": "bfa83cac-e311-5244-b70f-a7b97fa0ae5c",
+          "slug": "bloom-sparkling-energy-raspberry-lemon",
+          "pngSha256": "b9f549e5bda7ea760c1502eade3dd22734a3d83db1b7dfabb6cde1c8c78c554a",
+          "portableSvgSha256": "206ca74c0d91879464c912e9875a21886627cc15653b36e7889dda86a5f9369e"
+        },
+        {
+          "bevId": "cd29523e-bca1-571e-9687-73a6f36e653f",
+          "slug": "bloom-sparkling-energy-shirley-temple",
+          "pngSha256": "51f7c10e57548d789f16c4412fb65b16a220e1e66f5221cba29a5c20c07f73c2",
+          "portableSvgSha256": "d40ca8fea6bc29cd1b36511a4512703b563fbba4563e7fc7c15853c0fdb9a433"
+        },
+        {
+          "bevId": "904a556d-efb2-5810-a656-311e6facb2a0",
+          "slug": "bloom-sparkling-energy-strawberry-shortie",
+          "pngSha256": "2c48a9d41a53596e923f0b7a131add54645ab04877cc018451749ea98ecc027a",
+          "portableSvgSha256": "be3c234fed6d0ddfaed76b3fb9ac139548140bac55996453e960f0dea9b13412"
+        },
+        {
+          "bevId": "9b9072f6-134a-567a-9ca0-b3cb37581b4c",
+          "slug": "bloom-sparkling-energy-strawberry-watermelon",
+          "pngSha256": "0cefbf11018961d9faa6736dcba0606dc4f1717c737c2bc8c5ed0e2da587359e",
+          "portableSvgSha256": "bc9c973485e3478ff9b4468f4899a053750d804ff7548229f2c0437fe2f8a9e3"
+        }
+      ]
+    }
   ],
   "paddingFraction": 0.08,
   "backgrounds": [

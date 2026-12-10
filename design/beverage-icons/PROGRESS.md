@@ -265,3 +265,9 @@ Visual review covered all 30 icons and 40/56/96/155px square tiles with 8% paddi
 6. After each batch run `npm run icons:publish -- --dry-run` and commit `design/beverage-icons/`; merging to `main` publishes it through `icons-sync`. The app picks a Bev's image as photo > icon > category art, so real photos are never replaced (see the README's "Publish to the backend").
 
 All resumed worker output is integrated into four new family modules (`colas`, `citrus-sodas`, `sparkling-starters`, `wine-cocktail`). No hidden worker batch remains to recover. The full reusable skill remains in `skill/SKILL.md`.
+
+## Bloom Sparkling Energy — 2026-12-09
+
+Added nine flavors of Bloom Nutrition Sparkling Energy (Crisp Apple, Strawberry Watermelon, Shirley Temple, Raspberry Lemon, Glacier Crush, Peach Mango, Cherry Lime, Juicy Orange, Strawberry Shortie): US 12 fl oz sleek cans, category `energy`, leaf `performance_energy`. Catalog now 390 rows; icon collection 347 authored / 43 pending. Each icon was drawn from the manufacturer's single-can packshot; the wordmark comes from the manufacturer's flat vector logo. One module per flavor (`scripts/icons/families/bloom-energy-*.mjs`), all sharing one inlined can and mark kit. Review sheet: `review/bloom-sparkling-energy-2026-12-09.png`. The paginated `review/overview-*` and `sizes-*` sheets were not regenerated.
+
+Validation: catalog validate (390), seed migration check, icon build and validate (347), icon publisher dry run.

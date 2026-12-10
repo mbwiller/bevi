@@ -37,4 +37,9 @@
 
 import { createWorker } from './worker.ts';
 
-Deno.serve(createWorker({ env: (name) => Deno.env.get(name) }));
+declare const EdgeRuntime: { waitUntil(task: Promise<unknown>): void };
+
+Deno.serve(createWorker({
+  env: (name) => Deno.env.get(name),
+  waitUntil: typeof EdgeRuntime === 'undefined' ? undefined : (task) => EdgeRuntime.waitUntil(task),
+}));
