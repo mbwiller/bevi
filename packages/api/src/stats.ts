@@ -1,8 +1,9 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { ApiError, type CategoryProgress, type ProfileStats, type StatsApi, type TasteProfileRow } from '@bevi/shared';
+import { ApiError, type CategoryProgress, type ProfileStats, type StatsApi, type TasteProfileRow, type TasteComparisonItem } from '@bevi/shared';
 import { mapError } from './errors';
 import { requireUserId } from './currentUser';
-import { mapCategoryProgress, mapTasteProfileRow, type CategoryProgressRow, type TasteProfileRpcRow } from './mappers';
+import { bucketFromDb, mapBevSummary, mapCategoryProgress, mapTasteProfileRow, type BevSummaryRow, type CategoryProgressRow, type TasteProfileRpcRow } from './mappers';
+import { clampLimit, decodeCursor, encodeCursor } from './paging';
 
 interface ProfileStatsRow {
   followers: number;
@@ -39,6 +40,23 @@ async function fetchStats(client: SupabaseClient, userId: string): Promise<Profi
 
 export function createStatsApi(client: SupabaseClient): StatsApi {
   return {
+    async compareTastes(userId, page) {
+      await requireUserId(client);
+      const limit = clampLimit(page?.limit);
+      const raw = decodeCursor<{ offset?: unknown }>(page?.cursor)?.offset;
+      const offset = typeof raw === 'number' && Number.isSafeInteger(raw) && raw >= 0 ? raw : 0;
+      const { data, error } = await client.rpc('compare_tastes', { p_user_id: userId, p_offset: offset, p_limit: limit + 1 });
+      if (error) throw mapError(error);
+      const result = data as { overlap: number; items: Array<{ bev: BevSummaryRow; mine: { bucket: number; score: number };
+        theirs: { bucket: number; score: number }; kind: TasteComparisonItem['kind'] }> };
+      return {
+        overlap: Number(result.overlap),
+        items: result.items.slice(0, limit).map((r) => ({ bev: mapBevSummary(client, r.bev),
+          mine: { bucket: bucketFromDb(r.mine.bucket), score: Number(r.mine.score) },
+          theirs: { bucket: bucketFromDb(r.theirs.bucket), score: Number(r.theirs.score) }, kind: r.kind })),
+        nextCursor: result.items.length > limit ? encodeCursor({ offset: offset + limit }) : null,
+      };
+    },
     async getMine(): Promise<ProfileStats> {
       const uid = await requireUserId(client);
       return fetchStats(client, uid);

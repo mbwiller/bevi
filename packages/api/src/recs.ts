@@ -1,6 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { MIN_N_USER, RANKING_VERSION, RECOMMEND_N, localDayKey, parseTimestamp, recommend } from '@bevi/ranking';
 import type { Recommendation, RecommendationsResult, RecsApi } from '@bevi/shared';
+import { mapError } from './errors';
 import { requireUserId } from './currentUser';
 import type { SnapshotCache } from './snapshot';
 
@@ -27,21 +28,49 @@ const round2 = (x: number) => Math.round(x * 100) / 100;
 // user and their local day, so the list is stable within a day and shuffles a
 // little from one day to the next (DEVELOPMENT-MATT §8.11).
 export function createRecsApi(client: SupabaseClient, snapshots: SnapshotCache): RecsApi {
+  async function setHidden(bevId: string, hidden: boolean) {
+    await requireUserId(client);
+    const { error } = await client.rpc('set_recommendation_hidden', { p_bev_id: bevId, p_hidden: hidden });
+    if (error) throw mapError(error);
+  }
   return {
+    dismiss: (bevId) => setHidden(bevId, true),
+    restore: (bevId) => setHidden(bevId, false),
+    async resetHidden() {
+      await requireUserId(client);
+      const { error } = await client.rpc('reset_hidden_recommendations');
+      if (error) throw mapError(error);
+    },
+    async recordImpressions(requestId, rows) {
+      await requireUserId(client);
+      const { error } = await client.rpc('record_recommendation_impressions', { p_request_id: requestId, p_rows: rows });
+      if (error) throw mapError(error);
+    },
     async getRecommendations(params = {}): Promise<RecommendationsResult> {
       const uid = await requireUserId(client);
+      const hidden = await client.rpc('get_hidden_recommendations');
+      if (hidden.error && hidden.error.code !== 'PGRST202') throw mapError(hidden.error);
+      const hiddenIds = (hidden.data ?? []) as string[];
       const { snapshot, summaries, viewer } = await snapshots.get(uid);
       const generatedAt = snapshot.generatedAt;
-      const base = { generatedAt, basedOnCount: viewer.rankingCount, rankingVersion: RANKING_VERSION };
+      const base = { generatedAt, basedOnCount: viewer.rankingCount, rankingVersion: RANKING_VERSION, hiddenCount: hiddenIds.length };
       if (viewer.rankingCount < MIN_N_USER) return { ...base, items: [] };
       const limit = Math.min(50, Math.max(1, Math.floor(params.limit ?? RECOMMEND_N)));
       const seed = `${uid}:${seedDay(generatedAt, viewer.timezone)}`;
-      const items: Recommendation[] = recommend(snapshot, uid, { n: limit, seed, categoryId: params.categoryId }).flatMap((r) => {
+      const items: Recommendation[] = recommend(snapshot, uid, { n: limit, seed, categoryId: params.categoryId, excludeBevIds: hiddenIds }).flatMap((r) => {
         const bev = summaries.get(r.bevId);
         if (!bev) return [];
         return [{ bev, predictedScore: round2(r.score), confidence: r.confidence, reason: r.reason, isExploration: r.isExploration, generatedAt }];
       });
-      return { ...base, items };
+      let requestId: string | undefined;
+      try {
+        const recorded = await client.rpc('begin_recommendation_request', {
+          p_policy: `ranking-${RANKING_VERSION}/feedback-1`, p_scope: params.categoryId ?? null,
+          p_snapshot_at: generatedAt, p_items: items.map((r, position) => ({ bevId: r.bev.id, position })),
+        });
+        if (!recorded.error && typeof recorded.data === 'string') requestId = recorded.data;
+      } catch { /* Instrumentation never blocks recommendations. */ }
+      return { ...base, items, ...(requestId ? { requestId } : {}) };
     },
 
     async refresh(): Promise<void> {

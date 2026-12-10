@@ -22,6 +22,52 @@ export interface Session {
   /** = username (the sign-in name). */
   handle: string;
 }
+export interface RecoveryCode { code: string; expiresAt: string }
+export interface RecoverAccountInput {
+  username: string;
+  code: string;
+  newPassword: string;
+  /** Keep across retries of this same password reset. Never reuse for a different password. */
+  requestId: string;
+}
+
+/** First-party JavaScript diagnostics. No user input, request payloads, URLs or breadcrumbs. */
+export interface AppErrorReport {
+  id: string;
+  capturedAt: string;
+  name: string;
+  message: string;
+  stack?: string;
+  source: 'query' | 'mutation' | 'render' | 'unhandled' | 'rejection' | 'test';
+  appVersion: string;
+  build: string;
+  runtimeVersion: string;
+  platform: 'ios' | 'web';
+}
+
+/** An occasion/post snapshot; never a second personal preference ranking. */
+export interface TastingRecord {
+  id: string;
+  bevId: string;
+  kind: 'ranking' | 'occasion';
+  occurredAt: string;
+  note: string | null;
+  score: number;
+  bucket: Bucket;
+  venue: Venue | null;
+  photoUrls: string[];
+  /** Old posts freeze only the state available at migration; their historical details are unknown. */
+  legacySnapshot: boolean;
+}
+export interface LogTastingInput {
+  bevId: string;
+  /** Stable across retries; a log never creates twice after an uncertain response. */
+  requestId: string;
+  note?: string;
+  venueId?: string | null;
+  photoAssetIds?: string[];
+  occurredAt?: string;
+}
 
 /** Evidence counts, never an unvalidated taste-match percentage. */
 export const TASTE_COMPARISON_MIN_OVERLAP = 3;
@@ -34,6 +80,21 @@ export interface TasteComparisonItem {
 export interface TasteComparison extends Page<TasteComparisonItem> {
   /** All eligible common rankings, including matches outside this page. */
   overlap: number;
+}
+
+export interface NamedBevList {
+  id: string;
+  name: string;
+  createdAt: string;
+  updatedAt: string;
+  canEdit: boolean;
+  /** Only the owner receives the token. Shared viewers use the token from their link. */
+  shareToken: string | null;
+  shared: boolean;
+}
+export interface NamedBevListDetail {
+  list: NamedBevList;
+  items: { bev: BevSummary; position: number; ranked?: boolean; saved?: boolean }[];
 }
 
 export interface Profile {
@@ -324,6 +385,23 @@ export interface BevSummary {
   bayesScore: number | null;
 }
 
+/** Lightweight caller-specific state; absent IDs in a batch are unavailable to the caller. */
+export interface BevViewerState {
+  bevId: string;
+  isRanked: boolean;
+  inWantToTry: boolean;
+}
+
+/**
+ * A catalog search row. New implementations populate both viewer fields.
+ * Optional for source compatibility with older implementations; missing means
+ * unknown, never an unsaved/unranked drink.
+ */
+export interface BevSearchResult extends BevSummary {
+  isRanked?: boolean;
+  inWantToTry?: boolean;
+}
+
 /**
  * A Bev's taste profile: the hand-labelled signal behind the `profile` term of
  * the Bev-graph edge weight (`profileSimilarity` in `@bevi/ranking`, LaTeX
@@ -431,6 +509,7 @@ export interface Comparison {
 }
 
 export interface FeedItem {
+  tasting?: TastingRecord;
   id: string;
   type: FeedEventKind;
   actor: Profile;
@@ -549,6 +628,10 @@ export interface Recommendation {
 }
 
 export interface RecommendationsResult {
+  /** Served-list identity; absent when best-effort instrumentation was unavailable. */
+  requestId?: string;
+  /** Hidden suggestions, until individually restored or reset. Not rankings or dislikes. */
+  hiddenCount?: number;
   items: Recommendation[];
   generatedAt: string;
   /** Number of the caller's rankings the run used ("Based on N Bevs you've ranked"). */

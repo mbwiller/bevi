@@ -20,7 +20,7 @@ import { isApiError } from '@bevi/shared';
 export const REDACTED = '[redacted]';
 
 /** Header, parameter and field names whose value is a credential, whatever it looks like. */
-const SECRET_KEY = /authorization|cookie|token|api[-_]?key|passw(or)?d|secret|signature|credential/i;
+const SECRET_KEY = /authorization|cookie|token|api[-_]?key|passw(or)?d|secret|signature|credential|recovery[-_ ]?code/i;
 /** Keys that hold a URL's query string or fragment by themselves (a request log's `http.query`). */
 const QUERY_KEY = /^(http\.)?(query|query_string|fragment|search|hash)$/i;
 /** Keys whose value is one URL, absolute or not. */
@@ -30,7 +30,8 @@ const ABSOLUTE_URL = /\b([a-z][a-z0-9+.-]*:\/\/[^\s"'<>?#]+)[?#][^\s"'<>]*/gi;
 const JWT = /\beyJ[A-Za-z0-9_-]{5,}\.[A-Za-z0-9_-]{5,}(\.[A-Za-z0-9_-]*)?/g;
 const BEARER = /\bBearer\s+[A-Za-z0-9._~+/=-]+/gi;
 const SUPABASE_KEY = /\bsb_(publishable|secret)_[A-Za-z0-9_-]+/g;
-const SECRET_PAIR = /\b((?:access_|refresh_|id_)?token|api[-_]?key|password|signature|sig)=[^&\s"'<>]+/gi;
+const SECRET_PAIR = /\b((?:access_|refresh_|id_)?token|api[-_]?key|password|recovery[-_ ]?code|signature|sig)=[^&\s"'<>]+/gi;
+const RECOVERY_CODE = /\bBEVI-(?:[a-f0-9]{8}-){7}[a-f0-9]{8}\b|\b[a-f0-9]{64}\b/gi;
 
 /** One URL without its query string and fragment: `/photo.jpg?token=abc#x` → `/photo.jpg`. */
 export function stripQuery(url: string): string {
@@ -41,6 +42,7 @@ export function stripQuery(url: string): string {
 /** Free text (a message, a console line) with every URL's query string and every token removed. */
 export function scrubText(text: string): string {
   return text
+    .replace(RECOVERY_CODE, REDACTED)
     .replace(ABSOLUTE_URL, '$1')
     .replace(BEARER, `Bearer ${REDACTED}`)
     .replace(JWT, REDACTED)

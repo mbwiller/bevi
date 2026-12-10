@@ -715,8 +715,8 @@ select is(
 );
 select is(
   (select count(*)::int from public.push_outbox where feed_event_id = (select id from t_posts where label = 'p2')),
-  0,
-  'and the old post went, taking its queued pushes with it'
+  2,
+  're-ranking preserves the original post and its two subscriber pushes'
 );
 
 -- ---------------------------------------------------------------------------
