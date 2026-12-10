@@ -46,6 +46,8 @@ import {
 } from '@bevi/ranking';
 import {
   ApiError,
+  ANALYTICS_DEFINITIONS,
+  type UsageEvent,
   NYC_BOUNDS,
   hoursKnown,
   openAt,
@@ -327,6 +329,31 @@ function paginate<T>(items: readonly T[], page: PageParams | undefined, defaultL
   return { items: items.slice(start, end), nextCursor: end < items.length ? `o:${end}` : null };
 }
 
+/** Search has a stricter, query-bound cursor than the fake's generic lists. */
+function catalogPage<T>(items: readonly T[], params: Parameters<BevsApi['search']>[0]): Page<T> {
+  const q = norm(params.q);
+  if (q.length > 200) invalid('q', 'Search is limited to 200 characters.');
+  const requested = params.limit ?? 20;
+  const limit = Number.isFinite(requested) && requested > 0 ? clamp(Math.trunc(requested), 1, 50) : 20;
+  const categoryId = params.categoryId ?? null;
+  let offset = 0;
+  if (params.cursor) {
+    try {
+      const c = JSON.parse(decodeURIComponent(params.cursor.slice('catalog:'.length)));
+      if (!params.cursor.startsWith('catalog:') || !c || c.v !== 1 || c.q !== q || c.categoryId !== categoryId || c.limit !== limit
+        || !Number.isInteger(c.offset) || c.offset < 0 || c.offset > 2_147_483_647) invalid('cursor', 'Invalid search cursor.');
+      offset = c.offset;
+    } catch {
+      invalid('cursor', 'Invalid search cursor.');
+    }
+  }
+  const end = offset + limit;
+  return {
+    items: items.slice(offset, end),
+    nextCursor: end < items.length ? `catalog:${encodeURIComponent(JSON.stringify({ v: 1, q, categoryId, limit, offset: end }))}` : null,
+  };
+}
+
 /** `comments.add` refuses longer bodies (contract); `get_feed` carries this many comments per post. */
 const COMMENT_MAX = 280;
 const FEED_INLINE_COMMENTS = 7;
@@ -441,6 +468,85 @@ interface UserStreak extends StreakResult {
 }
 
 export class FakeApi implements BeviApi {
+  private usageEvents = new Map<string, UsageEvent>();
+  analytics: NonNullable<BeviApi['analytics']> = {
+    record: (events, expectedUserId) => this.call('analytics.record', () => {
+      const me = this.requireUser();
+      if (me.id !== expectedUserId) fail('unauthorized', 'Account changed');
+      if (events.length > 50) invalid('events', 'Too many usage events');
+      for (const e of events) if (!this.usageEvents.has(`${me.id}:${e.id}`)) this.usageEvents.set(`${me.id}:${e.id}`, { ...e, properties: { ...e.properties } });
+      return { acceptedIds: events.map(e => e.id), receivedAt: this.clock().toISOString() };
+    }),
+    canRead: () => this.call('analytics.canRead', () => { this.requireUser(); return this.bugRanker; }),
+    report: (filter) => this.call('analytics.report', () => {
+      this.requireUser(); if (!this.bugRanker) fail('unauthorized', 'Founder access required');
+      return { schemaVersion: 1 as const, generatedAt: this.clock().toISOString(), timezone: 'America/New_York' as const,
+        filter, previous: { from: filter.from, to: filter.to }, installedAt: this.clock().toISOString(), lastReceivedAt: null,
+        deliveryFailures: 0, rows: [], versions: [], definitions: [...ANALYTICS_DEFINITIONS],
+        coverage: [{ source: 'usage' as const, from: null, through: null, retentionDays: 210, status: 'not_instrumented' as const, note: 'Test double has no aggregate history.' }] };
+    }),
+    exportCsv: async (filter) => { await this.analytics.report(filter); return 'metric,group,value\r\n'; },
+  };
+  recovery: NonNullable<AuthApi['recovery']> = {
+    createCode:password=>this.call('recovery.createCode',()=>{
+      const me=this.requireUser();if(me.password!==password)fail('unauthorized','Could not verify your current password');
+      // Deterministic fixture code. Security assertions exercise the real cryptographic Edge handler.
+      const raw=Number(this.nextId('recovery').split('-')[1]).toString(16).padStart(64,'0');
+      const code=`BEVI-${raw.match(/.{8}/g)!.join('-')}`,expiresAt=new Date(this.now().getTime()+365*24*60*60*1000).toISOString();
+      (this.db.recoveryCodes??={})[me.id]={code,expiresAt,used:false};return {code,expiresAt};
+    },true),
+    resetPassword:input=>this.call('recovery.resetPassword',()=>{
+      const user=this.db.users.find(u=>u.handle===input.username.trim().toLowerCase()),saved=user&&this.db.recoveryCodes?.[user.id];
+      const normalized=(s:string)=>s.replace(/[\s-]/g,'').toLowerCase();
+      if(!user||!saved||normalized(saved.code)!==normalized(input.code)||Date.parse(saved.expiresAt)<=this.now().getTime())fail('unauthorized','The username or recovery code is invalid, expired, or already used');
+      if(input.newPassword.length<8||input.newPassword.length>128)invalid('password','Use a password between 8 and 128 characters');
+      if(saved!.used){if(saved!.requestId===input.requestId&&saved!.newPassword===input.newPassword&&Date.parse(saved!.retryUntil??'')>this.now().getTime())return;fail('unauthorized','The username or recovery code is invalid, expired, or already used');}
+      saved!.used=true;saved!.requestId=input.requestId;saved!.newPassword=input.newPassword;saved!.retryUntil=new Date(this.now().getTime()+5*60*1000).toISOString();user!.password=input.newPassword;
+      this.db.sessionUserId=null;this.emit();
+    },true),
+  };
+  tastings: NonNullable<BeviApi['tastings']> = {
+    list:(bevId,page)=>this.call('tastings.list',()=>{const me=this.requireUser();this.requireVisible(this.bev(bevId),me);
+      const rows=Object.values(this.db.tastingPosts??{}).filter(t=>t.userId===me.id&&t.record.bevId===bevId)
+        .sort((a,b)=>Number(b.record.id.split('-')[1])-Number(a.record.id.split('-')[1])).map(t=>t.record);
+      return paginate(rows,page,20);
+    }),
+    log:input=>this.call('tastings.log',()=>{
+      const me=this.requireUser();const r=this.rankingOf(me.id,input.bevId)??fail('not_found','Rank this Bev once first');
+      this.requireVisible(this.bev(input.bevId),me);
+      const old=Object.values(this.db.tastingPosts??{}).find(t=>t.userId===me.id&&t.requestId===input.requestId);if(old)return old.record;
+      if(!input.requestId||input.requestId.length>80||(input.note?.length??0)>140||(input.photoAssetIds?.length??0)>3)invalid('note','Invalid tasting');
+      const photoUrls=(input.photoAssetIds??[]).map(id=>{
+        const asset=this.db.assets.find(a=>a.id===id&&a.userId===me.id&&a.kind==='bev-photo');
+        if(!asset)invalid('photoAssetIds','Invalid tasting photo');return asset!.url;
+      });
+      const venue=input.venueId?this.toVenue(this.activeVenue(input.venueId)):null;
+      const id=this.nextId('feed'),createdAt=this.nowIso();this.db.feed.push({id,type:'RANKING',actorId:me.id,bevId:input.bevId,createdAt});
+      const record={id,bevId:input.bevId,kind:'occasion' as const,occurredAt:input.occurredAt??createdAt,note:input.note?.trim()||null,
+        score:r.score,bucket:r.bucket,venue,photoUrls,legacySnapshot:false};
+      (this.db.tastingPosts??={})[id]={userId:me.id,record,requestId:input.requestId};
+      for(const s of this.postSubscriptions)if(s.targetId===me.id&&s.subscriberId!==me.id)this.pushOutbox.push({kind:'post',recipientId:s.subscriberId,actorId:me.id,feedEventId:id,commentId:null});
+      return record;
+    },true),
+    updateNote:(id,note)=>this.call('tastings.updateNote',()=>{const me=this.requireUser(),t=this.db.tastingPosts?.[id];
+      if(!t||t.userId!==me.id)fail('not_found','No such post');if(note.length>140)invalid('note','Caption is too long');t!.record.note=note.trim()||null;
+    },true),
+    remove:id=>this.call('tastings.remove',()=>{const me=this.requireUser(),t=this.db.tastingPosts?.[id];if(!t||t.userId!==me.id)fail('not_found','No such post');
+      delete this.db.tastingPosts![id];this.db.feed=this.db.feed.filter(e=>e.id!==id);this.db.likes=this.db.likes?.filter(e=>e.feedEventId!==id);this.db.comments=this.db.comments?.filter(e=>e.feedEventId!==id);
+      this.notificationRows=this.notificationRows.filter(n=>n.feedEventId!==id);this.pushOutbox=this.pushOutbox.filter(p=>p.feedEventId!==id);
+    },true),
+  };
+  diagnostics: NonNullable<BeviApi['diagnostics']> = {
+    record: (report) => this.call('diagnostics.record', () => {
+      const me = this.requireUser();
+      if (!report.id || !report.name || !report.message) throw new ApiError('validation', 'Invalid error report');
+      const key = `${me.id}:${report.id}`;
+      const reports = this.db.appErrorReports ?? (this.db.appErrorReports = {});
+      reports[key] ??= { userId: me.id, report: { ...report } };
+      this.commit();
+      return report.id;
+    }, true),
+  };
   nutrition: NonNullable<BeviApi['nutrition']> = { lookupBarcode: async () => null, lookupProduct: async () => null };
   private db: FakeDb;
   private readonly storage: StorageLike | null;
@@ -549,6 +655,7 @@ export class FakeApi implements BeviApi {
 
   /** Back to the seeded fixtures, signed out. */
   resetToFixtures(): void {
+    this.usageEvents.clear();
     clearDb(this.storage);
     this.db = buildFixtures(this.clock());
     this.failures = [];
@@ -806,6 +913,7 @@ export class FakeApi implements BeviApi {
       const [f] = this.failures.splice(i, 1);
       fail(f!.code, `Fake failure on ${method} (failNext)`);
     }
+    this.ensureTastingSnapshots();
     const result = fn();
     if (write) {
       if (!SESSION_ONLY_METHODS.has(method)) this.db.dirty = true;
@@ -817,6 +925,17 @@ export class FakeApi implements BeviApi {
   private commit(): void {
     this.agg = null;
     saveDb(this.storage, this.db);
+  }
+
+  private ensureTastingSnapshots() {
+    if(this.db.tastingPosts)return;
+    this.db.tastingPosts={};
+    for(const e of this.db.feed)this.snapshotTasting(e,true);
+  }
+  private snapshotTasting(e:FakeFeedEvent,legacySnapshot=false) {
+    const r=this.rankingOf(e.actorId,e.bevId);if(!r)return;
+    (this.db.tastingPosts??={})[e.id]={userId:e.actorId,record:{id:e.id,bevId:e.bevId,kind:'ranking',occurredAt:e.createdAt,
+      note:r.note,score:r.score,bucket:r.bucket,venue:this.venueOf(e.actorId,e.bevId),photoUrls:[],legacySnapshot}};
   }
 
   private emit(): void {
@@ -962,6 +1081,17 @@ export class FakeApi implements BeviApi {
     return id;
   }
 
+  private namedListRecord(id:string, token?:string, ownerOnly=false) {
+    const me=this.requireUser();const list=this.db.namedLists?.[id]??fail('not_found','No such list');
+    if(this.blockedBetween(me.id,list.userId)||(ownerOnly&&list.userId!==me.id)||
+      (list.userId!==me.id&&(!list.shareToken||token!==list.shareToken))) fail('not_found','No such list');
+    return list;
+  }
+  private namedListMeta(id:string,list:NonNullable<FakeDb['namedLists']>[string]) {
+    const owner=list.userId===this.requireUser().id;
+    return {id,name:list.name,createdAt:list.createdAt,updatedAt:list.updatedAt,canEdit:owner,shared:!!list.shareToken,shareToken:owner?list.shareToken:null};
+  }
+
   private canSeeAlcohol(u: FakeUser): boolean {
     return isAdult(u.birthdate, this.now());
   }
@@ -1069,7 +1199,7 @@ export class FakeApi implements BeviApi {
   private streakOf(u: FakeUser): UserStreak {
     const stamps = [
       ...this.db.rankings.filter((r) => r.userId === u.id).map((r) => r.createdAt),
-      ...this.db.feed.filter((e) => e.actorId === u.id && e.type === 'RANKING').map((e) => e.createdAt),
+      ...this.db.feed.filter((e) => e.actorId === u.id && e.type === 'RANKING' && this.db.tastingPosts?.[e.id]?.record.kind!=='occasion').map((e) => e.createdAt),
       ...(this.db.unpostedRankings ?? []).filter((e) => e.userId === u.id).map((e) => e.createdAt),
     ];
     const keys = [...new Set(stamps.map((at) => localDayKey(at, u.timezone)))];
@@ -1327,6 +1457,7 @@ export class FakeApi implements BeviApi {
       .filter((w) => w.userId !== userId)
       .map((w) => (w.viaUserId === userId ? { ...w, viaUserId: null } : w));
     db.feed = db.feed.filter((e) => e.actorId !== userId);
+    for(const [id,t] of Object.entries(db.tastingPosts??{}))if(t.userId===userId)delete db.tastingPosts![id];
     db.unpostedRankings = (db.unpostedRankings ?? []).filter((e) => e.userId !== userId);
     const events = new Set(db.feed.map((e) => e.id));
     db.likes = (db.likes ?? []).filter((l) => l.userId !== userId && events.has(l.feedEventId));
@@ -1402,7 +1533,7 @@ export class FakeApi implements BeviApi {
       if (n.kind === 'follow') return !!n.fixture || this.isFollowing(n.actorId, me.id);
       const e = this.db.feed.find((x) => x.id === n.feedEventId);
       // A removed ranking's post is gone (on the server its feed event, and these with it, cascade).
-      if (!e || !this.rankingOf(e.actorId, e.bevId)) return false;
+      if (!e || !this.rankingOf(e.actorId, e.bevId) && !this.db.tastingPosts?.[e.id]) return false;
       const bev = this.db.bevs.find((x) => x.id === e.bevId);
       if (!bev || !this.visible(bev, me)) return false;
       if (n.fixture) return true;
@@ -1524,11 +1655,15 @@ export class FakeApi implements BeviApi {
       () => {
         const me = this.requireUser();
         this.wipeUserData(me.id);
+        for (const key of this.usageEvents.keys()) if (key.startsWith(`${me.id}:`)) this.usageEvents.delete(key);
+        if(this.db.recoveryCodes)delete this.db.recoveryCodes[me.id];
+        for (const [id,row] of Object.entries(this.db.appErrorReports ?? {})) if (row.userId === me.id) delete this.db.appErrorReports![id];
         if (this.db.hiddenRecommendations) delete this.db.hiddenRecommendations[me.id];
         const removed = new Set(Object.entries(this.db.recommendationRequests ?? {}).filter(([, r]) => r.userId === me.id).map(([id]) => id));
         for (const id of removed) delete this.db.recommendationRequests![id];
         this.db.recommendationImpressions = this.db.recommendationImpressions?.filter((r) => !removed.has(r.requestId));
         this.db.recommendationOutcomes = this.db.recommendationOutcomes?.filter((r) => r.userId !== me.id);
+        for(const [id,list] of Object.entries(this.db.namedLists??{})) if(list.userId===me.id) delete this.db.namedLists![id];
         // content_reports: a report about the account goes with it; one the account filed stays,
         // reporterless (reporter_id `on delete set null`), so the person it named is still reviewed.
         this.contentReports = this.contentReports
@@ -1908,12 +2043,13 @@ export class FakeApi implements BeviApi {
     search: (params) =>
       this.call('bevs.search', () => {
         const me = this.requireUser();
+        if (params.signal?.aborted) fail('network', 'Search cancelled');
         const q = norm(params.q);
         const qTokens = tokens(q);
         const catName = new Map(CATEGORIES.map((c) => [c.id, c.name]));
         const counts = this.aggregates().byBev;
         const hits = this.db.bevs
-          .filter((b) => this.visible(b, me) && (!params.categoryId || b.categoryId === params.categoryId))
+          .filter((b) => qTokens.length > 0 && (!b.status || b.status === 'active') && this.visible(b, me) && (!params.categoryId || b.categoryId === params.categoryId))
           .filter((b) => {
             const hay = norm([b.name, b.brand, b.flavor, catName.get(b.categoryId), ...b.aliases].join(' '));
             return qTokens.every((t) => hay.includes(t));
@@ -1922,11 +2058,27 @@ export class FakeApi implements BeviApi {
             (a, z) =>
               Number(!!q && norm(z.name).startsWith(q)) - Number(!!q && norm(a.name).startsWith(q)) ||
               (counts.get(z.id)?.length ?? 0) - (counts.get(a.id)?.length ?? 0) ||
-              a.name.localeCompare(z.name),
+              a.name.localeCompare(z.name) || cmp(a.id, z.id),
           )
-          .map((b) => this.toSummary(b));
-        return paginate(hits, params, 25);
+          .map((b) => ({
+            ...this.toSummary(b), isRanked: !!this.rankingOf(me.id, b.id),
+            inWantToTry: this.db.wantToTry.some(w => w.userId === me.id && w.bevId === b.id),
+          }));
+        return catalogPage(hits, params);
       }),
+
+    getViewerStates: (bevIds, signal) => this.call('bevs.getViewerStates', () => {
+      const me = this.requireUser();
+      if (signal?.aborted) fail('network', 'State read cancelled');
+      const ids = [...new Set(bevIds)];
+      // Fixture IDs are catalog slugs, rather than the real API's UUIDs.
+      if (ids.length > 50 || ids.some(id => !id.trim())) invalid('bevIds', 'Request at most 50 distinct Bev IDs.');
+      return ids.flatMap(id => {
+        const b = this.db.bevs.find(bev => bev.id === id);
+        if (!b || (b.status && b.status !== 'active') || !this.visible(b, me)) return [];
+        return [{ bevId: id, isRanked: !!this.rankingOf(me.id, id), inWantToTry: this.db.wantToTry.some(w => w.userId === me.id && w.bevId === id) }];
+      });
+    }),
 
     get: (id: string) =>
       this.call('bevs.get', () => {
@@ -2259,12 +2411,26 @@ export class FakeApi implements BeviApi {
     return note || null;
   }
 
+  /** Ranking media is validated before any preference, venue or post is changed. */
+  private rankingPhotos(me: FakeUser, input: SubmitRankingInput): string[] {
+    const ids = input.photoAssetIds ?? [];
+    if (!Array.isArray(ids) || ids.length > 3 || new Set(ids).size !== ids.length) {
+      invalid('photoAssetIds', 'Choose up to three different photos');
+    }
+    if (ids.length && !me.onboarded) invalid('photoAssetIds', 'Finish onboarding before adding post photos');
+    return ids.map((id) => {
+      const asset = this.db.assets.find((a) => a.id === id && a.userId === me.id && a.kind === 'bev-photo');
+      if (!asset) invalid('photoAssetIds', 'Choose a photo you uploaded');
+      return asset!.url;
+    });
+  }
+
   /**
    * `post` false is a submission made before onboarding ended: `submit_ranking` writes no feed
    * event for it (DELIVERABLE-44), so it is kept in `unpostedRankings` for the streak instead and
    * there is no event id to return. A re-rank always posts, as `rerank_bev` does.
    */
-  private logPlacement(me: FakeUser, rankingId: string, bevId: string, comparisons: readonly Comparison[], at: string, post = true): string | null {
+  private logPlacement(me: FakeUser, rankingId: string, bevId: string, comparisons: readonly Comparison[], at: string, post = true, photoUrls: string[] = []): string | null {
     for (const c of comparisons) {
       this.db.comparisons.push({ rankingId, userId: me.id, winnerBevId: c.winnerBevId, loserBevId: c.loserBevId, tie: !!c.tie, createdAt: at });
     }
@@ -2274,6 +2440,8 @@ export class FakeApi implements BeviApi {
     }
     const id = this.nextId('feed');
     this.db.feed.push({ id, type: 'RANKING', actorId: me.id, bevId, createdAt: at });
+    this.snapshotTasting(this.db.feed.at(-1)!);
+    this.db.tastingPosts![id]!.record.photoUrls = photoUrls;
     return id;
   }
 
@@ -2356,6 +2524,7 @@ export class FakeApi implements BeviApi {
           this.requireVisible(bev, me);
           if (this.rankingOf(me.id, bev.id)) fail('conflict', 'Already ranked; use rerankBev', { reason: 'already_ranked' });
           const note = this.checkPlacement(input) ?? null;
+          const photoUrls = this.rankingPhotos(me, input);
           const ids = this.bucketIds(me.id, input.bucket);
           if (ids.length !== input.expectedBucketSize) {
             fail('conflict', 'Your list changed', { reason: 'bucket_changed', bucketSize: ids.length });
@@ -2382,7 +2551,7 @@ export class FakeApi implements BeviApi {
           if (this.db.wantToTry.some((w) => w.userId === me.id && w.bevId === bev.id)) this.recommendationOutcome(me.id, bev.id, 'unsaved');
           this.db.wantToTry = this.db.wantToTry.filter((w) => !(w.userId === me.id && w.bevId === bev.id));
           if (input.venueId) this.putLocation(me.id, bev.id, input.venueId);
-          const eventId = this.logPlacement(me, row.id, bev.id, input.comparisons, at, me.onboarded);
+          const eventId = this.logPlacement(me, row.id, bev.id, input.comparisons, at, me.onboarded, photoUrls);
           // enqueue_push_on_post (T-31 Release 2): a NEW ranking ('ranked', never a re-rank) queues
           // a post push for everyone who asked for this person's posts. The trigger is on the feed
           // event, so a starter ranking, which has none, pushes nothing.
@@ -2405,6 +2574,7 @@ export class FakeApi implements BeviApi {
           const me = this.requireUser();
           const row = this.rankingOf(me.id, input.bevId) ?? fail('not_found', "You haven't ranked this Bev");
           const note = this.checkPlacement(input);
+          const photoUrls = this.rankingPhotos(me, input);
           const target = this.bucketIds(me.id, input.bucket).filter((id) => id !== row.bevId);
           if (target.length !== input.expectedBucketSize) {
             fail('conflict', 'Your list changed', { reason: 'bucket_changed', bucketSize: target.length });
@@ -2424,13 +2594,8 @@ export class FakeApi implements BeviApi {
           // Left out, the place is kept (it is keyed by user and Bev, not by this row); a venue
           // replaces it and null removes it.
           if (input.venueId !== undefined) this.putLocation(me.id, row.bevId, input.venueId);
-          // On the server the re-rank deletes the ranking row, its old post cascades away, and the
-          // notifications and queued pushes about that post go with it (T-31). The fake keeps the
-          // old feed event, so it drops those two here.
-          const oldPosts = new Set(this.db.feed.filter((e) => e.actorId === me.id && e.bevId === row.bevId).map((e) => e.id));
-          this.notificationRows = this.notificationRows.filter((n) => !n.feedEventId || !oldPosts.has(n.feedEventId));
-          this.pushOutbox = this.pushOutbox.filter((p) => !p.feedEventId || !oldPosts.has(p.feedEventId));
-          this.logPlacement(me, row.id, row.bevId, input.comparisons, at);
+          // Historical posts and their engagement survive re-ranking.
+          this.logPlacement(me, row.id, row.bevId, input.comparisons, at, true, photoUrls);
           this.recommendationOutcome(me.id, row.bevId, 'reranked');
           return { ranking: this.toRanking(row), bucketSize: next.length };
         },
@@ -2458,6 +2623,11 @@ export class FakeApi implements BeviApi {
           const me = this.requireUser();
           const row = this.rankingOf(me.id, bevId) ?? fail('not_found', "You haven't ranked this Bev");
           this.db.rankings = this.db.rankings.filter((r) => r !== row);
+          const removedPosts=new Set(this.db.feed.filter(e=>e.actorId===me.id&&e.bevId===row.bevId&&this.db.tastingPosts?.[e.id]?.record.kind!=='occasion').map(e=>e.id));
+          this.db.feed=this.db.feed.filter(e=>!removedPosts.has(e.id));
+          for(const id of removedPosts)delete this.db.tastingPosts?.[id];
+          this.notificationRows=this.notificationRows.filter(n=>!n.feedEventId||!removedPosts.has(n.feedEventId));
+          this.pushOutbox=this.pushOutbox.filter(p=>!p.feedEventId||!removedPosts.has(p.feedEventId));
           this.recommendationOutcome(me.id, row.bevId, 'ranking_removed');
           this.writeBucket(me.id, row.bucket, this.bucketIds(me.id, row.bucket));
           // The place goes with the ranking (bev_locations_follow_ranking_delete).
@@ -2584,7 +2754,8 @@ export class FakeApi implements BeviApi {
       const bev = this.db.bevs.find((b) => b.id === e.bevId);
       if (!actor || !bev || !this.visible(bev, me) || this.blockedBetween(me.id, actor.id)) continue;
       // The feed carries rankings only (contract 2.0.0): a save is never a post.
-      const r = e.type === 'RANKING' ? this.rankingOf(e.actorId, e.bevId) : undefined;
+      const tasting=this.db.tastingPosts?.[e.id]?.record;
+      const r = tasting ?? (e.type === 'RANKING' ? this.rankingOf(e.actorId, e.bevId) : undefined);
       if (!r) continue; // ranking since removed
       items.push({
         id: e.id,
@@ -2604,7 +2775,8 @@ export class FakeApi implements BeviApi {
         // Relative to the caller, whoever's page this is. The Bev is visible to `me` (checked
         // above), which is the only age gate the SQL applies to it too.
         ...this.alsoBevd(me, e.actorId, bev.id),
-        venue: this.venueOf(e.actorId, bev.id),
+        venue: tasting ? tasting.venue : this.venueOf(e.actorId, bev.id),
+        ...(tasting?{tasting}:{}),
       });
     }
     return items;
@@ -2642,7 +2814,8 @@ export class FakeApi implements BeviApi {
       const bev = this.db.bevs.find((b) => b.id === e.bevId);
       if (!actor || !bev || !this.visible(bev, me)) continue;
       // Rankings only, as in the feed.
-      const r = e.type === 'RANKING' ? this.rankingOf(e.actorId, e.bevId) : undefined;
+      const tasting=this.db.tastingPosts?.[e.id]?.record;
+      const r = tasting ?? (e.type === 'RANKING' ? this.rankingOf(e.actorId, e.bevId) : undefined);
       if (!r) continue;
       rows.push({
         // Like counts order the rows and never leave the server (D-15).
@@ -2661,7 +2834,8 @@ export class FakeApi implements BeviApi {
           note: r.note,
           createdAt: e.createdAt,
           inMyWantToTry: saved.has(bev.id),
-          venue: this.venueOf(e.actorId, bev.id),
+          venue: tasting ? tasting.venue : this.venueOf(e.actorId, bev.id),
+          ...(tasting?{tasting}:{}),
         },
       });
     }
@@ -2908,6 +3082,51 @@ export class FakeApi implements BeviApi {
         }));
         return paginate(rows, page, 50);
       }),
+  };
+
+  lists: NonNullable<BeviApi['lists']> = {
+    listMine:()=>this.call('lists.listMine',()=>{
+      const me=this.requireUser();return Object.entries(this.db.namedLists??{}).filter(([,l])=>l.userId===me.id).map(([id,l])=>this.namedListMeta(id,l));
+    }),
+    create:(name)=>this.call('lists.create',()=>{
+      const me=this.requireUser();if(!name.trim()||name.trim().length>80)invalid('name','Enter a list name of up to 80 characters.');
+      const lists=(this.db.namedLists??={});if(Object.values(lists).filter((l)=>l.userId===me.id).length>=20)invalid('listLimit','Keep up to 20 lists.');
+      const id=this.nextId('list');const list={userId:me.id,name:name.trim(),createdAt:this.nowIso(),updatedAt:this.nowIso(),shareToken:null,bevIds:[]};
+      lists[id]=list;return this.namedListMeta(id,list);
+    },true),
+    rename:(id,name)=>this.call('lists.rename',()=>{
+      const list=this.namedListRecord(id,undefined,true);if(!name.trim()||name.trim().length>80)invalid('name','Enter a list name of up to 80 characters.');
+      list.name=name.trim();list.updatedAt=this.nowIso();return this.namedListMeta(id,list);
+    },true),
+    remove:(id)=>this.call('lists.remove',()=>{this.namedListRecord(id,undefined,true);delete this.db.namedLists![id];},true),
+    get:(id,token)=>this.call('lists.get',()=>{
+      const me=this.requireUser();const list=this.namedListRecord(id,token);const seen=new Set<string>();
+      const items=list.bevIds.flatMap((raw,position)=>{
+        const canonical=this.resolvedBevId(raw);const bev=this.db.bevs.find((b)=>b.id===canonical);
+        if(!bev||seen.has(canonical)||!this.visible(bev,me)||(bev.status!==undefined&&bev.status!=='active'))return [];
+        seen.add(canonical);return [{bev:this.toSummary(bev),position,ranked:!!this.rankingOf(me.id,canonical),saved:this.db.wantToTry.some((w)=>w.userId===me.id&&w.bevId===canonical)}];
+      });return {list:this.namedListMeta(id,list),items};
+    }),
+    addBev:(id,bevId)=>this.call('lists.addBev',()=>{
+      const me=this.requireUser();const list=this.namedListRecord(id,undefined,true);bevId=this.resolvedBevId(bevId);const bev=this.bev(bevId);this.requireVisible(bev,me);
+      if(bev.status!==undefined&&bev.status!=='active')fail('not_found','No such Bev');
+      if(list.bevIds.some((i)=>this.resolvedBevId(i)===bevId))return;
+      if(list.bevIds.length>=200)invalid('itemLimit','Keep up to 200 drinks in a list.');list.bevIds.push(bevId);list.updatedAt=this.nowIso();
+    },true),
+    removeBev:(id,bevId)=>this.call('lists.removeBev',()=>{
+      const list=this.namedListRecord(id,undefined,true);const canonical=this.resolvedBevId(bevId);
+      list.bevIds=list.bevIds.filter((i)=>this.resolvedBevId(i)!==canonical);list.updatedAt=this.nowIso();
+    },true),
+    moveBev:(id,bevId,before)=>this.call('lists.moveBev',()=>{
+      const list=this.namedListRecord(id,undefined,true);const canonical=this.resolvedBevId(bevId);const raw=list.bevIds.find((i)=>this.resolvedBevId(i)===canonical);
+      if(!raw)fail('not_found','No such list drink');if(before!==null&&this.resolvedBevId(before)===canonical)return;
+      const next=list.bevIds.filter((i)=>i!==raw);const at=before===null?next.length:next.findIndex((i)=>this.resolvedBevId(i)===this.resolvedBevId(before));
+      if(at<0)fail('conflict','List order changed');next.splice(at,0,raw!);list.bevIds=next;list.updatedAt=this.nowIso();
+    },true),
+    setSharing:(id,shared)=>this.call('lists.setSharing',()=>{
+      const list=this.namedListRecord(id,undefined,true);list.shareToken=shared?(list.shareToken??this.nextId('share')):null;
+      list.updatedAt=this.nowIso();return this.namedListMeta(id,list);
+    },true),
   };
 
   recs: RecsApi = {
