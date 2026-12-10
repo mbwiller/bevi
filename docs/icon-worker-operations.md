@@ -36,7 +36,7 @@ uses three references plus the user's source photo.
 ## Configure with generation disabled
 
 1. Review and apply pending migrations through the existing backup and
-   deployment process, including `20261209000100_bev_icon_pipeline_operations.sql`.
+   deployment process, including `20261210000100_bev_icon_pipeline_operations.sql`.
    No script here runs `db push` or changes unrelated functions.
 2. Set function secrets with `supabase secrets set --env-file <private-file>
    --project-ref <project-ref>`. The private file needs
