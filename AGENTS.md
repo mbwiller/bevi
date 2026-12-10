@@ -7,6 +7,9 @@ ticket.
 
 ## Read these first, in this order
 
+**Ajit's agent:** start with `ajit/README.md`. Its `ajit/TICKETS.md` stands in
+for the founders' board, which that agent does not have.
+
 1. This file.
 2. The lane file for the directory you are changing. They are the authority for
    their area and they outrank anything general:
