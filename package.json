@@ -6,7 +6,8 @@
     "packages/ranking",
     "packages/api",
     "packages/conformance",
-    "shared"
+    "shared",
+    "founders-dashboard"
   ],
   "engines": {
     "node": ">=22"
