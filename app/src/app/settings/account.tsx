@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useRouter } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { useMe, useUpdateMe } from '@/api/hooks';
@@ -10,7 +11,7 @@ import { TextField } from '@/components/TextField';
 import { actionErrorMessage } from '@/lib/errorCopy';
 import { HANDLE_READ_ONLY_HINT } from '@/features/profile/EditProfileSheet';
 import { useSaveDisplayName } from '@/features/profile/useSaveDisplayName';
-import { SettingsScreen, SettingsSection } from '@/features/settings/SettingsRow';
+import { SettingsRow,SettingsScreen, SettingsSection } from '@/features/settings/SettingsRow';
 import { spacing, type, useTheme } from '@/theme';
 
 /** "Apr 12, 1996" for an ISO date (YYYY-MM-DD), read as a calendar date (no timezone shift). */
@@ -34,6 +35,7 @@ function deviceTimeZone(): string | undefined {
  * to this device's.
  */
 export default function AccountScreen() {
+  const router=useRouter();
   const { colors } = useTheme();
   const me = useMe();
   const { save, error, clearError, saving } = useSaveDisplayName();
@@ -72,6 +74,7 @@ export default function AccountScreen() {
 
   return (
     <SettingsScreen title="Account">
+      <SettingsRow label="Recovery code" onPress={()=>router.push('/settings/recovery-code')}/>
       <View style={styles.form}>
         <TextField label="Username" value={profile.handle} prefix="@" editable={false} hint={HANDLE_READ_ONLY_HINT} />
         <TextField

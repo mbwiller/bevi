@@ -116,6 +116,7 @@ export default function SignUpScreen() {
       <Button variant="primary" block loading={signUp.isPending || signUp.isSuccess} onPress={submit}>
         Create account
       </Button>
+      <Text style={[type.caption, { color: colors.textSecondary }]}>After joining, save a recovery code in Account settings.</Text>
       <View style={styles.switch}>
         <Text style={[type.body, { color: colors.textSecondary }]}>Already have an account?</Text>
         <Button variant="ghost" onPress={back}>

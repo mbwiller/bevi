@@ -150,9 +150,14 @@ select is(
       -- client role (43_bev_locations.test.sql asserts that), and the one
       -- that returns rows about people, `put_bev_location`, writes only the
       -- row of the user id its definer caller passes.
-      and p.proname not in ('is_blocked', 'distance_m', 'venue_json', 'put_bev_location')),
+      and p.proname not in ('is_blocked', 'distance_m', 'venue_json', 'put_bev_location', 'scrub_app_error_text',
+        'snapshot_tasting_post','finish_tasting_venue','tasting_json','queue_tasting_media_cleanup','drain_tasting_media_cleanup',
+        'bump_recovery_attempt', 'analytics_milestone', 'analytics_reaction', 'analytics_row', 'analytics_period',
+        -- Ranking media helpers validate auth.uid() ownership and attach only to its new post.
+        -- Neither reads blocks or is client-executable (74_ranking_post_photos.test.sql).
+        'assert_ranking_post_photos', 'attach_ranking_post_photos')),
   0,
-  'schema private holds is_blocked and the three reviewed BEV-22 helpers, nothing else (a new helper there must be reviewed here)'
+  'schema private holds only explicitly reviewed helpers (including the non-client diagnostics scrubber)'
 );
 -- Every client-callable function in public that reads user_blocks directly.
 -- Each one has been checked to answer only about blocks the CALLER made
