@@ -52,9 +52,27 @@ function toBuffer(data: Uint8Array): ArrayBuffer {
   return data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength) as ArrayBuffer;
 }
 
-async function inflate(data: Uint8Array): Promise<Uint8Array> {
+async function inflate(data: Uint8Array, expectedBytes: number): Promise<Uint8Array> {
   const stream = new Blob([toBuffer(data)]).stream().pipeThrough(new DecompressionStream('deflate'));
-  return new Uint8Array(await new Response(stream).arrayBuffer());
+  const reader = stream.getReader();
+  const result = new Uint8Array(expectedBytes);
+  let offset = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (offset + value.length > expectedBytes) {
+        await reader.cancel();
+        throw new Error('PNG decompressed data exceeds its dimensions');
+      }
+      result.set(value, offset);
+      offset += value.length;
+    }
+  } finally {
+    reader.releaseLock();
+  }
+  if (offset !== expectedBytes) throw new Error('truncated PNG pixel data');
+  return result;
 }
 
 async function deflate(data: Uint8Array): Promise<Uint8Array> {
@@ -74,7 +92,7 @@ function paeth(a: number, b: number, c: number): number {
 
 const CHANNELS: Record<number, number> = { 0: 1, 2: 3, 4: 2, 6: 4 };
 
-export async function decodePng(bytes: Uint8Array): Promise<Raster> {
+export async function decodePng(bytes: Uint8Array, maxEdge = 4096, maxPixels = 16 * 1024 * 1024): Promise<Raster> {
   for (let i = 0; i < SIGNATURE.length; i++) {
     if (bytes[i] !== SIGNATURE[i]) throw new Error('not a PNG');
   }
@@ -85,24 +103,37 @@ export async function decodePng(bytes: Uint8Array): Promise<Raster> {
   let depth = 0;
   let colorType = 0;
   const idat: Uint8Array[] = [];
+  let ended = false;
 
   while (offset < bytes.length) {
+    if (offset + 12 > bytes.length) throw new Error('truncated PNG chunk');
     const length = view.getUint32(offset);
+    if (offset + 12 + length > bytes.length) throw new Error('truncated PNG chunk');
     const type = String.fromCharCode(bytes[offset + 4], bytes[offset + 5], bytes[offset + 6], bytes[offset + 7]);
     const body = bytes.subarray(offset + 8, offset + 8 + length);
     if (type === 'IHDR') {
+      if (offset !== 8 || length !== 13 || width !== 0) throw new Error('invalid PNG header');
       width = view.getUint32(offset + 8);
       height = view.getUint32(offset + 12);
+      if (!width || !height || width > maxEdge || height > maxEdge || width * height > maxPixels) {
+        throw new Error('PNG dimensions exceed the decode limit');
+      }
       depth = bytes[offset + 16];
       colorType = bytes[offset + 17];
+      if (bytes[offset + 18] !== 0 || bytes[offset + 19] !== 0) throw new Error('unsupported PNG encoding');
       if (bytes[offset + 20] !== 0) throw new Error('interlaced PNG is not supported');
     } else if (type === 'IDAT') {
+      if (!width) throw new Error('PNG header missing');
       idat.push(body);
     } else if (type === 'IEND') {
+      if (length !== 0) throw new Error('invalid PNG end');
+      ended = true;
       break;
     }
     offset += 12 + length;
   }
+
+  if (!ended || !idat.length) throw new Error('incomplete PNG');
 
   if (depth !== 8) throw new Error(`unsupported PNG bit depth ${depth} (only 8 is supported)`);
   const channels = CHANNELS[colorType];
@@ -117,8 +148,8 @@ export async function decodePng(bytes: Uint8Array): Promise<Raster> {
     at += part.length;
   }
 
-  const raw = await inflate(joined);
   const stride = width * channels;
+  const raw = await inflate(joined, height * (stride + 1));
   const out = new Uint8Array(width * height * 4);
   const prev = new Uint8Array(stride);
   const line = new Uint8Array(stride);

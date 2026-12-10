@@ -33,6 +33,9 @@ async function harness(options: {
   report?: 'throw' | 'fail' | 'stale';
   claim?: 'empty' | 'fail' | 'invalid';
   generate?: 'throw' | 'quota' | 'failure';
+  waitUntil?: (task: Promise<unknown>) => void;
+  beforeGenerate?: () => Promise<void>;
+  health?: 'missing' | 'mismatch';
 } = {}) {
   const ref = await encodePng({ width: 2, height: 2, data: new Uint8Array(16).fill(255) });
   const hash = [...new Uint8Array(await crypto.subtle.digest('SHA-256', ref as BufferSource))].map(
@@ -53,6 +56,15 @@ async function harness(options: {
       body: typeof init?.body === 'string' ? JSON.parse(init.body) : init?.body,
     });
     assert(init?.signal instanceof AbortSignal, 'every worker I/O request must have a timeout');
+    if (target.endsWith('/get_bev_icon_pipeline_health')) {
+      if (options.health === 'missing') return Promise.resolve(json({ detail: 'private-service-key' }, 404));
+      assert(typeof init?.body === 'string' && !init.body.includes('private-webhook'), 'only the webhook digest goes to diagnostics');
+      return Promise.resolve(json({
+        version: 1, ready: options.health !== 'mismatch',
+        checks: { functionUrlMatches: true, webhookTokenMatches: options.health !== 'mismatch', drainScheduled: true, networkExtension: true, styleBucket: true, outputBucket: true },
+        queue: { pending: 1, processing: 0, completed: 0, terminal: 0, expired: 0, eligible: 1, backfillEligible: 0, oldestPendingAt: '2026-12-09T00:00:00Z' },
+      }));
+    }
     if (target.endsWith('/bev-style-refs/index.json')) {
       if (options.refs === 'missing') return Promise.resolve(json({}, 404));
       if (options.refs === 'few') return Promise.resolve(json({ refs: refs.slice(0, 2) }));
@@ -113,7 +125,9 @@ async function harness(options: {
     env: (name) => ({ ...environment, ...options.env })[name],
     fetch: request,
     log: (event) => logs.push(event),
-    generate: (_input, _fetch): Promise<GenerationResult> => {
+    waitUntil: options.waitUntil,
+    generate: async (_input, _fetch): Promise<GenerationResult> => {
+      await options.beforeGenerate?.();
       generated++;
       if (options.generate === 'throw') return Promise.reject(new Error('private-provider-token'));
       if (options.generate === 'quota') {
@@ -141,6 +155,47 @@ Deno.test('worker: disabled by default, explicit true required, no claims or met
     assert(res.status === 200 && (await res.json()).disabled);
     assert(h.calls.length === 0 && h.generated() === 0);
   }
+});
+Deno.test('worker: hosted wake-ups acknowledge before generation finishes and keep the task alive', async () => {
+  const tasks: Promise<unknown>[] = [];
+  let release!: () => void;
+  const held = new Promise<void>((resolve) => { release = resolve; });
+  const h = await harness({ waitUntil: (task) => tasks.push(task), beforeGenerate: () => held });
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    const response = await Promise.race([
+      h.worker(trigger()),
+      new Promise<null>((resolve) => { timer = setTimeout(() => resolve(null), 100); }),
+    ]);
+    assert(response?.status === 202, 'pg_net must receive acceptance without waiting for the provider');
+    assert((await response.json()).accepted === true && tasks.length === 1);
+    assert(h.generated() === 0);
+  } finally {
+    clearTimeout(timer);
+    release();
+    await Promise.all(tasks);
+  }
+  assert(h.generated() === 1);
+  assert(h.calls.some((c) => c.url.endsWith('/finish_bev_icon_job_v2')));
+});
+Deno.test('worker: background auth, disabled mode and preflight never schedule a generation', async () => {
+  const tasks: Promise<unknown>[] = [];
+  const h = await harness({ waitUntil: (task) => tasks.push(task), env: { ICON_GENERATION_ENABLED: 'false' } });
+  assert((await h.worker(trigger('wrong'))).status === 401);
+  assert((await h.worker(trigger())).status === 200);
+  const result = await h.worker(new Request('https://worker.test?mode=preflight', {
+    method: 'POST', headers: { Authorization: 'Bearer private-webhook' },
+  }));
+  assert(result.status === 200 && (await result.json()).claimed === 0);
+  assert(tasks.length === 0 && h.generated() === 0);
+});
+Deno.test('worker: accepted background failures are logged without exposing credentials', async () => {
+  const tasks: Promise<unknown>[] = [];
+  const h = await harness({ waitUntil: (task) => tasks.push(task), report: 'throw' });
+  assert((await h.worker(trigger())).status === 202);
+  await Promise.all(tasks);
+  assert(h.logs.some((event) => event.event === 'background_finished' && event.status === 503));
+  assert(!JSON.stringify(h.logs).includes('private-service-key'));
 });
 Deno.test('worker: wrong method, wrong bearer and missing secret cannot touch the queue', async () => {
   const h = await harness();
@@ -181,6 +236,17 @@ Deno.test('worker: preflight failures and unknown modes cannot accidentally star
       .status === 400,
   );
   assert(!h.calls.some((c) => c.url.endsWith('/claim_bev_icon_jobs_v2')));
+});
+Deno.test('worker: preflight detects missing migrations and mismatched database webhook configuration', async () => {
+  for (const health of ['missing', 'mismatch'] as const) {
+    const h = await harness({ health });
+    const result = await h.worker(new Request('https://worker.test?mode=preflight', {
+      method: 'POST', headers: { Authorization: 'Bearer private-webhook' },
+    }));
+    assert(result.status === 503);
+    assert(!(await result.text()).includes('private-service-key'));
+    assert(h.generated() === 0 && !h.calls.some((c) => c.url.endsWith('/claim_bev_icon_jobs_v2')));
+  }
 });
 Deno.test('worker: missing, incomplete, hash-mismatched or oversized references prevent claims', async () => {
   for (const refs of ['missing', 'few', 'corrupt', 'large'] as const) {
