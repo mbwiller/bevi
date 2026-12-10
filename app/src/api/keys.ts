@@ -17,6 +17,7 @@ export interface MyRankingsParams {
 
 export const keys = {
   all: root,
+  tastings: { all: [...root, 'tastings'] as const, bev: (id:string)=>[...root,'tastings',id] as const },
 
   session: () => [...root, 'session'] as const,
   appConfig: () => [...root, 'appConfig'] as const,
@@ -68,7 +69,11 @@ export const keys = {
     all: [...root, 'bevs'] as const,
     detail: (id: string) => [...root, 'bevs', 'detail', id] as const,
     icon: (id: string) => [...root, 'bevs', 'icon', id] as const,
-    search: (q: string, categoryId?: CategoryId) => [...root, 'bevs', 'search', q, categoryId ?? null] as const,
+    searchAll: [...root, 'bevs', 'search'] as const,
+    search: (q: string, categoryId?: CategoryId, limit = 25) => [...root, 'bevs', 'search', 'finite', q, categoryId ?? null, limit] as const,
+    catalog: (q: string, categoryId?: CategoryId, limit = 25) => [...root, 'bevs', 'search', 'infinite', q, categoryId ?? null, limit] as const,
+    viewerStatesAll: [...root, 'bevs', 'viewerStates'] as const,
+    viewerStates: (ids: readonly string[]) => [...root, 'bevs', 'viewerStates', [...new Set(ids)].sort()] as const,
     duplicates: (input: FindDuplicatesInput) => [...root, 'bevs', 'duplicates', input] as const,
     starterCandidates: () => [...root, 'bevs', 'starterCandidates'] as const,
     similar: (bevId: string, n: number) => [...root, 'bevs', 'similar', bevId, n] as const,
