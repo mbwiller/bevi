@@ -13,6 +13,7 @@ import { Header } from '@/components/Header';
 import { Skeleton } from '@/components/Skeleton';
 import { useBack } from '@/lib/useBack';
 import { useSession } from '@/state/session';
+import { beginUsage } from '@/features/usage/events';
 import { spacing, type, useTheme } from '@/theme';
 
 import { STARTER_COPY, introBody, thresholdLine } from './copy';
@@ -73,7 +74,10 @@ export function StarterScreen() {
   const canFinish = ranked >= MIN_N_USER;
 
   const advance = useCallback(() => setIndex((i) => i + 1), []);
-  const finish = () => updateMe.mutate({ onboarded: true }, { onSuccess: (p) => completeOnboarding(p) });
+  const finish = () => {
+    const emit = beginUsage();
+    updateMe.mutate({ onboarded: true }, { onSuccess: (p) => { emit('onboarding', { step: 'complete' }); completeOnboarding(p); } });
+  };
 
   // A rankings refetch that fails after a save keeps the list it had; only a first load blocks.
   // The picks likewise: once loaded, a failed refetch changes nothing.

@@ -1,10 +1,13 @@
-import type { BevSummary, ProfileRow } from '@bevi/shared';
+import type { BevSearchResult, ProfileRow } from '@bevi/shared';
 import { FlashList } from '@shopify/flash-list';
+import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Platform, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Platform, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
-import { flattenPages, useBevSearch, useMe, useUserSearch } from '@/api/hooks';
+import { flattenPages, useCatalogSearch, useMe, useUserSearch } from '@/api/hooks';
+import { restartPagedQuery } from '@/api/hooks/util';
+import { keys } from '@/api/keys';
 import { Button } from '@/components/Button';
 import { EmptyState } from '@/components/EmptyState';
 import { ErrorState } from '@/components/ErrorState';
@@ -16,12 +19,14 @@ import { useFollowToggle } from '@/features/people/FollowButton';
 import { PeopleSkeleton } from '@/features/people/PeopleList';
 import { visibleCategories } from '@/lib/categories';
 import { useKeyboardInset } from '@/lib/useKeyboardInset';
-import { spacing, useTheme } from '@/theme';
+import { spacing, type, useTheme } from '@/theme';
 
 import { RecentRow, ResultRow, useOpenBev } from './BevRows';
 import { footLift, keyboardTop } from './keyboardLift';
 import { bevQueryFor, searchMode } from './panel';
 import { usePopularBevs } from './popular';
+import { useSearchViewerState } from './viewerState';
+import { captureUsage } from '@/features/usage/events';
 
 export const ADD_NEW = "Can't find it? Add a new Bev";
 export const POPULAR_TITLE = 'Popular on Bevi';
@@ -38,18 +43,31 @@ interface HeaderAction {
 type Item =
   | { kind: 'header'; key: string; title: string; action?: HeaderAction }
   | { kind: 'recent'; key: string; bev: RecentBev }
-  | { kind: 'bev'; key: string; bev: BevSummary }
+  | { kind: 'bev'; key: string; bev: BevSearchResult }
   | { kind: 'person'; key: string; row: ProfileRow }
   | { kind: 'loading'; key: string; group: Group }
+  | { kind: 'more'; key: string; group: 'Bevs' | 'People'; loading: boolean; disabled: boolean; failed: boolean; load: () => void }
+  | { kind: 'stateError'; key: string; retry: () => void }
   | { kind: 'error'; key: string; error: unknown; retry: () => void };
 
 const header = (title: string, action?: HeaderAction): Item => ({ kind: 'header', key: `h:${title}`, title, action });
+
+/** Live pages can shift when a ranking/catalog edit changes relevance. */
+function uniqueRows<T extends { id: string }>(rows: readonly T[]): T[] {
+  const seen = new Set<string>();
+  return rows.filter(row => {
+    if (seen.has(row.id)) return false;
+    seen.add(row.id);
+    return true;
+  });
+}
 
 export interface SearchPanelProps {
   /** The bar's text as typed. */
   q: string;
   /** The bar's text, trimmed and debounced 250ms by the screen. */
   query: string;
+  visible?: boolean;
 }
 
 /**
@@ -63,13 +81,16 @@ export interface SearchPanelProps {
  * "Can't find it? Add a new Bev" closes the bottom, kept above the keyboard, and turns primary when
  * no Bev matches. Your own profile never shows.
  */
-export function SearchPanel({ q, query }: SearchPanelProps) {
+export function SearchPanel({ q, query, visible = true }: SearchPanelProps) {
   const router = useRouter();
+  const qc = useQueryClient();
   const { colors } = useTheme();
   const typed = q.trim();
   const idle = searchMode(q) === 'idle';
   const settled = !idle && query === typed;
-  const bevQuery = bevQueryFor(query);
+  const activeQuery = settled ? query : '';
+  const bevQuery = bevQueryFor(activeQuery);
+  const [refreshing, setRefreshing] = useState(false);
 
   const me = useMe();
   const meId = me.data?.id;
@@ -78,29 +99,57 @@ export function SearchPanel({ q, query }: SearchPanelProps) {
   const { open, rank } = useOpenBev(remember);
   const toggle = useFollowToggle();
 
-  const popular = usePopularBevs(canSeeAlcohol);
-  const bevs = useBevSearch(bevQuery, undefined, { enabled: !idle && bevQuery.length > 0 });
-  const people = useUserSearch(query, { enabled: !idle && query.length > 0 });
+  const popular = usePopularBevs(canSeeAlcohol, idle);
+  const bevs = useCatalogSearch(bevQuery);
+  const people = useUserSearch(activeQuery, { enabled: activeQuery.length > 0 });
 
   // The server already age-filters; this keeps the alcoholic three out even if a result slips through.
   const allowed = useMemo(() => new Set(visibleCategories(canSeeAlcohol).map((c) => c.id)), [canSeeAlcohol]);
-  const bevResults = useMemo(
-    () => (bevQuery ? (bevs.data?.items ?? []).filter((b) => allowed.has(b.categoryId)) : []),
+  const summaries = useMemo(
+    () => (bevQuery ? uniqueRows(flattenPages(bevs.data)).filter((b) => allowed.has(b.categoryId)) : []),
     [bevQuery, bevs.data, allowed],
   );
-  const peopleResults = useMemo(() => flattenPages(people.data).filter((r) => r.id !== meId), [people.data, meId]);
+  const viewerState = useSearchViewerState(summaries, !!bevQuery);
+  const bevResults = viewerState.bevs;
+  const peopleResults = useMemo(() => uniqueRows(flattenPages(people.data)).filter((r) => r.id !== meId), [people.data, meId]);
 
-  const searching = !idle && query.length > 0;
+  const searching = activeQuery.length > 0;
   const bevFailed = searching && bevQuery.length > 0 && bevs.isError && !bevs.data;
   const peopleFailed = searching && people.isError && !people.data;
   const popularFailed = popular.query.isError && !popular.query.data;
   // A group still waiting for its first answer to this query holds its place.
-  const bevLoading = searching && bevQuery.length > 0 && !bevFailed && bevResults.length === 0 && (!bevs.data || bevs.isPlaceholderData);
+  const bevLoading = searching && bevQuery.length > 0 && !bevFailed && !bevs.data;
   const peopleLoading = searching && !peopleFailed && !people.data;
   const popularLoading = !popularFailed && popular.query.isPending;
-  const noBev = settled && bevQuery.length > 0 && bevs.isSuccess && !bevs.isPlaceholderData && bevResults.length === 0;
+  const noBev = settled && bevQuery.length > 0 && bevs.isSuccess && !bevs.hasNextPage && bevResults.length === 0;
+
+  // One completed first page per changed debounced query. The query itself is
+  // used only in this ephemeral guard; only result counts leave the screen.
+  const measuredQuery = useRef<{ owner?: string; query: string; sent: boolean }>({ query: '', sent: false });
+  useEffect(() => {
+    if (measuredQuery.current.query !== activeQuery || measuredQuery.current.owner !== meId) measuredQuery.current = { owner: meId, query: activeQuery, sent: false };
+    if (!visible || !meId || !settled || !activeQuery || measuredQuery.current.sent) return;
+    const response = bevQuery ? bevs : people;
+    if (!response.isSuccess || !response.data?.pages[0]) return;
+    measuredQuery.current.sent = true;
+    captureUsage('search', { source: bevQuery ? 'catalog' : 'people', resultCount: Math.min(10000, response.data.pages[0].items.length) });
+  }, [activeQuery, meId, visible, settled, bevQuery, bevs.isSuccess, bevs.data, people.isSuccess, people.data]);
 
   const seeAll = useCallback(() => router.push({ pathname: '/lists', params: { tab: 'top' } }), [router]);
+
+  const refresh = async () => {
+    if (refreshing || (!idle && !settled)) return;
+    setRefreshing(true);
+    try {
+      if (idle) await Promise.all([popular.query.refetch(), popular.viewerState.refetch()]);
+      else await Promise.all([
+        ...(bevQuery ? [restartPagedQuery(qc, keys.bevs.catalog(bevQuery.trim().replace(/\s+/g, ' ').toLowerCase()))] : []),
+        restartPagedQuery(qc, keys.users.search(activeQuery)),
+      ]);
+    } finally {
+      setRefreshing(false);
+    }
+  };
 
   const items = useMemo<Item[]>(() => {
     if (idle) {
@@ -111,19 +160,35 @@ export function SearchPanel({ q, query }: SearchPanelProps) {
       if (popularFailed) out.push(top, { kind: 'error', key: 'e:popular', error: popular.query.error, retry: () => void popular.query.refetch() });
       else if (popular.bevs.length) out.push(top, ...popular.bevs.map((bev): Item => ({ kind: 'bev', key: `pop:${bev.id}`, bev })));
       else if (popularLoading) out.push(top, { kind: 'loading', key: 'l:popular', group: 'popular' });
+      if (popular.bevs.length && popular.viewerState.isError) out.push({ kind: 'stateError', key: 's:popular', retry: () => void popular.viewerState.refetch() });
       return out;
     }
+    if (!searching) return [];
     const out: Item[] = [];
     if (bevFailed) out.push(header('Bevs'), { kind: 'error', key: 'e:bevs', error: bevs.error, retry: () => void bevs.refetch() });
-    else if (bevResults.length) out.push(header('Bevs'), ...bevResults.map((bev): Item => ({ kind: 'bev', key: `b:${bev.id}`, bev })));
+    else if (bevResults.length || bevs.hasNextPage) out.push(header('Bevs'), ...bevResults.map((bev): Item => ({ kind: 'bev', key: `b:${bev.id}`, bev })));
     else if (bevLoading) out.push(header('Bevs'), { kind: 'loading', key: 'l:bevs', group: 'bevs' });
+    if (bevs.isRefetchError) out.push({ kind: 'error', key: 'r:bevs', error: bevs.error, retry: () => void bevs.refetch() });
+    if (bevs.hasNextPage) out.push({
+      kind: 'more', key: 'm:bevs', group: 'Bevs', loading: bevs.isFetchingNextPage,
+      disabled: bevs.isFetching, failed: bevs.isFetchNextPageError,
+      load: () => { if (!bevs.isFetching) void bevs.fetchNextPage({ cancelRefetch: false }); },
+    });
+    if (bevResults.length && viewerState.query.isError) out.push({ kind: 'stateError', key: 's:bevs', retry: () => void viewerState.query.refetch() });
     if (peopleFailed) out.push(header('People'), { kind: 'error', key: 'e:people', error: people.error, retry: () => void people.refetch() });
-    else if (peopleResults.length) out.push(header('People'), ...peopleResults.map((row): Item => ({ kind: 'person', key: `p:${row.id}`, row })));
+    else if (peopleResults.length || people.hasNextPage) out.push(header('People'), ...peopleResults.map((row): Item => ({ kind: 'person', key: `p:${row.id}`, row })));
     else if (peopleLoading) out.push(header('People'), { kind: 'loading', key: 'l:people', group: 'people' });
+    if (people.isRefetchError) out.push({ kind: 'error', key: 'r:people', error: people.error, retry: () => void people.refetch() });
+    if (people.hasNextPage) out.push({
+      kind: 'more', key: 'm:people', group: 'People', loading: people.isFetchingNextPage,
+      disabled: people.isFetching, failed: people.isFetchNextPageError,
+      load: () => { if (!people.isFetching) void people.fetchNextPage({ cancelRefetch: false }); },
+    });
     return out;
     // The query objects change identity every render; their error and refetch are what's read.
   }, [
     idle,
+    searching,
     recents,
     seeAll,
     popularFailed,
@@ -131,16 +196,32 @@ export function SearchPanel({ q, query }: SearchPanelProps) {
     popularLoading,
     popular.query.error,
     popular.query.refetch,
+    popular.viewerState.isError,
+    popular.viewerState.refetch,
     bevFailed,
     bevResults,
     bevLoading,
     bevs.error,
     bevs.refetch,
+    bevs.hasNextPage,
+    bevs.isFetching,
+    bevs.isFetchingNextPage,
+    bevs.isFetchNextPageError,
+    bevs.isRefetchError,
+    bevs.fetchNextPage,
+    viewerState.query.isError,
+    viewerState.query.refetch,
     peopleFailed,
     peopleResults,
     peopleLoading,
     people.error,
     people.refetch,
+    people.hasNextPage,
+    people.isFetching,
+    people.isFetchingNextPage,
+    people.isFetchNextPageError,
+    people.isRefetchError,
+    people.fetchNextPage,
   ]);
 
   const renderItem = useCallback(
@@ -151,7 +232,7 @@ export function SearchPanel({ q, query }: SearchPanelProps) {
         case 'recent':
           return <RecentRow bev={item.bev} onPress={() => open(item.bev)} onForget={() => forget(item.bev.id)} />;
         case 'bev':
-          return <ResultRow bev={item.bev} onOpen={(ranked) => open(item.bev, ranked)} onRank={() => rank(item.bev)} />;
+          return <ResultRow bev={item.bev} source={item.key.startsWith('pop:') ? 'popular' : 'catalog'} onOpen={(ranked) => open(item.bev, ranked)} onRank={() => rank(item.bev)} />;
         case 'person':
           return (
             <UserRow
@@ -173,15 +254,33 @@ export function SearchPanel({ q, query }: SearchPanelProps) {
           );
         case 'error':
           return <ErrorState error={item.error} onRetry={item.retry} />;
+        case 'stateError':
+          return (
+            <View style={styles.pageControl}>
+              <Text accessibilityRole="alert" style={[type.body, { color: colors.textSecondary }]}>Couldn't load saved state</Text>
+              <Button variant="ghost" block onPress={item.retry}>Retry saved state</Button>
+            </View>
+          );
+        case 'more':
+          return (
+            <View style={styles.pageControl}>
+              {item.failed ? <Text accessibilityRole="alert" style={[type.body, { color: colors.textSecondary }]}>{`Couldn't load more ${item.group === 'Bevs' ? 'Bevs' : 'people'}`}</Text> : null}
+              <Button variant="ghost" block loading={item.loading} disabled={item.disabled} onPress={item.load}
+                accessibilityLabel={item.loading ? `Loading more ${item.group}` : `${item.failed ? 'Retry' : 'Load more'} ${item.group}`}>
+                {`${item.failed ? 'Retry' : 'Load more'} ${item.group}`}
+              </Button>
+            </View>
+          );
       }
     },
-    [open, rank, forget, toggle, router],
+    [open, rank, forget, toggle, router, colors.textSecondary],
   );
 
   let body;
   if (items.length) {
     body = (
       <FlashList
+        key={idle ? 'idle' : activeQuery}
         // Off, as in BevList: left on (FlashList's default) it holds the rows on screen in place when
         // rows are added above them. On iOS Recents arrive from storage after Popular is showing, and
         // a Bev just opened goes to the top of Recents, so both landed above the top edge, out of sight.
@@ -192,9 +291,8 @@ export function SearchPanel({ q, query }: SearchPanelProps) {
         getItemType={(i) => i.kind}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
-        onEndReached={() => {
-          if (!idle && people.hasNextPage && !people.isFetchingNextPage) void people.fetchNextPage();
-        }}
+        refreshing={refreshing}
+        onRefresh={() => void refresh()}
       />
     );
   } else if (idle) {
@@ -251,5 +349,6 @@ function useKeyboardLift() {
 const styles = StyleSheet.create({
   wrap: { flex: 1 },
   body: { flex: 1 },
+  pageControl: { paddingVertical: spacing.sm, paddingHorizontal: spacing.gutter, gap: spacing.xs },
   foot: { paddingVertical: spacing.md, paddingHorizontal: spacing.gutter, borderTopWidth: 1 },
 });

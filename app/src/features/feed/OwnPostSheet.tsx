@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { useRemoveRanking } from '@/api/hooks';
+import { useRemoveTasting } from '@/api/hooks/tastings';
 import { Announce } from '@/components/Announce';
 import { Button } from '@/components/Button';
 import { Sheet } from '@/components/Sheet';
@@ -30,6 +31,7 @@ export function OwnPostSheet({ post, onClose, onDeleted }: { post: FeedItem | nu
   const [confirming, setConfirming] = useState(false);
   const [editing, setEditing] = useState(false);
   const remove = useRemoveRanking();
+  const removePost = useRemoveTasting();
   // A delete succeeded and `onDeleted` waits for the sheet to finish closing.
   const deleted = useRef(false);
   // The sheet has finished closing (or never opened): a delete that lands now goes straight on.
@@ -38,6 +40,7 @@ export function OwnPostSheet({ post, onClose, onDeleted }: { post: FeedItem | nu
   const last = useRef<FeedItem | null>(null);
   if (post) last.current = post;
   const shown = post ?? last.current;
+  const removal = shown?.tasting ? removePost : remove;
 
   const postId = post?.id;
   useEffect(() => {
@@ -49,12 +52,13 @@ export function OwnPostSheet({ post, onClose, onDeleted }: { post: FeedItem | nu
     setConfirming(false);
     setEditing(false);
     if (!remove.isIdle) remove.reset();
+    if (!removePost.isIdle) removePost.reset();
   }, [postId]);
 
   return (
     <Sheet
       open={!!post}
-      title={confirming ? DELETE_TITLE : editing ? (shown?.note ? EDIT_CAPTION : ADD_CAPTION) : (shown?.bev.name ?? '')}
+      title={confirming ? (shown?.tasting ? 'Delete this post?' : DELETE_TITLE) : editing ? (shown?.note ? EDIT_CAPTION : ADD_CAPTION) : (shown?.bev.name ?? '')}
       snap={40}
       onClose={onClose}
       onClosed={() => {
@@ -75,6 +79,7 @@ export function OwnPostSheet({ post, onClose, onDeleted }: { post: FeedItem | nu
         <NoteEditor
           key={shown.id}
           bevId={shown.bev.id}
+          postId={shown.tasting ? shown.id : undefined}
           initialNote={shown.note}
           label="Caption"
           saveLabel="Save"
@@ -85,11 +90,11 @@ export function OwnPostSheet({ post, onClose, onDeleted }: { post: FeedItem | nu
 
       {shown && confirming ? (
         <View style={styles.pad}>
-          <Text style={[type.bodyLarge, { color: colors.text }]}>{DELETE_BODY}</Text>
-          <Announce text={remove.error ? actionErrorMessage(remove.error) : null} />
-          {remove.error ? (
+          <Text style={[type.bodyLarge, { color: colors.text }]}>{shown.tasting ? 'This post, its likes and comments will be deleted. Your ranking stays.' : DELETE_BODY}</Text>
+          <Announce text={removal.error ? actionErrorMessage(removal.error) : null} />
+          {removal.error ? (
             <Text style={[type.body, { color: colors.scoreLow }]} accessibilityRole="alert">
-              {actionErrorMessage(remove.error)}
+              {actionErrorMessage(removal.error)}
             </Text>
           ) : null}
           <View style={styles.buttons}>
@@ -98,11 +103,11 @@ export function OwnPostSheet({ post, onClose, onDeleted }: { post: FeedItem | nu
             </Button>
             <Button
               variant="primary"
-              loading={remove.isPending}
+              loading={removal.isPending}
               style={styles.grow}
               accessibilityLabel={`Delete ${shown.bev.name}`}
               onPress={() =>
-                remove.mutate(shown.bev.id, {
+                removal.mutate(shown.tasting ? shown.id : shown.bev.id, {
                   onSuccess: () => {
                     if (gone.current) {
                       onDeleted?.();
