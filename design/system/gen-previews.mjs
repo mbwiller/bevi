@@ -400,7 +400,7 @@ h(function Demo() {
       alsoBevdBy: [ARJUN],
       comments: [{ author: FRIENDS[2], body: 'tiger sugar > everything' }], commentCount: 12 }),
     h(B.FeedPost, Object.assign({ actor: FRIENDS[3], bev: BEVS.topo, score: 6.1, time: 'Monday', likeCount: 1, note: 'fine. it is water' }, ACTIONS)),
-    h('p', { className: 'pv-label pv-mat' }, "With the ranker's own photos: the strip scrolls and the note follows"),
+    h('p', { className: 'pv-label pv-mat' }, "Personal photos fill the post; the drink icon stays beside the rating"),
     h(B.FeedPost, Object.assign({ actor: FRIENDS[1], bev: BEVS.coldBrew, score: 8.6, time: 'Sunday', note: 'the nitro tap at the 3rd ave one',
       photos: [{ art: BEVS.coldBrew.art }, { art: BEVS.matcha.art }, { art: BEVS.horchata.art }] }, ACTIONS)),
     h('p', { className: 'pv-label pv-mat' }, "Explore: the plain post (no heart, counts or comments) with the author's Follow pill"),
@@ -654,8 +654,10 @@ P.ScreenRankingNote = [{ group: 'Screens', height: 852, width: 393, isPage: true
     h('div', { className: 'nt-body' },
       h('p', { className: 'body bv-meta', style: { textAlign: 'center' } }, 'Optional. Your friends see it with your ranking.'),
       h(B.TextField, { label: 'Note', placeholder: 'Tastes like flat Sprite', hint: '0/140', id: 'nt-note' }),
+      h(B.Button, { variant: 'outlined', block: true, icon: 'image' }, 'Add a photo'),
+      h(B.Button, { variant: 'outlined', block: true, icon: 'camera' }, 'Take photo'),
       h(B.Button, { variant: 'primary', block: true }, 'Save'),
-      h(B.Button, { variant: 'ghost', block: true }, 'Skip')),
+      h(B.Button, { variant: 'ghost', block: true }, 'Skip caption')),
     h('div', { className: 'nt-kb', 'aria-hidden': true }))`)];
 
 P.ScreenGutCheck = [{ group: 'Screens', height: 852, width: 393, isPage: true }, PHONE_CSS + `
@@ -860,7 +862,7 @@ const ADD_CSS = PHONE_CSS + `
 const ADD_TOP = (value, cancel) => `
     h(B.Header, { title: 'Add a Bev' }),
     h('div', { className: 'ab-q' }, h(B.SearchBar, { variant: 'outlined', placeholder: 'Search a Bev or a person', id: 'add-q'${value ? `, value: '${value}'` : ''} })${cancel ? `, h(B.Button, { variant: 'ghost' }, 'Cancel')` : ''}),
-    h('div', { className: 'ab-pills' }, h(B.Pill, { variant: 'filled', icon: 'camera' }, 'Snap it')),`;
+    h('div', { className: 'ab-pills' }, h(B.Pill, { variant: 'filled', icon: 'camera' }, 'Snap it'), h(B.Pill, { variant: 'outlined', icon: 'scan-barcode' }, 'Scan barcode')),`;
 const ADD_FOOT = `h('div', { className: 'ab-foot' }, h(B.Button, { variant: 'outlined', block: true, icon: 'circle-plus' }, "Can't find it? Add a new Bev"))`;
 
 P.ScreenAddBev = [{ group: 'Screens', height: 852, width: 393, isPage: true }, ADD_CSS, `
@@ -885,15 +887,28 @@ P.ScreenAddBev = [{ group: 'Screens', height: 852, width: 393, isPage: true }, A
     ${ADD_FOOT})`)});
 })()`];
 
-P.ScreenSearchResults = [{ group: 'Screens', height: 852, width: 393, isPage: true }, ADD_CSS, phone('add', `
+P.ScreenSearchResults = [{ group: 'Screens', height: 852, width: 802, isPage: true }, ADD_CSS + `
+  .search-pair { display: flex; gap: var(--space-gutter); align-items: flex-start; }
+  .search-page { padding: var(--space-sm) var(--space-gutter); }
+  .search-page p { margin-bottom: var(--space-xs); }`, `h('div', { className: 'search-pair' }, ${phone('add', `
   h(F, null,${ADD_TOP('co', true)}
     h(B.SectionHeader, { title: 'Bevs' }),
     h(B.BevRow, { bev: BEVS.mexicanCoke, showImage: true, score: 8.7, count: 362 }),
     h(B.BevRow, { bev: BEVS.coldBrew, showImage: true, score: 8.1, count: 41, saved: true }),
+    h('div', { className: 'search-page' }, h(B.Button, { variant: 'ghost', block: true }, 'Load more Bevs')),
     h(B.SectionHeader, { title: 'People' }),
     h(B.UserRow, { user: { name: 'Cody Lin', handle: 'codyl' }, following: false }),
     h(B.UserRow, { user: { name: 'Colette Ames', handle: 'colette' }, following: true, divider: false }),
-    ${ADD_FOOT})`)];
+    h('div', { className: 'search-page' }, h(B.Button, { variant: 'ghost', block: true }, 'Load more People')),
+    ${ADD_FOOT})`)}, ${phone('add', `
+  h(F, null,${ADD_TOP('co', true)}
+    h(B.SectionHeader, { title: 'Bevs' }),
+    h(B.BevRow, { bev: BEVS.mexicanCoke, showImage: true, score: 8.7, count: 362 }),
+    h('div', { className: 'search-page' }, h('p', { className: 'body bv-meta', role: 'alert' }, "Couldn't load more Bevs"), h(B.Button, { variant: 'ghost', block: true }, 'Retry Bevs')),
+    h(B.SectionHeader, { title: 'People' }),
+    h(B.UserRow, { user: { name: 'Cody Lin', handle: 'codyl' }, following: false }),
+    h('div', { className: 'search-page' }, h(B.Button, { variant: 'ghost', block: true, loading: true, 'aria-label': 'Loading more people' }, 'Load more People')),
+    ${ADD_FOOT})`)})`.replace(/[ \t]+\n/g, '\n')];
 
 // Map: for now a doorway to Bev Maps (Find Bev). The in-app map is a later project.
 P.ScreenMap = [{ group: 'Screens', height: 852, width: 393, isPage: true }, PHONE_CSS + `

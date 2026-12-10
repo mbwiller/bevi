@@ -43,8 +43,11 @@ it.each(['feed', 'search', 'row', 'compare'] as const)('%s uses the completed ic
   expect(screen.queryByTestId(bev.photoUrl, { includeHiddenElements: true })).toBeNull();
   expect(screen.queryByTestId('shimmer', { includeHiddenElements: true })).toBeNull();
   if (surface === 'feed') {
-    // The feed/profile picture used to discard the label band and wordmark.
-    expect(screen.getAllByText('Icon Co', { includeHiddenElements: true })).toHaveLength(2);
+    // At 40pt the icon's wordmark is too small to read; the brand remains on the meta line.
+    expect(screen.getAllByText('Icon Co', { includeHiddenElements: true })).toHaveLength(1);
+    expect(screen.getByLabelText('Icon everywhere icon').props.style).toEqual(
+      expect.arrayContaining([expect.objectContaining({ width: 40, height: 40 })]),
+    );
   }
 });
 
