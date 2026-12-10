@@ -1,4 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { Platform } from 'react-native';
 import type { Bucket, NutritionPreview, Venue } from '@bevi/shared';
 import type { DetailsForm } from '@/features/create-bev/DetailsStep';
 import type { PreparedPhoto } from '@/features/create-bev/photoCommon';
@@ -64,14 +65,22 @@ async function savePhoto(photoKey: string, photo: PreparedPhoto | null): Promise
   if (writtenPhotos.get(photoKey) === photo) return true;
   const file = photo.file;
   const length = file instanceof ArrayBuffer || ArrayBuffer.isView(file) ? file.byteLength : file.size;
-  if (!length || length > DRAFT_IMAGE_MAX_BYTES) {
+  // Web AsyncStorage is localStorage (~5 MB, shared with the auth session): never keep photo bytes there.
+  if (Platform.OS === 'web' || !length || length > DRAFT_IMAGE_MAX_BYTES) {
     writtenPhotos.delete(photoKey);
     await AsyncStorage.removeItem(photoKey);
     return false;
   }
   const bytes = file instanceof ArrayBuffer ? new Uint8Array(file) : ArrayBuffer.isView(file)
     ? new Uint8Array(file.buffer, file.byteOffset, file.byteLength) : new Uint8Array(await file.arrayBuffer());
-  await AsyncStorage.setItem(photoKey, JSON.stringify({ data: encode(bytes), width: photo.width, height: photo.height }));
+  try {
+    await AsyncStorage.setItem(photoKey, JSON.stringify({ data: encode(bytes), width: photo.width, height: photo.height }));
+  } catch {
+    // Storage full: keep the draft's fields and report the photo as not saved.
+    writtenPhotos.delete(photoKey);
+    await AsyncStorage.removeItem(photoKey).catch(() => undefined);
+    return false;
+  }
   writtenPhotos.set(photoKey, photo);
   return true;
 }

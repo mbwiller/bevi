@@ -133,7 +133,7 @@ export function RankFlow({ bevId, rerank = false, detailIfRanked = false, return
     const generation = draftGeneration.current;
     const saved = await saveRankingDraft(owner, bevId, { note, bucket, ...(pickedVenue === undefined ? {} : { venue: pickedVenue }) }, generation, photo.photo);
     if (currentOwner.current !== owner || currentBev.current !== bevId || draftEpoch() !== generation) return false;
-    if (!saved) setDraftError('Your caption is saved. This photo is too large to save for later; choose it again when you resume.');
+    if (!saved) setDraftError('Your caption is saved. The photo is not kept with this draft; choose it again when you resume.');
     return saved;
   };
   useEffect(() => {

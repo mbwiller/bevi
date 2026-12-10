@@ -150,7 +150,7 @@ export function CreateBevWizard({ initialName = '', initialBarcode }: CreateBevW
       form, step, barcode, nutrition, scanned,
       ...(createdWithoutNutritionId ? { createdBevId: createdWithoutNutritionId } : {}),
     }, photo.photo, label.photo, draftGeneration.current);
-    setDraftNotice(allPhotos ? null : 'Details saved. Choose large or unavailable photos again when you resume.');
+    setDraftNotice(allPhotos ? null : 'Details saved. Photos are not kept with this draft; choose them again when you resume.');
     return true;
   };
   useEffect(() => {

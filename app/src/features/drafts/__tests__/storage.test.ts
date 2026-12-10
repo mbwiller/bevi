@@ -1,4 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { Platform } from 'react-native';
 import { clearWorkDrafts, draftEpoch, DRAFT_IMAGE_MAX_BYTES, DRAFT_TTL_MS, loadCreationDraft, loadRankingDraft,
   removeCreationDraft, removeRankingDraft, saveCreationDraft, saveRankingDraft } from '../storage';
 import type { PreparedPhoto } from '@/features/create-bev/photoCommon';
@@ -50,7 +51,7 @@ it('rejects old in-flight writes after account switching or sign-out and keeps u
 });
 it('surfaces write failures instead of claiming a draft was saved', async () => {
   jest.spyOn(AsyncStorage, 'setItem').mockRejectedValueOnce(new Error('full'));
-  await expect(saveCreationDraft('alice', creation, photo, null, draftEpoch())).rejects.toThrow('full');
+  await expect(saveCreationDraft('alice', creation, null, null, draftEpoch())).rejects.toThrow('full');
 });
 
 it('restores a ranking photo from bytes and never saves a preview URL or asset ID', async () => {
@@ -105,4 +106,20 @@ it('does not save ranking media after account switching invalidates its draft ge
   await clearWorkDrafts('bob');
   expect(await saveRankingDraft('alice', 'bev', { note: 'Old account', bucket: null }, old, photo)).toBe(false);
   expect(await loadRankingDraft('alice', 'bev')).toBeNull();
+});
+it('never writes photo bytes on web, where storage is the small localStorage shared with the session', async () => {
+  const realOS = Platform.OS;
+  Platform.OS = 'web';
+  try {
+    expect(await saveCreationDraft('alice', creation, photo, photo, draftEpoch())).toBe(false);
+    expect(await saveRankingDraft('alice', 'bev', { note: 'n', bucket: 'LOVED' }, draftEpoch(), photo)).toBe(false);
+    expect((await AsyncStorage.getAllKeys()).filter(k => k.endsWith('.photo') || k.endsWith('.label'))).toEqual([]);
+    expect(await loadCreationDraft('alice')).toMatchObject({ form: creation.form, photo: null, missingPhotos: true });
+    expect(await loadRankingDraft('alice', 'bev')).toMatchObject({ note: 'n', photo: null, missingPhoto: true });
+  } finally { Platform.OS = realOS; }
+});
+it('keeps the draft fields when the photo does not fit in storage', async () => {
+  jest.spyOn(AsyncStorage, 'setItem').mockRejectedValueOnce(new Error('QuotaExceededError'));
+  expect(await saveCreationDraft('alice', creation, photo, null, draftEpoch())).toBe(false);
+  expect(await loadCreationDraft('alice')).toMatchObject({ form: creation.form, photo: null, missingPhotos: true });
 });
