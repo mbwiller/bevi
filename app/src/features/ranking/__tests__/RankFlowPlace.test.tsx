@@ -94,7 +94,7 @@ it('Skip skips the note, not the place', async () => {
   await fireEvent.press(await screen.findByRole('button', { name: new RegExp(`^${match!.venue.name}`) }));
   await screen.findByRole('button', { name: `Location: ${match!.venue.name}. Change` });
 
-  await fireEvent.press(screen.getByLabelText('Skip'));
+  await fireEvent.press(screen.getByLabelText('Skip caption'));
   await screen.findByText('Done');
   expect((await venueOf(bev.id))?.id).toBe(match!.venue.id);
 });

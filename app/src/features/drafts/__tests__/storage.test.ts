@@ -52,3 +52,57 @@ it('surfaces write failures instead of claiming a draft was saved', async () => 
   jest.spyOn(AsyncStorage, 'setItem').mockRejectedValueOnce(new Error('full'));
   await expect(saveCreationDraft('alice', creation, photo, null, draftEpoch())).rejects.toThrow('full');
 });
+
+it('restores a ranking photo from bytes and never saves a preview URL or asset ID', async () => {
+  await saveRankingDraft('alice', 'bev', { note: 'At the cafe', bucket: 'LOVED' }, draftEpoch(), photo);
+  expect(await loadRankingDraft('alice', 'bev')).toMatchObject({ note: 'At the cafe', photo: { file: photo.file }, missingPhoto: false });
+  const rows = await AsyncStorage.multiGet((await AsyncStorage.getAllKeys()).filter(k => k.startsWith('bevi.work-draft.')));
+  expect(JSON.stringify(rows)).not.toContain('blob:will-expire');
+  expect(JSON.stringify(rows)).not.toContain('assetId');
+  expect(await loadRankingDraft('bob', 'bev')).toBeNull();
+  await removeRankingDraft('alice', 'bev');
+  expect((await AsyncStorage.getAllKeys()).filter(k => k.startsWith('bevi.work-draft.'))).toEqual([]);
+});
+
+it('keeps the caption and warns when a ranking photo is oversized or missing', async () => {
+  const fields = { note: 'Keep me', bucket: 'FINE' as const };
+  expect(await saveRankingDraft('alice', 'bev', fields, draftEpoch(), { ...photo, file: new Uint8Array(DRAFT_IMAGE_MAX_BYTES + 1) })).toBe(false);
+  expect(await loadRankingDraft('alice', 'bev')).toMatchObject({ ...fields, photo: null, missingPhoto: true });
+  await saveRankingDraft('alice', 'bev', fields, draftEpoch(), photo);
+  const photoKey = (await AsyncStorage.getAllKeys()).find(k => k.endsWith('.rank.bev.photo'))!;
+  await AsyncStorage.removeItem(photoKey);
+  expect(await loadRankingDraft('alice', 'bev')).toMatchObject({ ...fields, photo: null, missingPhoto: true });
+});
+
+it('removes ranking photo bytes when the draft expires or the photo is removed', async () => {
+  const fields = { note: 'Caption', bucket: null };
+  await saveRankingDraft('alice', 'bev', fields, draftEpoch(), photo);
+  await saveRankingDraft('alice', 'bev', fields, draftEpoch(), null);
+  expect(await loadRankingDraft('alice', 'bev')).toMatchObject({ photo: null, missingPhoto: false });
+  expect((await AsyncStorage.getAllKeys()).filter(k => k.endsWith('.photo'))).toEqual([]);
+  await saveRankingDraft('alice', 'bev', fields, draftEpoch(), photo);
+  jest.spyOn(Date, 'now').mockReturnValue(Date.now() + DRAFT_TTL_MS + 1);
+  expect(await loadRankingDraft('alice', 'bev')).toBeNull();
+  expect((await AsyncStorage.getAllKeys()).filter(k => k.startsWith('bevi.work-draft.'))).toEqual([]);
+});
+
+it('counts drafts independently of photo sidecars and evicts old drafts with their bytes', async () => {
+  const now = Date.now();
+  const clock = jest.spyOn(Date, 'now');
+  for (let i = 0; i < 21; i++) {
+    clock.mockReturnValue(now + i);
+    await saveRankingDraft('alice', `bev-${i}`, { note: `Caption ${i}`, bucket: null }, draftEpoch(), photo);
+  }
+  expect(await loadRankingDraft('alice', 'bev-0')).toBeNull();
+  expect(await loadRankingDraft('alice', 'bev-1')).toMatchObject({ photo: { file: photo.file } });
+  const keys = (await AsyncStorage.getAllKeys()).filter(k => k.startsWith('bevi.work-draft.'));
+  expect(keys).toHaveLength(40);
+  expect(keys.some(k => k.endsWith('.rank.bev-0.photo'))).toBe(false);
+});
+
+it('does not save ranking media after account switching invalidates its draft generation', async () => {
+  const old = draftEpoch();
+  await clearWorkDrafts('bob');
+  expect(await saveRankingDraft('alice', 'bev', { note: 'Old account', bucket: null }, old, photo)).toBe(false);
+  expect(await loadRankingDraft('alice', 'bev')).toBeNull();
+});

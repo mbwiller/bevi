@@ -14,6 +14,7 @@ import { createAuthStorage } from './authStorage';
 import { readApiConfig, unconfiguredApi, type ApiConfig } from './config';
 import { observed } from './observe';
 import { connectSessionRefresh } from './sessionRefresh';
+import { measured } from '@/features/usage/measure';
 
 /** Read literally so Expo inlines the values at build time. */
 export const apiConfig: ApiConfig = readApiConfig(
@@ -24,7 +25,7 @@ export const apiConfig: ApiConfig = readApiConfig(
 // `observed` lets the internal bug reporter's trail see which calls failed (observe.ts); until it
 // subscribes, a call through it costs one null check.
 export const api: BeviApi = apiConfig.ok
-  ? observed(createBeviApi({ url: apiConfig.url, publishableKey: apiConfig.publishableKey, authStorage: createAuthStorage() }))
+  ? observed(measured(createBeviApi({ url: apiConfig.url, publishableKey: apiConfig.publishableKey, authStorage: createAuthStorage() })))
   : unconfiguredApi(apiConfig.problem);
 
 // On native the token is refreshed only while the app is in front, and at once when it comes back

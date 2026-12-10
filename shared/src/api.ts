@@ -19,7 +19,9 @@ import type {
   BevLocationSummary,
   BevOfPeriod,
   BevSimilarity,
+  BevSearchResult,
   BevSummary,
+  BevViewerState,
   BlockedUser,
   BucketBev,
   Category,
@@ -311,8 +313,24 @@ export interface BevsApi {
    * Optional capability for older implementations. @throws 'validation', 'unauthorized'.
    */
   lookupBarcode?(barcode: string, signal?: AbortSignal): Promise<BevSummary[]>;
-  /** Age-filtered server-side. @throws 'unauthorized'. */
-  search(params: { q: string; categoryId?: CategoryId; limit?: number; cursor?: string }): Promise<Page<BevSummary>>;
+  /**
+   * Catalog matches in relevance order, filtered for visibility/age before paging.
+   * Query is trimmed, whitespace-collapsed and case-insensitive (max 200 characters).
+   * Pages default to 20, at most 50. A nonempty cursor is versioned and bound to
+   * the query, category and page size; invalid/mismatched cursors throw validation.
+   * Refresh starts a new search: catalog edits/ratings can reorder live pages,
+   * so callers deduplicate IDs rather than treating the cursor as a frozen snapshot.
+   * New implementations include isRanked/inWantToTry without full detail reads.
+   * @throws 'validation', 'unauthorized'.
+   */
+  search(params: { q: string; categoryId?: CategoryId; limit?: number; cursor?: string; signal?: AbortSignal }): Promise<Page<BevSearchResult>>;
+
+  /**
+   * Lightweight state for up to 50 distinct catalog IDs. Hidden, merged, unknown
+   * and age-ineligible IDs are omitted. Results belong only to the caller.
+   * Optional on older implementations. @throws 'validation', 'unauthorized'.
+   */
+  getViewerStates?(bevIds: readonly string[], signal?: AbortSignal): Promise<BevViewerState[]>;
 
   /**
    * A Bev that was merged into another (a duplicate, resolved by hand) resolves to
@@ -493,6 +511,17 @@ export interface SubmitRankingInput {
    * is the same as leaving it out.
    */
   venueId?: string | null;
+  /**
+   * Up to three distinct personal photo asset ids returned by `media.upload`
+   * with kind `bev-photo`, owned by the caller. Saved on this ranking's post
+   * in the same transaction as the ranking and optional venue; a failure saves
+   * neither. Works whether the Bev already has an icon or photo. Never changes
+   * the Bev's catalog media or icon-generation source. Omitted/empty means no
+   * photos on the new post. Re-ranking leaves previous posts' photos intact.
+   * Photos require an onboarded profile (starter rankings do not create posts).
+   * @since 3.26.0
+   */
+  photoAssetIds?: string[];
 }
 
 export interface SubmitRankingResult {
@@ -1389,6 +1418,8 @@ export interface NamedListsApi {
 }
 
 export interface BeviApi extends AuthApi {
+  /** Optional authenticated usage collection and founder-only aggregate reporting (#393). */
+  analytics?: import('./analytics').AnalyticsApi;
   /** Log only after ranking once. Logs never change preferences, maps, streaks or points. */
   tastings?: {
     list(bevId: string, page?: PageParams): Promise<Page<import('./types').TastingRecord>>;

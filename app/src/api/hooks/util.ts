@@ -16,6 +16,15 @@ export function flattenPages<T>(data: InfiniteData<Page<T>> | undefined): T[] {
   return data ? data.pages.flatMap((p) => p.items) : [];
 }
 
+/** Refresh a live paged search from the beginning, discarding old offsets. */
+export async function restartPagedQuery(qc: QueryClient, queryKey: QueryKey): Promise<void> {
+  await qc.cancelQueries({ queryKey, exact: true });
+  qc.setQueryData<InfiniteData<Page<unknown>>>(queryKey, data => data && {
+    pages: data.pages.slice(0, 1), pageParams: [undefined],
+  });
+  await qc.refetchQueries({ queryKey, exact: true, type: 'active' });
+}
+
 type Snapshot = [QueryKey, unknown][];
 
 /** Cancels in-flight reads under each prefix and snapshots them, for optimistic rollback. */
