@@ -1,10 +1,10 @@
 {
   "summary": {
-    "catalog": 381,
-    "authored": 348,
+    "catalog": 390,
+    "authored": 357,
     "pending": 33,
-    "starterAuthored": 40,
-    "starterTotal": 43,
+    "starterAuthored": 74,
+    "starterTotal": 77,
     "livePostgresReconciled": false
   },
   "pending": [

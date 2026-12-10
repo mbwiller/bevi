@@ -1,142 +1,144 @@
-# BEV-15: generated icon worker readiness
+# Generated drink icons: deployment and recovery
 
-The worker is **off by default**. New photo-backed Bevs are automatically
-queued, but no provider calls happen until the worker is enabled. This is
-preparation for a controlled rollout, not authorization to enable generation.
+The automatic path is `create_bev` → durable `bev_icon_jobs` → pg_net wake-up
+(or the minute cron drain) → `generate-bev-icon` → Storage → the app's icon
+read/polling path. A photo-less drink has no generation job. Generic catalog
+icons are authored separately and published by `icons-sync` after merge.
+Personal tasting photos are post media, not replacements for catalog icons.
 
-## Completed production blockers
+## Why queued icons can remain missing
 
-- [x] Allow `application/json` in the private style-reference bucket so the
-  existing uploader can store the `index.json` the worker requires.
-- [x] Require `ICON_GENERATION_ENABLED=true` before normal requests claim work.
-- [x] Validate provider configuration and the complete reference set before
-  claiming, so broken deployment configuration consumes no job attempts.
-- [x] Verify reference hashes, dimensions, paths and bounded sizes; fail closed
-  instead of silently spending a call with missing style references.
-- [x] Bound database/storage request durations and response bytes.
-- [x] Report processing exceptions immediately through the failure RPC.
-- [x] Return HTTP 503 when outcome reporting fails, including network exceptions.
-- [x] Log structured outcome, duration and reporting status without raw secrets,
-  request bodies or exception text.
-- [x] Add an authenticated, non-generating deployment preflight and checker.
-- [x] Test the handler without starting a server or calling a model.
-- [x] Fence every claim with a unique token and use an immutable object path per
-  attempt; stale workers cannot publish, finish, or release newer claims.
-- [x] Automatically queue photo-backed Bev creation; photo-less Bevs create no
-  icon job. The durable job is independent of provider availability.
-- [x] Retry transient failures with backoff and keep permanent failures
-  terminal. Old unfenced worker RPCs are revoked from the service role.
+The worker is off unless `ICON_GENERATION_ENABLED=true`. Function deployment,
+Cloudflare credentials, private style references, matching webhook credentials
+in the function and Vault, and an active drain must all be present. The
+repository's backend deploy job is still a stub: merging does not configure
+or deploy any of these. GitHub secrets are not proof of hosted readiness.
 
-The root cause of the reference deployment blocker was a mismatch between
-`export-style-refs.mjs`, which uploads `index.json` as `application/json`, and
-the original bucket migration, which allowed only PNG/JPEG. The fix is the
-append-only `20261119192919_bev_style_reference_index.sql`; earlier migrations
-are unchanged. The bucket remains private with the existing one MiB object cap.
-`20261119192921_bev_icon_auto_enqueue.sql` restores automatic first-pass
-behavior: each new photo-backed Bev queues one job. It leaves older incomplete
-jobs terminal so enabling the worker does not unexpectedly backfill a backlog.
+The December 9 changes also fix two runtime problems:
 
-## Deploy with generation disabled
+- App uploads can be 1600px, while Workers AI input images must be below
+  512px. The worker prepares a copy at at most 480px, preserving aspect ratio
+  and the original Storage photo. Baseline JPEG and supported 8-bit PNG are
+  accepted; native/web creation re-encodes HEIC/WebP before upload. Unsupported
+  legacy/progressive files fail once, before a provider call, and keep their
+  original photo. Decoder dimensions and decompression are bounded.
+- The database wake-up has a five-second timeout. Hosted requests now return
+  HTTP 202 after authentication/configuration checks and register the work
+  with `EdgeRuntime.waitUntil`. **Accepted is not completed.** Read queue
+  state and structured `job_finished` / `background_finished` logs for the
+  result. Preflight stays synchronous and never claims work.
 
-1. Integrate the backend branch and review pending migrations, including the
-   reference-index MIME fix. Apply migrations through the existing deployment
-   process and backup policy. This document does not enable automatic DB push.
-2. Deploy `generate-bev-icon` with the new handler and keep
-   `ICON_GENERATION_ENABLED=false` (unset also disables it). Set matching
-   `ICON_WEBHOOK_SECRET` / Vault `icon_webhook_token` only as part of the
-   approved deployment. Never use the service-role key as the webhook secret.
-3. Supply `CF_ACCOUNT_ID` and `CF_API_TOKEN` as function secrets. Supabase
-   supplies its own URL/service-role environment to the deployed function.
-4. Upload unbranded references using the existing exporter, **after** the MIME
-   migration. Verify that uploading the final JSON index succeeds as well as
-   uploading the images. No successful hosted reference upload is claimed by
-   these local changes.
-5. Run the signed preflight below. It must report `ready: true`, at least three
-   references, `generationEnabled: false`, and `claimed: 0`.
-6. Keep generation disabled until the real-photo quality benchmark is ready.
-   New Bev jobs remain queued while disabled; enabling is a separate release
-   step and will begin processing the queue.
+The reference exporter chooses at most twenty unbranded images, preserving
+vessel diversity. Catalog growth cannot produce an index the worker rejects;
+all generic wine glasses are classified as stemmed. Each generation still
+uses three references plus the user's source photo.
+
+## Configure with generation disabled
+
+1. Review and apply pending migrations through the existing backup and
+   deployment process, including `20261210000100_bev_icon_pipeline_operations.sql`.
+   No script here runs `db push` or changes unrelated functions.
+2. Set function secrets with `supabase secrets set --env-file <private-file>
+   --project-ref <project-ref>`. The private file needs
+   `ICON_GENERATION_ENABLED=false`, a dedicated random `ICON_WEBHOOK_SECRET`
+   (32–128 URL-safe characters), `CF_ACCOUNT_ID` and `CF_API_TOKEN`. Do not put
+   secret values on a command line or in Git. Never use a Supabase key as the
+   webhook bearer. Supabase supplies the function's URL/service-role key.
+3. Deploy only this worker:
+   `supabase functions deploy generate-bev-icon --use-api --project-ref <project-ref>`.
+   Its checked-in `verify_jwt=false` is intentional: the handler checks the
+   dedicated bearer, not a user's JWT.
+4. Render and upload the unbranded references after the bucket MIME migration:
+   `node --env-file=supabase/.env --experimental-strip-types scripts/icons/export-style-refs.mjs`.
+   The pinned renderer setup is in the icon authoring README. Add `--dry-run`
+   to render locally without uploading. Both the PNGs and the final JSON index
+   must upload successfully.
+5. Configure the matching Vault pair and minute cron with the operations CLI.
+   Preview is the default; only `--apply` writes. Use the SAME webhook value
+   as the function. Run status and the signed preflight afterward.
+
+The operations CLI reads `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` and
+`ICON_WEBHOOK_SECRET` from a local, ignored environment file. It requires an
+explicit matching target, follows no redirects, bounds requests, and prints
+allowlisted diagnostics rather than secrets or raw server errors.
 
 ```sh
-deno run --env-file=supabase/.env --allow-env=ICON_WEBHOOK_SECRET \
-  --allow-net=YOUR_PROJECT.supabase.co \
-  supabase/functions/generate-bev-icon/check.ts \
-  --url https://YOUR_PROJECT.supabase.co/functions/v1/generate-bev-icon
+node --env-file=supabase/.env --experimental-strip-types scripts/icons/worker-ops.ts configure --project-ref YOUR_PROJECT_REF
+node --env-file=supabase/.env --experimental-strip-types scripts/icons/worker-ops.ts configure --project-ref YOUR_PROJECT_REF --apply
+node --env-file=supabase/.env --experimental-strip-types scripts/icons/worker-ops.ts status --project-ref YOUR_PROJECT_REF
+node --env-file=supabase/.env --experimental-strip-types scripts/icons/worker-ops.ts check --project-ref YOUR_PROJECT_REF
 ```
 
-The checker makes one authenticated POST with `?mode=preflight`. It uses only
-the webhook secret, follows no redirects, never claims a job, and never calls
-Cloudflare. It prints only the validated readiness fields. This verifies that
-the function has provider variables and can read/validate the private
-references; it **does not** prove provider credentials are valid, bucket writes
-work, migrations are current, or the app displays generated art.
-An actual capped evaluation and pilot end-to-end check establish those parts.
+`status` checks Vault matching (using a token digest), the active minute cron,
+pg_net, bucket permissions/MIME limits and aggregate queue/backfill counts.
+`check` additionally verifies the deployed function, provider configuration
+presence, all reference hashes/bytes/dimensions and background-runtime support.
+Expect `ready:true`, `generationEnabled:false`, `backgroundSupported:true` and
+`claimed:0`. These checks do not call Cloudflare or establish image quality,
+provider credential validity, successful output writes, or native rendering.
+The Deno `generate-bev-icon/check.ts --url <worker-url>` CLI remains available.
 
-The webhook requires authentication even while disabled. A normal authenticated
-POST when disabled returns `{ "claimed": 0, "disabled": true }` with no database
-or storage calls. In-flight calls that already passed the switch may finish;
-the switch prevents new claims, not cancellation. `create_bev` records the
-original photo and creates one durable job in the same transaction. A missing
-photo creates no job. The database best-effort notification wakes the worker;
-the scheduled drain is the fallback. Turning off the worker does not delete
-queued jobs. Jobs that age past the queue lifetime are marked terminal when
-processing resumes.
+## Pilot, enable and backfill
+
+Run the capped real-photo evaluation and human review described in
+[icon-quality-evaluation.md](icon-quality-evaluation.md). A previous real-photo
+smoke failed visual fidelity; unit tests cannot approve its replacement.
+When the pilot is acceptable, set `ICON_GENERATION_ENABLED=true` through the
+same private secrets-file flow. The next minute drain processes eligible
+queued drinks automatically; new photo-backed creations also wake it.
+
+Jobs older than 24 hours, terminal failures and exhausted attempts are not
+silently revived. Inspect a small missing-art batch, then explicitly requeue
+it. Start with a limit of one for the live end-to-end pilot.
+
+```sh
+node --env-file=supabase/.env --experimental-strip-types scripts/icons/worker-ops.ts backfill --project-ref YOUR_PROJECT_REF --limit 1
+node --env-file=supabase/.env --experimental-strip-types scripts/icons/worker-ops.ts backfill --project-ref YOUR_PROJECT_REF --limit 1 --apply
+```
+
+The RPC caps each request at 25. It considers active drinks with an existing,
+safe photo object and no authored/generated icon. It prefers the original
+creation photo, falling back to the current photo if the original disappeared.
+Completed jobs, active leases and already queued retries stay untouched.
+Repeated apply calls move to remaining candidates; they do not reset newly
+queued work. It works for stored photo-backed catalog rows too, but generic
+rows without photos need the authored icon workflow. The SQL preview also
+supports a UUID cursor (`p_after`) for inspecting a large backlog.
+
+With generation disabled, apply only queues work. With generation enabled,
+apply wakes the normal worker and can incur provider usage. Monitor completion
+before increasing the batch; check a resulting icon in the app at feed size.
+Disable again by setting `ICON_GENERATION_ENABLED=false`. Already registered
+in-flight work may finish. Original photos and completed icons are preserved.
 
 ## Failure behavior
 
-| Condition | Worker behavior |
+| Condition | Behavior |
 |---|---|
 | Wrong bearer / method | 401 / 405; no queue access |
-| Missing provider variables | 503 before claim |
-| Missing/corrupt reference index or image | 503 before claim |
-| Transient source/provider/storage failure after claim | Record retryable failure and schedule bounded backoff |
-| Invalid or permanent source/provider failure | Record terminal failure |
-| Provider quota exhaustion | Release without consuming an attempt |
-| Old worker reports after lease replacement | RPC returns `false`; worker reports `stale`, never overwrites current state |
-| Outcome RPC rejects or cannot be reached | 503; log `report_failed`; lease recovery remains the backstop |
-| Job outcome is successfully persisted | 200; inspect `results[].outcome` for completed/failed/release |
+| Disabled | 200 with `disabled:true`; no queue/provider access |
+| Hosted work accepted | 202; observe logs and the durable queue for completion |
+| Missing provider configuration | 503 before scheduling/claiming |
+| Missing/corrupt references | Background failure before claim; preflight 503 |
+| Transient source/provider/storage failure | Persist retryable failure with backoff |
+| Unsupported source or permanent provider rejection | Persist terminal failure |
+| Quota exhaustion | Release without consuming an attempt |
+| Stale worker completion | Fenced out; cannot publish over a newer claim |
+| Outcome reporting failure | Background 503 diagnostic; lease recovery remains the fallback |
 
-HTTP 200 means the invocation handled and persisted the outcome, not that an
-icon passed visual review. No change here makes generated artwork automatically
-approved.
+## Verification and deployment status
 
-## Verification performed
+Regression tests cover source normalization and invalid inputs, early
+acknowledgement, background failures, auth/disable/preflight isolation,
+allowlisted readiness, reference selection and preview/apply behavior. The
+pgTAP suite covers wiring, rotation, role permissions, backfill eligibility,
+limits, idempotence, original-photo retention and normal worker claims.
 
-- `deno test --allow-net --allow-env supabase/functions/generate-bev-icon/`: 55
-  passed, including 17
-  handler/readiness/HTTP tests and the prior image/evaluation tests.
-- `deno check` for worker entry, evaluation CLI and preflight checker: passed.
-- Changed TypeScript modules linted; `git diff --check` passed.
-- The six-assertion MIME regression test reproduced two failures against the
-  old configuration and passed all six after the migration, in a rolled-back
-  transaction against local Supabase.
-- All 43 SQL test files passed cumulatively against the current migration set,
-  each in an isolated rollback transaction. The four icon suites contain 54
-  assertions covering MIME, auto-enqueue, claim fencing and failure handling.
-- `npm run typecheck`, API tests (135 passed, 21 live tests skipped), and FakeApi
-  conformance (83 passed) passed after removing the credit/request flow.
-- No clean DB reset, production migration, hosted deploy or model call was
-  performed for this change. The existing shared local database was not reset.
+Local Node compatibility tests are not a substitute for Deno. CI runs actual
+Deno checks/tests and a clean Supabase migration replay with pgTAP. A local
+run on December 9 could not start Deno or Docker; see the PR for exact results.
+No hosted migration, deployment, reference upload, generation, activation or
+live end-to-end verification is claimed by these repository changes.
 
-The transactional check loaded pgTAP in the transaction because it was not
-installed in the running local database. A full clean-stack migration replay
-and complete DB suite are still required before a PR is ready for review.
-
-## Remaining production work
-
-- Decide and implement regeneration/candidate review semantics after the icon
-  and badge direction are agreed. The first pass generates one candidate per
-  photo-backed Bev and does not offer regeneration or selection.
-- Run a clean local migration replay and full `supabase test db` suite from the
-  production migration chain; the current local database checks inject new
-  migrations inside rolled-back tests rather than resetting the shared stack.
-- Deploy with the worker off, upload style refs, verify preflight against the
-  hosted function, and perform an explicitly approved capped live evaluation.
-- After the photo benchmark and visual review pass, enable the worker for a
-  limited rollout. It will process existing eligible queued Bevs and new ones;
-  inspect the backlog age before enabling it.
-- Collect the real-photo benchmark and human review required by
-  [`icon-quality-evaluation.md`](icon-quality-evaluation.md). Technical pipeline
-  success does not approve the image.
-- Only after these checks, run a limited pilot with monitoring and a rollback
-  owner. No production deployment or switch activation has been performed here.
+Primary runtime references: [Cloudflare input limits](https://developers.cloudflare.com/changelog/post/2026-01-28-flux-2-klein-9b-workers-ai/)
+and [Supabase background tasks](https://supabase.com/docs/guides/functions/background-tasks).

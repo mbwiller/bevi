@@ -4,6 +4,7 @@ import { decodeJpeg } from './jpeg.ts';
 import { encodePng } from './png.ts';
 import { compositeShadow, downscale, findLabelBand, matte, transparentFraction } from './image.ts';
 import { buildPrompt, pickReferences, type StyleRef } from './prompt.ts';
+import { prepareSourcePhoto } from './source.ts';
 
 export const MODEL = '@cf/black-forest-labs/flux-2-klein-9b';
 export const OUT_WIDTH = 768;
@@ -104,10 +105,16 @@ export async function generateIcon(
   if (!looksLikeImage(input.photo)) {
     return { kind: 'failed', error: 'source_photo_not_an_image', retryable: false };
   }
+  let source: Uint8Array;
+  try {
+    source = await prepareSourcePhoto(input.photo);
+  } catch {
+    return { kind: 'failed', error: 'source_photo_cannot_be_prepared', retryable: false };
+  }
   try {
     const form = new FormData();
     form.append('prompt', buildPrompt(input.categoryId));
-    form.append('input_image_0', new Blob([input.photo as unknown as BlobPart]), 'photo.jpg');
+    form.append('input_image_0', new Blob([source as unknown as BlobPart], { type: 'image/png' }), 'photo.png');
     const chosen = pickReferences(input.references, input.categoryId, MAX_REFERENCES);
     chosen.forEach((ref, i) => {
       form.append(
