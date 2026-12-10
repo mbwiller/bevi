@@ -22,7 +22,7 @@ beforeEach(() => { controls.setLatency(0); controls.resetToFixtures(); controls.
 afterEach(() => jest.restoreAllMocks());
 async function unranked(): Promise<BevSummary> {
   const mine = new Set((await api.rankings.listMine()).items.map((r) => r.bevId));
-  return (await api.bevs.search({ q: '', limit: 50 })).items.find((b) => !mine.has(b.id))!;
+  return (await api.bevs.getStarterCandidates()).find((b) => !mine.has(b.id))!;
 }
 it('opens ranking for a catalog match and normalizes the native scan', async () => {
   const bev = await unranked();
