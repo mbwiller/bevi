@@ -35,6 +35,7 @@ export default function SettingsIndexScreen() {
         <SettingsRow label="Account" onPress={() => router.push('/settings/account')} />
         <SettingsRow label="Privacy" onPress={() => router.push('/settings/privacy')} />
         <SettingsRow label="Error reporting" onPress={() => router.push('/settings/error-reporting')} />
+        <SettingsRow label="Usage sharing" onPress={() => router.push('/settings/usage-sharing')} />
         {/* Only on a build that can receive push (T-31 Release 2). */}
         {pushAvailable() ? <SettingsRow label="Notifications" onPress={() => router.push('/settings/notifications')} /> : null}
         <SettingsRow label="Blocked accounts" onPress={() => router.push('/settings/blocked')} />

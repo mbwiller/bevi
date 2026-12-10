@@ -22,6 +22,14 @@ export interface Session {
   /** = username (the sign-in name). */
   handle: string;
 }
+export interface RecoveryCode { code: string; expiresAt: string }
+export interface RecoverAccountInput {
+  username: string;
+  code: string;
+  newPassword: string;
+  /** Keep across retries of this same password reset. Never reuse for a different password. */
+  requestId: string;
+}
 
 /** First-party JavaScript diagnostics. No user input, request payloads, URLs or breadcrumbs. */
 export interface AppErrorReport {
@@ -375,6 +383,23 @@ export interface BevSummary {
    * 2 dp everywhere.
    */
   bayesScore: number | null;
+}
+
+/** Lightweight caller-specific state; absent IDs in a batch are unavailable to the caller. */
+export interface BevViewerState {
+  bevId: string;
+  isRanked: boolean;
+  inWantToTry: boolean;
+}
+
+/**
+ * A catalog search row. New implementations populate both viewer fields.
+ * Optional for source compatibility with older implementations; missing means
+ * unknown, never an unsaved/unranked drink.
+ */
+export interface BevSearchResult extends BevSummary {
+  isRanked?: boolean;
+  inWantToTry?: boolean;
 }
 
 /**
