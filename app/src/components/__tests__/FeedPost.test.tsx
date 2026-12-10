@@ -1,7 +1,7 @@
 import type { BevSummary, Comment, Profile } from '@bevi/shared';
 import { fireEvent, render, screen, within } from '@testing-library/react-native';
 
-import { DOUBLE_TAP_MS, FeedPost, POST_AVATAR, POST_PICTURE } from '../FeedPost';
+import { DOUBLE_TAP_MS, FeedPost, POST_AVATAR, POST_ICON } from '../FeedPost';
 import { followPill } from '@/testing/followPill';
 
 const BEV: BevSummary = {
@@ -45,6 +45,12 @@ const doubleTap = async (target: Parameters<typeof fireEvent.press>[0]) => {
   await fireEvent.press(target);
 };
 const flat = (style: unknown) => Object.assign({}, ...[style].flat(Infinity).filter(Boolean));
+const imageUris = (node: unknown): string[] => {
+  if (!node || typeof node !== 'object') return [];
+  const { props, children } = node as { props?: { source?: { uri?: string } | { uri?: string }[] }; children?: unknown[] };
+  const sources = props?.source ? [props.source].flat() : [];
+  return [...sources.flatMap(s => s.uri ? [s.uri] : []), ...(children ?? []).flatMap(imageUris)];
+};
 
 describe('the head', () => {
   it("reads '<first name> Bev'd <Bev>' with the names bold, a 44pt avatar and a score", async () => {
@@ -127,25 +133,26 @@ describe('the head', () => {
   });
 });
 
-describe('the body with the Bev’s own picture', () => {
-  it('a 112pt picture that opens the Bev', async () => {
+describe('the drink icon and caption', () => {
+  it('keeps a small icon beside the rating, with a 44pt target that opens the Bev', async () => {
     const onOpen = jest.fn();
     await render(<FeedPost actor={ARJUN} bev={BEV} score={9.5} onOpen={onOpen} />);
-    const picture = screen.getByRole('button', { name: 'Open Horchata' });
-    expect(within(screen.getByTestId('post-body')).getByRole('button', { name: 'Open Horchata' })).toBe(picture);
-    expect(flat(within(picture).getByLabelText('Horchata').props.style)).toMatchObject({ width: POST_PICTURE, height: POST_PICTURE });
-    await fireEvent.press(picture);
+    const rating = within(screen.getByTestId('post-rating'));
+    const icon = rating.getByRole('button', { name: 'Open Horchata' });
+    expect(flat(within(icon).getByLabelText('Horchata icon').props.style)).toMatchObject({ width: POST_ICON, height: POST_ICON });
+    expect(flat(icon.props.style)).toMatchObject({ width: 44, minHeight: 44 });
+    expect(rating.getByLabelText('Score 9.5')).toBeTruthy();
+    await fireEvent.press(icon);
     expect(onOpen).toHaveBeenCalledTimes(1);
     expect(screen.queryByTestId('feed-post-strip')).toBeNull();
   });
 
-  it('the note sits beside the picture with no "Notes:" label, the Bevi score line under it', async () => {
+  it('places the caption and Bevi comparison below the rating', async () => {
     await render(<FeedPost actor={ARJUN} bev={SCORED} score={9.5} note="oat milk, half sweet" />);
-    const side = within(screen.getByTestId('post-side'));
-    expect(side.getByText('oat milk, half sweet')).toBeTruthy();
-    expect(side.getByText('8.4 on Bevi · 41 ratings')).toBeTruthy();
+    expect(screen.getByText('oat milk, half sweet')).toBeTruthy();
+    expect(screen.getByText('8.4 on Bevi · 41 ratings')).toBeTruthy();
     expect(screen.queryByText(/Notes:/)).toBeNull();
-    expect(docOrder(['post-note', 'post-bevi-score'])).toEqual(['post-note', 'post-bevi-score']);
+    expect(docOrder(['post-rating', 'post-note', 'post-bevi-score'])).toEqual(['post-rating', 'post-note', 'post-bevi-score']);
   });
 
   it('the Bevi score line is one decimal and says "1 rating" for one', async () => {
@@ -153,52 +160,30 @@ describe('the body with the Bev’s own picture', () => {
     expect(screen.getByText('7.0 on Bevi · 1 rating')).toBeTruthy();
   });
 
-  it('no Bayesian score: no Bevi score line', async () => {
-    await render(<FeedPost actor={ARJUN} bev={BEV} score={9.5} note="oat milk, half sweet" />);
-    expect(screen.queryByTestId('post-bevi-score')).toBeNull();
-    expect(screen.queryByText(/on Bevi/)).toBeNull();
-    expect(within(screen.getByTestId('post-side')).getByText('oat milk, half sweet')).toBeTruthy();
-  });
-
-  it('no note: the column holds only the Bevi score line', async () => {
-    await render(<FeedPost actor={ARJUN} bev={SCORED} score={9.5} />);
-    const side = screen.getByTestId('post-side');
-    expect(within(side).getByText('8.4 on Bevi · 41 ratings')).toBeTruthy();
-    expect(screen.queryByTestId('post-note')).toBeNull();
-  });
-
-  it('no note and no Bayesian score: the picture stands alone, with no empty column', async () => {
+  it('omits an absent caption and comparison without an empty media area', async () => {
     await render(<FeedPost actor={ARJUN} bev={BEV} score={9.5} />);
     expect(screen.getByRole('button', { name: 'Open Horchata' })).toBeTruthy();
-    expect(screen.queryByTestId('post-side')).toBeNull();
+    expect(screen.queryByTestId('post-note')).toBeNull();
+    expect(screen.queryByTestId('post-bevi-score')).toBeNull();
+    expect(screen.queryByTestId('feed-post-strip')).toBeNull();
   });
 
-  it('a one-word note shows whole, with no "See more"', async () => {
-    await render(<FeedPost actor={ARJUN} bev={SCORED} score={9.5} note="perfect" />);
-    expect(within(screen.getByTestId('post-side')).getByText('perfect')).toBeTruthy();
-    expect(screen.queryByText(/See more/)).toBeNull();
-  });
-
-  it('a 300-character note collapses to about four lines with "See more", and expands on press', async () => {
-    const note = `${'a'.repeat(4)} ${'word '.repeat(58)}the end`;
-    expect(note.length).toBeGreaterThanOrEqual(300);
-    await render(<FeedPost actor={ARJUN} bev={SCORED} score={7} note={note} />);
+  it('a long caption expands without clipping or moving the comparison line', async () => {
+    await render(<FeedPost actor={ARJUN} bev={SCORED} score={7} note={LONG_NOTE} />);
     const more = screen.getByRole('button', { name: /See more$/ });
-    // About four `bodyLarge` lines in the column beside the picture.
-    expect((more.props.accessibilityLabel as string).length).toBeLessThan(96);
     expect(flat(more.props.style).minHeight).toBe(44);
     expect(screen.queryByText(/the end/)).toBeNull();
     await fireEvent.press(more);
-    expect(within(screen.getByTestId('post-side')).getByText(note)).toBeTruthy();
+    expect(screen.getByText(LONG_NOTE)).toBeTruthy();
     expect(screen.queryByText(/See more/)).toBeNull();
-    // The Bevi score line stays at the bottom of the column.
     expect(docOrder(['post-note', 'post-bevi-score'])).toEqual(['post-note', 'post-bevi-score']);
   });
 
-  it('a note that fits under a strip still collapses beside the picture', async () => {
+  it('a normal caption uses the full width with or without personal photos', async () => {
     const note = 'oat milk, half sweet, and somehow the best thing on the menu at nine in the morning before class';
     const { rerender } = await render(<FeedPost actor={ARJUN} bev={BEV} score={7} note={note} />);
-    expect(screen.getByRole('button', { name: /See more$/ })).toBeTruthy();
+    expect(screen.getByText(note)).toBeTruthy();
+    expect(screen.queryByText(/See more/)).toBeNull();
     await rerender(<FeedPost actor={ARJUN} bev={BEV} score={7} note={note} photos={PHOTOS} />);
     expect(screen.getByText(note)).toBeTruthy();
     expect(screen.queryByText(/See more/)).toBeNull();
@@ -206,18 +191,31 @@ describe('the body with the Bev’s own picture', () => {
 });
 
 describe('the body with people’s photos', () => {
-  it('the scrolling strip, each tile opening the Bev, the note under it and no Bevi score line', async () => {
+  it('shows authored art beside the score and the personal photo in a full-width frame', async () => {
+    const iconUrl = 'https://example.com/catalog-icon.png';
+    await render(<FeedPost actor={ARJUN} bev={{ ...SCORED, iconUrl, photoUrl: 'https://example.com/catalog-photo.jpg' }} score={9.5} photos={PHOTOS} />);
+    expect(within(screen.getByTestId('post-rating')).getByLabelText('Horchata icon')).toBeTruthy();
+    // Catalog identity is never overwritten by a tasting photo.
+    expect(imageUris(screen.getByLabelText('Horchata icon'))).toContain(iconUrl);
+    const photo = screen.getByTestId('post-photo-image-1', hidden);
+    expect(photo.props.source).toEqual([{ uri: PHOTOS[0]!.src }]);
+    expect(photo.props.contentFit).toBe('cover');
+    expect(flat(screen.getByTestId('post-photo-1').props.style)).toMatchObject({ aspectRatio: 4 / 3 });
+    expect(within(screen.getByTestId('feed-post-strip')).queryByText(BEV.brand!, hidden)).toBeNull();
+  });
+
+  it('personal photos open the Bev and keep the caption and comparison below', async () => {
     const onOpen = jest.fn();
     await render(<FeedPost actor={ARJUN} bev={SCORED} score={9.5} note="oat milk, half sweet" photos={PHOTOS} onOpen={onOpen} />);
     const strip = screen.getByTestId('feed-post-strip');
-    const tiles = within(strip).getAllByRole('button', { name: 'Open Horchata' });
+    const tiles = within(strip).getAllByRole('button', { name: /^Open Horchata, photo/ });
     expect(tiles).toHaveLength(2);
     await fireEvent.press(tiles[1]!);
     expect(onOpen).toHaveBeenCalledTimes(1);
     expect(screen.queryByTestId('post-side')).toBeNull();
     expect(within(strip).queryByText('oat milk, half sweet')).toBeNull();
     expect(docOrder(['feed-post-strip', 'post-note'])).toEqual(['feed-post-strip', 'post-note']);
-    expect(screen.queryByText(/on Bevi/)).toBeNull();
+    expect(screen.getByText('8.4 on Bevi · 41 ratings')).toBeTruthy();
   });
 
   it('a long note under the strip truncates at the full width and expands on press', async () => {
@@ -230,9 +228,9 @@ describe('the body with people’s photos', () => {
     expect(screen.getByText(/the end/)).toBeTruthy();
   });
 
-  it('an empty list draws neither the strip nor the picture; the note sits under the head', async () => {
+  it('an empty photo list keeps the drink icon and caption', async () => {
     await render(<FeedPost actor={ARJUN} bev={SCORED} score={7} note="oat milk" photos={[]} />);
-    expect(screen.queryByRole('button', { name: 'Open Horchata' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Open Horchata' })).toBeTruthy();
     expect(screen.queryByTestId('feed-post-strip')).toBeNull();
     expect(screen.getByText('oat milk')).toBeTruthy();
   });
@@ -260,7 +258,7 @@ describe("Bev'd it too", () => {
 
   it('sits under the body and above the foot', async () => {
     await render(<FeedPost actor={SAM} bev={BEV} score={7} alsoBevdBy={[ARJUN]} onLike={() => {}} />);
-    expect(docOrder(['post-body', 'post-also', 'post-foot'])).toEqual(['post-body', 'post-also', 'post-foot']);
+    expect(docOrder(['post-rating', 'post-also', 'post-foot'])).toEqual(['post-rating', 'post-also', 'post-foot']);
   });
 
   it.each([
@@ -353,7 +351,7 @@ describe('likes', () => {
     expect(screen.queryByRole('button', { name: /^(Un)?like/i })).toBeNull();
   });
 
-  it('a double-tap outside the picture likes once and bursts over the picture; a single tap does nothing', async () => {
+  it('a double-tap outside the icon likes once and bursts over the post; a single tap does nothing', async () => {
     const onLike = jest.fn();
     await render(<FeedPost actor={ARJUN} bev={SCORED} score={7} time={FIVE_HOURS_AGO()} note="perfect" onLike={onLike} />);
     await fireEvent.press(screen.getByText(WHEN));
@@ -361,7 +359,7 @@ describe('likes', () => {
     expect(screen.queryByTestId('like-burst', hidden)).toBeNull();
     await fireEvent.press(screen.getByText(WHEN));
     expect(onLike).toHaveBeenCalledTimes(1);
-    expect(within(screen.getByTestId('post-body')).getByTestId('like-burst', hidden)).toBeTruthy();
+    expect(screen.getByTestId('like-burst', hidden)).toBeTruthy();
     // On the sentence, the note and the Bevi score line too: anywhere on the post outside the picture.
     await doubleTap(screen.getByText('Horchata'));
     await doubleTap(screen.getByText('perfect'));
@@ -391,7 +389,7 @@ describe('likes', () => {
     }
   });
 
-  it('a double-tap on the picture never likes; a single tap there still opens the Bev', async () => {
+  it('a double-tap on the icon never likes; a single tap there still opens the Bev', async () => {
     const onLike = jest.fn();
     const onOpen = jest.fn();
     await render(<FeedPost actor={ARJUN} bev={BEV} score={7} onLike={onLike} onOpen={onOpen} />);
@@ -405,7 +403,7 @@ describe('likes', () => {
     const onLike = jest.fn();
     const onOpen = jest.fn();
     await render(<FeedPost actor={ARJUN} bev={BEV} score={7} time={FIVE_HOURS_AGO()} photos={PHOTOS} onLike={onLike} onOpen={onOpen} />);
-    await doubleTap(screen.getAllByRole('button', { name: 'Open Horchata' })[0]!);
+    await doubleTap(screen.getByRole('button', { name: 'Open Horchata, photo 1' }));
     expect(onOpen).toHaveBeenCalledTimes(2);
     // Between and around the tiles, the strip swallows taps.
     await doubleTap(screen.getByTestId('feed-post-strip'));
@@ -438,7 +436,7 @@ describe('likes', () => {
 
   it('with no photo the burst plays over the post', async () => {
     await render(<FeedPost actor={ARJUN} bev={BEV} score={7} time={FIVE_HOURS_AGO()} photos={[]} onLike={() => {}} />);
-    expect(screen.queryByRole('button', { name: 'Open Horchata' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Open Horchata' })).toBeTruthy();
     await doubleTap(screen.getByText(WHEN));
     expect(screen.getByTestId('like-burst', hidden)).toBeTruthy();
   });
