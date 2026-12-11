@@ -16,3 +16,41 @@ describe('tasting records',()=>{
   deps.remove.mockRejectedValueOnce(new Error('Storage'));expect((await cleanupRequest(request(),deps)).status).toBe(503);expect(deps.finish).toHaveBeenLastCalledWith([1],true);
  });
 });
+
+describe('editing post photos',()=>{
+ const input={photoAssetIds:['me/new.jpg'],expectedPhotoAssetIds:['me/photo.jpg']};
+ it('returns matching asset ids for retaining existing photos without parsing URLs',async()=>{
+  const {c}=client([row]);const post=(await createTastingsApi(c).list('bev')).items[0]!;
+  expect(post.photoAssetIds).toEqual(['me/photo.jpg']);expect(post.photoUrls).toEqual(['https://photo.test/me/photo.jpg']);
+ });
+ it('sends the selected post and expected photos to one edit RPC without changing a ranking',async()=>{
+  const {c,rpc}=client(null);await createTastingsApi(c).updatePhotos!('12',input);
+  expect(rpc).toHaveBeenCalledExactlyOnceWith('edit_tasting_photos',{p_event_id:12,p_photo_paths:input.photoAssetIds,p_expected_photo_paths:input.expectedPhotoAssetIds});
+ });
+ it('can remove every personal photo',async()=>{
+  const {c,rpc}=client(null);await createTastingsApi(c).updatePhotos!('12',{...input,photoAssetIds:[]});
+  expect(rpc).toHaveBeenCalledWith('edit_tasting_photos',expect.objectContaining({p_photo_paths:[]}));
+ });
+ it.each(['','-1','1.5','9007199254740993','not-a-post'])('rejects invalid post ids (%s) before writing',async id=>{
+  const {c,rpc}=client(null);await expect(createTastingsApi(c).updatePhotos!(id,input)).rejects.toMatchObject({code:'validation'});expect(rpc).not.toHaveBeenCalled();
+ });
+ it.each([{ids:['one','one']},{ids:['a','b','c','d']},{ids:['']}])('rejects invalid photo lists ($ids) before writing',async({ids})=>{
+  const {c,rpc}=client(null);await expect(createTastingsApi(c).updatePhotos!('12',{...input,photoAssetIds:ids})).rejects.toMatchObject({code:'validation',detail:{field:'photoAssetIds'}});expect(rpc).not.toHaveBeenCalled();
+ });
+ it('rejects malformed expected photos before writing',async()=>{
+  const {c,rpc}=client(null);await expect(createTastingsApi(c).updatePhotos!('12',{...input,expectedPhotoAssetIds:['a','a']})).rejects.toMatchObject({code:'validation',detail:{field:'expectedPhotoAssetIds'}});expect(rpc).not.toHaveBeenCalled();
+ });
+ it.each([
+  [{code:'23505',message:'BEVI_STALE_POST_PHOTOS'},'conflict'],
+  [{code:'P0002',message:'BEVI_NOT_FOUND'},'not_found'],
+  [{code:'22023',message:'BEVI_VALIDATION',details:'photoAssetIds'},'validation'],
+  [{code:'PGRST202',message:'Function unavailable'},'unknown'],
+ ])('surfaces backend failures without pretending the photo was saved',async(error,code)=>{
+  const {c,rpc}=client(null);rpc.mockResolvedValue({data:null,error});
+  await expect(createTastingsApi(c).updatePhotos!('12',input)).rejects.toMatchObject({code});
+ });
+ it('requires authentication before submitting any post edit',async()=>{
+  const {c,rpc}=client(null);vi.spyOn(c.auth,'getUser').mockResolvedValue({data:{user:null},error:null} as never);
+  await expect(createTastingsApi(c).updatePhotos!('12',input)).rejects.toMatchObject({code:'unauthorized'});expect(rpc).not.toHaveBeenCalled();
+ });
+});
