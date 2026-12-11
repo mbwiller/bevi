@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { useRemoveRanking } from '@/api/hooks';
+import { api } from '@/api/client';
 import { useRemoveTasting } from '@/api/hooks/tastings';
 import { Announce } from '@/components/Announce';
 import { Button } from '@/components/Button';
@@ -11,17 +12,19 @@ import { SheetOption } from '@/features/lists/SheetOption';
 import { NoteEditor } from '@/features/ranking/NoteEditor';
 import { actionErrorMessage } from '@/lib/errorCopy';
 import { spacing, type, useTheme } from '@/theme';
+import { PostPhotoEditor } from './PostPhotoEditor';
 
 export const DELETE_POST = 'Delete post';
 export const DELETE_TITLE = 'Delete this Bev?';
 export const DELETE_BODY = 'Its post, likes and comments go too.';
 export const EDIT_CAPTION = 'Edit caption';
 export const ADD_CAPTION = 'Add caption';
+export const ADD_PHOTOS = 'Add photos';
+export const EDIT_PHOTOS = 'Edit photos';
 
 /**
- * The More menu on the viewer's own post: edit its caption or Delete post, then a confirm. A post is its
- * ranking (`FeedEventKind` is only 'RANKING'), so deleting it is `rankings.removeRanking`, which
- * takes the post and its likes and comments with it, and shifts the bucket's other Bevs up.
+ * The More menu on the viewer's own post: edit its photos/caption or delete just this post.
+ * Older backends without tasting snapshots retain their legacy ranking actions.
  * `onDeleted` runs once the sheet has finished closing after a delete (the Post screen goes back):
  * navigating under a Modal that is still dismissing leaves iOS with a stuck screen. It still runs
  * when the sheet was dismissed while the delete was in flight.
@@ -30,6 +33,7 @@ export function OwnPostSheet({ post, onClose, onDeleted }: { post: FeedItem | nu
   const { colors } = useTheme();
   const [confirming, setConfirming] = useState(false);
   const [editing, setEditing] = useState(false);
+  const [editingPhotos, setEditingPhotos] = useState(false);
   const remove = useRemoveRanking();
   const removePost = useRemoveTasting();
   // A delete succeeded and `onDeleted` waits for the sheet to finish closing.
@@ -41,6 +45,8 @@ export function OwnPostSheet({ post, onClose, onDeleted }: { post: FeedItem | nu
   if (post) last.current = post;
   const shown = post ?? last.current;
   const removal = shown?.tasting ? removePost : remove;
+  const canEditPhotos = !!api.tastings?.updatePhotos && shown?.tasting?.photoAssetIds !== undefined
+    && shown.tasting.photoAssetIds.length === shown.tasting.photoUrls.length;
 
   const postId = post?.id;
   useEffect(() => {
@@ -51,6 +57,7 @@ export function OwnPostSheet({ post, onClose, onDeleted }: { post: FeedItem | nu
     gone.current = false;
     setConfirming(false);
     setEditing(false);
+    setEditingPhotos(false);
     if (!remove.isIdle) remove.reset();
     if (!removePost.isIdle) removePost.reset();
   }, [postId]);
@@ -58,8 +65,9 @@ export function OwnPostSheet({ post, onClose, onDeleted }: { post: FeedItem | nu
   return (
     <Sheet
       open={!!post}
-      title={confirming ? (shown?.tasting ? 'Delete this post?' : DELETE_TITLE) : editing ? (shown?.note ? EDIT_CAPTION : ADD_CAPTION) : (shown?.bev.name ?? '')}
-      snap={40}
+      title={confirming ? (shown?.tasting ? 'Delete this post?' : DELETE_TITLE) : editingPhotos ? (shown?.tasting?.photoUrls.length ? EDIT_PHOTOS : ADD_PHOTOS) : editing ? (shown?.note ? EDIT_CAPTION : ADD_CAPTION) : (shown?.bev.name ?? '')}
+      snap={editingPhotos ? 90 : 40}
+      scroll={!editingPhotos}
       onClose={onClose}
       onClosed={() => {
         gone.current = true;
@@ -68,11 +76,16 @@ export function OwnPostSheet({ post, onClose, onDeleted }: { post: FeedItem | nu
         onDeleted?.();
       }}
     >
-      {shown && !confirming && !editing ? (
+      {shown && !confirming && !editing && !editingPhotos ? (
         <>
+          {canEditPhotos ? <SheetOption label={shown.tasting!.photoUrls.length ? EDIT_PHOTOS : ADD_PHOTOS} icon="image" onPress={() => setEditingPhotos(true)} /> : null}
           <SheetOption label={shown.note ? EDIT_CAPTION : ADD_CAPTION} icon="file-text" onPress={() => setEditing(true)} />
           <SheetOption label={DELETE_POST} icon="x" destructive onPress={() => setConfirming(true)} />
         </>
+      ) : null}
+
+      {post && editingPhotos ? (
+        <PostPhotoEditor key={post.id} post={post} onSaved={onClose} onCancel={() => setEditingPhotos(false)} onDismiss={onClose} />
       ) : null}
 
       {shown && editing ? (

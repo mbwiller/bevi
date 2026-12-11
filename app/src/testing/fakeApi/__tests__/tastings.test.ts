@@ -71,3 +71,56 @@ it('rejects duplicate, excessive, foreign and non-photo assets before any rankin
   await expect(api.rankings.submitRanking({ ...input, photoAssetIds: [own.assetId] })).rejects.toMatchObject({ code: 'validation' });
   expect((await api.bevs.get(input.bevId)).myRanking).toBeNull();
 });
+
+it('edits an older ranking post after reranking, persists it and leaves other posts and engagement intact', async () => {
+  const s = storage(), api = make(s);
+  const input = await freshRanking(api);
+  api.setIconStatus(input.bevId, 'completed');
+  await api.rankings.submitRanking({ ...input, note: 'First ranking' });
+  const first = (await api.tastings.list(input.bevId)).items[0]!;
+  await api.feed.like(first.id);
+  await api.comments.add(first.id, 'Keep this comment');
+  const original = await api.feed.getPost(first.id);
+  const newerPhoto = await api.media.upload(photoInput);
+  await api.rankings.rerankBev({ ...input, bucket: 'FINE', note: 'New ranking', photoAssetIds: [newerPhoto.assetId] });
+  const newer = (await api.tastings.list(input.bevId)).items[0]!;
+  const catalog = await api.bevs.get(input.bevId), stats = await api.stats.getMine();
+  const photo = await api.media.upload(photoInput);
+  const edit = { photoAssetIds: [photo.assetId], expectedPhotoAssetIds: [] };
+  await api.tastings.updatePhotos!(first.id, edit);
+  // A lost-response retry still uses the original expected list.
+  await api.tastings.updatePhotos!(first.id, edit);
+  const resumed = make(s);
+  const saved = await resumed.feed.getPost(first.id);
+  expect(saved.tasting).toEqual({ ...first, photoUrls: [photo.url], photoAssetIds: [photo.assetId] });
+  expect({ ...saved, tasting: original.tasting, bev: original.bev }).toEqual(original);
+  expect((await resumed.feed.getPost(newer.id)).tasting).toEqual(newer);
+  expect((await resumed.tastings.list(input.bevId)).items).toHaveLength(2);
+  expect(await resumed.bevs.get(input.bevId)).toEqual(catalog);
+  expect(await resumed.stats.getMine()).toEqual(stats);
+  await resumed.tastings.updatePhotos!(first.id, { photoAssetIds: [], expectedPhotoAssetIds: [photo.assetId] });
+  expect((await resumed.feed.getPost(first.id)).tasting!.photoUrls).toEqual([]);
+  expect((await resumed.feed.getPost(newer.id)).tasting).toEqual(newer);
+});
+
+it('rejects stale photo edits, unowned posts and invalid media without changing the saved snapshot', async () => {
+  const api = make();
+  const input = await freshRanking(api);
+  await api.rankings.submitRanking(input);
+  const post = (await api.tastings.list(input.bevId)).items[0]!;
+  const photo = await api.media.upload(photoInput);
+  const other = await api.media.upload(photoInput);
+  const label = await api.media.upload({ ...photoInput, kind: 'label' });
+  await api.tastings.updatePhotos!(post.id, { photoAssetIds: [photo.assetId], expectedPhotoAssetIds: [] });
+  await expect(api.tastings.updatePhotos!(post.id, { photoAssetIds: [other.assetId], expectedPhotoAssetIds: [] })).rejects.toMatchObject({ code: 'conflict' });
+  api.signInAs(FRIEND.handle);
+  const foreign = await api.media.upload(photoInput);
+  await expect(api.tastings.updatePhotos!(post.id, { photoAssetIds: [foreign.assetId], expectedPhotoAssetIds: [photo.assetId] })).rejects.toMatchObject({ code: 'not_found' });
+  api.signInAs(ME.handle);
+  for (const ids of [[photo.assetId, photo.assetId], [foreign.assetId], [label.assetId], ['missing'], ['a', 'b', 'c', 'd']]) {
+    await expect(api.tastings.updatePhotos!(post.id, { photoAssetIds: ids, expectedPhotoAssetIds: [photo.assetId] })).rejects.toMatchObject({ code: 'validation' });
+    expect((await api.feed.getPost(post.id)).tasting!.photoAssetIds).toEqual([photo.assetId]);
+  }
+  await api.signOut();
+  await expect(api.tastings.updatePhotos!(post.id, { photoAssetIds: [], expectedPhotoAssetIds: [photo.assetId] })).rejects.toMatchObject({ code: 'unauthorized' });
+});
