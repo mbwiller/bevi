@@ -400,7 +400,7 @@ h(function Demo() {
       alsoBevdBy: [ARJUN],
       comments: [{ author: FRIENDS[2], body: 'tiger sugar > everything' }], commentCount: 12 }),
     h(B.FeedPost, Object.assign({ actor: FRIENDS[3], bev: BEVS.topo, score: 6.1, time: 'Monday', likeCount: 1, note: 'fine. it is water' }, ACTIONS)),
-    h('p', { className: 'pv-label pv-mat' }, "Personal photos fill the post; the drink icon stays beside the rating"),
+    h('p', { className: 'pv-label pv-mat' }, "Personal photos fill the post; the drink icon stays in the corner"),
     h(B.FeedPost, Object.assign({ actor: FRIENDS[1], bev: BEVS.coldBrew, score: 8.6, time: 'Sunday', note: 'the nitro tap at the 3rd ave one',
       photos: [{ art: BEVS.coldBrew.art }, { art: BEVS.matcha.art }, { art: BEVS.horchata.art }] }, ACTIONS)),
     h('p', { className: 'pv-label pv-mat' }, "Explore: the plain post (no heart, counts or comments) with the author's Follow pill"),

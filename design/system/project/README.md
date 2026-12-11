@@ -48,7 +48,7 @@ Use the tokens by name; never paste hex values.
 
 - **Catalog imagery uses a drink icon or cutout**: PNG with alpha, the product filling 70–90% of the longest side, no baked-in shadow, no text overlays, at least 600px. User photos get the same look after background removal; while that runs, BevImage shows `status="processing"`.
 - The cutout sits in a BevImage tile (a soft `input` tint, `radius-photo`), never on a busy photo. The one exception is the gut check, where it floats at 200pt on plain `surface`. FeaturedCards may use polished full-bleed images under `photoScrim`.
-- **Post media is personal.** Every post has a 40pt drink icon beside the rating, falling back to category art. Personal photos fill the body at 4:3 and scroll sideways, with the caption underneath. Keep the original scene: no cutout padding, label band or background removal. With no personal photos, show the icon and text.
+- **Post media is personal.** Personal photos fill the body at 4:3 and scroll sideways, with the caption underneath. A 40pt drink icon sits in a surface-backed badge in the lower-right photo corner, falling back to category art. Keep the original scene: no cutout padding, label band or background removal. With no personal photos, show the icon beside the rating and the text. Every regular ranking and re-ranking creates its own post; owners may add or edit up to three photos afterward. The onboarding quiz stays private.
 - Until catalog photos exist, mock screens with `BevArt` (can, slimCan, bottle, waterBottle, boba, icedCup, mug, wine, pint, carton) in the product's colours. Never draw brand logos.
 
 ## Iconography

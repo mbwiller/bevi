@@ -141,7 +141,7 @@ export function FeedPost({ actor = {}, you = false, bev, score, scoreVariant, no
   const [open, setOpen] = React.useState(false);
   const [burst, setBurst] = React.useState(0);
   const cat = categoryById(bev.category);
-  // Catalog art identifies the drink beside its score; only personal photos become main media.
+  // Personal photos fill the post; catalog art stays in a corner badge when photos exist.
   const side = false;
   const tiles = photos || [];
   const max = side ? NOTE_MAX.side : NOTE_MAX.strip;
@@ -166,6 +166,9 @@ export function FeedPost({ actor = {}, you = false, bev, score, scoreVariant, no
     : null;
   const social = onFollow || onLike || onComment;
   const own = onRank || onSave;
+  const drinkIcon = <button type="button" className="bv-post-icon" onClick={onOpen} aria-label={'Open ' + bev.name}>
+    <BevImage size={40} src={bev.src} art={bev.art} alt={bev.name + ' icon'} />
+  </button>;
   return (
     <article className={cx('bv', 'bv-post', divider && 'bv-divider', className)} onDoubleClick={onDoubleClick}>
       <div className="bv-post-head">
@@ -181,9 +184,7 @@ export function FeedPost({ actor = {}, you = false, bev, score, scoreVariant, no
             <span className="bv-post-meta-text">{[bev.brand || (cat ? cat.label : ''), time].filter(Boolean).join(' · ')}</span>
           </p>
           <div className="bv-post-rating">
-            <button type="button" className="bv-post-icon" onClick={onOpen} aria-label={'Open ' + bev.name}>
-              <BevImage size={40} src={bev.src} art={bev.art} alt={bev.name + ' icon'} />
-            </button>
+            {!tiles.length ? drinkIcon : null}
             {score != null || scoreVariant ? <ScoreBubble score={score} variant={scoreVariant} className="bv-post-score" /> : null}
           </div>
         </div>
@@ -198,6 +199,7 @@ export function FeedPost({ actor = {}, you = false, bev, score, scoreVariant, no
               </button>
             ))}
           </div>
+          <div className="bv-post-icon-corner">{drinkIcon}</div>
           {burst ? <LikeBurst key={burst} /> : null}
         </div>
       ) : burst ? <LikeBurst key={burst} /> : null}
