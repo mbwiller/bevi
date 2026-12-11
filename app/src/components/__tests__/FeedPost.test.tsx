@@ -3,6 +3,7 @@ import { fireEvent, render, screen, within } from '@testing-library/react-native
 
 import { DOUBLE_TAP_MS, FeedPost, POST_AVATAR, POST_ICON } from '../FeedPost';
 import { followPill } from '@/testing/followPill';
+import { spacing } from '@/theme';
 
 const BEV: BevSummary = {
   id: 'b2',
@@ -191,10 +192,12 @@ describe('the drink icon and caption', () => {
 });
 
 describe('the body with people’s photos', () => {
-  it('shows authored art beside the score and the personal photo in a full-width frame', async () => {
+  it('keeps the drink icon in a corner badge and the personal photo in a full-width frame', async () => {
     const iconUrl = 'https://example.com/catalog-icon.png';
     await render(<FeedPost actor={ARJUN} bev={{ ...SCORED, iconUrl, photoUrl: 'https://example.com/catalog-photo.jpg' }} score={9.5} photos={PHOTOS} />);
-    expect(within(screen.getByTestId('post-rating')).getByLabelText('Horchata icon')).toBeTruthy();
+    expect(within(screen.getByTestId('post-icon-corner')).getByLabelText('Horchata icon')).toBeTruthy();
+    expect(within(screen.getByTestId('post-rating')).queryByLabelText('Horchata icon')).toBeNull();
+    expect(flat(screen.getByTestId('post-icon-corner').props.style)).toMatchObject({ position: 'absolute', bottom: spacing.sm });
     // Catalog identity is never overwritten by a tasting photo.
     expect(imageUris(screen.getByLabelText('Horchata icon'))).toContain(iconUrl);
     const photo = screen.getByTestId('post-photo-image-1', hidden);

@@ -523,13 +523,27 @@ export class FakeApi implements BeviApi {
       const venue=input.venueId?this.toVenue(this.activeVenue(input.venueId)):null;
       const id=this.nextId('feed'),createdAt=this.nowIso();this.db.feed.push({id,type:'RANKING',actorId:me.id,bevId:input.bevId,createdAt});
       const record={id,bevId:input.bevId,kind:'occasion' as const,occurredAt:input.occurredAt??createdAt,note:input.note?.trim()||null,
-        score:r.score,bucket:r.bucket,venue,photoUrls,legacySnapshot:false};
+        score:r.score,bucket:r.bucket,venue,photoUrls,photoAssetIds:[...(input.photoAssetIds??[])],legacySnapshot:false};
       (this.db.tastingPosts??={})[id]={userId:me.id,record,requestId:input.requestId};
       for(const s of this.postSubscriptions)if(s.targetId===me.id&&s.subscriberId!==me.id)this.pushOutbox.push({kind:'post',recipientId:s.subscriberId,actorId:me.id,feedEventId:id,commentId:null});
       return record;
     },true),
     updateNote:(id,note)=>this.call('tastings.updateNote',()=>{const me=this.requireUser(),t=this.db.tastingPosts?.[id];
       if(!t||t.userId!==me.id)fail('not_found','No such post');if(note.length>140)invalid('note','Caption is too long');t!.record.note=note.trim()||null;
+    },true),
+    updatePhotos:(id,input)=>this.call('tastings.updatePhotos',()=>{
+      const me=this.requireUser(),t=this.db.tastingPosts?.[id];
+      if(!t||t.userId!==me.id)fail('not_found','No such post');
+      if(!Array.isArray(input.photoAssetIds))invalid('photoAssetIds','Choose up to three different photos');
+      const photoUrls=this.rankingPhotos(me,input);
+      const expected=input.expectedPhotoAssetIds;
+      if(!Array.isArray(expected)||expected.length>3||expected.some(id=>typeof id!=='string'||!id)||new Set(expected).size!==expected.length)
+        invalid('expectedPhotoAssetIds','Invalid expected photos');
+      const current=t!.record.photoAssetIds??[];
+      const same=(ids:string[])=>current.length===ids.length&&current.every((id,index)=>id===ids[index]);
+      if(same(input.photoAssetIds))return;
+      if(!same(expected))fail('conflict','The post photos changed');
+      t!.record.photoUrls=photoUrls;t!.record.photoAssetIds=[...input.photoAssetIds];
     },true),
     remove:id=>this.call('tastings.remove',()=>{const me=this.requireUser(),t=this.db.tastingPosts?.[id];if(!t||t.userId!==me.id)fail('not_found','No such post');
       delete this.db.tastingPosts![id];this.db.feed=this.db.feed.filter(e=>e.id!==id);this.db.likes=this.db.likes?.filter(e=>e.feedEventId!==id);this.db.comments=this.db.comments?.filter(e=>e.feedEventId!==id);
@@ -928,14 +942,21 @@ export class FakeApi implements BeviApi {
   }
 
   private ensureTastingSnapshots() {
-    if(this.db.tastingPosts)return;
+    if(this.db.tastingPosts){
+      for(const {userId,record} of Object.values(this.db.tastingPosts)){
+        if(record.photoAssetIds)continue;
+        const ids=record.photoUrls.map(url=>this.db.assets.find(a=>a.userId===userId&&a.kind==='bev-photo'&&a.url===url)?.id);
+        if(ids.every((id):id is string=>id!==undefined))record.photoAssetIds=ids;
+      }
+      return;
+    }
     this.db.tastingPosts={};
     for(const e of this.db.feed)this.snapshotTasting(e,true);
   }
   private snapshotTasting(e:FakeFeedEvent,legacySnapshot=false) {
     const r=this.rankingOf(e.actorId,e.bevId);if(!r)return;
     (this.db.tastingPosts??={})[e.id]={userId:e.actorId,record:{id:e.id,bevId:e.bevId,kind:'ranking',occurredAt:e.createdAt,
-      note:r.note,score:r.score,bucket:r.bucket,venue:this.venueOf(e.actorId,e.bevId),photoUrls:[],legacySnapshot}};
+      note:r.note,score:r.score,bucket:r.bucket,venue:this.venueOf(e.actorId,e.bevId),photoUrls:[],photoAssetIds:[],legacySnapshot}};
   }
 
   private emit(): void {
@@ -2412,7 +2433,7 @@ export class FakeApi implements BeviApi {
   }
 
   /** Ranking media is validated before any preference, venue or post is changed. */
-  private rankingPhotos(me: FakeUser, input: SubmitRankingInput): string[] {
+  private rankingPhotos(me: FakeUser, input: Pick<SubmitRankingInput, 'photoAssetIds'>): string[] {
     const ids = input.photoAssetIds ?? [];
     if (!Array.isArray(ids) || ids.length > 3 || new Set(ids).size !== ids.length) {
       invalid('photoAssetIds', 'Choose up to three different photos');
@@ -2430,7 +2451,7 @@ export class FakeApi implements BeviApi {
    * event for it (DELIVERABLE-44), so it is kept in `unpostedRankings` for the streak instead and
    * there is no event id to return. A re-rank always posts, as `rerank_bev` does.
    */
-  private logPlacement(me: FakeUser, rankingId: string, bevId: string, comparisons: readonly Comparison[], at: string, post = true, photoUrls: string[] = []): string | null {
+  private logPlacement(me: FakeUser, rankingId: string, bevId: string, comparisons: readonly Comparison[], at: string, post = true, photoUrls: string[] = [], photoAssetIds: string[] = []): string | null {
     for (const c of comparisons) {
       this.db.comparisons.push({ rankingId, userId: me.id, winnerBevId: c.winnerBevId, loserBevId: c.loserBevId, tie: !!c.tie, createdAt: at });
     }
@@ -2442,6 +2463,7 @@ export class FakeApi implements BeviApi {
     this.db.feed.push({ id, type: 'RANKING', actorId: me.id, bevId, createdAt: at });
     this.snapshotTasting(this.db.feed.at(-1)!);
     this.db.tastingPosts![id]!.record.photoUrls = photoUrls;
+    this.db.tastingPosts![id]!.record.photoAssetIds = [...photoAssetIds];
     return id;
   }
 
@@ -2551,7 +2573,7 @@ export class FakeApi implements BeviApi {
           if (this.db.wantToTry.some((w) => w.userId === me.id && w.bevId === bev.id)) this.recommendationOutcome(me.id, bev.id, 'unsaved');
           this.db.wantToTry = this.db.wantToTry.filter((w) => !(w.userId === me.id && w.bevId === bev.id));
           if (input.venueId) this.putLocation(me.id, bev.id, input.venueId);
-          const eventId = this.logPlacement(me, row.id, bev.id, input.comparisons, at, me.onboarded, photoUrls);
+          const eventId = this.logPlacement(me, row.id, bev.id, input.comparisons, at, me.onboarded, photoUrls, input.photoAssetIds);
           // enqueue_push_on_post (T-31 Release 2): a NEW ranking ('ranked', never a re-rank) queues
           // a post push for everyone who asked for this person's posts. The trigger is on the feed
           // event, so a starter ranking, which has none, pushes nothing.
@@ -2595,7 +2617,7 @@ export class FakeApi implements BeviApi {
           // replaces it and null removes it.
           if (input.venueId !== undefined) this.putLocation(me.id, row.bevId, input.venueId);
           // Historical posts and their engagement survive re-ranking.
-          this.logPlacement(me, row.id, row.bevId, input.comparisons, at, true, photoUrls);
+          this.logPlacement(me, row.id, row.bevId, input.comparisons, at, true, photoUrls, input.photoAssetIds);
           this.recommendationOutcome(me.id, row.bevId, 'reranked');
           return { ranking: this.toRanking(row), bucketSize: next.length };
         },
