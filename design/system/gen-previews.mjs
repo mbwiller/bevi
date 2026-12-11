@@ -645,17 +645,17 @@ P.ScreenRankingNote = [{ group: 'Screens', height: 852, width: 393, isPage: true
   .nt-top { display: flex; align-items: center; justify-content: space-between; padding: 0 8px; height: 44px; }
   .nt-reveal { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 16px 16px 4px; text-align: center; }
   .nt-body { display: flex; flex-direction: column; gap: 16px; padding: 16px 16px 0; }
-  .nt-kb { position: absolute; left: 0; right: 0; bottom: 0; height: 291px; background: var(--input); border-top: 1px solid var(--border); }`, phone(null, `
+  .nt-kb { display: none; }`, phone(null, `
   h(F, null,
     h('div', { className: 'nt-top' }, h(B.Button, { variant: 'ghost', size: 'md', icon: 'undo-2' }, 'Undo'), h(B.IconButton, { icon: 'x', label: 'Discard ranking', variant: 'filled' })),
     h('div', { className: 'nt-reveal' },
       h(B.ScoreBubble, { score: 8.9, size: 72 }),
       h('p', { className: 'screenTitle' }, '#4 of 31 in Loved')),
     h('div', { className: 'nt-body' },
-      h('p', { className: 'body bv-meta', style: { textAlign: 'center' } }, 'Optional. Your friends see it with your ranking.'),
-      h(B.TextField, { label: 'Note', placeholder: 'Tastes like flat Sprite', hint: '0/140', id: 'nt-note' }),
+      h('p', { className: 'body bv-meta', style: { textAlign: 'center' } }, 'Add a photo or note for this post. Both are optional.'),
       h(B.Button, { variant: 'outlined', block: true, icon: 'image' }, 'Add a photo'),
       h(B.Button, { variant: 'outlined', block: true, icon: 'camera' }, 'Take photo'),
+      h(B.TextField, { label: 'Note', placeholder: 'Tastes like flat Sprite', hint: '0/140', id: 'nt-note' }),
       h(B.Button, { variant: 'primary', block: true }, 'Save'),
       h(B.Button, { variant: 'ghost', block: true }, 'Skip caption')),
     h('div', { className: 'nt-kb', 'aria-hidden': true }))`)];
