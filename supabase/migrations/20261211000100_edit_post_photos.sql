@@ -45,6 +45,8 @@ begin
     where q.path=any(p_photo_paths) and q.claimed_at is not null) then
     raise exception 'BEVI_VALIDATION' using errcode='22023',detail='photoAssetIds:cleanup_in_progress';
   end if;
+  -- Cleanup may have completed between the first validation and our reservation.
+  perform private.assert_ranking_post_photos(p_photo_paths);
   delete from public.tasting_media_cleanup where path=any(p_photo_paths) and claimed_at is null;
 
   insert into public.tasting_media_cleanup(owner_id,path)
