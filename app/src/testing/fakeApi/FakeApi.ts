@@ -534,6 +534,7 @@ export class FakeApi implements BeviApi {
     updatePhotos:(id,input)=>this.call('tastings.updatePhotos',()=>{
       const me=this.requireUser(),t=this.db.tastingPosts?.[id];
       if(!t||t.userId!==me.id)fail('not_found','No such post');
+      if(!Array.isArray(input.photoAssetIds))invalid('photoAssetIds','Choose up to three different photos');
       const photoUrls=this.rankingPhotos(me,input);
       const expected=input.expectedPhotoAssetIds;
       if(!Array.isArray(expected)||expected.length>3||expected.some(id=>typeof id!=='string'||!id)||new Set(expected).size!==expected.length)

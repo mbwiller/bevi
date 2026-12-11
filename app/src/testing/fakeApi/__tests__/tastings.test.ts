@@ -121,6 +121,10 @@ it('rejects stale photo edits, unowned posts and invalid media without changing 
     await expect(api.tastings.updatePhotos!(post.id, { photoAssetIds: ids, expectedPhotoAssetIds: [photo.assetId] })).rejects.toMatchObject({ code: 'validation' });
     expect((await api.feed.getPost(post.id)).tasting!.photoAssetIds).toEqual([photo.assetId]);
   }
+  for (const ids of [undefined, null]) {
+    await expect(api.tastings.updatePhotos!(post.id, { photoAssetIds: ids as unknown as string[], expectedPhotoAssetIds: [photo.assetId] })).rejects.toMatchObject({ code: 'validation' });
+    expect((await api.feed.getPost(post.id)).tasting!.photoAssetIds).toEqual([photo.assetId]);
+  }
   await api.signOut();
   await expect(api.tastings.updatePhotos!(post.id, { photoAssetIds: [], expectedPhotoAssetIds: [photo.assetId] })).rejects.toMatchObject({ code: 'unauthorized' });
 });
