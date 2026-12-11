@@ -205,7 +205,8 @@
 // 3.24.0: catalog search paging/cancellation and lightweight viewer state (#389), additive.
 // 3.25.0: allowlisted usage observations and admin-only aggregate analytics (#393).
 // 3.26.0: optional personal photos saved atomically on a ranking post, independent of the Bev's icon.
-export const CONTRACT_VERSION = '3.26.0';
+// 3.27.0: optional post photo editing, stable photo asset identities and stale-edit protection.
+export const CONTRACT_VERSION = '3.27.0';
 
 export * from './enums';
 export * from './errors';

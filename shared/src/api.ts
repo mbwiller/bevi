@@ -1426,6 +1426,14 @@ export interface BeviApi extends AuthApi {
     log(input: import('./types').LogTastingInput): Promise<import('./types').TastingRecord>;
     /** Changes this post's caption only, preserving all other occasions and the ranking. */
     updateNote(id: string, note: string): Promise<void>;
+    /**
+     * Adds, replaces, reorders or removes personal photos on this caller-owned post.
+     * Keeps its id, caption, score, venue, timestamp, engagement and other posts unchanged.
+     * Retrying an already-applied replacement succeeds without creating another post.
+     * Optional on older implementations. Requires photoAssetIds from the current snapshot.
+     * @throws 'unauthorized', 'not_found', 'validation', 'conflict', 'rate_limited'.
+     */
+    updatePhotos?(id: string, input: import('./types').UpdateTastingPhotosInput): Promise<void>;
     /** Removes the post/engagement and its unreferenced media; keeps the preference ranking. */
     remove(id: string): Promise<void>;
   };
