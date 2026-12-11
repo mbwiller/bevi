@@ -56,8 +56,17 @@ export interface TastingRecord {
   bucket: Bucket;
   venue: Venue | null;
   photoUrls: string[];
+  /** Asset ids in the same order as photoUrls; absent on older API implementations. */
+  photoAssetIds?: string[];
   /** Old posts freeze only the state available at migration; their historical details are unknown. */
   legacySnapshot: boolean;
+}
+/** Replace one post's personal photos without changing its ranking or other content. */
+export interface UpdateTastingPhotosInput {
+  /** Up to three distinct, caller-owned bev-photo uploads. Empty removes all photos. */
+  photoAssetIds: string[];
+  /** The ids read when editing began. A changed post fails with conflict instead of losing edits. */
+  expectedPhotoAssetIds: string[];
 }
 export interface LogTastingInput {
   bevId: string;
