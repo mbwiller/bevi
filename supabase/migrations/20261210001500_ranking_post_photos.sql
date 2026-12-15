@@ -1,3 +1,5 @@
+begin;
+
 -- Personal photos belong to the one ranking post, independently of catalog
 -- artwork. New wrappers keep every shipped ranking RPC/signature intact.
 create function private.assert_ranking_post_photos(p_paths text[])
@@ -85,3 +87,5 @@ grant execute on function public.submit_ranking_with_photos(uuid,smallint,intege
 alter table public.app_config add column ranking_photos_enabled boolean not null default false;
 update public.app_config set ranking_photos_enabled=true;
 notify pgrst,'reload schema';
+
+commit;

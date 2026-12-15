@@ -1,3 +1,5 @@
+begin;
+
 -- Edit the media of one existing post, including an older ranking snapshot.
 -- No preference, caption, feed-event or engagement row is rewritten.
 create function public.edit_tasting_photos(
@@ -48,3 +50,5 @@ grant execute on function public.edit_tasting_photos(bigint,text[],text[]) to au
 alter table public.app_config add column post_photo_editing_enabled boolean not null default false;
 update public.app_config set post_photo_editing_enabled=true;
 notify pgrst,'reload schema';
+
+commit;

@@ -1,3 +1,5 @@
+begin;
+
 create table public.hidden_recommendations (
   user_id uuid not null references public.profiles(id) on delete cascade,
   bev_id uuid not null references public.bevs(id) on delete cascade,
@@ -129,3 +131,5 @@ grant execute on function public.get_hidden_recommendations(),public.set_recomme
  public.begin_recommendation_request(text,text,timestamptz,jsonb),public.record_recommendation_impressions(uuid,jsonb) to authenticated;
 select cron.schedule('purge-recommendation-observations','35 3 * * *',$$ delete from public.recommendation_outcomes where occurred_at<now()-interval '90 days';
  delete from public.recommendation_requests where created_at<now()-interval '90 days'; $$);
+
+commit;
