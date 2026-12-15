@@ -1,3 +1,5 @@
+begin;
+
 -- #389, contract 3.24: page the complete relevance-ordered match set in SQL,
 -- before PostgREST's max_rows applies. Keep the installed clients' search_bevs
 -- signature and columns untouched; both entry points use the same matcher.
@@ -90,3 +92,5 @@ $$;
 alter function public.get_bev_viewer_states(uuid[]) owner to postgres;
 revoke execute on function public.get_bev_viewer_states(uuid[]) from public, anon;
 grant execute on function public.get_bev_viewer_states(uuid[]) to authenticated;
+
+commit;

@@ -1,3 +1,5 @@
+begin;
+
 -- #357. Additive reads: old clients keep their table reads. Invoker rights
 -- retain the catalog/ranking RLS age gate and visibility rules.
 create function public.list_my_rankings_search(
@@ -67,3 +69,5 @@ end;
 $$;
 revoke all on function public.list_want_to_try_search(text, text, integer, integer) from public, anon;
 grant execute on function public.list_want_to_try_search(text, text, integer, integer) to authenticated;
+
+commit;

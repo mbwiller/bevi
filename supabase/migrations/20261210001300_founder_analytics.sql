@@ -1,3 +1,5 @@
+begin;
+
 -- #393 / contract 3.25. No existing RPC changes, no export-token use.
 create table public.analytics_collection (
   singleton boolean primary key default true check (singleton),
@@ -291,3 +293,5 @@ select cron.schedule('purge-usage-observations','43 3 * * *',$$
   delete from public.usage_event_days where day<((now()-interval '210 days') at time zone 'America/New_York')::date;
   delete from public.usage_user_days where day<((now()-interval '210 days') at time zone 'America/New_York')::date;
 $$);
+
+commit;
