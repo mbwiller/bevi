@@ -1,5 +1,6 @@
 begin;
 select no_plan();
+select ok((select post_photo_editing_enabled from public.app_config), 'app config confirms the installed photo edit RPC');
 
 insert into auth.users(id,email,raw_user_meta_data,aud,role) values
  ('00000000-0000-4000-8000-00000000f751','postphotoedit@users.bevi.app','{}','authenticated','authenticated'),

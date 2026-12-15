@@ -22,6 +22,7 @@ describe.skipIf(!enabled)('current client with main-only database', () => {
     try {
       await api.profile.updateMe({ onboarded: true });
       expect((await api.meta.getAppConfig()).rankingPhotosEnabled).toBe(false);
+      expect((await api.meta.getAppConfig()).postPhotoEditingEnabled).toBe(false);
       const search = await api.bevs.search({ q: 'tea', limit: 10 });
       expect(search.items.length).toBeGreaterThan(0);
       expect(search.nextCursor).toBeNull();
