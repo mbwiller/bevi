@@ -711,3 +711,26 @@ it('resumes a personal photo by uploading its saved bytes with fresh placement',
   expect((await api.tastings!.list(bev!.id)).items[0]!.photoUrls).toHaveLength(1);
   expect(await loadRankingDraft(session.userId, bev!.id)).toBeNull();
 });
+
+it.each([undefined, false])('hides photo picking when backend support is %s but still saves a ranking', async supported => {
+  controls.setAppConfig({ rankingPhotosEnabled: supported });
+  await photoRanking();
+  expect(screen.queryByLabelText('Add a photo')).toBeNull();
+  expect(screen.queryByLabelText('Take photo')).toBeNull();
+  await fireEvent.press(screen.getByLabelText('Save'));
+  await screen.findByText('Done');
+  expect(mockPick).not.toHaveBeenCalled();
+});
+
+it('opening a rerank with an unchanged caption creates no draft or discard prompt', async () => {
+  const mine = (await api.rankings.listMine()).items[0]!;
+  await api.rankings.updateNote(mine.bevId, 'Existing note');
+  await renderRank(mine.bevId);
+  await screen.findByText('How was it?');
+  await waitFor(() => expect(client.isFetching()).toBe(0));
+  const session = await api.getSession();
+  expect(await loadRankingDraft(session!.userId, mine.bevId)).toBeNull();
+  await fireEvent.press(screen.getByLabelText('Discard ranking'));
+  expect(screen.queryByText('Discard this ranking?')).toBeNull();
+  expect(mockBack).toHaveBeenCalledTimes(1);
+});

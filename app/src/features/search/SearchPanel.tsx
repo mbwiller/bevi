@@ -88,7 +88,7 @@ export function SearchPanel({ q, query, visible = true }: SearchPanelProps) {
   const typed = q.trim();
   const idle = searchMode(q) === 'idle';
   const settled = !idle && query === typed;
-  const activeQuery = settled ? query : '';
+  const activeQuery = idle ? '' : query;
   const bevQuery = bevQueryFor(activeQuery);
   const [refreshing, setRefreshing] = useState(false);
 
@@ -102,6 +102,12 @@ export function SearchPanel({ q, query, visible = true }: SearchPanelProps) {
   const popular = usePopularBevs(canSeeAlcohol, idle);
   const bevs = useCatalogSearch(bevQuery);
   const people = useUserSearch(activeQuery, { enabled: activeQuery.length > 0 });
+  useEffect(() => {
+    if (idle || settled || !activeQuery) return;
+    // Keep cached rows visible while cancelling work for text the user has changed.
+    if (bevQuery) void qc.cancelQueries({ queryKey: keys.bevs.catalog(bevQuery.trim().replace(/\s+/g, ' ').toLowerCase()), exact: true });
+    void qc.cancelQueries({ queryKey: keys.users.search(activeQuery), exact: true });
+  }, [qc, idle, settled, activeQuery, bevQuery]);
 
   // The server already age-filters; this keeps the alcoholic three out even if a result slips through.
   const allowed = useMemo(() => new Set(visibleCategories(canSeeAlcohol).map((c) => c.id)), [canSeeAlcohol]);
@@ -121,7 +127,7 @@ export function SearchPanel({ q, query, visible = true }: SearchPanelProps) {
   const bevLoading = searching && bevQuery.length > 0 && !bevFailed && !bevs.data;
   const peopleLoading = searching && !peopleFailed && !people.data;
   const popularLoading = !popularFailed && popular.query.isPending;
-  const noBev = settled && bevQuery.length > 0 && bevs.isSuccess && !bevs.hasNextPage && bevResults.length === 0;
+  const noBev = settled && bevQuery.length > 0 && bevs.isSuccess && !bevs.isPlaceholderData && !bevs.hasNextPage && bevResults.length === 0;
 
   // One completed first page per changed debounced query. The query itself is
   // used only in this ephemeral guard; only result counts leave the screen.
@@ -130,10 +136,10 @@ export function SearchPanel({ q, query, visible = true }: SearchPanelProps) {
     if (measuredQuery.current.query !== activeQuery || measuredQuery.current.owner !== meId) measuredQuery.current = { owner: meId, query: activeQuery, sent: false };
     if (!visible || !meId || !settled || !activeQuery || measuredQuery.current.sent) return;
     const response = bevQuery ? bevs : people;
-    if (!response.isSuccess || !response.data?.pages[0]) return;
+    if (!response.isSuccess || response.isPlaceholderData || !response.data?.pages[0]) return;
     measuredQuery.current.sent = true;
     captureUsage('search', { source: bevQuery ? 'catalog' : 'people', resultCount: Math.min(10000, response.data.pages[0].items.length) });
-  }, [activeQuery, meId, visible, settled, bevQuery, bevs.isSuccess, bevs.data, people.isSuccess, people.data]);
+  }, [activeQuery, meId, visible, settled, bevQuery, bevs.isSuccess, bevs.data, bevs.isPlaceholderData, people.isSuccess, people.data, people.isPlaceholderData]);
 
   const seeAll = useCallback(() => router.push({ pathname: '/lists', params: { tab: 'top' } }), [router]);
 
@@ -171,8 +177,8 @@ export function SearchPanel({ q, query, visible = true }: SearchPanelProps) {
     if (bevs.isRefetchError) out.push({ kind: 'error', key: 'r:bevs', error: bevs.error, retry: () => void bevs.refetch() });
     if (bevs.hasNextPage) out.push({
       kind: 'more', key: 'm:bevs', group: 'Bevs', loading: bevs.isFetchingNextPage,
-      disabled: bevs.isFetching, failed: bevs.isFetchNextPageError,
-      load: () => { if (!bevs.isFetching) void bevs.fetchNextPage({ cancelRefetch: false }); },
+      disabled: !settled || bevs.isFetching || bevs.isPlaceholderData, failed: bevs.isFetchNextPageError,
+      load: () => { if (settled && !bevs.isFetching && !bevs.isPlaceholderData) void bevs.fetchNextPage({ cancelRefetch: false }); },
     });
     if (bevResults.length && viewerState.query.isError) out.push({ kind: 'stateError', key: 's:bevs', retry: () => void viewerState.query.refetch() });
     if (peopleFailed) out.push(header('People'), { kind: 'error', key: 'e:people', error: people.error, retry: () => void people.refetch() });
@@ -181,14 +187,17 @@ export function SearchPanel({ q, query, visible = true }: SearchPanelProps) {
     if (people.isRefetchError) out.push({ kind: 'error', key: 'r:people', error: people.error, retry: () => void people.refetch() });
     if (people.hasNextPage) out.push({
       kind: 'more', key: 'm:people', group: 'People', loading: people.isFetchingNextPage,
-      disabled: people.isFetching, failed: people.isFetchNextPageError,
-      load: () => { if (!people.isFetching) void people.fetchNextPage({ cancelRefetch: false }); },
+      disabled: !settled || people.isFetching || people.isPlaceholderData, failed: people.isFetchNextPageError,
+      load: () => { if (settled && !people.isFetching && !people.isPlaceholderData) void people.fetchNextPage({ cancelRefetch: false }); },
     });
     return out;
     // The query objects change identity every render; their error and refetch are what's read.
   }, [
     idle,
     searching,
+    settled,
+    bevs.isPlaceholderData,
+    people.isPlaceholderData,
     recents,
     seeAll,
     popularFailed,

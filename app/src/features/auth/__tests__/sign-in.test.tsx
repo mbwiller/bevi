@@ -114,3 +114,8 @@ describe('sign in', () => {
     expect(path()).toBe('/sign-up');
   });
 });
+
+it('keeps the admin reset fallback for users without a saved code', async () => {
+  await open();
+  expect(screen.getByText('No saved recovery code? Ask an admin to reset it.')).toBeTruthy();
+});

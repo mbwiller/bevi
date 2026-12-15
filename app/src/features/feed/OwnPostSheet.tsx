@@ -13,15 +13,13 @@ import { actionErrorMessage } from '@/lib/errorCopy';
 import { spacing, type, useTheme } from '@/theme';
 
 export const DELETE_POST = 'Delete post';
-export const DELETE_TITLE = 'Delete this Bev?';
-export const DELETE_BODY = 'Its post, likes and comments go too.';
+export const DELETE_TITLE = 'Remove this ranking?';
+export const DELETE_BODY = 'This Bev leaves your ranked list. All its ranking posts, likes and comments are deleted. Separate tasting occasions stay.';
 export const EDIT_CAPTION = 'Edit caption';
 export const ADD_CAPTION = 'Add caption';
 
 /**
- * The More menu on the viewer's own post: edit its caption or Delete post, then a confirm. A post is its
- * ranking (`FeedEventKind` is only 'RANKING'), so deleting it is `rankings.removeRanking`, which
- * takes the post and its likes and comments with it, and shifts the bucket's other Bevs up.
+ * Owners can delete just this snapshot or remove the preference and all its ranking posts.
  * `onDeleted` runs once the sheet has finished closing after a delete (the Post screen goes back):
  * navigating under a Modal that is still dismissing leaves iOS with a stuck screen. It still runs
  * when the sheet was dismissed while the delete was in flight.
@@ -29,6 +27,7 @@ export const ADD_CAPTION = 'Add caption';
 export function OwnPostSheet({ post, onClose, onDeleted }: { post: FeedItem | null; onClose: () => void; onDeleted?: () => void }) {
   const { colors } = useTheme();
   const [confirming, setConfirming] = useState(false);
+  const [removingRanking, setRemovingRanking] = useState(false);
   const [editing, setEditing] = useState(false);
   const remove = useRemoveRanking();
   const removePost = useRemoveTasting();
@@ -40,7 +39,8 @@ export function OwnPostSheet({ post, onClose, onDeleted }: { post: FeedItem | nu
   const last = useRef<FeedItem | null>(null);
   if (post) last.current = post;
   const shown = post ?? last.current;
-  const removal = shown?.tasting ? removePost : remove;
+  const postOnly = !!shown?.tasting && !removingRanking;
+  const removal = postOnly ? removePost : remove;
 
   const postId = post?.id;
   useEffect(() => {
@@ -50,6 +50,7 @@ export function OwnPostSheet({ post, onClose, onDeleted }: { post: FeedItem | nu
     if (postId == null) return;
     gone.current = false;
     setConfirming(false);
+    setRemovingRanking(false);
     setEditing(false);
     if (!remove.isIdle) remove.reset();
     if (!removePost.isIdle) removePost.reset();
@@ -58,7 +59,7 @@ export function OwnPostSheet({ post, onClose, onDeleted }: { post: FeedItem | nu
   return (
     <Sheet
       open={!!post}
-      title={confirming ? (shown?.tasting ? 'Delete this post?' : DELETE_TITLE) : editing ? (shown?.note ? EDIT_CAPTION : ADD_CAPTION) : (shown?.bev.name ?? '')}
+      title={confirming ? (postOnly ? 'Delete this post?' : DELETE_TITLE) : editing ? (shown?.note ? EDIT_CAPTION : ADD_CAPTION) : (shown?.bev.name ?? '')}
       snap={40}
       onClose={onClose}
       onClosed={() => {
@@ -71,7 +72,8 @@ export function OwnPostSheet({ post, onClose, onDeleted }: { post: FeedItem | nu
       {shown && !confirming && !editing ? (
         <>
           <SheetOption label={shown.note ? EDIT_CAPTION : ADD_CAPTION} icon="file-text" onPress={() => setEditing(true)} />
-          <SheetOption label={DELETE_POST} icon="x" destructive onPress={() => setConfirming(true)} />
+          <SheetOption label={shown.tasting ? DELETE_POST : 'Remove ranking'} icon="x" destructive onPress={() => { setRemovingRanking(!shown.tasting); setConfirming(true); }} />
+          {shown.tasting?.kind === 'ranking' ? <SheetOption label="Remove ranking" icon="x" destructive onPress={() => { setRemovingRanking(true); setConfirming(true); }} /> : null}
         </>
       ) : null}
 
@@ -90,7 +92,7 @@ export function OwnPostSheet({ post, onClose, onDeleted }: { post: FeedItem | nu
 
       {shown && confirming ? (
         <View style={styles.pad}>
-          <Text style={[type.bodyLarge, { color: colors.text }]}>{shown.tasting ? 'This post, its likes and comments will be deleted. Your ranking stays.' : DELETE_BODY}</Text>
+          <Text style={[type.bodyLarge, { color: colors.text }]}>{postOnly ? 'This post, its likes and comments will be deleted. Your ranking stays in your ranked list.' : DELETE_BODY}</Text>
           <Announce text={removal.error ? actionErrorMessage(removal.error) : null} />
           {removal.error ? (
             <Text style={[type.body, { color: colors.scoreLow }]} accessibilityRole="alert">
@@ -107,7 +109,7 @@ export function OwnPostSheet({ post, onClose, onDeleted }: { post: FeedItem | nu
               style={styles.grow}
               accessibilityLabel={`Delete ${shown.bev.name}`}
               onPress={() =>
-                removal.mutate(shown.tasting ? shown.id : shown.bev.id, {
+                removal.mutate(postOnly ? shown.id : shown.bev.id, {
                   onSuccess: () => {
                     if (gone.current) {
                       onDeleted?.();

@@ -55,6 +55,8 @@ begin
   end if;
     update public.bevs set upc = v_code, updated_at = now() where id = v_bev.id returning * into v_bev;
   exception when unique_violation then
+    -- Preserve the identity returned by name/brand/flavor dedupe.
+    if sqlerrm = 'BEVI_DUPLICATE_BEV' then raise; end if;
     select (x->>'id')::uuid into v_existing from public.lookup_bevs_barcode(v_code) x limit 1;
     -- An inaccessible conflicting code never reveals its Bev id.
     raise exception 'BEVI_DUPLICATE_BEV' using errcode = '23505', detail = coalesce(v_existing::text, '');

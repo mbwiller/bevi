@@ -68,6 +68,7 @@ begin
  if auth.uid() is null then raise exception 'BEVI_UNAUTHORIZED' using errcode='42501'; end if;
  if p_policy is null or length(p_policy)>100 or p_snapshot_at is null or p_items is null or jsonb_typeof(p_items)<>'array'
   or jsonb_array_length(p_items)>50 or octet_length(p_items::text)>8192 then raise exception 'BEVI_VALIDATION' using errcode='22023'; end if;
+ if char_length(p_scope)>100 then raise exception 'BEVI_VALIDATION' using errcode='22023',detail='scope'; end if;
  perform public.assert_rate('recommendation_request',120,interval '1 minute');
  if exists(select 1 from jsonb_array_elements(p_items) x where not exists(
   select 1 from public.bevs b join public.categories c on c.id=b.category_id where b.id=(x->>'bevId')::uuid and b.status='active'

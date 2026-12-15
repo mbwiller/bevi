@@ -50,18 +50,18 @@ describe('personal-list read windows (#357)', () => {
     expect(page.items[0]?.bev.name).toBe('Cold Brew');
     expect(page.nextCursor).toBeNull();
   });
-  it('does not fall back to an unsearched list when the backend lacks search', async () => {
+  it('does not conceal an actual legacy read failure', async () => {
     const { c } = client([], { code: 'PGRST202', message: 'missing RPC' });
     await expect(createWantToTryApi(c).list({ query: 'coffee' })).rejects.toBeDefined();
     await expect(createRankingsApi(c, snapshots).listMine({ query: 'coffee' })).rejects.toBeDefined();
   });
-  it('permits legacy reads only when no search was requested', async () => {
+  it('permits a locally filtered legacy read on schema absence', async () => {
     const { c } = client([], { code: 'PGRST202', message: 'missing RPC' });
-    expect(await readPersonalWindow(c, 'missing', {}, {}, true)).toBeNull();
+    expect(await readPersonalWindow(c, 'missing', {}, {})).toBeNull();
   });
   it.each([-1, '55', 1.5])('restarts a forged offset %s', async (offset) => {
     const { c, calls } = client([]);
-    await readPersonalWindow(c, 'read', {}, { cursor: encodeCursor({ offset }) }, false);
+    await readPersonalWindow(c, 'read', {}, { cursor: encodeCursor({ offset }) });
     expect(calls[0]?.[1].p_offset).toBe(0);
   });
   it('rejects long input before requesting data', async () => {

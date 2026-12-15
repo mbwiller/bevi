@@ -90,7 +90,7 @@ export function useBevSearch(q: string, categoryId?: CategoryId, opts: { enabled
   });
 }
 
-/** Catalog pages have their own key and never display a different query's rows. */
+/** Keep prior results visible until the next debounced query resolves. */
 export function useCatalogSearch(q: string, categoryId?: CategoryId, opts: { enabled?: boolean; limit?: number } = {}) {
   const query = q.trim().replace(/\s+/g, ' ').toLowerCase();
   const limit = opts.limit ?? 25;
@@ -99,6 +99,7 @@ export function useCatalogSearch(q: string, categoryId?: CategoryId, opts: { ena
     queryFn: ({ pageParam, signal }) => api.bevs.search({ q: query, categoryId, limit, cursor: pageParam, signal }),
     ...cursorPaging,
     enabled: (opts.enabled ?? true) && query.length > 0,
+    placeholderData: keepPreviousData,
   });
 }
 

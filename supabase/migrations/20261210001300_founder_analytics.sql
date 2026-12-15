@@ -145,12 +145,14 @@ end; $$;
 revoke all on function public.can_read_founder_analytics() from public,anon;
 grant execute on function public.can_read_founder_analytics() to authenticated;
 
+create index usage_events_user_received on public.usage_events(user_id,received_at);
+
 create function public.record_usage_events(p_events jsonb,p_expected_user_id uuid) returns jsonb
 language plpgsql security definer set search_path='' as $$
 declare
   uid uuid:=auth.uid(); v jsonb; props jsonb; allowed text[]; k text; eid uuid;
   sid uuid; fid uuid; ts timestamptz; internal boolean; dim text; d date;
-  accepted jsonb:='[]'::jsonb; inserted integer; wrote boolean:=false;
+  accepted jsonb:='[]'::jsonb; inserted integer; wrote boolean:=false; daily_count integer;
   uuid_pattern constant text:='^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$';
 begin
   if uid is null or uid is distinct from p_expected_user_id then raise exception 'BEVI_UNAUTHORIZED' using errcode='42501'; end if;
@@ -159,6 +161,10 @@ begin
   select role in ('admin','tester') into internal from public.profiles where id=uid;
   if internal is null then raise exception 'BEVI_UNAUTHORIZED' using errcode='42501'; end if;
   if jsonb_array_length(p_events)>0 then perform public.assert_rate('usage_events',60,interval '1 minute'); end if;
+  -- Serialize batches for this user so concurrent requests cannot pass the daily cap.
+  perform pg_advisory_xact_lock(hashtextextended('usage-daily:'||uid::text,0));
+  select count(*) into daily_count from public.usage_events where user_id=uid
+    and received_at >= date_trunc('day',now() at time zone 'UTC') at time zone 'UTC';
   for v in select * from jsonb_array_elements(p_events) loop
     if jsonb_typeof(v)<>'object' or v->>'schemaVersion' is distinct from '1' or jsonb_typeof(v->'schemaVersion')<>'number'
        or exists(select 1 from jsonb_object_keys(v) x where x not in
@@ -238,11 +244,13 @@ begin
         analytics_app_version=v->>'appVersion',analytics_build=v->>'build',analytics_session_id=sid,analytics_internal=internal
         where id=(props->>'requestId')::uuid and user_id=uid and analytics_platform is null;
     end if;
+    if daily_count>=2000 then raise exception 'BEVI_RATE_LIMITED' using errcode='P0001'; end if;
     insert into public.usage_events(user_id,event_id,session_id,flow_id,name,occurred_at,platform,app_version,build,properties,is_internal)
       values(uid,eid,sid,fid,v->>'name',ts,v->>'platform',v->>'appVersion',v->>'build',props,internal) on conflict do nothing;
     get diagnostics inserted=row_count;
     accepted:=accepted||jsonb_build_array(eid);
     if inserted=0 then continue; end if;
+    daily_count:=daily_count+1;
     d:=(ts at time zone 'America/New_York')::date;
     dim:=coalesce(props->>'action',props->>'step',props->>'kind',props->>'source','all');
     insert into public.usage_event_days(user_id,day,platform,app_version,build,name,dimension,is_internal,events,successes,duration_ms,lag_seconds,dropped)

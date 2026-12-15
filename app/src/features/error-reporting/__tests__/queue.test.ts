@@ -8,7 +8,7 @@ let queues: ReturnType<typeof createErrorQueue>[];
 function make(send = jest.fn().mockResolvedValue('receipt')) {
   const queue = createErrorQueue(send, context); queues.push(queue); return {queue,send};
 }
-beforeEach(async()=>{ queues=[]; await AsyncStorage.clear(); jest.useFakeTimers(); });
+beforeEach(async()=>{ queues=[]; await AsyncStorage.clear(); await AsyncStorage.setItem('bevi.errors.enabled','true'); jest.useFakeTimers(); });
 afterEach(()=>{ queues.forEach(q=>q.dispose()); setCrashSink(null); jest.useRealTimers(); jest.restoreAllMocks(); });
 it('receives the existing seam, excludes expected errors and input details, and delivers scrubbed context',async()=>{
   const {queue,send}=make(); await queue.setOwner('alice'); setCrashSink(queue.capture);
@@ -49,4 +49,22 @@ it('delivery and storage failures never recurse into error capture',async()=>{
 it('honours a saved opt-out before any startup report can be delivered',async()=>{
   await AsyncStorage.setItem('bevi.errors.enabled','false');const {queue,send}=make();
   queue.capture({name:'Error',message:'startup'});await queue.setOwner('alice');await settle();expect(send).not.toHaveBeenCalled();
+});
+
+it.each([null, 'false', '', 'TRUE', 'garbage'])('defaults off and drops startup reports without opt-in (%s)', async value => {
+  if (value === null) await AsyncStorage.removeItem('bevi.errors.enabled');
+  else await AsyncStorage.setItem('bevi.errors.enabled', value);
+  const { queue, send } = make();
+  queue.capture({ name: 'Error', message: 'startup', source: 'render' });
+  await queue.setOwner('alice'); await settle();
+  expect(await queue.loadEnabled()).toBe(false);
+  queue.capture({ name: 'Error', message: 'later' }); await queue.flush();
+  expect(send).not.toHaveBeenCalled();
+});
+it('does not retry reports on an unsupported backend', async () => {
+  const send = jest.fn().mockRejectedValue(new ApiError('unsupported', 'old backend'));
+  const { queue } = make(send); await queue.setOwner('alice');
+  queue.capture({ name: 'Error', message: 'one' }); await settle();
+  await jest.advanceTimersByTimeAsync(100000);
+  expect(send).toHaveBeenCalledTimes(1);
 });
