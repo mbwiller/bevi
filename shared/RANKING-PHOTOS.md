@@ -16,7 +16,11 @@ posts, so a nonempty photo list before onboarding completes is invalid.
 This optional input is additive. Existing client methods, fields and RPCs
 remain supported; no minimum app or contract version is raised. The backend
 adds new transactional wrappers and keeps the old paths for photo-less calls.
-Deploy that backend before releasing a client that sends photo ids.
+The existing `meta.getAppConfig()` response must explicitly set
+`rankingPhotosEnabled` before the composer shows uploads. A missing flag is
+false. Missing photo RPCs return typed `unsupported`, so the user can remove
+the photo and save through the legacy ranking RPC. A new web deployment can
+therefore precede manual backend rollout.
 
 ## Editing an existing post
 
@@ -39,7 +43,9 @@ an uncertain network response. Missing or foreign posts fail with `not_found`;
 invalid/foreign/missing uploads fail with `validation` on `photoAssetIds`.
 
 Both the method and the snapshot's asset-id field are optional for older API
-implementations. The new backend must deploy before the editor is released;
-an unavailable backend must report failure, never claim it saved the photo.
+implementations. The editor additionally requires
+`AppConfig.postPhotoEditingEnabled === true`; this flag is installed with the
+edit RPC separately from ranking-photo creation. Missing/false hides the
+editor, and a missing edit RPC returns `unsupported` without claiming a save.
 Existing RPCs and caption/delete methods remain supported. No app or contract
 version floor is raised. Onboarding quiz rankings remain private.
