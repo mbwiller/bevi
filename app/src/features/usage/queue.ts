@@ -66,7 +66,7 @@ export function createUsageQueue({ storage,send,context,now = Date.now,uuid = us
     if (!preference) {
       const v=preferenceVersion;
       preference=storage.getItem(USAGE_ENABLED_KEY).then(value => {
-        if (v===preferenceVersion) enabled=value!=='false'; return enabled;
+        if (v===preferenceVersion) enabled=value==='true'; return enabled;
       },() => { if (v===preferenceVersion) enabled=false; return enabled; });
     }
     await preference; return enabled;
@@ -137,6 +137,11 @@ export function createUsageQueue({ storage,send,context,now = Date.now,uuid = us
       if (!batch.some(e => accepted.has(e.id))) { attempts++; failures++; }
     } catch (error) {
       if (mine!==generation || disposed) return;
+      if ((error as { code?: string })?.code === 'unsupported') {
+        const sent = new Set(batch.map(e => e.id));
+        pending = pending.filter(e => !sent.has(e.id));
+        return;
+      }
       attempts++; failures++;
       if (usageErrorCode(error)==='validation') {
         const rejected=new Set(batch.map(e => e.id));

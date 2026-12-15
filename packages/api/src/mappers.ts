@@ -1043,6 +1043,7 @@ export function mapFriendsLeaderboardRow(client: SupabaseClient, row: FriendsLea
  * `updated_at`; the contract exposes none of them, so they are not named here.
  */
 export interface AppConfigRow {
+  ranking_photos_enabled?: boolean;
   min_app_version: string;
   min_contract_version: string;
   maintenance: boolean;
@@ -1072,6 +1073,7 @@ export function mapAppConfig(row: AppConfigRow | null | undefined): AppConfig {
     minContractVersion: row.min_contract_version,
     maintenance: row.maintenance,
     maintenanceMessage: row.maintenance_message ?? null,
+    rankingPhotosEnabled: row.ranking_photos_enabled === true,
   };
 }
 

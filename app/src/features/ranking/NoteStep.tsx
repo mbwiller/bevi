@@ -1,5 +1,5 @@
 import { BANDS } from '@bevi/ranking';
-import type { Bucket, Venue, VenueMatch } from '@bevi/shared';
+import { isApiError, type Bucket, type Venue, type VenueMatch } from '@bevi/shared';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import Animated, { ZoomIn, useReducedMotion } from 'react-native-reanimated';
 
@@ -52,6 +52,8 @@ export interface NoteStepProps {
   onAcceptVenue?: () => void;
   /** Optional personal media, independent of the Bev's catalog art. */
   photo?: PhotoUpload;
+  /** Confirmed by the existing app-config read; absent on an old backend. */
+  photosEnabled?: boolean;
 }
 
 /**
@@ -81,6 +83,7 @@ export function NoteStep({
   onPickVenue,
   onAcceptVenue,
   photo,
+  photosEnabled = false,
 }: NoteStepProps) {
   const { colors } = useTheme();
   const reduced = useReducedMotion();
@@ -132,8 +135,8 @@ export function NoteStep({
           onSubmit={saving ? undefined : onSave}
           autoFocus
         />
-        {photo ? <RankingPhoto slot={photo} disabled={saving} /> : null}
-        {error ? <ErrorState error={error} message={actionErrorMessage(error)} onRetry={onRetry} style={styles.error} /> : null}
+        {photo && photosEnabled ? <RankingPhoto slot={photo} disabled={saving} /> : null}
+        {error ? <ErrorState error={error} message={isApiError(error) && error.code === 'unsupported' ? 'Photos are not available yet. Remove the photo, then save your ranking.' : actionErrorMessage(error)} onRetry={onRetry} style={styles.error} /> : null}
         <Button variant="primary" block loading={saving} onPress={onSave}>
           Save
         </Button>

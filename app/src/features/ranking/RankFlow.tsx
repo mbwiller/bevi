@@ -6,7 +6,7 @@ import { Keyboard, StyleSheet, View } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { useBev, useMe, useMyVenue, usePlacementList, useRerankBev, useSubmitRanking } from '@/api/hooks';
+import { useAppConfig, useBev, useMe, useMyVenue, usePlacementList, useRerankBev, useSubmitRanking } from '@/api/hooks';
 import { ErrorState } from '@/components/ErrorState';
 import { Header } from '@/components/Header';
 import { Skeleton } from '@/components/Skeleton';
@@ -58,6 +58,7 @@ export function RankFlow({ bevId, rerank = false, detailIfRanked = false, return
   const { colors } = useTheme();
   const reduced = useReducedMotion();
   const bevQ = useBev(bevId);
+  const appConfig = useAppConfig();
   const me = useMe();
   const submit = useSubmitRanking();
   const rerankBev = useRerankBev();
@@ -128,8 +129,10 @@ export function RankFlow({ bevId, rerank = false, detailIfRanked = false, return
     }).catch(() => { if (active) { setDraftReady(true); setDraftError('Could not read drafts on this device.'); } });
     return () => { active = false; };
   }, [owner, bevId]);
+  const prefilled = useRef(false);
+  const changedDraft = !!bucket || (prefilled.current && note !== (bevQ.data?.myRanking?.note ?? '')) || pickedVenue !== undefined || photo.phase !== 'empty';
   const persistDraft = async () => {
-    if (!owner || loadedOwner.current !== owner || draftStopped.current || !draftReady || draft) return false;
+    if (!owner || loadedOwner.current !== owner || draftStopped.current || !draftReady || draft || !changedDraft) return false;
     const generation = draftGeneration.current;
     const saved = await saveRankingDraft(owner, bevId, { note, bucket, ...(pickedVenue === undefined ? {} : { venue: pickedVenue }) }, generation, photo.photo);
     if (currentOwner.current !== owner || currentBev.current !== bevId || draftEpoch() !== generation) return false;
@@ -137,9 +140,9 @@ export function RankFlow({ bevId, rerank = false, detailIfRanked = false, return
     return saved;
   };
   useEffect(() => {
-    if (!draftReady || draft || !owner || draftStopped.current || phase === 'result' || !bucket && !note && pickedVenue === undefined) return;
+    if (!draftReady || draft || !owner || draftStopped.current || phase === 'result' || !changedDraft) return;
     void persistDraft().catch(() => setDraftError('Could not save this draft on your device. Try Save for later again.'));
-  }, [owner, bevId, draftReady, draft, phase, note, bucket, pickedVenue, photo.photo]);
+  }, [owner, bevId, draftReady, draft, phase, note, bucket, pickedVenue, photo.photo, changedDraft]);
 
   // Where it was had (BEV-22). A re-rank shows the place the Bev already has, which it keeps unless
   // the user changes or removes it here; `pickedVenue` is undefined until they do.
@@ -161,7 +164,6 @@ export function RankFlow({ bevId, rerank = false, detailIfRanked = false, return
   }, [bevId]);
 
   // Re-rank: start from the note already there (Save replaces it, Skip keeps it).
-  const prefilled = useRef(false);
   useEffect(() => {
     if (prefilled.current || !bevQ.data || !draftReady || draft) return;
     prefilled.current = true;
@@ -334,7 +336,7 @@ export function RankFlow({ bevId, rerank = false, detailIfRanked = false, return
     discarding.current = false;
     leave();
   };
-  const close = () => ((bucket || note || pickedVenue !== undefined) && phase !== 'result' && !fatal ? setConfirm(true) : leave());
+  const close = () => (changedDraft && phase !== 'result' && !fatal ? setConfirm(true) : leave());
   const saveLater = async () => {
     const emit = beginUsage();
     try { if (!await persistDraft()) { setConfirm(false); return; } emit('draft_save', { kind: 'ranking' }, usageFlow); discarding.current = true; setConfirm(false); }
@@ -435,6 +437,7 @@ export function RankFlow({ bevId, rerank = false, detailIfRanked = false, return
           onClose={close}
           saving={savingPhoto || submit.isPending || rerankBev.isPending}
           photo={photo}
+          photosEnabled={appConfig.data?.rankingPhotosEnabled === true}
           error={saveError}
           noteError={noteError}
           notice={notice}

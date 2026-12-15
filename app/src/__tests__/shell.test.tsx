@@ -290,7 +290,7 @@ describe('tab bar', () => {
     ['signedOut', '/sign-in', 'Create account'],
     ['onboarding', '/onboarding/profile', 'Your profile'],
   ] as const)('/notifications and /post are out of reach when %s', async (status, pathname, text) => {
-    for (const url of ['/notifications', '/post/abc']) {
+    for (const url of ['/notifications', '/post/abc', '/add/scan', '/list/abc?share=token', '/lists/named', '/tastings/abc', '/user/abc/compare', '/settings/error-reporting', '/settings/recovery-code']) {
       const path = await start(status, url);
       expect((await screen.findAllByText(text)).length).toBeGreaterThan(0);
       expect(path()).toBe(pathname);

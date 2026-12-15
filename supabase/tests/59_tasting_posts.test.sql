@@ -15,7 +15,7 @@ set local request.jwt.claims='{"sub":"00000000-0000-4000-8000-000000003611","rol
 select * from public.submit_ranking('00000000-0000-4000-8000-000000361001',3::smallint,0,0,'[]'::jsonb,'First caption');
 insert into tasting_case(first_id) select max(id) from public.feed_events where actor_id=auth.uid();
 select public.update_ranking_note('00000000-0000-4000-8000-000000361001','Current preference note');
-select is((select note from public.get_feed(50,null) where id=(select first_id from tasting_case)),'First caption','ranking note edits do not rewrite an earlier post');
+select is((select note from public.get_feed_history(50,null) where id=(select first_id from tasting_case)),'First caption','ranking note edits do not rewrite an earlier post');
 update tasting_case set second_id=(public.log_tasting('00000000-0000-4000-8000-000000361001','second-request','Second caption',null,
  array['00000000-0000-4000-8000-000000003611/tasting.jpg'])->>'id')::bigint;
 select public.log_tasting('00000000-0000-4000-8000-000000361001','second-request','Retry caption');
@@ -23,13 +23,13 @@ select is(jsonb_array_length(public.list_bev_tastings('00000000-0000-4000-8000-0
 select is((select count(*)::int from public.rankings where user_id=auth.uid()),1,'an occasion keeps one current ranking');
 select is((select note from public.rankings where user_id=auth.uid()),'Current preference note','an occasion does not replace preference notes');
 select public.edit_tasting((select second_id from tasting_case),'Edited second');
-select is((select note from public.get_post((select first_id from tasting_case))),'First caption','editing one occasion preserves another');
-select is((select note from public.get_post((select second_id from tasting_case))),'Edited second','the caption belongs to the selected post');
+select is((select note from public.get_post_history((select first_id from tasting_case))),'First caption','editing one occasion preserves another');
+select is((select note from public.get_post_history((select second_id from tasting_case))),'Edited second','the caption belongs to the selected post');
 select * from public.rerank_bev('00000000-0000-4000-8000-000000361001',2::smallint,0,0,'[]'::jsonb,'New ranking');
-select is((select note from public.get_post((select first_id from tasting_case))),'First caption','delete/reinsert reranking preserves the original post snapshot');
-select is((select bucket::int from public.get_post((select second_id from tasting_case))),3,'an occasion keeps its captured score and bucket after reranking');
+select is((select note from public.get_post_history((select first_id from tasting_case))),'First caption','delete/reinsert reranking preserves the original post snapshot');
+select is((select bucket::int from public.get_post_history((select second_id from tasting_case))),3,'an occasion keeps its captured score and bucket after reranking');
 select public.remove_ranking('00000000-0000-4000-8000-000000361001');
-select is((select note from public.get_post((select second_id from tasting_case))),'Edited second','separate occasions survive preference removal');
+select is((select note from public.get_post_history((select second_id from tasting_case))),'Edited second','separate occasions survive preference removal');
 select is(jsonb_array_length(public.get_tasting_snapshots(array[(select second_id from tasting_case)])),1,'the owner reads their own occasion snapshot');
 set local request.jwt.claims='{"sub":"00000000-0000-4000-8000-000000003612","role":"authenticated"}';
 select is(jsonb_array_length(public.get_tasting_snapshots(array[(select second_id from tasting_case)])),0,'a non-follower cannot read another user''s occasion by id');

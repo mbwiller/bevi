@@ -426,7 +426,7 @@ describe('FeedItem.alsoBevdBy and alsoBevdCount', () => {
   it('listUser maps it the same way', async () => {
     const calls: Array<[string, unknown]> = [];
     const page = await createFeedApi(feedClient([feedRow(9, also)], calls)).listUser(ANA);
-    expect(calls[0]![0]).toBe('get_user_feed');
+    expect(calls[0]![0]).toBe('get_user_feed_history');
     expect(page.items[0]).toMatchObject({ alsoBevdCount: 4 });
     expect(page.items[0]!.alsoBevdBy.map((f) => f.profile.id)).toEqual([BEN, CAT, DAN]);
   });

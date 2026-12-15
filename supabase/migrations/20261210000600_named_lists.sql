@@ -16,7 +16,7 @@ create policy named_list_bevs_read on public.named_list_bevs for select to authe
 revoke all on public.named_lists,public.named_list_bevs from anon,authenticated;
 grant select on public.named_lists,public.named_list_bevs to authenticated;
 
-create function public.named_list_json(p_list public.named_lists) returns jsonb language sql stable as $$
+create function public.named_list_json(p_list public.named_lists) returns jsonb language sql stable set search_path=public,extensions as $$
  select jsonb_build_object('id',p_list.id,'name',p_list.name,'createdAt',p_list.created_at,'updatedAt',p_list.updated_at,
  'canEdit',p_list.user_id=auth.uid(),'shared',p_list.share_token is not null,
  'shareToken',case when p_list.user_id=auth.uid() then p_list.share_token else null end);

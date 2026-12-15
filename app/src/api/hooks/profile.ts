@@ -1,4 +1,4 @@
-import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ApiError, type CategoryId, type Profile, type Session, type UpdateMeInput } from '@bevi/shared';
 
 import { api } from '../client';
@@ -26,6 +26,7 @@ export function useUserSearch(q: string, opts: QueryOpts & { limit?: number } = 
     queryFn: ({ pageParam }) => api.profile.searchUsers({ q, cursor: pageParam, limit: opts.limit ?? 25 }),
     ...cursorPaging,
     enabled: opts.enabled ?? q.trim().length > 0,
+    placeholderData: keepPreviousData,
   });
 }
 
