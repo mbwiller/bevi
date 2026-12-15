@@ -1,3 +1,5 @@
+begin;
+
 -- Separate occasion content from the one current preference ranking.
 create table public.tasting_posts (
   event_id bigint primary key references public.feed_events(id) on delete cascade,
@@ -1373,3 +1375,5 @@ begin
 end; $$;
 revoke all on function public.edit_tasting(bigint,text,boolean) from public,anon;
 grant execute on function public.edit_tasting(bigint,text,boolean) to authenticated;
+
+commit;

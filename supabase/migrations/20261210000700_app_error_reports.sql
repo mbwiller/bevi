@@ -1,3 +1,5 @@
+begin;
+
 -- First-party JS diagnostics. No request bodies/breadcrumbs; account deletion cascades.
 create table public.app_error_reports (
   user_id uuid not null references public.profiles(id) on delete cascade,
@@ -52,3 +54,5 @@ $$;
 revoke all on function public.record_app_error(jsonb) from public, anon;
 grant execute on function public.record_app_error(jsonb) to authenticated;
 select cron.schedule('purge-app-error-reports','19 3 * * *',$$delete from public.app_error_reports where received_at < now()-interval '30 days'$$);
+
+commit;

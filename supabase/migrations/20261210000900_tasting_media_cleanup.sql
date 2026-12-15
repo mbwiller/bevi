@@ -1,3 +1,5 @@
+begin;
+
 -- Separate transaction from 00800: VALIDATE takes SHARE UPDATE EXCLUSIVE, not
 -- the ACCESS EXCLUSIVE held by DROP CONSTRAINT. Normal feed reads/writes continue.
 alter table public.feed_events validate constraint feed_events_ranking_id_fkey;
@@ -94,3 +96,5 @@ begin
 end; $$;
 revoke all on function private.drain_tasting_media_cleanup() from public,anon,authenticated;
 select cron.schedule('tasting-media-cleanup','*/10 * * * *','select private.drain_tasting_media_cleanup()');
+
+commit;

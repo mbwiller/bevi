@@ -14,6 +14,8 @@ insert into public.bevs(id,name,category_id,photo_path,price_tier,status,merged_
  ('00000000-0000-4000-8000-00000000b761','Compatibility beverage','soda','catalog.jpg',1,'active',null),
  ('00000000-0000-4000-8000-00000000b762','Compatibility merged','soda','catalog.jpg',1,'merged','00000000-0000-4000-8000-00000000b761'),
  ('00000000-0000-4000-8000-00000000b763','Compatibility second','soda','catalog.jpg',1,'active',null);
+insert into public.venues(id,name,kind,lat,lng,source,hours_known,hours_osm) values
+ ('00000000-0000-4000-8000-00000000c761','Compatibility venue','craft',40.75,-73.98,'manual',true,'unsupported hours');
 insert into storage.objects(bucket_id,name) values('bev-photos','00000000-0000-4000-8000-00000000a761/shared.jpg');
 create temporary table compat_posts(first_id bigint,occasion_id bigint,last_id bigint);
 grant all on compat_posts to authenticated;
@@ -24,8 +26,11 @@ insert into compat_posts(first_id) select max(id) from public.feed_events where 
 select public.update_ranking_note('00000000-0000-4000-8000-00000000b761','Live caption');
 select is((select note from public.get_feed(50,null) where id=(select first_id from compat_posts)),'Live caption','3.16 feed still reads live preference captions');
 select is((select note from public.get_feed_history(50,null) where id=(select first_id from compat_posts)),'Original','new feed reads the independent snapshot');
-update compat_posts set occasion_id=(public.log_tasting('00000000-0000-4000-8000-00000000b762','occasion-request','Occasion')->>'id')::bigint;
+update compat_posts set occasion_id=(public.log_tasting('00000000-0000-4000-8000-00000000b762','occasion-request','Occasion','00000000-0000-4000-8000-00000000c761')->>'id')::bigint;
 select is((public.list_bev_tastings('00000000-0000-4000-8000-00000000b761')->0->>'bevId'),'00000000-0000-4000-8000-00000000b761','log_tasting resolves a merged Bev id');
+select is(public.get_tasting_snapshots(array[(select occasion_id from compat_posts)])->0->'venue'->>'name','Compatibility venue','tasting venue exposes the shared projection');
+select is(public.get_tasting_snapshots(array[(select occasion_id from compat_posts)])->0->'venue'->>'hours_known','false','venue hours are evaluated by venue_json');
+select ok(not ((public.get_tasting_snapshots(array[(select occasion_id from compat_posts)])->0->'venue') ?| array['created_at','updated_at','status','source','geo']),'tasting venue does not expose the raw table row');
 select is((select count(*)::int from public.get_feed(50,null)),1,'legacy feed excludes occasions even before a rerank');
 select throws_ok($q$select * from public.get_post((select occasion_id from compat_posts))$q$,'P0002','BEVI_NOT_FOUND','legacy post RPC never exposes an occasion');
 select * from public.rerank_bev('00000000-0000-4000-8000-00000000b761',2::smallint,0,0,'[]','Newest');

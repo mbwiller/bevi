@@ -1,3 +1,5 @@
+begin;
+
 -- #355: additive scan reads and creation that retains a barcode without metadata.
 create index bevs_barcode_lookup_idx on public.bevs (upc) where upc is not null;
 create function public.lookup_bevs_barcode(p_barcode text)
@@ -67,3 +69,5 @@ $$;
 alter function public.create_bev_with_barcode(text,text,text,text,text,smallint,boolean,text,text,jsonb) owner to postgres;
 revoke all on function public.create_bev_with_barcode(text,text,text,text,text,smallint,boolean,text,text,jsonb) from public, anon;
 grant execute on function public.create_bev_with_barcode(text,text,text,text,text,smallint,boolean,text,text,jsonb) to authenticated;
+
+commit;
