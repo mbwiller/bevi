@@ -29,8 +29,9 @@ Known overflow/expiry/rejection losses and failed attempts are reported after
 reconnection; an offline device that never returns cannot report its loss.
 Storage or collection failure never blocks a product mutation.
 
-Usage sharing is device-local and on by default. A failed preference read fails
-closed. Changes are disclosed in Settings and `public/privacy.md`. Server account
+Usage sharing is device-local and off unless the saved preference is exactly
+`'true'`. A missing or failed preference read fails closed. Changes are disclosed
+in Settings and `public/privacy.md`. Server account
 and ranking milestones use existing product records regardless of this switch.
 See `shared/ANALYTICS.md` for reporting definitions and deletion/retention rules.
 
