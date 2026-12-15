@@ -1,14 +1,35 @@
-# Bevi — ten UI directions
+# Bevi — twenty UI directions
 
 **[Open the interactive gallery](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html)** · **[Compare Quiet + Journal](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#compare/quiet,journal/feed)**
 
-Ten distinct visual explorations for Bevi, with five core screens per direction and a clickable ranking flow. Arjun and Matt can open the links in a browser without signing in, installing anything or merging a PR.
+Twenty distinct explorations for Bevi, with five core screens per direction and a clickable ranking flow. Arjun and Matt can open the links in a browser without signing in, installing anything or merging a PR.
+
+The same gallery now contains two collections. **Directions 11–20** explore different ways into Bevi: shelves, a constellation, a calendar, a tasting bench, moods, places, group conversations, a daily edition, a scrapbook and personal insights. Each has its own home composition, navigation and interaction. **Directions 01–10** remain available as the original visual studies. You can compare any two across collections.
 
 Everything lives on `prototype/bevi-ui-explorations`. These are independent HTML prototypes, outside the app bundle and production design system.
 
-[![All ten Bevi UI directions](previews/overview.png)](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html)
+[**Open the new ten**](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#gallery/new) · [**Open the original ten**](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#gallery/original) · [**Compare Orbit + Dispatch**](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#compare/orbit,dispatch/feed)
 
-## The directions
+[![The ten new Bevi interaction studies](previews/overview-new.png)](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#gallery/new)
+
+## Collection 02 — new interaction studies
+
+| | Direction | What to explore | Open |
+|---|---|---|---|
+| 11 | **Cabinet** | A personal shelf of drinks; switch between favorites, coffee and saved finds. | [Prototype](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#cabinet/feed) · [Image](previews/11-cabinet.png) |
+| 12 | **Orbit** | A taste constellation; pick a drink node to change the attached inspector. | [Prototype](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#orbit/feed) · [Image](previews/12-orbit.png) |
+| 13 | **Daybook** | A calendar journal; select a day to revisit its photo entries. | [Prototype](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#daybook/feed) · [Image](previews/13-daybook.png) |
+| 14 | **Flight** | A dark tasting bench; choose a drink and move through three pairings. | [Prototype](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#flight/feed) · [Image](previews/14-flight.png) |
+| 15 | **Palette** | Four mood tiles; explore the drinks associated with each mood. | [Prototype](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#palette/feed) · [Image](previews/15-palette.png) |
+| 16 | **Atlas** | A neighborhood map as home; select pins along a short tasting route. | [Prototype](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#atlas/feed) · [Image](previews/16-atlas.png) |
+| 17 | **Commons** | A small group tasting room; switch tables and join a sample conversation. | [Prototype](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#commons/feed) · [Image](previews/17-commons.png) |
+| 18 | **Dispatch** | A daily edition with a cover, contents, stories and an explicit last page. | [Prototype](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#dispatch/feed) · [Image](previews/18-dispatch.png) |
+| 19 | **Mosaic** | A scrapbook of photos and drink cutouts; rearrange the board in three ways. | [Prototype](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#mosaic/feed) · [Image](previews/19-mosaic.png) |
+| 20 | **Meter** | A personal taste dashboard; use category bars to open the collection and day bars to revisit moments. | [Prototype](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#meter/feed) · [Image](previews/20-meter.png) |
+
+## Collection 01 — original visual studies
+
+[![The original ten Bevi UI directions](previews/overview.png)](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#gallery/original)
 
 | | Direction | What changes | Open |
 |---|---|---|---|
@@ -25,9 +46,9 @@ Everything lives on `prototype/bevi-ui-explorations`. These are independent HTML
 
 ## Take a quick tour
 
-1. Open a direction from the gallery. Switch between **Feed, Lists, Discover, Map and Profile** in the review toolbar.
-2. Like a post and save its Bev. Open **Lists → Want to Try** to see the saved item.
-3. Tap **+**. Choose a Bev, give a gut check, make a comparison and optionally add a caption and photo. A completed regular ranking creates a separate sample feed post, including when you rank the same Bev again.
+1. Open a direction from the gallery. The review toolbar switches between the five core screens. The original collection calls these **Feed, Lists, Discover, Map and Profile**; the new collection uses **Home, Collection, Discover, Places and You**. Each new study also has a header menu with access to all five.
+2. Try the direction’s specific interaction, then like a moment and save its Bev. Open **Collection → Want to Try** (or **Lists → Want to Try**) to see the saved item.
+3. Tap the ranking action: **+**, **New Bev**, **Log**, **Record** or the tasting/share button. Choose a Bev, give a gut check, make a comparison and optionally add a caption and photo. Each completed regular ranking creates a separate sample post, including when you rank the same Bev again. **See your post** opens **You → Your moments** in the new collection and **Feed** in the original collection.
 4. Use **Compare** to inspect two directions on the same screen. Both sides share likes, saved Bevs and new sample posts. On a narrow screen, swipe the comparison horizontally.
 5. Use **Copy link** to share the current direction or comparison. The link shares the view; it does not include local photos or interactions. **Reset demo** clears the sample activity.
 
@@ -36,7 +57,7 @@ Every post keeps the Bev icon with its score. When a post has a personal photo, 
 ## Scope of the demo
 
 - People, captions, counts and venues are fictional. Beverage names and artwork illustrate the catalog.
-- Scores and recommendations are fixed presentation examples. The ranking flow demonstrates the interaction; it does not implement or evaluate the production recommendation or ranking algorithms.
+- Scores, recommendations, constellation positions, moods, pairings and dashboard counts are presentation examples. The ranking flow demonstrates the interaction; it does not implement or evaluate the production recommendation or ranking algorithms. Choosing a drink on Flight’s home bench is a local preference preview; the **Start a tasting** action opens the full sample ranking flow.
 - The map is a clickable illustration, with three sample venues; it does not request location access.
 - Likes, saves, comments, ranks and selected photos exist only in memory in this browser tab. Reloading or resetting clears them. File selection is local; there is no upload or API request.
 - Fonts, pictures, icons, scripts and CSS are embedded in `index.html`. The artifact works offline after downloading. The web preview is provided by the public [GitHub HTMLPreview viewer](https://github.com/htmlpreview/htmlpreview.github.com), separate from Bevi’s deployment.
@@ -55,9 +76,11 @@ The build uses Node built-ins only. It embeds the source, local photos/fonts and
 
 | File | Purpose |
 |---|---|
-| `src/data.js` | Ten design descriptions, fictional content and UI icon paths. |
-| `src/screens.js` | The ten feed compositions, shared screens and ranking sheets. |
+| `src/data.js` | Twenty design descriptions, fictional content and UI icon paths. |
+| `src/screens.js` | The original ten feed compositions, shared screens and ranking sheets. |
 | `src/styles.css` | Independent prototype tokens, layouts and responsive review workspace. |
+| `src/studies.js` | Ten new home architectures, navigation, collection/discovery/profile screens and interactions. |
+| `src/studies.css` | New theme tokens, layouts and collection navigation. |
 | `src/app.js` | Gallery, comparison, deep links and local-only interactions. |
 | `build.mjs` | Generates the portable `index.html`. |
 | `check.mjs` | Real-browser smoke checks using Chrome’s protocol and Node built-ins. |
@@ -65,7 +88,7 @@ The build uses Node built-ins only. It embeds the source, local photos/fonts and
 
 ## Validation
 
-The completed run passed **293 browser assertions** using Chrome for Testing 158.0.8127.18 (Chromium headless shell): all 50 screens at desktop, 390px and 320px widths, with no runtime errors or network requests from the standalone artifact. The feed designs, shared screens, comparison view and ranking sheets were also reviewed visually.
+The completed run passed **649 browser assertions** using Chrome for Testing 158.0.8127.18 (Chromium headless shell): all 100 screen routes at desktop, 390px and 320px widths, with no runtime errors or network requests from the standalone artifact. The ten new home designs, collection/discovery/profile screens, story page, comparison view and phone layout were also reviewed visually. The original ten passed the same navigation, save and ranking checks.
 
 Run the browser checks with an installed Chrome:
 
@@ -77,7 +100,7 @@ node design/prototypes/ui-explorations/check.mjs --screenshots
 
 Set `BEVI_PROTOTYPE_CHROME` to the Chrome executable if it is not in the default macOS location or available as `google-chrome` on Linux. A `chrome-headless-shell` executable is also supported and was used for the completed run. The script uses an isolated temporary browser profile and removes it after the run.
 
-Coverage includes all ten directions × five screens, desktop and narrow phone layouts, likes, saved lists, rankings with photos, search and category filters, comments, map selection, comparison links, keyboard dismissal and reduced motion. It also checks for runtime errors and unintended network requests.
+Coverage includes all twenty directions × five screens, desktop and narrow phone layouts, the ten new home interactions, collection filters, custom navigation menus, likes, saved lists, rankings with photos, search and category filters, comments, map selection, comparisons within and across collections, keyboard focus and dismissal, and reduced motion. It also checks for runtime errors and unintended network requests.
 
 These checks cover the standalone prototype. They do not validate the production Expo app, native iPhone behavior or backend integration.
 

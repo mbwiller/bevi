@@ -71,22 +71,26 @@ async function screenShot(file, selector) {
   await writeFile(path.join(root, 'previews', file), Buffer.from(result.data, 'base64'));
   await evaluate(`document.getElementById('toast')?.style.removeProperty('visibility')`);
 }
-async function makeOverview(directions) {
+async function makeOverview(directions, output = 'overview.png', collection = '01') {
+  await command('Page.navigate', { url: pathToFileURL(path.join(root, 'index.html')).href });
+  await pause(100); await settled();
   await route('#gallery');
-  const descriptions = await evaluate(`[...document.querySelectorAll('.direction-card')].map(c => ({name:c.querySelector('h3').textContent,tagline:c.querySelector('.card-copy p').textContent,color:c.querySelector('.preview-stage').style.getPropertyValue('--stage')}))`);
+  const descriptions = await evaluate(`Object.fromEntries([...document.querySelectorAll('.direction-card')].map(c => [c.dataset.card, {number:c.dataset.number,name:c.querySelector('h3').textContent,tagline:c.querySelector('.card-copy p').textContent,color:c.querySelector('.preview-stage').style.getPropertyValue('--stage')}]))`);
   const font = (await readFile(path.join(root, 'assets/inter-latin.woff2'))).toString('base64');
   const cards = [];
-  for (const [index, id] of directions.entries()) {
-    const file = `${String(index + 1).padStart(2, '0')}-${id}.png`;
+  for (const id of directions) {
+    const d = descriptions[id];
+    const file = `${d.number}-${id}.png`;
     const data = (await readFile(path.join(root, 'previews', file))).toString('base64');
-    const d = descriptions[index];
-    cards.push(`<article><div class="picture" style="background:${d.color}"><img src="data:image/png;base64,${data}"></div><h2><span>${String(index + 1).padStart(2, '0')}</span>${d.name}</h2><p>${d.tagline}</p></article>`);
+    cards.push(`<article><div class="picture" style="background:${d.color}"><img src="data:image/png;base64,${data}"></div><h2><span>${d.number}</span>${d.name}</h2><p>${d.tagline}</p></article>`);
   }
   const html = `<!doctype html><html><head><meta charset="utf-8"><style>@font-face{font-family:Inter;src:url(data:font/woff2;base64,${font});font-weight:400 800}*{box-sizing:border-box}body{margin:0;background:#f5f4f0;color:#283126;font-family:Inter,sans-serif;padding:48px;width:1800px}header{display:flex;justify-content:space-between;align-items:end;border-bottom:1px solid #ccd5c4;padding-bottom:26px;margin-bottom:30px}header h1{font-size:42px;font-weight:500;letter-spacing:-1.9px;margin:0}header p{font-size:12px;color:#65755a;line-height:1.8;margin:0}header small{font-size:10px;letter-spacing:2px;display:block;margin-bottom:13px}.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:30px 22px}.picture{padding:17px;border-radius:10px;display:flex;justify-content:center}.picture img{width:269px;height:583px;object-fit:contain}h2{font-weight:500;font-size:22px;letter-spacing:-.6px;margin:15px 0 7px;display:flex;align-items:center;gap:12px}h2 span{font-size:11px;letter-spacing:0;color:#7a836f}article p{font-size:10px;color:#626f59;margin:0}footer{font-size:10px;color:#65755a;border-top:1px solid #ccd5c4;margin-top:32px;padding-top:20px;display:flex;justify-content:space-between}</style></head><body><header><div><small>BEVI / UI EXPLORATIONS</small><h1>Ten directions. One good taste.</h1></div><p>10 visual directions · 5 core screens each · Clickable ranking flows<br>Same fictional people and sample content, different ways to feel like Bevi.</p></header><div class="grid">${cards.join('')}</div><footer><span>Open the interactive gallery from the branch README to explore and compare.</span><span>prototype/bevi-ui-explorations · Design studies / 01</span></footer></body></html>`;
-  const file = path.join(profile, 'overview.html'); await writeFile(file, html);
+  const file = path.join(profile, 'overview.html');
+  const edition = collection === '02' ? html.replace('Ten directions. One good taste.', 'Ten new ways into Bevi.').replace('10 visual directions', '10 interaction studies').replace('Design studies / 01', 'Design studies / 02') : html;
+  await writeFile(file, edition.replace('object-fit:contain}', 'object-fit:contain;border-radius:27px}'));
   await command('Emulation.setDeviceMetricsOverride', { width: 1800, height: 1700, deviceScaleFactor: 1, mobile: false });
   await command('Page.navigate', { url: pathToFileURL(file).href }); await pause(100); await settled();
-  await screenShot('overview.png', 'body');
+  await screenShot(output, 'body');
 }
 try {
   let port;
@@ -111,11 +115,14 @@ try {
   await command('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1100, deviceScaleFactor: 1, mobile: false });
   await command('Page.navigate', { url: pathToFileURL(path.join(root, 'index.html')).href });
   await pause(200); await settled();
-  await check('document.querySelectorAll(".direction-card").length === 10', 'Gallery must show ten directions.');
+  await check('document.querySelectorAll(".direction-card").length === 20', 'Gallery must show twenty directions.');
+  await check('document.querySelector(".direction-card").dataset.card === "cabinet"', 'The new collection must appear first.');
   await check('[...document.images].every(i => i.complete && i.naturalWidth > 0)', 'Every embedded image should load.');
   if (screenshots) { await mkdir(path.join(root, 'previews'), { recursive: true }); await screenShot('gallery.png'); }
 
-  const directions = ['quiet', 'field', 'journal', 'index', 'studio', 'afterhours', 'pebble', 'cobalt', 'social', 'focus'];
+  const originalDirections = ['quiet', 'field', 'journal', 'index', 'studio', 'afterhours', 'pebble', 'cobalt', 'social', 'focus'];
+  const newDirections = ['cabinet', 'orbit', 'daybook', 'flight', 'palette', 'atlas', 'commons', 'dispatch', 'mosaic', 'meter'];
+  const directions = [...originalDirections, ...newDirections];
   const screens = ['feed', 'lists', 'discover', 'map', 'profile'];
   for (const [index, id] of directions.entries()) {
     for (const screen of screens) {
@@ -125,25 +132,38 @@ try {
       if (screen === 'lists' || screen === 'discover') await check('[...document.querySelectorAll(".category-chips button")].every(e => e.scrollWidth <= e.clientWidth + 1)', `${id}/${screen}: category labels must not overlap.`);
       if (screenshots && screen === 'feed') await screenShot(`${String(index + 1).padStart(2, '0')}-${id}.png`, '.live-device');
       if (screenshots && id === 'quiet' && screen !== 'feed') await screenShot(`quiet-${screen}.png`, '.live-device');
+      if (screenshots && id === 'cabinet' && screen !== 'feed') await screenShot(`cabinet-${screen}.png`, '.live-device');
     }
     await route(`#${id}/feed`);
+    if (newDirections.includes(id)) {
+      await check('!!document.querySelector(".study-nav") && !document.querySelector(".bottom-nav")', `${id}: new studies must have their own navigation.`);
+      await click('.live-device [data-action="study-menu"]');
+      await check('document.querySelectorAll(".study-menu-item[data-screen]").length === 5 && !!document.activeElement.closest("[role=dialog]")', `${id}: the menu must expose all five screens and receive focus.`);
+      await command('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Tab', code: 'Tab' });
+      await command('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Tab', code: 'Tab' });
+      await check('!!document.activeElement.closest("[role=dialog]") && document.querySelector(".app-content").inert', `${id}: focus must remain in the menu while the background is inert.`);
+      await click('.study-menu-item[data-screen="discover"]');
+      await check(`location.hash === '#${id}/discover' && !document.querySelector('[role=dialog]')`, `${id}: menu navigation must open the selected route.`);
+      await route(`#${id}/feed`);
+    }
     await click('.live-device [data-action="like"]');
     await check('document.querySelector(".live-device [data-action=like]").getAttribute("aria-pressed") === "true"', `${id}: like must toggle.`);
-    await click('.live-device [data-action="save"][data-bev="oat"]');
+    const savedBev = await evaluate('document.querySelector(".live-device [data-action=save][aria-pressed=false]").dataset.bev');
+    await click(`.live-device [data-action="save"][data-bev="${savedBev}"]`);
     await route(`#${id}/lists`); await click('.live-device [data-action="list-tab"][data-tab="saved"]');
-    await check('!!document.querySelector(".ranked-list [data-bev=oat]")', `${id}: saving must update Want to Try.`);
+    await check(`!!document.querySelector('.ranked-list [data-bev="${savedBev}"]')`, `${id}: saving must update Want to Try.`);
     await route(`#${id}/feed`); await click('.nav-rank');
     await click('[data-action="rank-select"][data-bev="oat"]');
     if (screenshots && id === 'quiet') await screenShot('ranking-gut-check.png', '.live-device');
     await click('[data-action="rank-bucket"][data-bucket="loved"]');
     if (screenshots && id === 'quiet') await screenShot('ranking-comparison.png', '.live-device');
     await click('[data-action="rank-compare"][data-choice="oat"]');
-    if (id === 'quiet') {
+    if (id === 'quiet' || id === 'cabinet') {
       const doc = await command('DOM.getDocument');
       const input = await command('DOM.querySelector', { nodeId: doc.root.nodeId, selector: '[data-input="photo"]' });
       await command('DOM.setFileInputFiles', { nodeId: input.nodeId, files: [path.join(root, 'assets/iced-coffee.jpg')] });
       await settled();
-      await check('!!document.querySelector(".photo-picker > img")', 'A local image file must populate the post photo.');
+      await check('!!document.querySelector(".photo-picker > img")', `${id}: a local image file must populate the post photo.`);
     }
     await click('[data-action="sample-photo"][data-photo="matchaPhoto"]');
     if (id === 'quiet') await click('[data-action="sample-photo"][data-photo="coffeePhoto"]');
@@ -159,6 +179,75 @@ try {
     await click('[data-action="reset"]');
     console.log(`PASS ${id}: five screens, like/save, ranking with photo.`);
   }
+  await route('#cabinet/feed');
+  await click('[data-action="study-shelf"][data-shelf="coffee"]');
+  await check('document.querySelector(".cabinet-shelves").textContent.includes("Coffee, in every mood") && !!document.querySelector(".shelf-drink[data-bev=coldBrew]")', 'Cabinet: choosing a shelf must change its drinks.');
+  await click('[data-action="study-shelf"][data-shelf="saved"]');
+  await check('document.querySelectorAll(".shelf-drink").length === 2 && !!document.querySelector(".shelf-drink[data-bev=poppi]")', 'Cabinet: the saved shelf must show the saved collection.');
+  await route('#orbit/feed'); await click('[data-action="study-orbit"][data-bev="matcha"]');
+  await check('document.querySelector(".orbit-inspector").textContent.includes("Iced matcha") && document.querySelector(".orbit-node[aria-pressed=true]").dataset.bev === "matcha"', 'Orbit: a node must update both selection and inspector.');
+  if (screenshots) await screenShot('orbit-selected.png', '.live-device');
+  await route('#daybook/feed'); await click('[data-action="study-day"][data-day="17"]');
+  await check('document.querySelector(".daybook-date > strong").textContent === "17" && !!document.querySelector(".daybook-entries .empty-state")', 'Daybook: an empty day must show its own date and empty state.');
+  await click('[data-action="study-day"][data-day="14"]');
+  await check('document.querySelectorAll(".daybook-entry").length === 2 && document.querySelector(".daybook-entries").textContent.includes("Topo Chico")', 'Daybook: changing days must show different moments.');
+  await route('#flight/feed'); await click('[data-action="study-flight-pick"][data-bev="matcha"]');
+  await check('document.querySelector(".flight-verdict").textContent.includes("You picked Iced matcha") && document.querySelector(".flight-candidate[aria-pressed=true]").dataset.bev === "matcha"', 'Flight: choosing a drink must show the preference.');
+  await click('[data-action="study-flight-next"]');
+  await check('!!document.querySelector(".flight-candidate[data-bev=topo]") && !document.querySelector(".flight-candidate[aria-pressed=true]")', 'Flight: the next pairing must show new drinks and clear the last choice.');
+  await click('[data-action="study-flight-next"]'); await click('[data-action="study-flight-next"]');
+  await check('!!document.querySelector(".flight-candidate[data-bev=oat]")', 'Flight: all three pairings must form a repeatable loop.');
+  await route('#palette/feed'); await click('[data-action="study-mood"][data-mood="bright"]');
+  await check('document.querySelector(".mood-results").textContent.includes("Orange juice") && !!document.querySelector(".mood-pick[data-bev=poppi]")', 'Palette: bright must show its own selection.');
+  await click('[data-action="study-mood"][data-mood="bold"]');
+  await check('!!document.querySelector(".mood-pick[data-bev=coldBrew]") && !document.querySelector(".mood-pick[data-bev=orange]")', 'Palette: switching moods must replace the suggestions.');
+  await route('#atlas/feed');
+  for (const [id, name] of [['sunday', 'Sunday Coffee'], ['greenhouse', 'Greenhouse'], ['corner', 'Corner Store']]) {
+    await click(`.atlas-pin[data-venue="${id}"]`);
+    await check(`document.querySelector('.atlas-place-heading').textContent.includes('${name}') && document.querySelector('.atlas-pin[aria-pressed=true]').dataset.venue === '${id}'`, `Atlas: ${name} must update the map inspector.`);
+  }
+  await route('#commons/feed'); await click('[data-action="study-room"][data-room="tea"]');
+  await check('document.querySelector(".room-message").textContent.includes("Theo") && document.querySelector(".room-drink").textContent.includes("Iced matcha")', 'Commons: the tea room must show its own conversation.');
+  await click('.room-reply');
+  await evaluate(`document.querySelector('[name=comment]').value = 'Tea sounds good.'`);
+  await click('[data-form="comment"] button[type="submit"]');
+  await check('document.querySelector(".comment-list").textContent.includes("Tea sounds good.")', 'Commons: a reply must appear in the sample conversation.');
+  await click('[data-action="close-sheet"]'); await click('[data-action="study-room"][data-room="all"]');
+  await check('document.querySelector(".table-title").textContent.includes("Open table") && document.querySelector(".room-message").textContent.includes("Nina")', 'Commons: switching rooms must update the table and message.');
+  await route('#dispatch/feed'); await click('[data-action="study-contents"]');
+  await check('document.querySelectorAll(".contents-row").length === 5', 'Dispatch: the contents must include the cover and four stories.');
+  await click('.contents-row[data-page="1"]');
+  await check('document.querySelector(".dispatch-story h1").textContent.includes("Iced matcha")', 'Dispatch: contents must open the chosen story.');
+  if (screenshots) await screenShot('dispatch-story.png', '.live-device');
+  await click('.study-nav [data-action="study-edition"][data-page="2"]');
+  await check('document.querySelector(".dispatch-story h1").textContent.includes("Topo Chico")', 'Dispatch: next must turn the page.');
+  await click('.study-nav [data-action="study-edition"][data-page="3"]');
+  await check(`document.querySelector('[aria-label="Next page"]').disabled && document.querySelector('.dispatch-endnote').textContent.includes('all caught up')`, 'Dispatch: the edition must have an explicit end.');
+  await click('.study-nav [aria-label="Previous page"]');
+  await check('document.querySelector(".dispatch-story h1").textContent.includes("Topo Chico")', 'Dispatch: previous must return to the prior story.');
+  await route('#mosaic/feed');
+  const initialPhotoX = await evaluate('document.querySelector(".memory-0").getBoundingClientRect().x');
+  await click('[data-action="study-arrange"]');
+  await check(`Math.abs(document.querySelector('.memory-0').getBoundingClientRect().x - ${initialPhotoX}) > 30`, 'Mosaic: rearranging must visibly move the photo prints.');
+  await click('[data-action="study-arrange"]');
+  await check('document.querySelector(".mosaic-canvas").classList.contains("layout-2")', 'Mosaic: a third arrangement must be available.');
+  await click('[data-action="study-arrange"]');
+  await check('document.querySelector(".mosaic-canvas").classList.contains("layout-0")', 'Mosaic: rearranging must cycle back to the starting composition.');
+  await route('#meter/feed'); await click('[data-action="study-day"][data-day="14"]');
+  await check('document.querySelector(".study-moment").textContent.includes("Maya Chen")', 'Meter: choosing a day must update the moment.');
+  await click('[data-action="study-category"][data-category="Tea"]');
+  await check('location.hash === "#meter/lists" && document.querySelectorAll(".collection-card").length === 1 && document.querySelector(".collection-card").textContent.includes("Iced matcha")', 'Meter: a category bar must open the filtered collection.');
+  await route('#meter/feed'); await click('[data-action="study-explore"]');
+  await check('location.hash === "#meter/discover" && document.querySelectorAll(".discovery-card").length === 1 && document.querySelector(".discovery-card").textContent.includes("Horchata")', 'Meter: explore must open its suggested category.');
+  await click('[data-action="reset"]');
+  console.log('PASS new interactions: shelves, constellation, calendar, pairings, moods, venues, rooms, edition, scrapbook and dashboard.');
+
+  await route('#cabinet/discover'); await click('[data-input="search"]');
+  await command('Input.insertText', { text: 'matcha' }); await settled();
+  await check('document.querySelectorAll(".discovery-card").length === 1 && document.querySelector(".discovery-card").textContent.includes("Iced matcha")', 'New collection search must filter drinks.');
+  await click('[data-action="clear-search"]'); await click('[data-action="category"][data-category="Coffee"]');
+  await check('document.querySelectorAll(".discovery-card").length === 2', 'New collection category filters must narrow results.');
+  await click('[data-action="reset"]');
   await route('#quiet/discover');
   await click('[data-input="search"]');
   await command('Input.insertText', { text: 'matcha' }); await settled();
@@ -178,8 +267,16 @@ try {
   await check('document.querySelectorAll(".live-device").length === 2 && [...document.querySelectorAll(".app-content")].every(e => e.getAttribute("aria-label").endsWith("lists screen"))', 'Comparison deep link must show matching screens.');
   if (screenshots) { await route('#compare/quiet,journal/feed'); await screenShot('comparison.png'); }
   await route('#gallery'); await click('[data-action="gallery-filter"][data-filter="dark"]');
-  await check('document.querySelectorAll(".direction-card").length === 1 && document.querySelector(".direction-card").dataset.card === "afterhours"', 'Gallery theme filter must work.');
+  await check('document.querySelectorAll(".direction-card").length === 3 && ["afterhours", "flight", "commons"].every(id => document.querySelector(`[data-card="${id}"]`))', 'Gallery dark filter must include both collections.');
   await click('[data-action="gallery-filter"][data-filter="all"]');
+  await route('#gallery/new');
+  await check('document.querySelectorAll(".direction-card").length === 10 && [...document.querySelectorAll(".direction-card")].every(c => c.dataset.batch === "new")', 'New collection links must show only directions 11–20.');
+  await route('#gallery/original');
+  await check('document.querySelectorAll(".direction-card").length === 10 && [...document.querySelectorAll(".direction-card")].every(c => c.dataset.batch === "original")', 'Original collection links must preserve the first ten directions.');
+  await route('#compare/quiet,cabinet/lists');
+  await check('document.querySelectorAll(".live-device").length === 2 && !!document.querySelector(".study-nav") && !!document.querySelector(".bottom-nav")', 'Cross-collection comparison must preserve both navigation designs.');
+  if (screenshots) { await route('#compare/orbit,dispatch/feed'); await screenShot('comparison-new.png'); }
+  await route('#gallery');
   await click('[data-action="shortlist"][data-id="field"]'); await click('[data-action="shortlist"][data-id="studio"]');
   await check('document.querySelectorAll(".compare-choice[aria-pressed=true]").length === 2', 'Two comparison directions must be selected.');
   await click('[data-action="compare-selected"]');
@@ -193,7 +290,10 @@ try {
         await check('document.documentElement.scrollWidth <= innerWidth && [...document.querySelectorAll(".app-content")].every(e => e.scrollWidth <= e.clientWidth + 1)', `${width}px ${id}/${screen} must fit horizontally.`);
       }
     }
-    console.log(`PASS ${width}px: all 50 screen layouts fit.`);
+    await route('#gallery/new');
+    await check('document.documentElement.scrollWidth <= innerWidth && document.querySelectorAll(".direction-card").length === 10', `${width}px: the new gallery must fit.`);
+    console.log(`PASS ${width}px: all 100 screen layouts fit.`);
+    if (screenshots && width === 390) { await route('#mosaic/feed'); await screenShot('mobile-new.png'); }
   }
   await route('#quiet/feed');
   if (screenshots) await screenShot('mobile.png');
@@ -202,7 +302,10 @@ try {
   await check('getComputedStyle(document.querySelector(".app-sheet")).animationName === "none"', 'Reduced-motion preference must disable sheet animation.');
   assert.deepEqual(errors, [], `No browser exceptions expected: ${errors.join('\n')}`);
   assert.deepEqual(requests.filter(url => /^https?:/i.test(url)), [], 'The standalone artifact must make no network requests.');
-  if (screenshots) await makeOverview(directions);
+  if (screenshots) {
+    await makeOverview(originalDirections);
+    await makeOverview(newDirections, 'overview-new.png', '02');
+  }
   console.log(`PASS ${checks} browser assertions; no runtime errors; no network requests.`);
 } catch (error) {
   console.error('Browser check context:', context);

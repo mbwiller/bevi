@@ -79,7 +79,9 @@ function sheet(d) {
   const s = state.sheet;
   if (!s || s.direction !== d.id) return '';
   let body = '', title = '', cls = '';
-  if (s.kind === 'detail') {
+  if (s.kind === 'study-menu' || s.kind === 'study-contents') {
+    ({ body, title, cls } = studySheet(d, s));
+  } else if (s.kind === 'detail') {
     const item = bev(s.bev), saved = state.saved.has(item.id);
     title = item.name;
     body = `<div class="detail-hero" style="--bev-bg:${item.color}">${art(item)}</div><p class="eyebrow">${esc(item.category)} · ${esc(item.brand)}</p><h2 id="sheet-title-${d.id}">${item.name}</h2><p class="detail-note">${item.note}</p><div class="detail-score"><span>${score(item.score)}<small>Community score</small></span><span>${icon('spark')}<small>${item.reason}</small></span></div><div class="sheet-button-row">${action('rank-start', `${icon('plus')} Rank this Bev`, `Rank ${item.name}`, `data-bev="${item.id}"`, 'primary-button')}${action('save', `${icon(saved ? 'check' : 'bookmark')} ${saved ? 'Saved' : 'Want to Try'}`, `${saved ? 'Remove' : 'Save'} ${item.name}`, `data-bev="${item.id}" aria-pressed="${saved}"`, 'secondary-button')}</div>`;
@@ -112,5 +114,7 @@ function sheet(d) {
 }
 function device(d, screen = 'feed', preview = false) {
   const renderers = { feed, lists, discover, map: mapScreen, profile };
-  return `<div class="device ${preview ? 'preview-device' : 'live-device'}" data-direction="${d.id}"><div class="app theme-${d.id}"><div class="status-bar" aria-hidden="true"><span>9:41</span><span class="status-symbols"><svg width="16" height="12" viewBox="0 0 16 12"><path d="M1 11V8h2v3zm4 0V6h2v5zm4 0V3h2v8zm4 0V0h2v11z" fill="currentColor"/></svg><svg width="16" height="12" viewBox="0 0 18 14"><path d="M2 4q7-6 14 0M5 7q4-3 8 0" stroke="currentColor" stroke-width="1.8" fill="none"/><circle cx="9" cy="11" r="1.5" fill="currentColor"/></svg><span class="battery"></span></span></div><div class="app-content" tabindex="0" role="region" aria-label="${d.name} ${screen} screen">${(renderers[screen] || feed)(d)}</div>${nav(d, screen)}${preview ? '' : sheet(d)}</div></div>`;
+  const content = isStudy(d) ? studyScreen(d, screen) : (renderers[screen] || feed)(d);
+  const navigation = isStudy(d) ? studyNav(d, screen) : nav(d, screen);
+  return `<div class="device ${preview ? 'preview-device' : 'live-device'}" data-direction="${d.id}"><div class="app theme-${d.id}${isStudy(d) ? ' study-ui' : ''}"><div class="status-bar" aria-hidden="true"><span>9:41</span><span class="status-symbols"><svg width="16" height="12" viewBox="0 0 16 12"><path d="M1 11V8h2v3zm4 0V6h2v5zm4 0V3h2v8zm4 0V0h2v11z" fill="currentColor"/></svg><svg width="16" height="12" viewBox="0 0 18 14"><path d="M2 4q7-6 14 0M5 7q4-3 8 0" stroke="currentColor" stroke-width="1.8" fill="none"/><circle cx="9" cy="11" r="1.5" fill="currentColor"/></svg><span class="battery"></span></span></div><div class="app-content" tabindex="0" role="region" aria-label="${d.name} ${screen} screen">${content}</div>${navigation}${preview ? '' : sheet(d)}</div></div>`;
 }
