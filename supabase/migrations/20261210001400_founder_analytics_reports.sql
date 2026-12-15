@@ -1,3 +1,5 @@
+begin;
+
 -- #393. All functions returning analytics require an admin through the sole
 -- public entry point. Helpers are private and not executable by client roles.
 create function private.analytics_row(p_metric text,p_group text,p_value numeric,p_users bigint default null,
@@ -318,3 +320,5 @@ begin
 end; $$;
 revoke all on function public.get_founder_analytics(jsonb) from public,anon;
 grant execute on function public.get_founder_analytics(jsonb) to authenticated;
+
+commit;

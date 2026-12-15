@@ -1,3 +1,5 @@
+begin;
+
 -- Credential hashes and reset reservations are service-only; no client read oracle.
 create table public.account_recovery_codes (
  user_id uuid primary key references public.profiles(id) on delete cascade,
@@ -98,3 +100,5 @@ $$;
 revoke all on function public.abort_account_recovery(uuid,text,text) from public,anon,authenticated;
 grant execute on function public.abort_account_recovery(uuid,text,text) to service_role;
 select cron.schedule('purge-recovery-attempts','27 3 * * *',$$delete from public.account_recovery_attempts where window_start<now()-interval '2 days'$$);
+
+commit;
