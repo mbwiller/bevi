@@ -13,7 +13,7 @@ type Context = Pick<AppErrorReport, 'appVersion' | 'build' | 'runtimeVersion' | 
 const SOURCES = ['query', 'mutation', 'render', 'unhandled', 'rejection', 'test'];
 
 export function createErrorQueue(send: (report: AppErrorReport) => Promise<string>, context: Context) {
-  let owner: string | null | undefined = undefined, generation = 0, enabled = true, disposed = false;
+  let owner: string | null | undefined = undefined, generation = 0, enabled = false, disposed = false;
   let bootstrapReports: CrashReport[] = [];
   let preferenceReady = false;
   let restoring = false;
@@ -77,7 +77,7 @@ export function createErrorQueue(send: (report: AppErrorReport) => Promise<strin
     }
   }
   async function loadEnabled() {
-    try { enabled = await AsyncStorage.getItem(ENABLED_KEY) !== 'false'; } catch { enabled = false; }
+    try { enabled = await AsyncStorage.getItem(ENABLED_KEY) === 'true'; } catch { enabled = false; }
     preferenceReady = true;
     if (owner !== undefined && !restoring) {
       const early = bootstrapReports;

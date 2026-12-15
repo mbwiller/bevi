@@ -83,14 +83,14 @@ describe('catalog search pages (#389)', () => {
     expect(calls).toHaveLength(1);
   });
 
-  it('rejects long queries, requires a user, and never silently falls back to a truncated read', async () => {
+  it('rejects long queries, requires a user, and reports failures from the legacy matcher too', async () => {
     const { api, calls } = setup();
     await expect(api.search({ q: 'x'.repeat(201) })).rejects.toMatchObject({ code: 'validation' });
     expect(calls).toHaveLength(0);
     await expect(setup({ user: null }).api.search({ q: 'paging' })).rejects.toMatchObject({ code: 'unauthorized' });
     const missing = setup({ error: { code: 'PGRST202', message: 'missing RPC' } });
     await expect(missing.api.search({ q: 'paging' })).rejects.toBeDefined();
-    expect(missing.calls.map(c => c[0])).toEqual(['search_bevs_page']);
+    expect(missing.calls.map(c => c[0])).toEqual(['search_bevs_page', 'search_bevs']);
   });
 
   it('batch-reads only requested viewer states, deduplicates IDs and bounds the request', async () => {

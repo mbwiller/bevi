@@ -42,6 +42,7 @@ language plpgsql security definer set search_path=public,extensions as $$
 declare result record; saved public.rankings;
 begin
   perform private.assert_ranking_post_photos(p_photo_paths);
+  perform private.reserve_tasting_photos(p_photo_paths);
   select * into result from public.submit_ranking_with_location(
     p_bev_id,p_bucket,p_insert_index,p_expected_bucket_size,p_comparisons,p_note,p_venue_id);
   saved:=result.ranking;
@@ -58,6 +59,7 @@ language plpgsql security definer set search_path=public,extensions as $$
 declare result record; saved public.rankings;
 begin
   perform private.assert_ranking_post_photos(p_photo_paths);
+  perform private.reserve_tasting_photos(p_photo_paths);
   if p_update_venue then
     select * into result from public.rerank_bev_with_location(
       p_bev_id,p_bucket,p_insert_index,p_expected_bucket_size,p_comparisons,p_note,p_venue_id);
@@ -79,4 +81,7 @@ revoke all on function public.submit_ranking_with_photos(uuid,smallint,integer,i
   public.rerank_bev_with_photos(uuid,smallint,integer,integer,text[],jsonb,text,uuid,boolean) from public,anon;
 grant execute on function public.submit_ranking_with_photos(uuid,smallint,integer,integer,text[],jsonb,text,uuid),
   public.rerank_bev_with_photos(uuid,smallint,integer,integer,text[],jsonb,text,uuid,boolean) to authenticated;
+-- Extend the existing app-config capability signal without raising version floors.
+alter table public.app_config add column ranking_photos_enabled boolean not null default false;
+update public.app_config set ranking_photos_enabled=true;
 notify pgrst,'reload schema';

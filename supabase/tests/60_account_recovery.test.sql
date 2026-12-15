@@ -17,13 +17,34 @@ select public.rotate_recovery_code('00000000-0000-4000-8000-000000003621',repeat
 delete from public.account_recovery_attempts;
 update public.account_recovery_codes set expires_at=now()-interval '1 second';
 select is(public.claim_account_recovery('pgtaprecoveryuser',repeat('e',64),'new-reset-request',repeat('f',64))->>'status','invalid','saved recovery codes expire');
-do $$begin for i in 1..4 loop perform public.claim_account_recovery('pgtaprecoveryuser',repeat('e',64),'new-reset-request',repeat('f',64));end loop;end$$;
-select is(public.claim_account_recovery('pgtaprecoveryuser',repeat('e',64),'new-reset-request',repeat('f',64))->>'status','rate_limited','failed requests persist and consume the account throttle');
+-- Anonymous bad claims cannot spend a handle or global allowance.
+insert into auth.users(id,email,raw_user_meta_data,aud,role) values
+ ('00000000-0000-4000-8000-000000003622','pgtaprecoveryother@users.bevi.app','{}','authenticated','authenticated');
+select public.rotate_recovery_code('00000000-0000-4000-8000-000000003622',repeat('b',64));
+update public.account_recovery_codes set expires_at=now()+interval '1 day' where user_id='00000000-0000-4000-8000-000000003621';
+do $$begin for i in 1..400 loop perform public.claim_account_recovery('pgtaprecoveryuser',repeat('a',64),'bad-reset-request',repeat('f',64));end loop;end$$;
+select is(public.claim_account_recovery('pgtaprecoveryother',repeat('b',64),'other-reset-request',repeat('f',64))->>'status','pending','a flood against A does not block B');
+select is(public.claim_account_recovery('pgtaprecoveryuser',repeat('e',64),'owner-reset-request',repeat('f',64))->>'status','pending','a flood does not block A with the valid code');
+update public.account_recovery_codes set retry_until=now()-interval '1 second' where user_id='00000000-0000-4000-8000-000000003621';
+select is(public.claim_account_recovery('pgtaprecoveryuser',repeat('e',64),'fresh-reset-request',repeat('a',64))->>'status','pending','expired unfinished reservation can reserve a new request and password');
+select ok(not public.finish_account_recovery('00000000-0000-4000-8000-000000003621','owner-reset-request',repeat('f',64)),'late worker cannot complete the newer reservation');
+select public.abort_account_recovery('00000000-0000-4000-8000-000000003621','fresh-reset-request',repeat('a',64));
+select is(public.claim_account_recovery('pgtaprecoveryuser',repeat('e',64),'after-abort-request',repeat('b',64))->>'status','pending','aborted reservation leaves code usable with a different request');
+select is((select count(*)::int from public.account_recovery_attempts where key like 'reset:global%' or key like 'reset:name:%'),0,'claims do not create a global or handle bucket');
+select ok(bool_and(public.record_account_recovery_attempt('generate','00000000-0000-4000-8000-000000003621')), 'first five generate attempts admitted') from generate_series(1,5);
+select ok(not public.record_account_recovery_attempt('generate','00000000-0000-4000-8000-000000003621'),'sixth attempt refused even without any password success');
+select ok(bool_and(public.record_account_recovery_attempt('reset',repeat('a',64))), 'first fifty attempts from one IP admitted') from generate_series(1,50);
+select ok(not public.record_account_recovery_attempt('reset',repeat('a',64)),'flood IP is limited');
+select ok(public.record_account_recovery_attempt('reset',repeat('b',64)),'another IP remains usable');
+update public.account_recovery_attempts set window_start=window_start-interval '1 hour' where key='reset:ip:'||repeat('a',64);
+select ok(public.record_account_recovery_attempt('reset',repeat('a',64)),'same IP can recover after the hourly window');
+select ok(not has_function_privilege('anon','public.record_account_recovery_attempt(text,text)','EXECUTE'),'anonymous clients cannot directly spend admission buckets');
+select ok(not has_function_privilege('authenticated','public.record_account_recovery_attempt(text,text)','EXECUTE'),'authenticated clients cannot bypass the Edge identity check');
 select ok(not has_table_privilege('authenticated','public.account_recovery_codes','SELECT'),'clients cannot read recovery hashes');
 select ok(not has_function_privilege('anon','public.claim_account_recovery(text,text,text,text)','EXECUTE'),'public resets cannot bypass the Edge verification');
 select ok(not has_function_privilege('authenticated','private.bump_recovery_attempt(text,timestamptz,int)','EXECUTE'),'the private throttle is not a client oracle');
 select is(private.scrub_app_error_text('BEVI-'||array_to_string(array_fill(repeat('a',8),array[8]),'-')),'[redacted]','displayed recovery credentials are removed from diagnostics');
 select is(private.scrub_app_error_text(repeat('b',64)),'[redacted]','normalized recovery credentials are removed too');
-delete from auth.users where id='00000000-0000-4000-8000-000000003621';
+delete from auth.users where id in ('00000000-0000-4000-8000-000000003621','00000000-0000-4000-8000-000000003622');
 select is((select count(*)::int from public.account_recovery_codes),0,'account deletion removes recovery credentials');
 select * from finish();rollback;

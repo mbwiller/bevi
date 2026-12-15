@@ -140,9 +140,9 @@ it('cancels a pending page on new text and never appends its late answer to the 
   await fireEvent.press(screen.getByLabelText('Loading more Bevs'));
   expect(read).toHaveBeenCalledTimes(2);
   const pendingSignal = read.mock.calls[1]![0].signal!;
-  // The raw input changes before the debounce catches up: old rows disappear.
+  // The raw input changes before debounce: keep the prior rows and cancel stale work.
   await view.rerender(panel('coffee', 'paging'));
-  expect(offered()).toHaveLength(0);
+  expect(offered()).toHaveLength(25);
   expect(pendingSignal.aborted).toBe(true);
   await view.rerender(panel('coffee'));
   await screen.findByText('New coffee');
@@ -207,4 +207,21 @@ it('legacy unknown state never looks unsaved and keeps the safe search-entry rou
     expect(screen.queryAllByLabelText(/Save[d]? to Want to Try/)).toHaveLength(0);
     expect(detail).not.toHaveBeenCalled();
   } finally { api.bevs.getViewerStates = readState; }
+});
+
+it('keeps previous results while a new debounced query is pending', async () => {
+  let release!: (value: ReturnType<typeof page>) => void;
+  const delayed = new Promise<ReturnType<typeof page>>(resolve => { release = resolve; });
+  jest.spyOn(api.bevs, 'search').mockImplementation(async p => p.q === 'coffee' ? delayed : page());
+  const view = await render(panel('paging'));
+  await screen.findByLabelText('Load more Bevs');
+  await view.rerender(panel('coffee', 'paging'));
+  expect(offered()).toHaveLength(25);
+  expect(screen.getByLabelText('Load more Bevs')).toBeDisabled();
+  await view.rerender(panel('coffee'));
+  expect(offered()).toHaveLength(25);
+  // The placeholder rows remain, but the new query has no page cursor yet.
+  expect(screen.queryByLabelText('Load more Bevs')).toBeNull();
+  await act(async () => release({ items: [], nextCursor: null }));
+  await waitFor(() => expect(offered()).toHaveLength(0));
 });

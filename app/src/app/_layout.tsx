@@ -153,6 +153,13 @@ function SessionGate() {
             <Stack.Screen name="user/[id]/following" />
             <Stack.Screen name="rank/[bevId]" options={{ presentation: 'fullScreenModal' }} />
             <Stack.Screen name="add/new" options={{ presentation: 'fullScreenModal' }} />
+            <Stack.Screen name="add/scan" options={{ presentation: 'fullScreenModal' }} />
+            <Stack.Screen name="list/[id]" />
+            <Stack.Screen name="lists/named" />
+            <Stack.Screen name="tastings/[bevId]" />
+            <Stack.Screen name="user/[id]/compare" />
+            <Stack.Screen name="settings/error-reporting" />
+            <Stack.Screen name="settings/recovery-code" />
             <Stack.Screen name="settings/index" />
             <Stack.Screen name="settings/account" />
             <Stack.Screen name="settings/privacy" />

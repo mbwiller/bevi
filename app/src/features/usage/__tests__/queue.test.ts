@@ -14,6 +14,7 @@ const receipt = async (events: readonly UsageEvent[],_owner: string) => ({ accep
 beforeEach(() => { jest.useFakeTimers(); t=Date.parse('2026-12-08T12:00:00Z'); serial=0; store=new Map(); });
 afterEach(() => { jest.clearAllTimers(); jest.useRealTimers(); });
 async function fixture(send=jest.fn(receipt)) {
+  store.set(USAGE_ENABLED_KEY,'true');
   const q=createUsageQueue({ storage,send,context,now: () => t,uuid });
   q.setVisible(true); await q.setOwner(owner);
   return { q,send };
@@ -130,5 +131,24 @@ it('rejects raw fields before persistence', async () => {
   expect(JSON.stringify(send.mock.calls)).not.toContain('PRIVATE');
   expect(store.get(USAGE_QUEUE_KEY)).not.toContain('PRIVATE');
   expect(safeUsageEvent({ name:'foreground' })).toBeNull();
+  q.dispose();
+});
+
+it.each([null, 'false', '', 'TRUE', 'garbage'])('never collects without explicit opt-in (%s)', async value => {
+  if (value !== null) store.set(USAGE_ENABLED_KEY, value);
+  const send = jest.fn(receipt);
+  const q = createUsageQueue({ storage, send, context, now: () => t, uuid });
+  q.setVisible(true); await q.setOwner(owner);
+  expect(await q.loadEnabled()).toBe(false);
+  q.begin()('foreground'); await q.flush(); await q.drainWrites();
+  expect(send).not.toHaveBeenCalled(); expect(store.has(USAGE_QUEUE_KEY)).toBe(false);
+  q.dispose();
+});
+it('drops unsupported-backend delivery without retrying or creating delivery-health events', async () => {
+  const send = jest.fn(receipt).mockRejectedValue(new ApiError('unsupported', 'old backend'));
+  const { q } = await fixture(send);
+  await q.flush(); await q.flush(); await q.drainWrites();
+  expect(send).toHaveBeenCalledTimes(1);
+  expect(JSON.parse(store.get(USAGE_QUEUE_KEY)!).events).toEqual([]);
   q.dispose();
 });

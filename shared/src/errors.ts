@@ -15,6 +15,7 @@ export type ApiErrorCode =
   | 'validation'
   | 'rate_limited'
   | 'age_restricted'
+  | 'unsupported'
   | 'network'
   | 'unknown';
 

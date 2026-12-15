@@ -2,7 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { ANALYTICS_DEFINITIONS, ApiError, USAGE_ACTIONS, USAGE_EVENT_NAMES,
   type AnalyticsApi, type AnalyticsFilter, type AnalyticsReport, type UsageEvent } from '@bevi/shared';
 import { requireUserId } from './currentUser';
-import { mapError } from './errors';
+import { isMissingRpc, mapError, optionalRpcError } from './errors';
 
 const UUID = /^[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}$/i;
 const VERSION = /^(unknown|\d{1,4}\.\d{1,4}\.\d{1,4}([-+][0-9A-Za-z.]{1,24})?)$/;
@@ -97,7 +97,7 @@ export function createAnalyticsApi(client: SupabaseClient): AnalyticsApi {
     await requireUserId(client);
     const query = client.rpc('get_founder_analytics', { p_filter: validateAnalyticsFilter(filter) });
     const { data, error } = await (signal ? query.abortSignal(signal) : query);
-    if (error) throw mapError(error);
+    if (error) throw optionalRpcError(error, 'Usage sharing');
     if (!data || data.schemaVersion !== 1 || !Array.isArray(data.rows) || !Array.isArray(data.coverage)
       || data.rows.length > 3000 || data.rows.some((r: { metric: string } | null) => !r || !ANALYTICS_DEFINITIONS.some(d => d.id === r.metric))) {
       throw new ApiError('unknown', 'Analytics response is unavailable');
@@ -120,14 +120,15 @@ export function createAnalyticsApi(client: SupabaseClient): AnalyticsApi {
       if (!UUID.test(expectedUserId)) invalid('expectedUserId');
       if (await requireUserId(client) !== expectedUserId) throw new ApiError('unauthorized', 'Account changed during measurement delivery');
       const { data, error } = await client.rpc('record_usage_events', { p_events: validateUsageEvents(events), p_expected_user_id: expectedUserId });
-      if (error) throw mapError(error);
+      if (error) throw optionalRpcError(error, 'Usage sharing');
       if (!data || !Array.isArray(data.acceptedIds) || typeof data.receivedAt !== 'string') throw new ApiError('unknown','Usage receipt is unavailable');
       return { acceptedIds: data.acceptedIds, receivedAt: data.receivedAt };
     },
     async canRead() {
       await requireUserId(client);
       const { data, error } = await client.rpc('can_read_founder_analytics');
-      if (error) throw mapError(error);
+      if (isMissingRpc(error)) return false;
+      if (error) throw optionalRpcError(error, 'Usage sharing');
       return data === true;
     },
     report,

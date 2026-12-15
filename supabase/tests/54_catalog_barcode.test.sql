@@ -28,6 +28,8 @@ select lives_ok($$ select public.create_bev_with_barcode('523456789012','Manual 
  'manual creation retains the barcode without external metadata');
 select is((select count(*)::int from public.lookup_bevs_barcode('523456789012')),1,'creator can scan their pending-photo Bev again');
 select is((select count(*)::int from public.lookup_bevs_barcode('0523456789012')),1,'new code is normalized across scanners');
+select throws_ok($$ select public.create_bev_with_barcode('623456789012','Manual scan fallback',null,null,'soda') $$,
+ '23505','BEVI_DUPLICATE_BEV','different barcode still uses existing name dedupe');
 set local request.jwt.claims = '{"sub":"00000000-0000-4000-8000-000000003552","role":"authenticated"}';
 select is((select count(*)::int from public.lookup_bevs_barcode('423456789012')),0,'minor cannot discover alcohol by barcode');
 select is((select count(*)::int from public.lookup_bevs_barcode('523456789012')),0,'someone else cannot read an unfinished Bev');

@@ -67,6 +67,7 @@ describe('meta.getAppConfig', () => {
   it('maps the row to AppConfig, and exposes neither ios_min_build nor updated_at', async () => {
     const { meta } = metaOver({ status: 200, body: configRow() });
     expect(await meta.getAppConfig()).toEqual({
+      rankingPhotosEnabled: false,
       minAppVersion: '1.2.0',
       minContractVersion: '3.1.0',
       maintenance: true,
@@ -80,6 +81,7 @@ describe('meta.getAppConfig', () => {
       body: configRow({ min_app_version: '0.0.0', min_contract_version: '0.0.0', maintenance: false, maintenance_message: null }),
     });
     expect(await meta.getAppConfig()).toEqual({
+      rankingPhotosEnabled: false,
       minAppVersion: '0.0.0',
       minContractVersion: '0.0.0',
       maintenance: false,
@@ -128,4 +130,9 @@ describe('meta.getAppConfig', () => {
     const { meta } = metaOver(reply);
     expect((await rejection(meta.getAppConfig())).code).toBe(code);
   });
+});
+
+it('only enables ranking photos when the server explicitly supports them', async () => {
+  const { meta } = metaOver({ status: 200, body: configRow({ ranking_photos_enabled: true }) });
+  expect((await meta.getAppConfig()).rankingPhotosEnabled).toBe(true);
 });

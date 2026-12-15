@@ -155,7 +155,7 @@ select is(
         'bump_recovery_attempt', 'analytics_milestone', 'analytics_reaction', 'analytics_row', 'analytics_period',
         -- Ranking media helpers validate auth.uid() ownership and attach only to its new post.
         -- Neither reads blocks or is client-executable (74_ranking_post_photos.test.sql).
-        'assert_ranking_post_photos', 'attach_ranking_post_photos')),
+        'assert_ranking_post_photos', 'attach_ranking_post_photos', 'is_legacy_ranking_post', 'reserve_tasting_photos')),
   0,
   'schema private holds only explicitly reviewed helpers (including the non-client diagnostics scrubber)'
 );

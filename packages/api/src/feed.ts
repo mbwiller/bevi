@@ -11,7 +11,7 @@ import {
   type Profile,
   type Venue,
 } from '@bevi/shared';
-import { mapError } from './errors';
+import { isMissingRpc, mapError } from './errors';
 import { requireUserId } from './currentUser';
 import {
   mapBevOfPeriod,
@@ -111,6 +111,11 @@ async function toFeedPage(client: SupabaseClient, rpc: string, rows: FeedRpcRow[
   return { items, nextCursor };
 }
 
+async function historyRpc(client: SupabaseClient, legacy: string, args: Record<string, unknown>) {
+  const result = await client.rpc(`${legacy}_history`, args);
+  return isMissingRpc(result.error) ? client.rpc(legacy, args) : result;
+}
+
 export function createFeedApi(client: SupabaseClient): FeedApi {
   return {
     async getFeed(page?: PageParams): Promise<Page<FeedItem>> {
@@ -118,7 +123,7 @@ export function createFeedApi(client: SupabaseClient): FeedApi {
       const limit = clampLimit(page?.limit);
       const { beforeId } = decodeCursor<FeedCursor>(page?.cursor) ?? { beforeId: undefined as unknown as number };
 
-      const { data, error } = await client.rpc('get_feed', { p_limit: limit, p_before_id: beforeId ?? null });
+      const { data, error } = await historyRpc(client, 'get_feed', { p_limit: limit, p_before_id: beforeId ?? null });
       if (error) throw mapError(error);
       return toFeedPage(client, 'get_feed', data as FeedRpcRow[], limit);
     },
@@ -128,7 +133,7 @@ export function createFeedApi(client: SupabaseClient): FeedApi {
       const limit = clampLimit(page?.limit);
       const { beforeId } = decodeCursor<FeedCursor>(page?.cursor) ?? { beforeId: undefined as unknown as number };
 
-      const { data, error } = await client.rpc('get_user_feed', {
+      const { data, error } = await historyRpc(client, 'get_user_feed', {
         p_user_id: userId,
         p_limit: limit,
         p_before_id: beforeId ?? null,
@@ -154,7 +159,7 @@ export function createFeedApi(client: SupabaseClient): FeedApi {
       const before = cursor?.before ?? new Date().toISOString();
       const offset = cursor?.offset ?? 0;
 
-      const { data, error } = await client.rpc('get_explore', { p_limit: limit, p_before: before, p_offset: offset });
+      const { data, error } = await historyRpc(client, 'get_explore', { p_limit: limit, p_before: before, p_offset: offset });
       if (error) throw mapError(error);
 
       const rows = (data ?? []) as ExploreRpcRow[];
@@ -206,9 +211,7 @@ export function createFeedApi(client: SupabaseClient): FeedApi {
       // `get_post` takes a bigint: an id that cannot be one is no post at all,
       // answered here as the RPC would answer it, without the round trip.
       if (!/^\d{1,15}$/.test(id ?? '')) throw new ApiError('not_found', 'No such post');
-      const { data, error } = await client.rpc('get_post', { p_event_id: Number(id) });
-      // No PGRST202 tolerance: an older backend has no inbox to open a post
-      // from, and the caller shows its error state.
+      const { data, error } = await historyRpc(client, 'get_post', { p_event_id: Number(id) });
       if (error) throw mapError(error);
       const rows = (data ?? []) as FeedRpcRow[];
       if (rows.length === 0) throw new ApiError('not_found', 'No such post');
