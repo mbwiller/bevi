@@ -22,15 +22,15 @@ create policy tasting_cleanup_admin on public.tasting_media_cleanup for select t
 -- All attachment paths take the same queue reservation as photo editing.
 create function private.reserve_tasting_photos(p_paths text[]) returns void
 language plpgsql security definer set search_path=public,extensions as $$
-declare uid uuid:=auth.uid(); path text;
+declare uid uuid:=auth.uid(); v_path text;
 begin
  if uid is null then raise exception 'BEVI_UNAUTHORIZED' using errcode='42501'; end if;
  if p_paths is null or coalesce(array_ndims(p_paths),1)<>1 or cardinality(p_paths)>3
    or (select count(distinct p) from unnest(p_paths) p)<>cardinality(p_paths) then
   raise exception 'BEVI_VALIDATION' using errcode='22023',detail='photoAssetIds'; end if;
- foreach path in array p_paths loop
-  if path is null or path !~* '^[0-9a-f-]{36}/[A-Za-z0-9._-]{1,200}$'
-    or split_part(path,'/',1)<>uid::text or split_part(path,'/',2) in ('.','..') then
+ foreach v_path in array p_paths loop
+  if v_path is null or v_path !~* '^[0-9a-f-]{36}/[A-Za-z0-9._-]{1,200}$'
+    or split_part(v_path,'/',1)<>uid::text or split_part(v_path,'/',2) in ('.','..') then
    raise exception 'BEVI_VALIDATION' using errcode='22023',detail='photoAssetIds'; end if;
  end loop;
  insert into public.tasting_media_cleanup(owner_id,path)
@@ -39,8 +39,8 @@ begin
  if exists(select 1 from public.tasting_media_cleanup q where q.path=any(p_paths) and q.claimed_at is not null) then
   raise exception 'BEVI_VALIDATION' using errcode='22023',detail='photoAssetIds:cleanup_in_progress'; end if;
  -- Recheck after the lock: cleanup might have finished before our reservation.
- foreach path in array p_paths loop
-  if not exists(select 1 from storage.objects o where o.bucket_id='bev-photos' and o.name=path
+ foreach v_path in array p_paths loop
+  if not exists(select 1 from storage.objects o where o.bucket_id='bev-photos' and o.name=v_path
     and (storage.foldername(o.name))[1]=uid::text) then
    raise exception 'BEVI_VALIDATION' using errcode='22023',detail='photoAssetIds'; end if;
  end loop;
