@@ -31,6 +31,7 @@ describe.skipIf(!url || !publishableKey)('meta, against a live local stack', () 
     expect(config.minContractVersion).toMatch(SEMVER);
     expect(typeof config.maintenance).toBe('boolean');
     expect(config.maintenanceMessage === null || typeof config.maintenanceMessage === 'string').toBe(true);
-    expect(Object.keys(config).sort()).toEqual(['maintenance', 'maintenanceMessage', 'minAppVersion', 'minContractVersion']);
+    expect(typeof config.rankingPhotosEnabled).toBe('boolean');
+    for (const internal of ['id', 'ios_min_build', 'updated_at']) expect(config).not.toHaveProperty(internal);
   });
 });
