@@ -91,7 +91,7 @@ describe('Profile › Activity', () => {
     await fireEvent.press(await screen.findByRole('button', { name: DELETE_POST }));
     expect(screen.queryByRole('button', { name: 'Report post' })).toBeNull();
     expect(screen.getByText('Delete this post?')).toBeTruthy();
-    expect(screen.getByText('This post, its likes and comments will be deleted. Your ranking stays.')).toBeTruthy();
+    expect(screen.getByText('This post, its likes and comments will be deleted. Your ranking stays in your ranked list.')).toBeTruthy();
 
     await fireEvent.press(screen.getByRole('button', { name: 'Cancel' }));
     expect(await screen.findByRole('button', { name: DELETE_POST })).toBeTruthy();
@@ -101,7 +101,7 @@ describe('Profile › Activity', () => {
     await fireEvent.press(screen.getByRole('button', { name: `Delete ${post.bev.name}` }));
     await waitFor(() => expect(screen.queryByTestId(`feed-post-${post.id}`)).toBeNull());
     await waitFor(() => expect(screen.queryByTestId('sheet')).toBeNull());
-    // The server agrees: the Bev is off ME's list and the post is gone from Activity.
+    // Deleting this post preserves the preference in ME's ranked list.
     expect((await api.rankings.listMine()).items.some((r) => r.bevId === post.bev.id)).toBe(true);
     expect((await api.feed.listUser(me.id, { limit: 20 })).items.some((p) => p.id === post.id)).toBe(false);
   });
