@@ -19,6 +19,86 @@ const directions = [
   { id: 'dispatch', name: 'Dispatch', number: '18', batch: 2, tone: 'light', color: '#eee5b5', ink: '#2f342a', accent: '#515c35', font: 'Inter + Georgia', size: '59 / 15', label: 'A finite little edition.', description: 'A daily issue instead of an endless feed. Start with a typographic cover, open the contents and move through a finite set of illustrated stories.', structure: 'Cover, contents and paged stories', navigation: 'Contents / previous / next', signature: 'There is a beginning and an end.', tradeoff: 'A deliberate reading rhythm; jumping between people takes more taps.', interaction: 'Open the edition and move between its four stories.', tags: ['Issue first', 'Paged stories', 'Newsprint'] },
   { id: 'mosaic', name: 'Mosaic', number: '19', batch: 2, tone: 'light', color: '#ece5dc', ink: '#4b3e31', accent: '#a74e35', font: 'Georgia + DM Sans', size: '34 / 14', label: 'Keep the little moments.', description: 'A personal scrapbook canvas. Photo prints, drink cutouts and tiny notes form an asymmetric board; a layout switch rearranges the composition without a conventional feed.', structure: 'Interactive photo-and-drink collage', navigation: 'Board / pins with a floating moment action', signature: 'A canvas replaces the scrolling activity list.', tradeoff: 'Expressive and personal; chronological order is less obvious.', interaction: 'Rearrange the board, open a photo and save a Bev to your pins.', tags: ['Canvas first', 'Collage', 'Tactile paper'] },
   { id: 'meter', name: 'Meter', number: '20', batch: 2, tone: 'light', color: '#e5e8dc', ink: '#333c2c', accent: '#596a37', font: 'Inter + mono', size: '76 / 13', label: 'See your taste take shape.', description: 'A personal taste dashboard. A large tasting count, category bars and a small daily rhythm chart surface patterns before individual posts.', structure: 'Personal metrics and interactive category bars', navigation: 'Overview / history / explore', signature: 'Self-discovery leads the experience.', tradeoff: 'Useful after several rankings; a new user has fewer patterns to explore.', interaction: 'Choose a category bar to filter your collection.', tags: ['Insights first', 'Taste dashboard', 'Olive'] },
+  {
+    id: 'halo', name: 'Halo', number: '21', batch: 3, mix: ['focus', 'orbit'],
+    tone: 'light', color: '#e9ecdf', ink: '#33362b', accent: '#656d3d', font: 'DM Sans', size: '44 / 14',
+    label: 'A closer look at your circle.', description: 'Focus gives one drink the whole page. Orbit places four drinks around a friend’s photo. The score travels with the drink icon.',
+    structure: 'One photo inside a ring of drinks', signature: 'One friend’s photo at the center of a drink constellation.',
+    tradeoff: 'Easy to linger on a post. Fewer updates fit on screen.',
+    interaction: 'Tap a drink on the ring. Watch the photo, score, author and note change together.', tags: ['Warm olive'],
+  },
+  {
+    id: 'folio', name: 'Folio', number: '22', batch: 3, mix: ['journal', 'daybook'],
+    tone: 'light', color: '#ede3d6', ink: '#302b26', accent: '#825438', font: 'Georgia + Inter', size: '38 / 14',
+    label: 'A week in tasting notes.', description: 'Journal’s serif headlines and fine rules frame Daybook’s calendar. Pick a day to see a friend’s drink, score and tasting note.',
+    structure: 'Dated editorial page', signature: 'A day strip turns seven tasting notes into a small photo journal.',
+    tradeoff: 'Dates make it easy to revisit a moment if you remember when it happened.',
+    interaction: 'Choose another date, then open the drink or comment on that day’s entry.', tags: ['Warm paper'],
+  },
+  {
+    id: 'nightcap', name: 'Nightcap', number: '23', batch: 3, mix: ['afterhours', 'flight'],
+    tone: 'dark', color: '#272f2a', ink: '#f2f2e9', accent: '#d5edac', font: 'DM Sans', size: '40 / 13',
+    label: 'Pick the one you’d order again.', description: 'Afterhours brings graphite and lime to Flight’s tasting bench. Your pick stays for the next round. A final card lets you rank the drink you kept.',
+    structure: 'Two photos and a returning favorite', signature: 'A three-round tasting with a single returning favorite.',
+    tradeoff: 'A quick way to choose between drinks. It gives less room to long captions.',
+    interaction: 'Pick a winner in three rounds. Try ranking your last pick or play again.', tags: ['Graphite & lime'],
+  },
+  {
+    id: 'trail', name: 'Trail', number: '24', batch: 3, mix: ['field', 'atlas'],
+    tone: 'light', color: '#e1e9d9', ink: '#293c2c', accent: '#46613e', font: 'DM Sans', size: '34 / 13',
+    label: 'Three stops by the river.', description: 'Field’s sage notebook unfolds into an Atlas route. Each numbered map stop opens a friend’s photo, drink and score in the journal below.',
+    structure: 'Folded map and tasting log', signature: 'Three connected pins turn a walk into a tasting journal.',
+    tradeoff: 'The route is easy to follow. Only one stop gets a full note at a time.',
+    interaction: 'Tap a numbered stop or advance along the route. Open Places to see the same selection.', tags: ['Sage'],
+  },
+  {
+    id: 'tint', name: 'Tint', number: '25', batch: 3, mix: ['pebble', 'palette'],
+    tone: 'light', color: '#ebe4f3', ink: '#403449', accent: '#745092', font: 'DM Sans', size: '36 / 14',
+    label: 'Choose a mood, then a sip.', description: 'Pebble’s soft corners and floating dock meet Palette’s four moods. A row of swatches changes the featured drink and its companion.',
+    structure: 'Color swatches and a rounded showcase', signature: 'Each mood opens a pair of illustrated drinks.',
+    tradeoff: 'Easy to browse by feeling. People looking for a specific brand may prefer search.',
+    interaction: 'Switch moods, swap the two drinks and save one to Want to Try.', tags: ['Lilac & pastels'],
+  },
+  {
+    id: 'signal', name: 'Signal', number: '26', batch: 3, mix: ['index', 'meter'],
+    tone: 'light', color: '#e7e9df', ink: '#232723', accent: '#454d20', font: 'Inter + mono', size: '48 / 13',
+    label: 'Your scores, side by side.', description: 'Index’s compact rows meet Meter’s visual summaries. A chart turns your top six sample rankings into a drink selector with a matching detail line.',
+    structure: 'Rank chart and numbered rows', signature: 'Choose a drink in the chart or its row to inspect that score.',
+    tradeoff: 'Fast comparisons for frequent rankers. Less context for a first visit.',
+    interaction: 'Select a bar, then a row. Re-rank a drink to see your chart update.', tags: ['Ink & olive'],
+  },
+  {
+    id: 'crate', name: 'Crate', number: '27', batch: 3, mix: ['cobalt', 'cabinet'],
+    tone: 'light', color: '#dee7fb', ink: '#25355b', accent: '#2853cf', font: 'Inter', size: '35 / 13',
+    label: 'A shelf for every craving.', description: 'Cobalt’s blue two-column grid gives Cabinet’s collection a set of numbered compartments. Switch shelves or open a bottle without leaving the collection.',
+    structure: 'Two-column shelving', signature: 'An illustrated cabinet with a shelf for saved drinks.',
+    tradeoff: 'Good for browsing a collection. Full photos sit below the shelf.',
+    interaction: 'Browse favorites and coffee, then save a drink and find it on the saved shelf.', tags: ['Cobalt'],
+  },
+  {
+    id: 'frame', name: 'Frame', number: '28', batch: 3, mix: ['studio', 'mosaic'],
+    tone: 'dark', color: '#30302e', ink: '#f6f4ee', accent: '#f3c887', font: 'Inter + mono', size: '26 / 13',
+    label: 'The day in pictures.', description: 'Studio’s full-size photos meet Mosaic’s cutouts in a contact sheet. Pick a frame to enlarge it, with its score and icon kept together in the corner.',
+    structure: 'Large print and filmstrip', signature: 'A row of miniature prints controls one full-size photo.',
+    tradeoff: 'Photos get room to breathe. Reading a few captions takes a few taps.',
+    interaction: 'Choose a thumbnail, then try the arrows. Add a tasting photo and find it in the first frame.', tags: ['Charcoal & amber'],
+  },
+  {
+    id: 'club', name: 'Club', number: '29', batch: 3, mix: ['social', 'commons'],
+    tone: 'light', color: '#f3e3d7', ink: '#49392f', accent: '#9d533d', font: 'DM Sans', size: '34 / 14',
+    label: 'Pull up a chair.', description: 'Social’s friend strip joins Commons’ group conversation. Choose a friend to see their drink and reply directly to the post at the table.',
+    structure: 'Friend picker and conversation', signature: 'A friend’s drink starts a conversation at a shared table.',
+    tradeoff: 'Great for a small circle. Larger groups would need a way to find people.',
+    interaction: 'Switch friends and reply to one person. Return to their seat to see your message.', tags: ['Clay'],
+  },
+  {
+    id: 'brief', name: 'Brief', number: '30', batch: 3, mix: ['quiet', 'dispatch'],
+    tone: 'light', color: '#f1f1ec', ink: '#2a2c28', accent: '#47533c', font: 'Inter', size: '30 / 13',
+    label: 'A short read over coffee.', description: 'Quiet’s open layout and fine dividers turn Dispatch into a finite reading list. Expand a story, mark it read and pick up where you left off.',
+    structure: 'Expandable daily reading list', signature: 'A daily issue with a visible end and one story open at a time.',
+    tradeoff: 'Easy to finish. Readers who like a continuous feed may want more.',
+    interaction: 'Open a headline, then mark it read. Finish the edition or revisit a story.', tags: ['Warm white'],
+  },
 ];
 
 const bevs = [
@@ -95,7 +175,8 @@ const state = {
 function view(id) {
   return state.views[id] ||= { list: 'bevd', category: 'All', query: '', feed: 'following', focus: 0, venue: 'sunday', profile: 'top', shelf: 'favorites', orbit: 'oat', day: '15', flight: 0, flightPick: null, mood: 'comfort', room: 'coffee', edition: -1, arrangement: 0 };
 }
-function isStudy(d) { return d?.batch === 2; }
+function isFusion(d) { return d?.batch === 3; }
+function isStudy(d) { return d?.batch === 2 || isFusion(d); }
 function bev(id) { return bevs.find(item => item.id === id) || bevs[0]; }
 function allPosts() { return [...state.posts, ...seedPosts]; }
 const initiallyRanked = new Set(['oat', 'matcha', 'topo', 'diet', 'orange', 'coldBrew']);
@@ -109,4 +190,4 @@ function avatar(post, big = false) { return `<span class="avatar ${post.avatar |
 function score(value, className = '') { return `<span class="score ${className}" aria-label="Score ${esc(value)} out of 10">${esc(value)}</span>`; }
 function action(name, content, label, attrs = '', cls = '') { return `<button type="button" class="${cls}" data-action="${name}" aria-label="${esc(label)}" ${attrs}>${content}</button>`; }
 function iconButton(name, symbol, label, attrs = '', cls = '') { return action(name, icon(symbol), label, attrs, `icon-button ${cls}`); }
-function samplePost(id) { return allPosts().find(item => item.id === id) || seedPosts[0]; }
+function samplePost(id) { return allPosts().find(item => item.id === id) || fusionNotes.find(item => item.id === id) || seedPosts[0]; }

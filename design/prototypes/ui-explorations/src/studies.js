@@ -99,7 +99,7 @@ function neighborhood() {
 }
 function atlasSurface(d) {
   const selected = venues.find(place => place.id === view(d.id).venue) || venues[0];
-  const index = venues.indexOf(selected), item = bev(selected.bev), post = seedPosts.find(p => p.bev === selected.bev) || seedPosts[0];
+  const index = venues.indexOf(selected), item = bev(selected.bev), post = isFusion(d) ? friendPost(selected.bev) : seedPosts.find(p => p.bev === selected.bev) || seedPosts[0];
   return `<div class="atlas-scene">${neighborhood()}${studyHeader(d, 'YOUR NEIGHBORHOOD')}
     <div class="atlas-title"><span>TAKE THE SCENIC SIP</span><h1>A good<br>afternoon.</h1></div>
     ${venues.map((place, i) => action('venue', `<span>${i + 1}</span>${icon('cup')}`, `Explore ${place.name}`, `data-venue="${place.id}" style="left:${place.x}%;top:${14 + place.y * .48}%" aria-pressed="${place.id === selected.id}"`, `atlas-pin ${place.id === selected.id ? 'selected' : ''}`)).join('')}
@@ -134,19 +134,21 @@ function meterHome(d) {
     ${action('study-explore', `<span>Give your taste<br><strong>a new direction.</strong></span>${icon('arrow')}`, 'Explore another beverage category', 'data-category="Milk"', 'meter-explore')}${studyMoment(d, allPosts()[(Number(v.day) - 14) % allPosts().length], 'A moment in the pattern')}`;
 }
 function studyHome(d) {
+  if (isFusion(d)) return fusionHome(d);
   const homes = { cabinet: cabinetHome, orbit: orbitHome, daybook: daybookHome, flight: flightHome, palette: paletteHome, atlas: atlasHome, commons: commonsHome, dispatch: dispatchHome, mosaic: mosaicHome, meter: meterHome };
   return homes[d.id](d);
 }
 
-function collectionCard(item, index, saved = false) {
-  return `<article class="collection-card"><span class="collection-position">${saved ? 'TO TRY' : String(index + 1).padStart(2, '0')}</span>${action('detail', `${art(item)}<span><strong>${item.name}</strong><small>${item.category}</small></span>`, `Explore ${item.name}`, `data-bev="${item.id}"`, 'collection-card-main')}<div class="collection-card-footer">${saved ? '<span>A good find for later.</span>' : score(state.ranking[item.id]?.score || item.score)}${iconButton('save', 'bookmark', `${state.saved.has(item.id) ? 'Remove' : 'Save'} ${item.name}`, `data-bev="${item.id}" aria-pressed="${state.saved.has(item.id)}"`, state.saved.has(item.id) ? 'is-on' : '')}</div></article>`;
+function collectionCard(item, index, saved = false, d) {
+  const value = state.ranking[item.id]?.score || item.score;
+  return `<article class="collection-card"><span class="collection-position">${saved ? 'TO TRY' : String(index + 1).padStart(2, '0')}</span>${action('detail', `${art(item)}<span><strong>${item.name}</strong><small>${item.category}</small></span>`, `Explore ${item.name}`, `data-bev="${item.id}"`, 'collection-card-main')}<div class="collection-card-footer">${saved ? '<span>A good find for later.</span>' : isFusion(d) ? drinkMark({ bev: item.id, score: value }) : score(value)}${iconButton('save', 'bookmark', `${state.saved.has(item.id) ? 'Remove' : 'Save'} ${item.name}`, `data-bev="${item.id}" aria-pressed="${state.saved.has(item.id)}"`, state.saved.has(item.id) ? 'is-on' : '')}</div></article>`;
 }
 function studyCollection(d) {
   const v = view(d.id), saved = v.list === 'saved';
   const items = (saved ? bevs.filter(item => state.saved.has(item.id)) : rankedBevs()).filter(item => v.category === 'All' || item.category === v.category);
   return `${studyHeader(d, 'A COLLECTION OF YOU')}<div class="study-collection-title"><h1>${saved ? 'The next<br>good things.' : 'Your taste,<br>collected.'}</h1><span>${saved ? String(state.saved.size).padStart(2, '0') : rankedCount()}<small>${saved ? 'SAVED' : 'BEV’D'}</small></span></div>
     <div class="list-tabs">${action('list-tab', 'Bev’d', 'Show your ranked collection', `data-tab="bevd" aria-pressed="${!saved}"`, !saved ? 'selected' : '')}${action('list-tab', 'Want to Try', 'Show your saved collection', `data-tab="saved" aria-pressed="${saved}"`, saved ? 'selected' : '')}</div>${categoryChips(d)}
-    <div class="ranked-list study-collection-grid">${items.length ? items.map((item, index) => collectionCard(item, index, saved)).join('') : `<div class="empty-state">${icon('book')}<h2>A little room to explore.</h2><p>Try another category or find your next Bev.</p>${action('screen', 'Explore Bevs', 'Open discovery', 'data-screen="discover"', 'primary-button')}</div>`}</div>`;
+    <div class="ranked-list study-collection-grid">${items.length ? items.map((item, index) => collectionCard(item, index, saved, d)).join('') : `<div class="empty-state">${icon('book')}<h2>A little room to explore.</h2><p>Try another category or find your next Bev.</p>${action('screen', 'Explore Bevs', 'Open discovery', 'data-screen="discover"', 'primary-button')}</div>`}</div>`;
 }
 function studyDiscover(d) {
   const v = view(d.id), query = v.query.trim().toLowerCase();
@@ -155,7 +157,7 @@ function studyDiscover(d) {
 }
 function studyProfile(d) {
   const activity = view(d.id).profile === 'activity';
-  return `${studyHeader(d, 'YOUR TASTE PASSPORT')}<section class="taste-passport"><div class="passport-top"><span>BEVI / A PERSONAL RECORD</span>${icon('globe')}</div><div class="passport-person"><span class="avatar sage">AL</span><div><small>@ALEX</small><h1>Alex<br>Lane.</h1></div><span class="passport-stamp">COFFEE<br>CURIOUS</span></div><p>Just here for a good Bev.</p><div class="profile-stats"><span><strong>${rankedCount()}</strong>Bev’d</span><span><strong>32</strong>Followers</span><span><strong>24</strong>Following</span></div></section>${action('taste-profile', `<span>${icon('chart')} A taste of your patterns</span>${icon('arrow')}`, 'Explore your taste profile', '', 'passport-taste-link')}<div class="list-tabs">${action('profile-tab', 'Your collection', 'Show your top Bevs', `data-tab="top" aria-pressed="${!activity}"`, !activity ? 'selected' : '')}${action('profile-tab', 'Your moments', 'Show your recent ranking posts', `data-tab="activity" aria-pressed="${activity}"`, activity ? 'selected' : '')}</div>${activity ? `<div class="study-profile-moments">${state.posts.length ? state.posts.map(post => studyMoment(d, post, 'A good moment, kept')).join('') : `<div class="empty-state">${icon('camera')}<h2>Make a little memory.</h2><p>Your next ranking can have a photo and a story.</p>${action('rank-start', 'Record a Bev', 'Start a ranking', '', 'primary-button')}</div>`}</div>` : `<div class="study-collection-grid passport-collection">${rankedBevs().slice(0, 4).map((item, i) => collectionCard(item, i)).join('')}</div>`}`;
+  return `${studyHeader(d, 'YOUR TASTE PASSPORT')}<section class="taste-passport"><div class="passport-top"><span>BEVI / A PERSONAL RECORD</span>${icon('globe')}</div><div class="passport-person"><span class="avatar sage">AL</span><div><small>@ALEX</small><h1>Alex<br>Lane.</h1></div><span class="passport-stamp">COFFEE<br>CURIOUS</span></div><p>Just here for a good Bev.</p><div class="profile-stats"><span><strong>${rankedCount()}</strong>Bev’d</span><span><strong>32</strong>Followers</span><span><strong>24</strong>Following</span></div></section>${action('taste-profile', `<span>${icon('chart')} A taste of your patterns</span>${icon('arrow')}`, 'Explore your taste profile', '', 'passport-taste-link')}<div class="list-tabs">${action('profile-tab', 'Your collection', 'Show your top Bevs', `data-tab="top" aria-pressed="${!activity}"`, !activity ? 'selected' : '')}${action('profile-tab', 'Your moments', 'Show your recent ranking posts', `data-tab="activity" aria-pressed="${activity}"`, activity ? 'selected' : '')}</div>${activity ? `<div class="study-profile-moments">${state.posts.length ? state.posts.map(post => studyMoment(d, post, 'A good moment, kept')).join('') : `<div class="empty-state">${icon('camera')}<h2>Make a little memory.</h2><p>Your next ranking can have a photo and a story.</p>${action('rank-start', 'Record a Bev', 'Start a ranking', '', 'primary-button')}</div>`}</div>` : `<div class="study-collection-grid passport-collection">${rankedBevs().slice(0, 4).map((item, i) => collectionCard(item, i, false, d)).join('')}</div>`}`;
 }
 function studyScreen(d, screen) {
   const renderers = { feed: studyHome, lists: studyCollection, discover: studyDiscover, map: atlasHome, profile: studyProfile };

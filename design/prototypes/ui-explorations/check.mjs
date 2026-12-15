@@ -11,7 +11,20 @@ const root = path.dirname(fileURLToPath(import.meta.url));
 const chromePath = process.env.BEVI_PROTOTYPE_CHROME || (process.platform === 'darwin'
   ? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' : 'google-chrome');
 const screenshots = process.argv.includes('--screenshots');
-const ballot = 'https://bitibybit.com/s/swift-quorum-638ybv8vfpkfg7';
+const ballot = 'https://bitibybit.com/s/wily-tally-rzgcfvgv2jj9ww';
+const fusionPairs = [
+  ['halo', 'focus', 'orbit'],
+  ['folio', 'journal', 'daybook'],
+  ['nightcap', 'afterhours', 'flight'],
+  ['trail', 'field', 'atlas'],
+  ['tint', 'pebble', 'palette'],
+  ['signal', 'index', 'meter'],
+  ['crate', 'cobalt', 'cabinet'],
+  ['frame', 'studio', 'mosaic'],
+  ['club', 'social', 'commons'],
+  ['brief', 'quiet', 'dispatch'],
+];
+const fusionDirections = fusionPairs.map(([id]) => id);
 const profile = await mkdtemp(path.join(tmpdir(), 'bevi-ui-review-'));
 const chrome = spawn(chromePath, [
   '--headless=new', '--disable-gpu', '--no-first-run', '--no-default-browser-check',
@@ -63,6 +76,194 @@ async function click(selector) {
 async function check(expression, message) {
   assert.equal(await evaluate(expression), true, message); checks++;
 }
+async function checkFusions() {
+  await route('#gallery/fusion');
+  await check(`document.querySelectorAll('.direction-card').length === 10 &&
+    [...document.querySelectorAll('.direction-card')].every(c => c.dataset.batch === 'fusion' &&
+      c.querySelectorAll('.source-pair i').length === 2 && c.querySelector('.drink-mark .bev-art + .score'))`,
+    'Fusion contains ten interactive previews with paired sources and illustrated scores.');
+  await click('[data-filter=dark]');
+  await check(`[...document.querySelectorAll('.direction-card')].map(c => c.dataset.card).join() === 'nightcap,frame'`,
+    'The Fusion palette filter should show just Nightcap and Frame.');
+  await click('[data-filter=all]');
+  await click('.site-header [data-action=compare-open]');
+  await check(`location.hash === '#compare/halo,orbit/feed' &&
+    !!document.querySelector('.halo-node') && !!document.querySelector('.orbit-node')`,
+    'The Fusion compare shortcut should open Halo alongside Orbit.');
+  if (screenshots) await screenShot('comparison-fusion.png');
+  await command('Emulation.setDeviceMetricsOverride', { width: 768, height: 1024, deviceScaleFactor: 1, mobile: false });
+  await check(`document.querySelector('.compare-scroll').scrollWidth <= document.querySelector('.compare-scroll').clientWidth + 1`,
+    'A tablet should fit both comparison columns without clipping the voting controls.');
+  await command('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1100, deviceScaleFactor: 1, mobile: false });
+  for (const [id, style, interaction] of fusionPairs) {
+    await route(`#${id}/feed`);
+    await check(`document.querySelector('.fusion-ui').classList.contains('theme-${style}') &&
+      document.querySelector('.work-toolbar a').hash === '#gallery/fusion' &&
+      [...document.querySelectorAll('.notes-link')].map(link => link.hash).join('|') ===
+        '#compare/${id},${style}/feed|#compare/${id},${interaction}/feed'`,
+      `${id}: both original designs must be available for comparison.`);
+    await check(`[...document.querySelectorAll('.fusion-ui .score')].every(s => !!s.closest('.drink-mark')?.querySelector('.bev-art'))`,
+      `${id}: each score should have a matching drink icon.`);
+  }
+  await route('#halo/feed');
+  await click('.halo-node[data-page="1"]');
+  await check(`document.querySelector('.halo-node[aria-pressed=true]').dataset.post === 'theo-matcha' &&
+    document.querySelector('.halo-center .personal-photo').alt.includes('Theo Park') &&
+    document.querySelector('.halo-center .drink-mark .bev-art').alt.includes('Iced matcha') &&
+    document.querySelector('.halo-center .score').textContent === '8.8' &&
+    document.querySelector('.halo .caption').textContent.includes('afternoon ritual')`,
+    'Halo should switch the active node, photo, author, caption and illustrated score together.');
+  if (screenshots) await screenShot('halo-selected.png', '.live-device');
+  await click('.viewer-controls [data-control=previous]');
+  await click('.viewer-controls [data-control=previous]');
+  await check(`document.querySelector('.halo-node[aria-pressed=true]').dataset.page === '3' &&
+    document.activeElement.dataset.control === 'previous'`, 'Halo should wrap backward and retain focus.');
+  await click('.viewer-controls [data-control=next]');
+  await click('.halo-center .post-photo');
+  await check(`document.querySelector('.detail-score .drink-mark .score').textContent === '9.2' &&
+    document.querySelector('.detail-score .bev-art').alt.includes('Iced oat latte')`, 'Halo should open an illustrated detail sheet.');
+  await click('[data-action=close-sheet]');
+  await click('.notes-link[href="#compare/halo,focus/feed"]');
+  await check(`!!document.querySelector('.halo-node') && !!document.querySelector('.focus-feed')`, 'Halo can be compared with Focus.');
+  await click('.halo [data-action=like]');
+  await check(`document.querySelector('.focus-feed [data-action=like]').getAttribute('aria-pressed') === 'true'`,
+    'A comparison shares likes on the same post across both devices.');
+
+  await route('#folio/feed');
+  for (const [day, id] of [['09','coldBrew'], ['10','horchata'], ['11','diet'], ['12','topo'], ['13','matcha'], ['14','oat'], ['15','orange']]) {
+    await click(`.folio-week [data-day="${day}"]`);
+    await check(`document.querySelector('.folio-week [aria-pressed=true]').dataset.day === '${day}' &&
+      document.querySelector('.folio-page .post-photo').dataset.bev === '${id}'`, `Folio: December ${day} should display ${id}.`);
+  }
+  await click('.folio-page [data-action=comments]');
+  await check(`document.querySelector('[role=dialog]').textContent.includes('Orange juice')`,
+    'A fusion-only sample post opens its own comments.');
+  await click('[data-action=close-sheet]');
+
+  await route('#nightcap/feed');
+  for (const id of ['matcha', 'topo', 'topo']) {
+    await check(`document.querySelector('[data-action=fusion-next]').disabled`, 'Nightcap requires a pick each round.');
+    await click(`.night-option[data-bev="${id}"]`);
+    await check(`document.querySelector('.night-option[aria-pressed=true]').dataset.bev === '${id}'`, 'Show the current choice.');
+    await click('[data-action=fusion-next]');
+    await check(`document.querySelector('.night-pair .night-option, .night-winner .post-photo').dataset.bev === '${id}'`,
+      'The winning drink should carry through to the next pairing or result.');
+  }
+  await click('.night-winner [data-action=rank-start]');
+  await check(`document.querySelector('.rank-hero .bev-art').alt.includes('Topo Chico')`, 'Start ranking the final Nightcap pick.');
+  await click('[data-action=close-sheet]'); await click('[data-action=fusion-restart]');
+  await check(`!!document.querySelector('.night-pair [data-bev=oat]') && document.querySelector('.night-next button').disabled`,
+    'Nightcap should reset the first round.');
+
+  await route('#trail/feed');
+  await click('.trail-stop[data-venue=greenhouse]');
+  await check(`document.querySelector('.trail-log h2').textContent === 'Greenhouse' &&
+    document.querySelector('.trail-timeline [aria-pressed=true]').dataset.venue === 'greenhouse'`,
+    'Trail shares one selection across the route, timeline and journal.');
+  await click('.trail-controls [data-action=venue]');
+  await click('.trail-controls [data-screen=map]');
+  await check(`location.hash === '#trail/map' && document.querySelector('.atlas-place-heading').textContent.includes('Corner Store')`,
+    'Trail carries the selected stop into Places.');
+  await click('.atlas-pin[data-venue=sunday]'); await click('.fusion-nav [data-screen=feed]');
+  await check(`document.querySelector('.trail-stop[aria-pressed=true]').dataset.venue === 'sunday'`,
+    'Changes in Places should update the walk.');
+
+  await route('#tint/feed');
+  for (const [mood, first, second] of [['comfort','oat','horchata'], ['crisp','topo','matcha'], ['bold','coldBrew','diet'], ['bright','orange','poppi']]) {
+    await click(`.tint-swatches [data-mood=${mood}]`);
+    await check(`document.querySelector('.tint-drink').dataset.bev === '${first}'`, `Tint: ${mood} should start with ${first}.`);
+    await click('.tint-swap');
+    await check(`document.querySelector('.tint-drink').dataset.bev === '${second}' &&
+      document.querySelector('.tint .post-actions [data-action=save]').dataset.bev === '${second}'`, `Tint should also show ${second}.`);
+  }
+  await click('.tint-swap'); await click('.tint [data-action=save]'); await click('.fusion-nav [data-action=study-saved]');
+  await check(`!!document.querySelector('.ranked-list [data-bev=orange]')`, 'Tint saves the featured drink to Want to Try.');
+
+  await route('#signal/feed');
+  await check(`[...document.querySelectorAll('.signal-bar')].every((bar, i, bars) =>
+    i === 0 || bar.getBoundingClientRect().height < bars[i - 1].getBoundingClientRect().height)`,
+    'Different sample scores must produce different bar heights in descending order.');
+  await click('.signal-chart [data-bev=coldBrew]');
+  await check(`document.querySelector('.signal-list [aria-pressed=true]').dataset.bev === 'coldBrew' &&
+    document.querySelector('.signal-readout .score').textContent === '8.0'`, 'Tap a Signal bar to select a score and row.');
+  await click('.signal-list [data-bev=diet]');
+  await check(`document.querySelector('.signal-chart [aria-pressed=true]').dataset.bev === 'diet' &&
+    document.activeElement.closest('.signal-list') !== null && document.querySelector('.study-post').textContent.includes('Eli')`,
+    'Tap a ledger row to select its bar and matching note without moving keyboard focus.');
+
+  await route('#crate/feed');
+  await click('[data-shelf=coffee]');
+  await check(`document.querySelectorAll('.crate-cell').length === 2 && !!document.querySelector('.crate-open[data-bev=coldBrew]')`,
+    'Crate should filter to coffee.');
+  await click('.crate-cell [data-action=save][data-bev=coldBrew]'); await click('[data-shelf=saved]');
+  await check(`!!document.querySelector('.crate-open[data-bev=coldBrew]')`, 'Crate includes newly bookmarked drinks.');
+  await click('.crate-cell [data-action=save][data-bev=coldBrew]');
+  await check(`!document.querySelector('.crate-open[data-bev=coldBrew]')`, 'Removing a bookmark updates the saved shelf immediately.');
+
+  await route('#frame/feed');
+  await click('.frame-strip [data-page="1"]');
+  await check(`document.querySelector('.frame-print .personal-photo').alt.includes('Orange juice') &&
+    document.querySelector('.frame-print .score').textContent === '7.6'`, 'Choose a photo in the Frame filmstrip.');
+  await click('[data-control=next]');
+  await check(`document.querySelector('.frame-strip [aria-pressed=true]').dataset.page === '2' &&
+    document.querySelector('.frame-top h1').textContent === 'Iced matcha'`, 'Frame arrows and thumbnails stay in sync.');
+  await click('.frame-strip [data-page="4"]');
+  await check(`!!document.querySelector('.frame-print .no-photo-art')`, 'Frame also shows a drink with no uploaded photo.');
+
+  await route('#club/feed');
+  await click('.club-seats [data-post=maya-oat]'); await click('.club-compose');
+  await evaluate(`document.querySelector('[name=comment]').value = 'Worth the walk.'`);
+  await click('[data-form=comment] button[type=submit]'); await click('[data-action=close-sheet]');
+  await check(`document.activeElement.matches('.club-compose') && document.querySelector('.club-reply').textContent === 'Worth the walk.'`,
+    'Club shows the newest reply and returns focus to the reply control.');
+  await click('.club-seats [data-post=nina-topo]');
+  await check(`!document.querySelector('.club-reply') && document.querySelector('.club-actions h2').textContent === 'Topo Chico'`,
+    'Replies must stay with the right person.');
+  await click('.club-seats [data-post=maya-oat]');
+  await check(`document.querySelector('.club-reply').textContent === 'Worth the walk.'`, 'Return to a seat to see your reply.');
+
+  await route('#brief/feed');
+  await click('.brief-row[data-post=nina-topo]');
+  await check(`document.querySelectorAll('.brief-body').length === 1 &&
+    document.querySelector('.brief-body .post-photo').dataset.bev === 'topo'`, 'Brief expands a single story at a time.');
+  for (let i = 1; i <= 4; i++) {
+    await click('[data-action=fusion-read]');
+    await check(`document.querySelectorAll('.brief-progress .read').length === ${i}`, 'Brief tracks the number of distinct stories read.');
+  }
+  await check(`document.querySelector('.brief h1').textContent === 'All caught up.' && !document.querySelector('.brief-body')`,
+    'Brief ends after the last unread post.');
+  await click('[data-action=fusion-replay]');
+  await check(`!document.querySelector('.brief-progress .read') && document.querySelector('.brief-row[aria-expanded=true]').dataset.post === 'maya-oat'`,
+    'Read again opens the first story and resets progress.');
+
+  // A new tasting must stay distinct from a first post on the same drink.
+  await click('.nav-rank');
+  await click('[data-action=rank-select][data-bev=oat]');
+  await click('[data-action=rank-bucket][data-bucket=okay]');
+  await click('[data-action=rank-compare][data-choice=oat]');
+  await click('[data-action=rank-submit]');
+  await click('[data-action=rank-done]');
+  await route('#brief/feed');
+  await check(`document.querySelectorAll('.brief-row').length === 5 &&
+    document.querySelector('.brief-row[aria-expanded=true] .score').textContent === '6.4' &&
+    document.querySelector('.brief-row[data-post=maya-oat] .score').textContent === '9.2'`,
+    'Brief opens the new tasting and preserves the original post and its own score.');
+  await route('#signal/feed');
+  await check(`document.querySelector('.signal-list button:last-child').dataset.bev === 'oat' &&
+    document.querySelector('.signal-chart [data-bev=oat] .score').textContent === '6.4'`,
+    'A new score should reorder the Signal chart and ledger together.');
+  await route('#halo/feed');
+  await check(`!!document.querySelector('.halo-center .no-photo-art') &&
+    document.querySelector('.halo-center .score').textContent === '6.4'`,
+    'A tasting without a photo should show its drink icon and personal score.');
+  await click('.halo-node[data-page="1"]');
+  await check(`!!document.querySelector('.halo-center .personal-photo') &&
+    document.querySelector('.halo-center .score').textContent === '9.2'`,
+    'The same drink from a friend keeps its own photo and score in Halo.');
+  await click('[data-action=reset]');
+  console.log('PASS ten Fusion interactions, illustrated scores, shared demo state and comparisons with source designs.');
+}
+
 async function checkVoting() {
   // Replace only the ballot frame in the isolated test profile. Never submit
   // a test vote or load the live poll during an offline gallery run.
@@ -82,7 +283,7 @@ async function checkVoting() {
   await writeFile(wrapped, original.replace('<head>', '<head><base href="https://raw.githubusercontent.com/mbwiller/bevi/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html">'));
   await command('Page.navigate', { url: pathToFileURL(wrapped).href });
   await pause(200); await settled();
-  await check(`document.querySelector('.preview-link').href === location.href + '#cabinet/feed'`,
+  await check(`document.querySelector('.preview-link').href === location.href + '#halo/feed'`,
     'Thumbnails must stay in the preview when HTMLPreview adds a raw GitHub base.');
   await check(`[...document.querySelectorAll('.direction-card')].every(card =>
     card.querySelector('[data-action=vote]')?.dataset.id === card.dataset.card)`,
@@ -172,7 +373,7 @@ async function checkVoting() {
   await click('[data-close]');
   await command('Page.navigate', { url: pathToFileURL(path.join(root, 'index.html')).href });
   await pause(200); await settled();
-  console.log('PASS anonymous voting, all 20 choices, concurrent tabs, results links, fallback and keyboard navigation.');
+  console.log('PASS anonymous voting, all 30 choices, concurrent tabs, results links, fallback and keyboard navigation.');
   return identifier;
 }
 async function checkLiveBallot(stub) {
@@ -184,7 +385,7 @@ async function checkLiveBallot(stub) {
   const html = await response.text();
   assert.match(html, /Choose one · secret ballot/);
   assert.doesNotMatch(html, /id="(voterName|suggestion)"/);
-  assert.equal(html.match(/type="radio" name="choice"/g)?.length, 20);
+  assert.equal(html.match(/type="radio" name="choice"/g)?.length, 30);
   assert.match(html, /id="peekBtn"/);
   assert.match(html, /id="changeBtn"/);
   await command('Page.removeScriptToEvaluateOnNewDocument', { identifier: stub });
@@ -201,7 +402,7 @@ async function checkLiveBallot(stub) {
   if (screenshots) await screenShot('voting.png', '.ballot');
   await click('[data-close]');
   assert.deepEqual(errors, []);
-  console.log('PASS shared single-choice ballot matches all 20 designs. No votes submitted.');
+  console.log('PASS shared single-choice ballot matches all 30 designs. No votes submitted.');
 }
 async function screenShot(file, selector) {
   await settled();
@@ -216,7 +417,7 @@ async function makeOverview(directions, output = 'overview.png', collection = '0
   await command('Page.navigate', { url: pathToFileURL(path.join(root, 'index.html')).href });
   await pause(100); await settled();
   await route('#gallery');
-  const descriptions = await evaluate(`Object.fromEntries([...document.querySelectorAll('.direction-card')].map(c => [c.dataset.card, {number:c.dataset.number,name:c.querySelector('h3').textContent,tagline:c.querySelector('.card-copy p').textContent,color:c.querySelector('.preview-stage').style.getPropertyValue('--stage')}]))`);
+  const descriptions = await evaluate(`Object.fromEntries([...document.querySelectorAll('.direction-card')].map(c => [c.dataset.card, {number:c.dataset.number,name:c.querySelector('h3').textContent,tagline:c.querySelector('.source-pair')?.innerText.replace(/\\s*×\\s*/, ' × ') || c.querySelector('.card-copy p').textContent,color:c.querySelector('.preview-stage').style.getPropertyValue('--stage')}]))`);
   const font = (await readFile(path.join(root, 'assets/inter-latin.woff2'))).toString('base64');
   const cards = [];
   for (const id of directions) {
@@ -227,7 +428,12 @@ async function makeOverview(directions, output = 'overview.png', collection = '0
   }
   const html = `<!doctype html><html><head><meta charset="utf-8"><style>@font-face{font-family:Inter;src:url(data:font/woff2;base64,${font});font-weight:400 800}*{box-sizing:border-box}body{margin:0;background:#f5f4f0;color:#283126;font-family:Inter,sans-serif;padding:48px;width:1800px}header{display:flex;justify-content:space-between;align-items:end;border-bottom:1px solid #ccd5c4;padding-bottom:26px;margin-bottom:30px}header h1{font-size:42px;font-weight:500;letter-spacing:-1.9px;margin:0}header p{font-size:12px;color:#65755a;line-height:1.8;margin:0}header small{font-size:10px;letter-spacing:2px;display:block;margin-bottom:13px}.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:30px 22px}.picture{padding:17px;border-radius:10px;display:flex;justify-content:center}.picture img{width:269px;height:583px;object-fit:contain}h2{font-weight:500;font-size:22px;letter-spacing:-.6px;margin:15px 0 7px;display:flex;align-items:center;gap:12px}h2 span{font-size:11px;letter-spacing:0;color:#7a836f}article p{font-size:10px;color:#626f59;margin:0}footer{font-size:10px;color:#65755a;border-top:1px solid #ccd5c4;margin-top:32px;padding-top:20px;display:flex;justify-content:space-between}</style></head><body><header><div><small>BEVI / UI EXPLORATIONS</small><h1>Ten directions. One good taste.</h1></div><p>10 visual directions · 5 core screens each · Clickable ranking flows<br>Same fictional people and sample content, different ways to feel like Bevi.</p></header><div class="grid">${cards.join('')}</div><footer><span>Open the interactive gallery from the branch README to explore and compare.</span><span>prototype/bevi-ui-explorations · Design studies / 01</span></footer></body></html>`;
   const file = path.join(profile, 'overview.html');
-  const edition = collection === '02' ? html.replace('Ten directions. One good taste.', 'Ten new ways into Bevi.').replace('10 visual directions', '10 interaction studies').replace('Design studies / 01', 'Design studies / 02') : html;
+  const edition = collection === '03'
+    ? html.replace('Ten directions. One good taste.', 'Fusion. Ten new pairings.')
+      .replace('10 visual directions', '10 fusions')
+      .replace('Same fictional people and sample content, different ways to feel like Bevi.', 'Each combines a visual style and a home interaction. Compare it with either original.')
+      .replace('Design studies / 01', 'Design studies / 03')
+    : collection === '02' ? html.replace('Ten directions. One good taste.', 'Ten new ways into Bevi.').replace('10 visual directions', '10 interaction studies').replace('Design studies / 01', 'Design studies / 02') : html;
   await writeFile(file, edition.replace('object-fit:contain}', 'object-fit:contain;border-radius:27px}'));
   await command('Emulation.setDeviceMetricsOverride', { width: 1800, height: 1700, deviceScaleFactor: 1, mobile: false });
   await command('Page.navigate', { url: pathToFileURL(file).href }); await pause(100); await settled();
@@ -256,15 +462,16 @@ try {
   await command('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1100, deviceScaleFactor: 1, mobile: false });
   await command('Page.navigate', { url: pathToFileURL(path.join(root, 'index.html')).href });
   await pause(200); await settled();
-  await check('document.querySelectorAll(".direction-card").length === 20', 'Gallery must show twenty directions.');
-  await check('document.querySelector(".direction-card").dataset.card === "cabinet"', 'The new collection must appear first.');
+  await check('document.querySelectorAll(".direction-card").length === 30', 'Gallery must show thirty directions.');
+  await check('document.querySelector(".direction-card").dataset.card === "halo"', 'The new collection must appear first.');
   await check('[...document.images].every(i => i.complete && i.naturalWidth > 0)', 'Every embedded image should load.');
   if (screenshots) { await mkdir(path.join(root, 'previews'), { recursive: true }); await screenShot('gallery.png'); }
   const ballotStub = await checkVoting();
+  await checkFusions();
 
   const originalDirections = ['quiet', 'field', 'journal', 'index', 'studio', 'afterhours', 'pebble', 'cobalt', 'social', 'focus'];
   const newDirections = ['cabinet', 'orbit', 'daybook', 'flight', 'palette', 'atlas', 'commons', 'dispatch', 'mosaic', 'meter'];
-  const directions = [...originalDirections, ...newDirections];
+  const directions = [...originalDirections, ...newDirections, ...fusionDirections];
   const screens = ['feed', 'lists', 'discover', 'map', 'profile'];
   for (const [index, id] of directions.entries()) {
     for (const screen of screens) {
@@ -277,7 +484,7 @@ try {
       if (screenshots && id === 'cabinet' && screen !== 'feed') await screenShot(`cabinet-${screen}.png`, '.live-device');
     }
     await route(`#${id}/feed`);
-    if (newDirections.includes(id)) {
+    if (newDirections.includes(id) || fusionDirections.includes(id)) {
       await check('!!document.querySelector(".study-nav") && !document.querySelector(".bottom-nav")', `${id}: new studies must have their own navigation.`);
       await click('.live-device [data-action="study-menu"]');
       await check('document.querySelectorAll(".study-menu-item[data-screen]").length === 5 && !!document.activeElement.closest("[role=dialog]")', `${id}: the menu must expose all five screens and receive focus.`);
@@ -300,7 +507,7 @@ try {
     await click('[data-action="rank-bucket"][data-bucket="loved"]');
     if (screenshots && id === 'quiet') await screenShot('ranking-comparison.png', '.live-device');
     await click('[data-action="rank-compare"][data-choice="oat"]');
-    if (id === 'quiet' || id === 'cabinet') {
+    if (['quiet', 'cabinet', 'frame'].includes(id)) {
       const doc = await command('DOM.getDocument');
       const input = await command('DOM.querySelector', { nodeId: doc.root.nodeId, selector: '[data-input="photo"]' });
       await command('DOM.setFileInputFiles', { nodeId: input.nodeId, files: [path.join(root, 'assets/iced-coffee.jpg')] });
@@ -316,6 +523,16 @@ try {
     await click('[data-action="rank-done"]');
     await check('document.querySelector(".app-content").textContent.includes("A new little favorite.")', `${id}: ranking must create a post.`);
     await check('!!document.querySelector(".live-device .personal-photo[alt^=Alex]")', `${id}: post must use the selected photo.`);
+    if (fusionDirections.includes(id)) {
+      await check(`!!document.querySelector('.study-post .drink-mark .bev-art + .score')`,
+        `${id}: the posted photo should keep its illustrated score.`);
+      if (['halo', 'frame', 'brief'].includes(id)) {
+        await route(`#${id}/feed`);
+        await check(`!!document.querySelector('.app-content .personal-photo[alt^=Alex]') &&
+          document.querySelector('.caption').textContent === 'A new little favorite.'`,
+          `${id}: new posts should appear first on the home screen.`);
+      }
+    }
     await route(`#${id}/profile`);
     await check('document.querySelector(".profile-stats strong").textContent === "48"', `${id}: re-ranking an existing Bev must not increase the unique Bev count.`);
     await click('[data-action="reset"]');
@@ -409,7 +626,7 @@ try {
   await check('document.querySelectorAll(".live-device").length === 2 && [...document.querySelectorAll(".app-content")].every(e => e.getAttribute("aria-label").endsWith("lists screen"))', 'Comparison deep link must show matching screens.');
   if (screenshots) { await route('#compare/quiet,journal/feed'); await screenShot('comparison.png'); }
   await route('#gallery'); await click('[data-action="gallery-filter"][data-filter="dark"]');
-  await check('document.querySelectorAll(".direction-card").length === 3 && ["afterhours", "flight", "commons"].every(id => document.querySelector(`[data-card="${id}"]`))', 'Gallery dark filter must include both collections.');
+  await check('document.querySelectorAll(".direction-card").length === 5 && ["afterhours", "flight", "commons", "nightcap", "frame"].every(id => document.querySelector(`[data-card="${id}"]`))', 'Gallery dark filter must include all three collections.');
   await click('[data-action="gallery-filter"][data-filter="all"]');
   await route('#gallery/new');
   await check('document.querySelectorAll(".direction-card").length === 10 && [...document.querySelectorAll(".direction-card")].every(c => c.dataset.batch === "new")', 'New collection links must show only directions 11–20.');
@@ -430,8 +647,26 @@ try {
       for (const screen of screens) {
         await route(`#${id}/${screen}`);
         await check('document.documentElement.scrollWidth <= innerWidth && [...document.querySelectorAll(".app-content")].every(e => e.scrollWidth <= e.clientWidth + 1)', `${width}px ${id}/${screen} must fit horizontally.`);
+        if (screen === 'feed' && fusionDirections.includes(id)) {
+          await check(`[...document.querySelectorAll('.fusion-ui button')].every(b =>
+            b.offsetHeight >= 44 && b.offsetWidth >= 44)`, `${width}px ${id}: home controls must have full tap targets.`);
+        }
       }
     }
+    await route('#gallery/fusion');
+    await check(`document.documentElement.scrollWidth <= innerWidth &&
+      document.querySelectorAll('.direction-card').length === 10 &&
+      document.querySelector('[data-card=halo] .preview-stage').getBoundingClientRect().top < innerHeight * .65`,
+      `${width}px: the Fusion gallery should show its first design without scrolling.`);
+    await click('[data-card=halo] .preview-link');
+    await check(`document.querySelector('.halo .post-actions').getBoundingClientRect().bottom <=
+      document.querySelector('.fusion-nav').getBoundingClientRect().top`, 'Halo actions should fit on the first phone screen.');
+    if (screenshots && width === 390) await screenShot('mobile-fusion.png');
+    await route('#compare/orbit,halo/feed');
+    await click('.halo-node[data-page="2"]');
+    await check(`document.querySelector('.compare-scroll').scrollLeft > 0 &&
+      document.querySelector('.compare-column:last-child .live-device').getBoundingClientRect().right <= innerWidth + 1 &&
+      document.querySelector('.halo .score').textContent === '8.4'`, 'Keep the right-hand phone visible after changing a comparison.');
     await route('#gallery/new');
     await check('document.documentElement.scrollWidth <= innerWidth && document.querySelectorAll(".direction-card").length === 10', `${width}px: the new gallery must fit.`);
     await click('[data-card=cabinet] [data-action=vote]');
@@ -440,7 +675,7 @@ try {
       document.querySelector('[data-close]').clientHeight >= 44 && document.querySelector('.ballot iframe').clientHeight >= 300`,
       `${width}px: voting must fit with a full-size action.`);
     await click('[data-close]');
-    console.log(`PASS ${width}px: all 100 screen layouts fit.`);
+    console.log(`PASS ${width}px: all 150 screen layouts fit.`);
     if (screenshots && width === 390) { await route('#mosaic/feed'); await screenShot('mobile-new.png'); }
   }
   await route('#quiet/feed');
@@ -453,6 +688,7 @@ try {
   if (screenshots) {
     await makeOverview(originalDirections);
     await makeOverview(newDirections, 'overview-new.png', '02');
+    await makeOverview(fusionDirections, 'overview-fusion.png', '03');
   }
   console.log(`PASS ${checks} browser assertions; no runtime errors; no network requests.`);
   if (process.argv.includes('--live-ballot')) await checkLiveBallot(ballotStub);

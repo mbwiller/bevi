@@ -16,7 +16,7 @@ function routeFromHash() {
     return { mode: 'compare', ids: [left, right], screen: screens.some(s => s.id === parts[2]) ? parts[2] : 'feed' };
   }
   if (directions.some(d => d.id === parts[0])) return { mode: 'single', ids: [parts[0]], screen: screens.some(s => s.id === parts[1]) ? parts[1] : 'feed' };
-  return { mode: 'gallery', ids: [], screen: 'feed', collection: ['new', 'original'].includes(parts[1]) ? parts[1] : 'all' };
+  return { mode: 'gallery', ids: [], screen: 'feed', collection: collections.some(group => group.id === parts[1]) ? parts[1] : 'all' };
 }
 function routeHash(route) {
   if (route.mode === 'gallery') return route.collection && route.collection !== 'all' ? `#gallery/${route.collection}` : '#gallery';
@@ -33,7 +33,7 @@ function setScreen(screen) {
 function siteHeader(gallery) {
   const current = state.route.mode === 'single' ? directions.find(d => d.id === state.route.ids[0]) : null;
   return `<header class="site-header">
-    <a href="#gallery" class="site-brand control" aria-label="Bevi design studies home"><span class="site-wordmark">bevi</span><span class="site-brand-divider"></span><small>Design studies / 01 + 02</small></a>
+    <a href="#gallery" class="site-brand control" aria-label="Bevi design studies home"><span class="site-wordmark">bevi</span><span class="site-brand-divider"></span><small>Design studies / 01 – 03</small></a>
     <div class="site-actions">
       <a class="site-button source-link control" href="${repository}" target="_blank" rel="noopener noreferrer">View branch ${icon('arrow')}</a>
       ${gallery
@@ -44,34 +44,88 @@ function siteHeader(gallery) {
     </div>
   </header>`;
 }
+const collections = [
+  { id: 'fusion', number: '03', label: 'Fusion', title: 'Fusion', description: 'Each design pairs a visual style with a different home screen. Open one to compare it with either original.' },
+  { id: 'new', number: '02', label: 'Interaction', title: 'Beyond the feed', description: 'Ten starting points, from a shelf and a constellation to a tasting room and a daily edition.' },
+  { id: 'original', number: '01', label: 'Visual', title: 'The first explorations', description: 'Ten ways to style a familiar feed, from quiet minimalism to a photo-led layout.' },
+];
+function collectionId(d) {
+  return isFusion(d) ? 'fusion' : isStudy(d) ? 'new' : 'original';
+}
+function fusionSources(d) {
+  return d.mix.map(id => directions.find(source => source.id === id));
+}
+function sourcePair(d) {
+  return `<span class="source-pair">${fusionSources(d).map(source => `<span><i style="background:${source.accent}"></i>${source.name}</span>`).join('<b>×</b>')}</span>`;
+}
 function directionCard(d) {
   const selected = state.shortlist.includes(d.id);
-  return `<article class="direction-card" data-card="${d.id}" data-number="${d.number}" data-batch="${isStudy(d) ? 'new' : 'original'}">
+  return `<article class="direction-card" data-card="${d.id}" data-number="${d.number}" data-batch="${collectionId(d)}">
     <div class="card-topline">
-      <span class="card-number">${d.number} / ${directions.length}${isStudy(d) ? '<span class="new-label">NEW</span>' : ''}</span>
+      <span class="card-number">${d.number} / ${directions.length}${isFusion(d) ? '<span class="new-label">FUSION</span>' : ''}</span>
       ${action('shortlist', `<span class="choice-box">${selected ? icon('check') : ''}</span> Compare`, `${selected ? 'Remove' : 'Select'} ${d.name} for comparison`, `data-id="${d.id}" aria-pressed="${selected}"`, 'compare-choice')}
       ${voteButton(d)}
     </div>
     <div class="preview-stage" style="--stage:${d.color}"><div class="preview-window" inert aria-hidden="true">${device(d, 'feed', true)}</div><a class="preview-link" href="#${d.id}/feed" aria-label="Explore ${d.name}: ${d.label}"></a></div>
-    <div class="card-copy"><a class="card-title control" href="#${d.id}/feed"><h3>${d.name}</h3>${icon('arrow')}</a><p>${d.label}</p><div class="card-tags">${d.tags.map(tag => `<span>${tag}</span>`).join('')}</div></div>
+    <div class="card-copy">
+      <a class="card-title control" href="#${d.id}/feed"><h3>${d.name}</h3>${icon('arrow')}</a>
+      <p>${d.label}</p>
+      ${isFusion(d) ? sourcePair(d) : `<div class="card-tags">${d.tags.map(tag => `<span>${tag}</span>`).join('')}</div>`}
+    </div>
   </article>`;
 }
 function gallery() {
   const collection = state.route.collection || 'all';
-  const shown = directions.filter(d => (galleryFilter === 'all' || d.tone === galleryFilter) && (collection === 'all' || (collection === 'new' ? isStudy(d) : !isStudy(d))));
-  const groups = [
-    { id: 'new', number: '02', title: 'Beyond the feed.', copy: 'Ten new starting points: a shelf, a constellation, a diary, a tasting room and more.', items: shown.filter(isStudy) },
-    { id: 'original', number: '01', title: 'The first explorations.', copy: 'Ten visual directions for a familiar Bevi, from quiet minimalism to a photo-led feed.', items: shown.filter(d => !isStudy(d)) },
-  ];
-  return `${siteHeader(true)}<main class="gallery-main" id="main-content" tabindex="-1"><section class="gallery-hero"><div><p class="overline">TWENTY DIRECTIONS. ONE BEVI.</p><h1>A wider world<br><em>of good taste.</em></h1></div><div class="hero-aside"><p>Ten visual studies. Ten new interaction ideas.<br>Explore different ways to collect your Bevs, discover your taste and bring your people together.</p><div class="hero-stats"><div><strong>20</strong><span>Distinct directions</span></div><div><strong>02</strong><span>Collections</span></div><div><strong>100</strong><span>Core screens</span></div></div></div></section>
-    <div class="gallery-poll">
-      <div><h2>Which Bevi would you use?</h2><p>One vote per person across all 20 designs. No sign-in needed.</p></div>
-      <div class="gallery-poll-actions">
-        ${action('results', `${icon('chart')} View results`, 'View voting results', 'aria-haspopup="dialog"', 'site-button subtle')}
-        ${action('vote', 'Vote for a design', 'Vote for a design', 'aria-haspopup="dialog"', 'site-button solid')}
+  const fusion = collection === 'fusion';
+  const shown = directions.filter(d => (galleryFilter === 'all' || d.tone === galleryFilter) &&
+    (collection === 'all' || collectionId(d) === collection));
+  const groups = collections.map(group => ({ ...group, items: shown.filter(d => collectionId(d) === group.id) }));
+  const tabs = [{ id: 'all', label: 'All' }, ...collections];
+  return `${siteHeader(true)}
+    <main class="gallery-main${fusion ? ' fusion-gallery' : ''}" id="main-content" tabindex="-1">
+      <section class="gallery-hero">
+        <div>
+          <p class="overline">${fusion ? 'Collection 03 / 10 new pairings' : 'Thirty directions. One Bevi.'}</p>
+          <h1>${fusion ? 'Fusion<em>.</em>' : 'A wider world<br><em>of good taste.</em>'}</h1>
+        </div>
+        <div class="hero-aside">
+          <p>${fusion ? 'Try Focus with Orbit’s constellation or Journal with Daybook’s calendar. Compare each mix with its originals.' : 'Ten visual styles. Ten ways to explore. Ten fusions.<br>Try a design, compare it with another and vote for the one you’d use.'}</p>
+          <div class="hero-stats">
+            <div><strong>${fusion ? 10 : directions.length}</strong><span>${fusion ? 'New fusions' : 'Distinct directions'}</span></div>
+            <div><strong>${fusion ? '02' : '03'}</strong><span>${fusion ? 'Sources per mix' : 'Collections'}</span></div>
+            <div><strong>${(fusion ? 10 : directions.length) * screens.length}</strong><span>Core screens</span></div>
+          </div>
+        </div>
+      </section>
+      <div class="gallery-poll">
+        <div><h2>Which Bevi would you use?</h2><p>One vote per person across all ${directions.length} designs. No sign-in needed.</p></div>
+        ${fusion ? `<span class="fusion-poll-line">One vote across all ${directions.length} designs</span>` : ''}
+        <div class="gallery-poll-actions">
+          ${action('results', `${icon('chart')} View results`, 'View voting results', 'aria-haspopup="dialog"', 'site-button subtle')}
+          ${action('vote', 'Vote for a design', 'Vote for a design', 'aria-haspopup="dialog"', 'site-button solid')}
+        </div>
       </div>
-    </div>
-    <nav class="collection-switch" aria-label="Prototype collections">${[['all', 'All directions', '20'], ['new', 'New interaction studies', '10'], ['original', 'Original visual studies', '10']].map(([id, label, count]) => `<a class="control ${collection === id ? 'selected' : ''}" href="#gallery${id === 'all' ? '' : '/' + id}" ${collection === id ? 'aria-current="page"' : ''}>${label}<span>${count}</span></a>`).join('')}</nav><div class="gallery-toolbar"><h2>Find a direction <span>/ ${shown.length}</span></h2><p>Explore any design. Choose two to compare. Vote for one.</p><div class="gallery-filters" aria-label="Filter visual directions">${[['all', 'All palettes'], ['light', 'Light'], ['dark', 'Dark']].map(([id, label]) => action('gallery-filter', label, `Show ${label.toLowerCase()} directions`, `data-filter="${id}" aria-pressed="${galleryFilter === id}"`, galleryFilter === id ? 'selected' : '')).join('')}</div></div>${groups.filter(group => group.items.length).map(group => `<section class="gallery-group" aria-labelledby="group-${group.id}"><header class="gallery-group-head"><div><span>COLLECTION ${group.number} / ${group.id === 'new' ? 'INTERACTION STUDIES' : 'VISUAL STUDIES'}</span><h2 id="group-${group.id}">${group.title}</h2></div><p>${group.copy}</p></header><div class="direction-grid">${group.items.map(directionCard).join('')}</div></section>`).join('')}<footer class="gallery-footer"><div><h2>Explore a different way into Bevi.</h2><p>The new studies start with collections, calendars, moods, places and conversations. Each has its own in-app navigation. The review toolbar also opens the five core screens, and every direction includes the ranking and photo flow.</p></div><div><h2>A shared starting point.</h2><p>Every direction uses fictional people and sample content. Scores, recommendations, counts and locations are illustrative. Sample activity stays in this tab and resets on reload. Photos stay on your device. The <a href="https://bitibybit.com/privacy/" target="_blank" rel="noopener noreferrer">biti by bit</a> poll shares totals without voter names. <a href="${repository}#credits" target="_blank" rel="noopener noreferrer">Credits & build notes</a></p></div></footer></main>${selectionBar()}`;
+      <nav class="collection-switch" aria-label="Prototype collections">
+        ${tabs.map(({ id, label }) => `<a class="control ${collection === id ? 'selected' : ''}" href="#gallery${id === 'all' ? '' : '/' + id}" ${collection === id ? 'aria-current="page"' : ''}>${label}<span>${id === 'all' ? directions.length : directions.filter(d => collectionId(d) === id).length}</span></a>`).join('')}
+      </nav>
+      <div class="gallery-toolbar">
+        <h2>Find a direction <span>/ ${shown.length}</span></h2>
+        <p>Explore any design. Choose two to compare. Vote for one.</p>
+        <div class="gallery-filters" aria-label="Filter visual directions">${[['all', 'All palettes'], ['light', 'Light'], ['dark', 'Dark']].map(([id, label]) =>
+          action('gallery-filter', label, `Show ${label.toLowerCase()} directions`, `data-filter="${id}" aria-pressed="${galleryFilter === id}"`, galleryFilter === id ? 'selected' : '')).join('')}</div>
+      </div>
+      ${groups.filter(group => group.items.length).map(group => `<section class="gallery-group" aria-labelledby="group-${group.id}">
+        <header class="gallery-group-head"><div>
+          <span>COLLECTION ${group.number} / ${group.id === 'fusion' ? 'NEW PAIRINGS' : group.label.toUpperCase() + ' STUDIES'}</span>
+          <h2 id="group-${group.id}">${group.title}</h2>
+        </div><p>${group.description}</p></header>
+        <div class="direction-grid">${group.items.map(directionCard).join('')}</div>
+      </section>`).join('')}
+      <footer class="gallery-footer">
+        <div><h2>Explore a different way into Bevi.</h2><p>Each direction has five core screens and a ranking flow with photos. Use the toolbar to compare the same screen side by side.</p></div>
+        <div><h2>A shared starting point.</h2><p>Every direction uses fictional people and sample content. Scores, recommendations, counts and locations are illustrative. Sample activity stays in this tab and resets on reload. Photos stay on your device. The <a href="https://bitibybit.com/privacy/" target="_blank" rel="noopener noreferrer">biti by bit</a> poll shares totals without voter names. <a href="${repository}#credits" target="_blank" rel="noopener noreferrer">Credits &amp; build notes</a></p></div>
+      </footer>
+    </main>${selectionBar()}`;
 }
 function selectionBar() {
   if (!state.shortlist.length) return '';
@@ -86,10 +140,13 @@ function directionOptions(selected) {
   return directions.map(d => `<option value="${d.id}" ${d.id === selected ? 'selected' : ''}>${d.number} — ${d.name}</option>`).join('');
 }
 function workToolbar() {
-  return `<div class="work-toolbar"><div class="work-toolbar-start"><a class="site-button subtle control" href="#gallery">${icon('back')} All directions</a>${state.route.mode === 'single' ? `<label class="mobile-variant-select"><select data-select="direction" aria-label="Choose a visual direction">${directionOptions(state.route.ids[0])}</select></label>` : ''}<span class="work-toolbar-label">A LOOK AT THE POSSIBILITIES</span></div>${screenTabs()}${state.route.mode === 'single' ? action('compare-open', `${icon('compare')} Compare`, 'Compare this direction with another', '', 'site-button') : ''}</div>`;
+  const fusion = state.route.ids.some(id => isFusion(directions.find(d => d.id === id)));
+  return `<div class="work-toolbar"><div class="work-toolbar-start"><a class="site-button subtle control" href="#gallery${fusion ? '/fusion' : ''}">${icon('back')} ${fusion ? 'All fusions' : 'All directions'}</a>${state.route.mode === 'single' ? `<label class="mobile-variant-select"><select data-select="direction" aria-label="Choose a visual direction">${directionOptions(state.route.ids[0])}</select></label>` : ''}<span class="work-toolbar-label">A LOOK AT THE POSSIBILITIES</span></div>${screenTabs()}${state.route.mode === 'single' ? action('compare-open', `${icon('compare')} Compare`, 'Compare this direction with another', '', 'site-button') : ''}</div>`;
 }
 function directionNotes(d) {
-  return `<aside class="direction-notes"><span class="direction-id">DIRECTION ${d.number} / ${directions.length}</span><h1>${d.name}</h1><p class="direction-tagline">${d.label}</p><p class="description">${d.description}</p><dl class="design-specs"><div class="spec"><dt>Palette</dt><dd><span class="color-swatches"><span style="background:${d.color}"></span><span style="background:${d.ink}"></span><span style="background:${d.accent}"></span></span>${d.tags[0]}</dd></div><div class="spec"><dt>Typography</dt><dd>${d.font}<br>${d.size} px · headline / body direction</dd></div><div class="spec"><dt>Layout</dt><dd>${d.structure}</dd></div><div class="spec"><dt>What to weigh</dt><dd>${d.tradeoff}</dd></div></dl><div class="review-prompt"><strong>${isStudy(d) ? 'Try this interaction.' : 'Take it for a small spin.'}</strong><p>${d.interaction || 'Save a Bev. Open your lists. Tap + and rank something. Try a photo. Then compare the same screen in a second direction.'}</p></div><a class="site-button notes-link control" href="#compare/${d.id},${d.id === 'quiet' ? 'journal' : 'quiet'}/${state.route.screen}">${icon('compare')} Compare with ${d.id === 'quiet' ? 'Journal' : 'Quiet'}</a></aside>`;
+  const originals = isFusion(d) ? fusionSources(d) : [directions.find(o => o.id === (d.id === 'quiet' ? 'journal' : 'quiet'))];
+  const compare = originals.map(o => `<a class="site-button notes-link control" href="#compare/${d.id},${o.id}/${state.route.screen}">${icon('compare')} Compare with ${o.name}</a>`).join('');
+  return `<aside class="direction-notes"><span class="direction-id">DIRECTION ${d.number} / ${directions.length}</span><h1>${d.name}</h1>${isFusion(d) ? sourcePair(d) : ''}<p class="direction-tagline">${d.label}</p><p class="description">${d.description}</p><dl class="design-specs"><div class="spec"><dt>Palette</dt><dd><span class="color-swatches"><span style="background:${d.color}"></span><span style="background:${d.ink}"></span><span style="background:${d.accent}"></span></span>${d.tags[0]}</dd></div><div class="spec"><dt>Typography</dt><dd>${d.font}<br>${d.size} px · headline / body direction</dd></div><div class="spec"><dt>Layout</dt><dd>${d.structure}</dd></div><div class="spec"><dt>What to weigh</dt><dd>${d.tradeoff}</dd></div></dl><div class="review-prompt"><strong>${isStudy(d) ? 'Try this interaction.' : 'Take it for a small spin.'}</strong><p>${d.interaction || 'Save a Bev. Open your lists. Tap + and rank something. Try a photo. Then compare the same screen in a second direction.'}</p></div>${compare}</aside>`;
 }
 function workbench() {
   const d = directions.find(d => d.id === state.route.ids[0]);
@@ -97,14 +154,15 @@ function workbench() {
 }
 function comparison() {
   const pair = state.route.ids.map(id => directions.find(d => d.id === id));
-  return `${siteHeader(false)}${workToolbar()}<main class="compare-workspace" id="main-content" tabindex="-1">
-    <div class="compare-intro"><h1>Same Bevi. A different point of view.</h1><p>Switch screens above to compare the same content. Vote for your favorite across all 20 designs.</p></div>
+  const fusion = pair.some(isFusion);
+  return `${siteHeader(false)}${workToolbar()}<main class="compare-workspace${fusion ? ' fusion-compare' : ''}" id="main-content" tabindex="-1">
+    <div class="compare-intro"><h1>${fusion ? pair.map(d => d.name).join(' + ') : 'Same Bevi. A different point of view.'}</h1><p>Switch screens above to compare the same content. Vote for your favorite across all ${directions.length} designs.</p></div>
     <p class="compare-mobile-hint">Swipe across to see both directions.</p>
     <div class="compare-scroll"><div class="compare-grid">${pair.map((d, i) => `
       <section class="compare-column">
         <div class="compare-select"><span>${i === 0 ? 'A' : 'B'}</span><select data-select="compare" data-side="${i}" aria-label="Choose direction ${i === 0 ? 'A' : 'B'}">${directionOptions(d.id)}</select>${voteButton(d)}</div>
         ${device(d, state.route.screen)}
-        <div class="compare-footer"><h2>${d.number} / ${d.name}</h2><p>${d.signature}</p><p><strong>Consider:</strong> ${d.tradeoff}</p></div>
+        <div class="compare-footer"><h2>${d.number} / ${d.name}</h2><p>${d.signature}</p>${isFusion(d) ? sourcePair(d) : ''}<p>${d.tradeoff}</p></div>
       </section>`).join('')}</div></div>
   </main>`;
 }
@@ -112,7 +170,7 @@ function comparison() {
 function focusDescriptor(element = document.activeElement) {
   if (!element || element === document.body) return null;
   const direction = element.closest('[data-direction]')?.dataset.direction;
-  const fields = ['action', 'input', 'select', 'bev', 'post', 'screen', 'tab', 'category', 'choice', 'bucket', 'photo', 'id', 'side', 'shelf', 'day', 'mood', 'room', 'page'];
+  const fields = ['action', 'input', 'select', 'bev', 'post', 'screen', 'tab', 'category', 'choice', 'bucket', 'photo', 'id', 'side', 'shelf', 'day', 'mood', 'room', 'page', 'venue', 'choiceId', 'control'];
   const attrs = fields.filter(key => element.dataset?.[key] !== undefined).map(key => `[data-${key}="${CSS.escape(element.dataset[key])}"]`).join('');
   return attrs ? { direction, selector: attrs, start: element.selectionStart, end: element.selectionEnd } : null;
 }
@@ -142,6 +200,7 @@ function render({ preserveScroll = true, focusSheet = false, focus = null } = {}
   const current = focus || focusDescriptor();
   const scrolls = {};
   if (preserveScroll) root.querySelectorAll('.live-device').forEach(el => { scrolls[el.dataset.direction] = el.querySelector('.app-content').scrollTop; });
+  const comparisonScroll = root.querySelector('.compare-scroll')?.scrollLeft || 0;
   const sheetScroll = preserveScroll ? root.querySelector('.sheet-body')?.scrollTop || 0 : 0;
   const pageScroll = window.scrollY;
   root.innerHTML = state.route.mode === 'gallery' ? gallery() : state.route.mode === 'compare' ? comparison() : workbench();
@@ -151,11 +210,13 @@ function render({ preserveScroll = true, focusSheet = false, focus = null } = {}
     const offset = activeVariant.getBoundingClientRect().top - variantNav.getBoundingClientRect().top;
     variantNav.scrollTop = Math.max(0, offset - variantNav.clientHeight / 2 + activeVariant.clientHeight / 2);
   }
-  document.title = state.route.mode === 'gallery' ? 'Bevi — twenty UI directions' : `${state.route.ids.map(id => directions.find(d => d.id === id).name).join(' + ')} / ${state.route.screen} — Bevi studies`;
+  document.title = state.route.mode === 'gallery' ? 'Bevi — thirty UI directions' : `${state.route.ids.map(id => directions.find(d => d.id === id).name).join(' + ')} / ${state.route.screen} — Bevi studies`;
   for (const [id, scrollTop] of Object.entries(scrolls)) {
     const content = root.querySelector(`.live-device[data-direction="${id}"] .app-content`);
     if (content) content.scrollTop = scrollTop;
   }
+  const comparisonPane = root.querySelector('.compare-scroll');
+  if (comparisonPane && comparisonScroll) comparisonPane.scrollLeft = comparisonScroll;
   isolateDialog();
   if (focusSheet) root.querySelector('[role="dialog"]')?.focus({ preventScroll: true });
   else restoreFocus(current);
@@ -217,7 +278,7 @@ root.addEventListener('click', event => {
   if (name === 'vote') return openBallot(button.dataset.id);
   if (name === 'results') return openBallot(null, true);
   const v = dir ? view(dir) : null;
-  if (studyAction(name, button, dir)) return;
+  if (fusionAction(name, button, dir) || studyAction(name, button, dir)) return;
   if (name === 'gallery-filter') { galleryFilter = button.dataset.filter; render(); }
   else if (name === 'shortlist') {
     const id = button.dataset.id;
@@ -228,8 +289,9 @@ root.addEventListener('click', event => {
   } else if (name === 'clear-shortlist') { state.shortlist = []; render(); }
   else if (name === 'compare-selected') go(`#compare/${state.shortlist.join(',')}/feed`);
   else if (name === 'compare-open') {
-    const left = state.route.ids[0] || state.shortlist[0] || 'quiet';
-    const right = state.shortlist.find(id => id !== left) || (left === 'journal' ? 'quiet' : 'journal');
+    const left = state.route.ids[0] || state.shortlist[0] || (state.route.collection === 'fusion' ? 'halo' : 'quiet');
+    const primary = directions.find(d => d.id === left);
+    const right = state.shortlist.find(id => id !== left) || primary.mix?.[1] || (left === 'journal' ? 'quiet' : 'journal');
     go(`#compare/${left},${right}/${state.route.screen}`);
   } else if (name === 'copy-link') void copyViewLink();
   else if (name === 'reset') resetDemo();
@@ -270,6 +332,7 @@ root.addEventListener('click', event => {
     state.ranking[item.id] = { score: s.score };
     state.saved.delete(item.id);
     for (const item of directions) { view(item.id).feed = 'following'; view(item.id).focus = 0; }
+    view('brief').story = state.posts[0].id;
     stepTo('success');
   } else if (name === 'rank-done') { state.sheet = null; if (isStudy(directions.find(d => d.id === dir))) { view(dir).profile = 'activity'; setScreen('profile'); } else setScreen('feed'); }
 });

@@ -1,6 +1,6 @@
 // The shared poll handles single-choice votes and remembers changes in the
 // voter's browser. Keep the organizer link and individual votes out of this page.
-const ballotPage = 'https://bitibybit.com/s/swift-quorum-638ybv8vfpkfg7';
+const ballotPage = 'https://bitibybit.com/s/wily-tally-rzgcfvgv2jj9ww';
 
 function voteButton(d, style = 'vote-choice') {
   return action('vote', `${icon('vote')} Vote`, d ? `Vote for ${d.name}` : 'Vote for a design',
