@@ -16,13 +16,19 @@ tracker or native crash SDK is installed.
 At most20 distinct reports queue per account, at most24 hours, at most5 delivery
 attempts. Duplicate error bursts collapse for60 seconds. Report IDs survive retries;
 the backend deduplicates them. Sign-out/account switching removes previous queues,
-disabling reporting removes all queued reports. The device-local opt-out persists.
+disabling reporting removes all queued reports. The device-local preference
+persists; reporting is off unless its saved value is exactly `'true'`.
 The backend retains reports for30 days and allows reads only to administrators.
 Account deletion cascades server reports. Failures in reporting never call the
 error seam and cannot cause a reporting loop.
 
+Credential scrubbing does not remove every kind of personal data. Error messages
+and stack traces may still contain emails or handles, as disclosed in
+`public/privacy.md`.
+
 Release verification after backend deployment: on a built iOS and web app, an
-internal tester opens Settings → Error reporting → Send test report. Record the
+internal tester explicitly enables reporting, then opens Settings → Error
+reporting → Send test report. Record the
 confirmed ID. An administrator queries `app_error_reports` for that ID and checks
 build/runtime, source=test, and absence of credentials. Also trigger a controlled
 render exception in a development build and confirm source=render survives the
