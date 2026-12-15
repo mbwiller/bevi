@@ -1,0 +1,274 @@
+const repository = 'https://github.com/mbwiller/bevi/tree/prototype/bevi-ui-explorations/design/prototypes/ui-explorations';
+const previewURL = 'https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html';
+const root = document.getElementById('root');
+let galleryFilter = 'all';
+let postSequence = 0;
+
+function routeFromHash() {
+  const parts = location.hash.replace(/^#/, '').split('/');
+  if (parts[0] === 'compare') {
+    const ids = (parts[1] || 'quiet,journal').split(',').filter(id => directions.some(d => d.id === id));
+    const left = ids[0] || 'quiet';
+    const right = ids[1] && ids[1] !== left ? ids[1] : directions.find(d => d.id !== left).id;
+    return { mode: 'compare', ids: [left, right], screen: screens.some(s => s.id === parts[2]) ? parts[2] : 'feed' };
+  }
+  if (directions.some(d => d.id === parts[0])) return { mode: 'single', ids: [parts[0]], screen: screens.some(s => s.id === parts[1]) ? parts[1] : 'feed' };
+  return { mode: 'gallery', ids: [], screen: 'feed' };
+}
+function routeHash(route) {
+  if (route.mode === 'gallery') return '#gallery';
+  return route.mode === 'compare' ? `#compare/${route.ids.join(',')}/${route.screen}` : `#${route.ids[0]}/${route.screen}`;
+}
+function go(hash) {
+  state.sheet = null;
+  if (location.hash === hash) { state.route = routeFromHash(); render({ preserveScroll: false }); }
+  else location.hash = hash;
+}
+function setScreen(screen) {
+  go(routeHash({ ...state.route, screen }));
+}
+function siteHeader(gallery) {
+  return `<header class="site-header"><a href="#gallery" class="site-brand control" aria-label="Bevi design studies home"><span class="site-wordmark">bevi</span><span class="site-brand-divider"></span><small>Design studies / 01</small></a><div class="site-actions"><span class="site-note"><span class="status-dot"></span>Interactive prototypes</span><a class="site-button source-link control" href="${repository}" target="_blank" rel="noopener noreferrer">View branch ${icon('arrow')}</a>${gallery ? action('compare-open', `${icon('compare')} Compare two`, 'Compare two directions', '', 'site-button solid') : action('reset', 'Reset demo', 'Reset sample likes, saved Bevs, comments and rankings', '', 'site-button subtle')}${gallery ? '' : action('copy-link', `${icon('copy')} Copy link`, 'Copy a shareable link to this view', '', 'site-button')}</div></header>`;
+}
+function gallery() {
+  const shown = directions.filter(d => galleryFilter === 'all' || d.tone === galleryFilter);
+  return `${siteHeader(true)}<main class="gallery-main" id="main-content" tabindex="-1"><section class="gallery-hero"><div><p class="overline">TEN DIRECTIONS. ONE BEVI.</p><h1>Same good taste.<br><em>A different feeling.</em></h1></div><div class="hero-aside"><p>A little less noise. A little more Bevi.<br>Explore ten ways to bring your drinks, your people and your next favorite together.</p><div class="hero-stats"><div><strong>10</strong><span>Visual directions</span></div><div><strong>05</strong><span>Core screens each</span></div><div><strong>↗</strong><span>Fully clickable</span></div></div></div></section><div class="gallery-toolbar"><h2>The directions <span>/ 10</span></h2><p>Open one to explore. Choose two to compare.</p><div class="gallery-filters" aria-label="Filter visual directions">${[['all', 'All'], ['light', 'Light'], ['dark', 'Dark']].map(([id, label]) => action('gallery-filter', label, `Show ${label.toLowerCase()} directions`, `data-filter="${id}" aria-pressed="${galleryFilter === id}"`, galleryFilter === id ? 'selected' : '')).join('')}</div></div><div class="direction-grid">${shown.map(d => `<article class="direction-card" data-card="${d.id}"><div class="card-topline"><span class="card-number">${d.number} / 10</span>${action('shortlist', `<span class="choice-box">${state.shortlist.includes(d.id) ? icon('check') : ''}</span> Compare`, `${state.shortlist.includes(d.id) ? 'Remove' : 'Select'} ${d.name} for comparison`, `data-id="${d.id}" aria-pressed="${state.shortlist.includes(d.id)}"`, 'compare-choice')}</div><div class="preview-stage" style="--stage:${d.color}"><div class="preview-window" inert aria-hidden="true">${device(d, 'feed', true)}</div><a class="preview-link" href="#${d.id}/feed" aria-label="Explore ${d.name}: ${d.label}"></a></div><div class="card-copy"><a class="card-title control" href="#${d.id}/feed"><h3>${d.name}</h3>${icon('arrow')}</a><p>${d.label}</p><div class="card-tags">${d.tags.map(tag => `<span>${tag}</span>`).join('')}</div></div></article>`).join('')}</div><footer class="gallery-footer"><div><h2>Try the feeling, not just the first screen.</h2><p>Open a direction and move between Feed, Lists, Discover, Map and Profile. Like a post, save a Bev, search the catalog or tap the + to try a ranking. Add a sample photo or choose one from your device.</p></div><div><h2>A shared starting point.</h2><p>Every direction uses the same fictional people and sample content. Scores, recommendations, counts and locations are illustrative. Interactions stay in this tab and reset on reload. Photos stay on your device. <a href="${repository}#credits" target="_blank" rel="noopener noreferrer">Credits & build notes</a></p></div></footer></main>${selectionBar()}`;
+}
+function selectionBar() {
+  if (!state.shortlist.length) return '';
+  return `<aside class="selection-bar" aria-label="Comparison selection"><p>${state.shortlist.map(id => directions.find(d => d.id === id).name).join(' + ')}${state.shortlist.length < 2 ? ' — choose one more' : ''}</p>${action('compare-selected', `Compare ${icon('arrow')}`, 'Open selected directions side by side', state.shortlist.length < 2 ? 'disabled' : '', 'site-button')}${iconButton('clear-shortlist', 'close', 'Clear comparison selection')}</aside>`;
+}
+function screenTabs() {
+  return `<nav class="screen-tabs" aria-label="Prototype screens">${screens.map(s => action('screen', `${icon(s.icon)}${s.label}`, `View ${s.label} ${state.route.mode === 'compare' ? 'in both directions' : 'screen'}`, `data-screen="${s.id}" aria-pressed="${state.route.screen === s.id}"`, state.route.screen === s.id ? 'selected' : '')).join('')}</nav>`;
+}
+function directionOptions(selected) {
+  return directions.map(d => `<option value="${d.id}" ${d.id === selected ? 'selected' : ''}>${d.number} — ${d.name}</option>`).join('');
+}
+function workToolbar() {
+  return `<div class="work-toolbar"><div class="work-toolbar-start"><a class="site-button subtle control" href="#gallery">${icon('back')} All directions</a>${state.route.mode === 'single' ? `<label class="mobile-variant-select"><select data-select="direction" aria-label="Choose a visual direction">${directionOptions(state.route.ids[0])}</select></label>` : ''}<span class="work-toolbar-label">A LOOK AT THE POSSIBILITIES</span></div>${screenTabs()}${state.route.mode === 'single' ? action('compare-open', `${icon('compare')} Compare`, 'Compare this direction with another', '', 'site-button') : ''}</div>`;
+}
+function directionNotes(d) {
+  return `<aside class="direction-notes"><span class="direction-id">DIRECTION ${d.number} / 10</span><h1>${d.name}</h1><p class="direction-tagline">${d.label}</p><p class="description">${d.description}</p><dl class="design-specs"><div class="spec"><dt>Palette</dt><dd><span class="color-swatches"><span style="background:${d.color}"></span><span style="background:${d.ink}"></span><span style="background:${d.accent}"></span></span>${d.tags[0]}</dd></div><div class="spec"><dt>Typography</dt><dd>${d.font}<br>${d.size} px · headline / body direction</dd></div><div class="spec"><dt>Layout</dt><dd>${d.structure}</dd></div><div class="spec"><dt>What to weigh</dt><dd>${d.tradeoff}</dd></div></dl><div class="review-prompt"><strong>Take it for a small spin.</strong><p>Save a Bev. Open your lists. Tap + and rank something. Try a photo. Then compare the same screen in a second direction.</p></div><a class="site-button notes-link control" href="#compare/${d.id},${d.id === 'quiet' ? 'journal' : 'quiet'}/${state.route.screen}">${icon('compare')} Compare with ${d.id === 'quiet' ? 'Journal' : 'Quiet'}</a></aside>`;
+}
+function workbench() {
+  const d = directions.find(d => d.id === state.route.ids[0]);
+  return `${siteHeader(false)}${workToolbar()}<main class="workspace" id="main-content" tabindex="-1"><aside class="variant-nav"><p class="aside-label">The directions</p><nav aria-label="Visual directions">${directions.map(item => `<a class="variant-item control ${item.id === d.id ? 'selected' : ''}" href="#${item.id}/${state.route.screen}" ${item.id === d.id ? 'aria-current="page"' : ''}><span class="variant-number">${item.number}</span>${item.name}<span class="variant-color" style="background:${item.accent}"></span></a>`).join('')}</nav><p class="nav-sample-note">Fictional sample data.<br>Scores and recommendations are illustrative. Likes, saves and posts stay in this tab. No sign-in needed.</p></aside><div class="stage">${device(d, state.route.screen)}<div class="stage-caption"><span><span class="status-dot"></span>Click and scroll to explore</span><span>${icon('cup')} A Bevi design study</span></div></div>${directionNotes(d)}</main>`;
+}
+function comparison() {
+  const pair = state.route.ids.map(id => directions.find(d => d.id === id));
+  return `${siteHeader(false)}${workToolbar()}<main class="compare-workspace" id="main-content" tabindex="-1"><div class="compare-intro"><h1>Same Bevi. A different point of view.</h1><p>Switch screens above to compare the same content. All activity is local to this demo.</p></div><p class="compare-mobile-hint">Swipe across to see both directions.</p><div class="compare-scroll"><div class="compare-grid">${pair.map((d, i) => `<section class="compare-column"><label class="compare-select"><span>${i === 0 ? 'A' : 'B'}</span><select data-select="compare" data-side="${i}" aria-label="Choose direction ${i === 0 ? 'A' : 'B'}">${directionOptions(d.id)}</select></label>${device(d, state.route.screen)}<div class="compare-footer"><h2>${d.number} / ${d.name}</h2><p>${d.signature}</p><p><strong>Consider:</strong> ${d.tradeoff}</p></div></section>`).join('')}</div></div></main>`;
+}
+
+function focusDescriptor(element = document.activeElement) {
+  if (!element || element === document.body) return null;
+  const direction = element.closest('[data-direction]')?.dataset.direction;
+  const fields = ['action', 'input', 'select', 'bev', 'post', 'screen', 'tab', 'category', 'choice', 'bucket', 'photo', 'id', 'side'];
+  const attrs = fields.filter(key => element.dataset?.[key] !== undefined).map(key => `[data-${key}="${CSS.escape(element.dataset[key])}"]`).join('');
+  return attrs ? { direction, selector: attrs, start: element.selectionStart, end: element.selectionEnd } : null;
+}
+function restoreFocus(descriptor) {
+  if (!descriptor) return;
+  const scope = descriptor.direction ? root.querySelector(`.live-device[data-direction="${descriptor.direction}"]`) : root;
+  const element = scope?.querySelector(descriptor.selector);
+  if (!element || element.closest('[inert]')) return;
+  element.focus({ preventScroll: true });
+  if (typeof descriptor.start === 'number' && element.setSelectionRange) {
+    try { element.setSelectionRange(descriptor.start, descriptor.end); } catch { /* Not all input types have selections. */ }
+  }
+}
+function isolateDialog() {
+  document.querySelectorAll('[data-dialog-inert]').forEach(el => { el.inert = false; delete el.dataset.dialogInert; });
+  const dialog = root.querySelector('[role="dialog"]');
+  if (!dialog) return;
+  let child = dialog;
+  while (child.parentElement && child.parentElement !== document.body) {
+    for (const sibling of child.parentElement.children) {
+      if (sibling !== child && !sibling.inert && sibling.tagName !== 'SCRIPT' && sibling.tagName !== 'STYLE') { sibling.inert = true; sibling.dataset.dialogInert = ''; }
+    }
+    child = child.parentElement;
+  }
+}
+function render({ preserveScroll = true, focusSheet = false, focus = null } = {}) {
+  const current = focus || focusDescriptor();
+  const scrolls = {};
+  if (preserveScroll) root.querySelectorAll('.live-device').forEach(el => { scrolls[el.dataset.direction] = el.querySelector('.app-content').scrollTop; });
+  const sheetScroll = preserveScroll ? root.querySelector('.sheet-body')?.scrollTop || 0 : 0;
+  const pageScroll = window.scrollY;
+  root.innerHTML = state.route.mode === 'gallery' ? gallery() : state.route.mode === 'compare' ? comparison() : workbench();
+  document.title = state.route.mode === 'gallery' ? 'Bevi — ten UI directions' : `${state.route.ids.map(id => directions.find(d => d.id === id).name).join(' + ')} / ${state.route.screen} — Bevi studies`;
+  for (const [id, scrollTop] of Object.entries(scrolls)) {
+    const content = root.querySelector(`.live-device[data-direction="${id}"] .app-content`);
+    if (content) content.scrollTop = scrollTop;
+  }
+  isolateDialog();
+  if (focusSheet) root.querySelector('[role="dialog"]')?.focus({ preventScroll: true });
+  else restoreFocus(current);
+  const sheetBody = root.querySelector('.sheet-body');
+  if (sheetBody && !focusSheet) sheetBody.scrollTop = sheetScroll;
+  if (preserveScroll) window.scrollTo(0, pageScroll);
+  else window.scrollTo(0, 0);
+}
+function toast(message) {
+  const node = document.getElementById('toast');
+  node.textContent = message;
+  node.classList.add('visible');
+  clearTimeout(state.toastTimer);
+  state.toastTimer = setTimeout(() => node.classList.remove('visible'), 2800);
+}
+function openSheet(direction, kind, props = {}) {
+  if (!state.sheet) state.focusReturn = focusDescriptor();
+  state.sheet = { direction, kind, ...props };
+  render({ focusSheet: true });
+}
+function closeSheet() {
+  state.sheet = null;
+  render({ focus: state.focusReturn });
+  state.focusReturn = null;
+}
+function stepTo(step, props = {}) {
+  Object.assign(state.sheet, { step, ...props });
+  render({ focusSheet: true });
+}
+function resetDemo() {
+  state.saved = new Set(['poppi', 'horchata']); state.likes.clear(); state.posts = [];
+  state.comments = {}; state.ranking = {}; state.views = {}; state.sheet = null;
+  render({ preserveScroll: false });
+  toast('Sample activity reset. A fresh start.');
+}
+async function copyViewLink() {
+  const link = previewURL + routeHash(state.route);
+  try {
+    if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(link);
+    else throw new Error('Clipboard API unavailable');
+    toast('View link copied. Ready to share.');
+  } catch {
+    const input = document.createElement('textarea'); input.value = link;
+    input.style.cssText = 'position:fixed;top:0;left:0;opacity:0;';
+    document.body.appendChild(input); input.focus(); input.select();
+    let copied = false;
+    try { copied = document.execCommand('copy'); } catch { /* Browsers may deny clipboard access. */ }
+    input.remove();
+    toast(copied ? 'View link copied. Ready to share.' : 'Use the address bar to copy this view’s link.');
+  }
+}
+
+root.addEventListener('click', event => {
+  const button = event.target.closest('[data-action]');
+  if (!button || button.disabled || button.closest('[inert]')) return;
+  if (button.dataset.action === 'sheet-background' && event.target !== button) return;
+  const dir = button.closest('[data-direction]')?.dataset.direction || state.route.ids[0];
+  const { action: name, bev: bevId, post: postId, screen, tab, category } = button.dataset;
+  const v = dir ? view(dir) : null;
+  if (name === 'gallery-filter') { galleryFilter = button.dataset.filter; render(); }
+  else if (name === 'shortlist') {
+    const id = button.dataset.id;
+    if (state.shortlist.includes(id)) state.shortlist = state.shortlist.filter(x => x !== id);
+    else if (state.shortlist.length < 2) state.shortlist.push(id);
+    else { toast('Two selected. Deselect one to choose another.'); return; }
+    render();
+  } else if (name === 'clear-shortlist') { state.shortlist = []; render(); }
+  else if (name === 'compare-selected') go(`#compare/${state.shortlist.join(',')}/feed`);
+  else if (name === 'compare-open') {
+    const left = state.route.ids[0] || state.shortlist[0] || 'quiet';
+    const right = state.shortlist.find(id => id !== left) || (left === 'journal' ? 'quiet' : 'journal');
+    go(`#compare/${left},${right}/${state.route.screen}`);
+  } else if (name === 'copy-link') void copyViewLink();
+  else if (name === 'reset') resetDemo();
+  else if (name === 'screen') setScreen(screen);
+  else if (name === 'feed-filter') { v.feed = button.dataset.filter; render(); }
+  else if (name === 'detail') openSheet(dir, 'detail', { bev: bevId });
+  else if (name === 'person') openSheet(dir, 'person', { post: postId });
+  else if (name === 'notifications') openSheet(dir, 'notifications');
+  else if (name === 'taste-profile') openSheet(dir, 'taste');
+  else if (name === 'comments') openSheet(dir, 'comments', { post: postId });
+  else if (name === 'close-sheet' || name === 'sheet-background') closeSheet();
+  else if (name === 'like') { state.likes.has(postId) ? state.likes.delete(postId) : state.likes.add(postId); render(); }
+  else if (name === 'save') {
+    state.saved.has(bevId) ? state.saved.delete(bevId) : state.saved.add(bevId);
+    render(); toast(state.saved.has(bevId) ? `${bev(bevId).name} added to Want to Try.` : `${bev(bevId).name} removed from Want to Try.`);
+  } else if (name === 'list-tab') { v.list = tab; v.category = 'All'; render(); }
+  else if (name === 'profile-tab') { v.profile = tab; render(); }
+  else if (name === 'category') { v.category = category; render(); }
+  else if (name === 'clear-search') { v.query = ''; render(); }
+  else if (name === 'clear-filters') { v.query = ''; v.category = 'All'; render(); }
+  else if (name === 'focus-next' || name === 'focus-prev') {
+    v.focus = Math.max(0, Math.min(allPosts().length - 1, v.focus + (name === 'focus-next' ? 1 : -1))); render();
+    root.querySelector(`[data-direction="${dir}"] .app-content`)?.scrollTo({ top: 0, behavior: 'instant' });
+  } else if (name === 'venue') { v.venue = button.dataset.venue; render(); }
+  else if (name === 'rank-start') openSheet(dir, 'rank', { step: bevId ? 'gut' : 'select', bev: bevId || 'oat', caption: '', photo: null });
+  else if (name === 'rank-select') stepTo('gut', { bev: bevId });
+  else if (name === 'rank-bucket') stepTo('compare', { bucket: button.dataset.bucket });
+  else if (name === 'rank-compare') {
+    // Illustrative outcome fixtures only. The real app uses @bevi/ranking.
+    const samples = { loved: ['9.2', '8.7', '8.8'], okay: ['6.4', '6.0', '6.2'], not: ['3.4', '2.8', '3.1'] };
+    const which = button.dataset.choice === 'tie' ? 2 : button.dataset.choice === state.sheet.bev ? 0 : 1;
+    stepTo('note', { score: samples[state.sheet.bucket][which] });
+  } else if (name === 'sample-photo') { state.sheet.photo = assets[button.dataset.photo]; state.sheet.error = ''; render(); }
+  else if (name === 'remove-photo') { state.sheet.photo = null; render(); }
+  else if (name === 'rank-submit') {
+    const s = state.sheet, item = bev(s.bev);
+    state.posts.unshift({ id: `alex-${++postSequence}`, bev: item.id, user: 'Alex Lane', initials: 'AL', time: 'Just now', place: item.brand, score: s.score, caption: (s.caption || '').trim(), photo: s.photo || null, likes: 0, comments: 0, avatar: 'sage' });
+    state.ranking[item.id] = { score: s.score };
+    state.saved.delete(item.id);
+    for (const item of directions) { view(item.id).feed = 'following'; view(item.id).focus = 0; }
+    stepTo('success');
+  } else if (name === 'rank-done') { state.sheet = null; setScreen('feed'); }
+});
+
+root.addEventListener('input', event => {
+  const input = event.target;
+  const direction = input.closest('[data-direction]')?.dataset.direction;
+  if (input.dataset.input === 'search' && direction) { view(direction).query = input.value; render(); }
+  else if (input.dataset.input === 'caption' && state.sheet) state.sheet.caption = input.value;
+  else if (input.name === 'comment') input.setCustomValidity('');
+});
+root.addEventListener('change', event => {
+  const input = event.target;
+  if (input.dataset.select === 'direction') go(`#${input.value}/${state.route.screen}`);
+  else if (input.dataset.select === 'compare') {
+    const side = Number(input.dataset.side), ids = [...state.route.ids], previous = ids[side];
+    ids[side] = input.value;
+    if (ids[1 - side] === input.value) ids[1 - side] = previous;
+    go(routeHash({ ...state.route, ids }));
+  } else if (input.dataset.input === 'photo' && input.files?.[0] && state.sheet?.kind === 'rank') {
+    const file = input.files[0], pendingSheet = state.sheet;
+    if (!['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/avif'].includes(file.type) || file.size > 10 * 1024 * 1024) {
+      pendingSheet.error = 'Choose a JPG, PNG, WebP, GIF or AVIF photo under 10 MB.'; render(); return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (state.sheet !== pendingSheet) return;
+      pendingSheet.photo = reader.result; pendingSheet.error = ''; render();
+    };
+    reader.onerror = () => { if (state.sheet === pendingSheet) { pendingSheet.error = 'This photo could not be opened. Try another image.'; render(); } };
+    reader.readAsDataURL(file);
+  }
+});
+root.addEventListener('submit', event => {
+  if (event.target.dataset.form !== 'comment') return;
+  event.preventDefault();
+  const input = event.target.querySelector('[name="comment"]'), message = input.value.trim();
+  if (!message) { input.setCustomValidity('Write a comment first.'); input.reportValidity(); return; }
+  (state.comments[state.sheet.post] ||= []).push(message.slice(0, 240));
+  render({ focusSheet: true });
+  toast('Comment added to the demo.');
+});
+document.addEventListener('keydown', event => {
+  if (!state.sheet) return;
+  if (event.key === 'Escape') { event.preventDefault(); closeSheet(); return; }
+  if (event.key !== 'Tab') return;
+  const dialog = root.querySelector('[role="dialog"]');
+  const elements = [...dialog.querySelectorAll('button:not([disabled]), input, textarea, select, a[href]')].filter(el => el.getClientRects().length && !el.closest('[inert]'));
+  if (!elements.length) { event.preventDefault(); dialog.focus(); return; }
+  const first = elements[0], last = elements[elements.length - 1];
+  if (event.shiftKey && (document.activeElement === first || document.activeElement === dialog)) { event.preventDefault(); last.focus(); }
+  else if (!event.shiftKey && (document.activeElement === last || document.activeElement === dialog)) { event.preventDefault(); first.focus(); }
+});
+document.querySelector('.skip-link').addEventListener('click', event => {
+  event.preventDefault(); root.querySelector('#main-content')?.focus();
+});
+window.addEventListener('hashchange', () => {
+  state.sheet = null; state.route = routeFromHash(); render({ preserveScroll: false });
+});
+state.route = routeFromHash();
+render({ preserveScroll: false });
