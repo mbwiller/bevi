@@ -222,6 +222,7 @@ const SESSION_ONLY_METHODS = new Set(['signIn', 'signOut']);
  */
 const DEFAULT_APP_CONFIG: AppConfig = {
   rankingPhotosEnabled: true,
+  postPhotoEditingEnabled: true,
   minAppVersion: '0.1.0',
   minContractVersion: '0.0.0',
   maintenance: false,

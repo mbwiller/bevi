@@ -22,6 +22,7 @@ function photoEditError(error: unknown): string {
     if (error.code === 'conflict') return STALE_PHOTOS;
     if (error.code === 'validation') return 'One of these photos is no longer available. Remove it or choose it again.';
     if (error.code === 'not_found') return 'This post is no longer available.';
+    if (error.code === 'unsupported') return 'Photo editing is not available yet. Your post has not changed. Try again later.';
   }
   return actionErrorMessage(error);
 }

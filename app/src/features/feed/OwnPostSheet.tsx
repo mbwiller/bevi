@@ -2,7 +2,7 @@ import type { FeedItem } from '@bevi/shared';
 import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { useRemoveRanking } from '@/api/hooks';
+import { useAppConfig, useRemoveRanking } from '@/api/hooks';
 import { api } from '@/api/client';
 import { useRemoveTasting } from '@/api/hooks/tastings';
 import { Announce } from '@/components/Announce';
@@ -31,6 +31,7 @@ export const EDIT_PHOTOS = 'Edit photos';
  */
 export function OwnPostSheet({ post, onClose, onDeleted }: { post: FeedItem | null; onClose: () => void; onDeleted?: () => void }) {
   const { colors } = useTheme();
+  const appConfig = useAppConfig();
   const [confirming, setConfirming] = useState(false);
   const [removingRanking, setRemovingRanking] = useState(false);
   const [editing, setEditing] = useState(false);
@@ -47,7 +48,7 @@ export function OwnPostSheet({ post, onClose, onDeleted }: { post: FeedItem | nu
   const shown = post ?? last.current;
   const postOnly = !!shown?.tasting && !removingRanking;
   const removal = postOnly ? removePost : remove;
-  const canEditPhotos = !!api.tastings?.updatePhotos && shown?.tasting?.photoAssetIds !== undefined
+  const canEditPhotos = appConfig.data?.postPhotoEditingEnabled === true && !!api.tastings?.updatePhotos && shown?.tasting?.photoAssetIds !== undefined
     && shown.tasting.photoAssetIds.length === shown.tasting.photoUrls.length;
 
   const postId = post?.id;

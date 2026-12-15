@@ -3,6 +3,7 @@ import { act, configure, fireEvent, render, renderHook, screen, waitFor } from '
 import type { FeedItem } from '@bevi/shared';
 
 import { api } from '@/api/client';
+import { keys } from '@/api/keys';
 import { useFeed, usePost, useUserFeed } from '@/api/hooks';
 import { useTastings } from '@/api/hooks/tastings';
 import { CAMERA_DENIED } from '@/features/create-bev/copy';
@@ -54,7 +55,7 @@ async function renderSheet(post: FeedItem, openEditor = true) {
   );
   const view = await render(tree(post));
   if (openEditor) {
-    await fireEvent.press(screen.getByRole('button', { name: post.tasting!.photoUrls.length ? EDIT_PHOTOS : ADD_PHOTOS }));
+    await fireEvent.press(await screen.findByRole('button', { name: post.tasting!.photoUrls.length ? EDIT_PHOTOS : ADD_PHOTOS }));
     // Authentication resolves before the first picker may open.
     await waitFor(() => expect(screen.getByRole('button', { name: post.tasting!.photoUrls.length === 3 ? 'Remove photo 1' : 'Choose photo' })).toBeEnabled());
   }
@@ -225,4 +226,29 @@ it('keeps caption and delete actions available when the backend has no editable 
   expect(screen.queryByRole('button', { name: ADD_PHOTOS })).toBeNull();
   expect(screen.getByRole('button', { name: /caption/ })).toBeTruthy();
   expect(screen.getByRole('button', { name: 'Delete post' })).toBeTruthy();
+});
+
+
+it.each([undefined, false])('hides photo editing until app config confirms backend support (%s)', async enabled => {
+  controls.setAppConfig({ postPhotoEditingEnabled: enabled });
+  await renderSheet(await ownPost(), false);
+  await waitFor(() => expect(client.getQueryState(keys.appConfig())?.status).toBe('success'));
+  expect(screen.queryByRole('button', { name: ADD_PHOTOS })).toBeNull();
+  expect(screen.queryByRole('button', { name: EDIT_PHOTOS })).toBeNull();
+  expect(screen.getByRole('button', { name: 'Delete post' })).toBeTruthy();
+  expect(screen.getByRole('button', { name: 'Remove ranking' })).toBeTruthy();
+  expect(mockPick).not.toHaveBeenCalled();
+});
+
+it('explains an unsupported edit without pretending to save or discarding the selected photo', async () => {
+  const post = await ownPost();
+  const { onClose } = await renderSheet(post);
+  await fireEvent.press(screen.getByRole('button', { name: 'Choose photo' }));
+  await screen.findByLabelText('New post photo 1');
+  controls.failNext('unsupported', 'tastings.updatePhotos');
+  await fireEvent.press(screen.getByRole('button', { name: 'Save photos' }));
+  await screen.findByText('Photo editing is not available yet. Your post has not changed. Try again later.');
+  expect(onClose).not.toHaveBeenCalled();
+  expect(screen.getByLabelText('New post photo 1')).toBeTruthy();
+  expect((await api.feed.getPost(post.id)).tasting!.photoAssetIds).toEqual(post.tasting!.photoAssetIds);
 });
