@@ -817,6 +817,9 @@ button, input, textarea, select { border-radius: 0; }
 }
 @media (min-width: 601px) and (max-width: 700px) {
   .preview-window { --preview-scale: .59; }
+  .work-toolbar { flex-wrap: wrap; }
+  .work-toolbar .screen-tabs { order: 3; width: 100%; }
+  .work-toolbar .screen-tabs button { flex: 1; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }

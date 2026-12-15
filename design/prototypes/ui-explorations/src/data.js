@@ -53,6 +53,8 @@ const venues = [
 ];
 
 const iconPaths = {
+  vote: '<path d="m6 5 4 4 8-7M5 11l-3 5v5h20v-5l-3-5M2 16h20M8 13h8"/>',
+  external: '<path d="M14 3h7v7m-1-6L9 15M10 5H4a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-6"/>',
   home: '<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z"/>',
   list: '<path d="M8 6h13M8 12h13M8 18h13"/><path d="M3 6h.01M3 12h.01M3 18h.01" stroke-width="3"/>',
   search: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/>',

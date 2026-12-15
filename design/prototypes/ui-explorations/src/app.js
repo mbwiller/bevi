@@ -1,6 +1,9 @@
 const repository = 'https://github.com/mbwiller/bevi/tree/prototype/bevi-ui-explorations/design/prototypes/ui-explorations';
 const previewURL = 'https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html';
 const root = document.getElementById('root');
+// HTMLPreview inserts a raw GitHub base. Keep gallery links inside the viewer
+// when moving between designs to choose a favorite. All assets are embedded.
+document.querySelector('base[href^="https://raw.githubusercontent.com/"]')?.remove();
 let galleryFilter = 'all';
 let postSequence = 0;
 
@@ -28,10 +31,30 @@ function setScreen(screen) {
   go(routeHash({ ...state.route, screen }));
 }
 function siteHeader(gallery) {
-  return `<header class="site-header"><a href="#gallery" class="site-brand control" aria-label="Bevi design studies home"><span class="site-wordmark">bevi</span><span class="site-brand-divider"></span><small>Design studies / 01 + 02</small></a><div class="site-actions"><span class="site-note"><span class="status-dot"></span>Interactive prototypes</span><a class="site-button source-link control" href="${repository}" target="_blank" rel="noopener noreferrer">View branch ${icon('arrow')}</a>${gallery ? action('compare-open', `${icon('compare')} Compare two`, 'Compare two directions', '', 'site-button solid') : action('reset', 'Reset demo', 'Reset sample likes, saved Bevs, comments and rankings', '', 'site-button subtle')}${gallery ? '' : action('copy-link', `${icon('copy')} Copy link`, 'Copy a shareable link to this view', '', 'site-button')}</div></header>`;
+  const current = state.route.mode === 'single' ? directions.find(d => d.id === state.route.ids[0]) : null;
+  return `<header class="site-header">
+    <a href="#gallery" class="site-brand control" aria-label="Bevi design studies home"><span class="site-wordmark">bevi</span><span class="site-brand-divider"></span><small>Design studies / 01 + 02</small></a>
+    <div class="site-actions">
+      <a class="site-button source-link control" href="${repository}" target="_blank" rel="noopener noreferrer">View branch ${icon('arrow')}</a>
+      ${gallery
+        ? action('compare-open', `${icon('compare')} Compare two`, 'Compare two directions', '', 'site-button')
+        : action('reset', 'Reset demo', 'Reset sample likes, saved Bevs, comments and rankings', '', 'site-button subtle') +
+          action('copy-link', `${icon('copy')} Copy link`, 'Copy a shareable link to this view', '', 'site-button')}
+      ${voteButton(current, 'site-button solid')}
+    </div>
+  </header>`;
 }
 function directionCard(d) {
-  return `<article class="direction-card" data-card="${d.id}" data-number="${d.number}" data-batch="${isStudy(d) ? 'new' : 'original'}"><div class="card-topline"><span class="card-number">${d.number} / ${directions.length}${isStudy(d) ? '<span class="new-label">NEW</span>' : ''}</span>${action('shortlist', `<span class="choice-box">${state.shortlist.includes(d.id) ? icon('check') : ''}</span> Compare`, `${state.shortlist.includes(d.id) ? 'Remove' : 'Select'} ${d.name} for comparison`, `data-id="${d.id}" aria-pressed="${state.shortlist.includes(d.id)}"`, 'compare-choice')}</div><div class="preview-stage" style="--stage:${d.color}"><div class="preview-window" inert aria-hidden="true">${device(d, 'feed', true)}</div><a class="preview-link" href="#${d.id}/feed" aria-label="Explore ${d.name}: ${d.label}"></a></div><div class="card-copy"><a class="card-title control" href="#${d.id}/feed"><h3>${d.name}</h3>${icon('arrow')}</a><p>${d.label}</p><div class="card-tags">${d.tags.map(tag => `<span>${tag}</span>`).join('')}</div></div></article>`;
+  const selected = state.shortlist.includes(d.id);
+  return `<article class="direction-card" data-card="${d.id}" data-number="${d.number}" data-batch="${isStudy(d) ? 'new' : 'original'}">
+    <div class="card-topline">
+      <span class="card-number">${d.number} / ${directions.length}${isStudy(d) ? '<span class="new-label">NEW</span>' : ''}</span>
+      ${action('shortlist', `<span class="choice-box">${selected ? icon('check') : ''}</span> Compare`, `${selected ? 'Remove' : 'Select'} ${d.name} for comparison`, `data-id="${d.id}" aria-pressed="${selected}"`, 'compare-choice')}
+      ${voteButton(d)}
+    </div>
+    <div class="preview-stage" style="--stage:${d.color}"><div class="preview-window" inert aria-hidden="true">${device(d, 'feed', true)}</div><a class="preview-link" href="#${d.id}/feed" aria-label="Explore ${d.name}: ${d.label}"></a></div>
+    <div class="card-copy"><a class="card-title control" href="#${d.id}/feed"><h3>${d.name}</h3>${icon('arrow')}</a><p>${d.label}</p><div class="card-tags">${d.tags.map(tag => `<span>${tag}</span>`).join('')}</div></div>
+  </article>`;
 }
 function gallery() {
   const collection = state.route.collection || 'all';
@@ -40,7 +63,15 @@ function gallery() {
     { id: 'new', number: '02', title: 'Beyond the feed.', copy: 'Ten new starting points: a shelf, a constellation, a diary, a tasting room and more.', items: shown.filter(isStudy) },
     { id: 'original', number: '01', title: 'The first explorations.', copy: 'Ten visual directions for a familiar Bevi, from quiet minimalism to a photo-led feed.', items: shown.filter(d => !isStudy(d)) },
   ];
-  return `${siteHeader(true)}<main class="gallery-main" id="main-content" tabindex="-1"><section class="gallery-hero"><div><p class="overline">TWENTY DIRECTIONS. ONE BEVI.</p><h1>A wider world<br><em>of good taste.</em></h1></div><div class="hero-aside"><p>Ten visual studies. Ten new interaction ideas.<br>Explore different ways to collect your Bevs, discover your taste and bring your people together.</p><div class="hero-stats"><div><strong>20</strong><span>Distinct directions</span></div><div><strong>02</strong><span>Collections</span></div><div><strong>100</strong><span>Core screens</span></div></div></div></section><nav class="collection-switch" aria-label="Prototype collections">${[['all', 'All directions', '20'], ['new', 'New interaction studies', '10'], ['original', 'Original visual studies', '10']].map(([id, label, count]) => `<a class="control ${collection === id ? 'selected' : ''}" href="#gallery${id === 'all' ? '' : '/' + id}" ${collection === id ? 'aria-current="page"' : ''}>${label}<span>${count}</span></a>`).join('')}</nav><div class="gallery-toolbar"><h2>Find a direction <span>/ ${shown.length}</span></h2><p>Open one to explore. Choose two to compare.</p><div class="gallery-filters" aria-label="Filter visual directions">${[['all', 'All palettes'], ['light', 'Light'], ['dark', 'Dark']].map(([id, label]) => action('gallery-filter', label, `Show ${label.toLowerCase()} directions`, `data-filter="${id}" aria-pressed="${galleryFilter === id}"`, galleryFilter === id ? 'selected' : '')).join('')}</div></div>${groups.filter(group => group.items.length).map(group => `<section class="gallery-group" aria-labelledby="group-${group.id}"><header class="gallery-group-head"><div><span>COLLECTION ${group.number} / ${group.id === 'new' ? 'INTERACTION STUDIES' : 'VISUAL STUDIES'}</span><h2 id="group-${group.id}">${group.title}</h2></div><p>${group.copy}</p></header><div class="direction-grid">${group.items.map(directionCard).join('')}</div></section>`).join('')}<footer class="gallery-footer"><div><h2>Explore a different way into Bevi.</h2><p>The new studies start with collections, calendars, moods, places and conversations. Each has its own in-app navigation. The review toolbar also opens the five core screens, and every direction includes the ranking and photo flow.</p></div><div><h2>A shared starting point.</h2><p>Every direction uses fictional people and sample content. Scores, recommendations, counts and locations are illustrative. Interactions stay in this tab and reset on reload. Photos stay on your device. <a href="${repository}#credits" target="_blank" rel="noopener noreferrer">Credits & build notes</a></p></div></footer></main>${selectionBar()}`;
+  return `${siteHeader(true)}<main class="gallery-main" id="main-content" tabindex="-1"><section class="gallery-hero"><div><p class="overline">TWENTY DIRECTIONS. ONE BEVI.</p><h1>A wider world<br><em>of good taste.</em></h1></div><div class="hero-aside"><p>Ten visual studies. Ten new interaction ideas.<br>Explore different ways to collect your Bevs, discover your taste and bring your people together.</p><div class="hero-stats"><div><strong>20</strong><span>Distinct directions</span></div><div><strong>02</strong><span>Collections</span></div><div><strong>100</strong><span>Core screens</span></div></div></div></section>
+    <div class="gallery-poll">
+      <div><h2>Which Bevi would you use?</h2><p>Pick one favorite across both collections. One vote per GitHub account.</p></div>
+      <div class="gallery-poll-actions">
+        ${action('results', `${icon('chart')} View results`, 'View voting results', 'aria-haspopup="dialog"', 'site-button subtle')}
+        ${action('vote', 'Vote for a design', 'Vote for a design', 'aria-haspopup="dialog"', 'site-button solid')}
+      </div>
+    </div>
+    <nav class="collection-switch" aria-label="Prototype collections">${[['all', 'All directions', '20'], ['new', 'New interaction studies', '10'], ['original', 'Original visual studies', '10']].map(([id, label, count]) => `<a class="control ${collection === id ? 'selected' : ''}" href="#gallery${id === 'all' ? '' : '/' + id}" ${collection === id ? 'aria-current="page"' : ''}>${label}<span>${count}</span></a>`).join('')}</nav><div class="gallery-toolbar"><h2>Find a direction <span>/ ${shown.length}</span></h2><p>Explore any design. Choose two to compare. Vote for one.</p><div class="gallery-filters" aria-label="Filter visual directions">${[['all', 'All palettes'], ['light', 'Light'], ['dark', 'Dark']].map(([id, label]) => action('gallery-filter', label, `Show ${label.toLowerCase()} directions`, `data-filter="${id}" aria-pressed="${galleryFilter === id}"`, galleryFilter === id ? 'selected' : '')).join('')}</div></div>${groups.filter(group => group.items.length).map(group => `<section class="gallery-group" aria-labelledby="group-${group.id}"><header class="gallery-group-head"><div><span>COLLECTION ${group.number} / ${group.id === 'new' ? 'INTERACTION STUDIES' : 'VISUAL STUDIES'}</span><h2 id="group-${group.id}">${group.title}</h2></div><p>${group.copy}</p></header><div class="direction-grid">${group.items.map(directionCard).join('')}</div></section>`).join('')}<footer class="gallery-footer"><div><h2>Explore a different way into Bevi.</h2><p>The new studies start with collections, calendars, moods, places and conversations. Each has its own in-app navigation. The review toolbar also opens the five core screens, and every direction includes the ranking and photo flow.</p></div><div><h2>A shared starting point.</h2><p>Every direction uses fictional people and sample content. Scores, recommendations, counts and locations are illustrative. Sample activity stays in this tab and resets on reload. Photos stay on your device. Design votes are public on GitHub. <a href="${repository}#credits" target="_blank" rel="noopener noreferrer">Credits & build notes</a></p></div></footer></main>${selectionBar()}`;
 }
 function selectionBar() {
   if (!state.shortlist.length) return '';
@@ -62,11 +93,20 @@ function directionNotes(d) {
 }
 function workbench() {
   const d = directions.find(d => d.id === state.route.ids[0]);
-  return `${siteHeader(false)}${workToolbar()}<main class="workspace" id="main-content" tabindex="-1"><aside class="variant-nav"><p class="aside-label">The directions</p><nav aria-label="Visual directions">${directions.map(item => `<a class="variant-item control ${item.id === d.id ? 'selected' : ''}" href="#${item.id}/${state.route.screen}" ${item.id === d.id ? 'aria-current="page"' : ''}><span class="variant-number">${item.number}</span>${item.name}<span class="variant-color" style="background:${item.accent}"></span></a>`).join('')}</nav><p class="nav-sample-note">Fictional sample data.<br>Scores and recommendations are illustrative. Likes, saves and posts stay in this tab. No sign-in needed.</p></aside><div class="stage">${device(d, state.route.screen)}<div class="stage-caption"><span><span class="status-dot"></span>Click and scroll to explore</span><span>${icon('cup')} A Bevi design study</span></div></div>${directionNotes(d)}</main>`;
+  return `${siteHeader(false)}${workToolbar()}<main class="workspace" id="main-content" tabindex="-1"><aside class="variant-nav"><p class="aside-label">The directions</p><nav aria-label="Visual directions">${directions.map(item => `<a class="variant-item control ${item.id === d.id ? 'selected' : ''}" href="#${item.id}/${state.route.screen}" ${item.id === d.id ? 'aria-current="page"' : ''}><span class="variant-number">${item.number}</span>${item.name}<span class="variant-color" style="background:${item.accent}"></span></a>`).join('')}</nav><p class="nav-sample-note">Fictional sample data.<br>Scores and recommendations are illustrative. Likes, saves and posts stay in this tab. Explore without signing in. Vote with GitHub.</p></aside><div class="stage">${device(d, state.route.screen)}<div class="stage-caption"><span><span class="status-dot"></span>Click and scroll to explore</span><span>${icon('cup')} A Bevi design study</span></div></div>${directionNotes(d)}</main>`;
 }
 function comparison() {
   const pair = state.route.ids.map(id => directions.find(d => d.id === id));
-  return `${siteHeader(false)}${workToolbar()}<main class="compare-workspace" id="main-content" tabindex="-1"><div class="compare-intro"><h1>Same Bevi. A different point of view.</h1><p>Switch screens above to compare the same content. All activity is local to this demo.</p></div><p class="compare-mobile-hint">Swipe across to see both directions.</p><div class="compare-scroll"><div class="compare-grid">${pair.map((d, i) => `<section class="compare-column"><label class="compare-select"><span>${i === 0 ? 'A' : 'B'}</span><select data-select="compare" data-side="${i}" aria-label="Choose direction ${i === 0 ? 'A' : 'B'}">${directionOptions(d.id)}</select></label>${device(d, state.route.screen)}<div class="compare-footer"><h2>${d.number} / ${d.name}</h2><p>${d.signature}</p><p><strong>Consider:</strong> ${d.tradeoff}</p></div></section>`).join('')}</div></div></main>`;
+  return `${siteHeader(false)}${workToolbar()}<main class="compare-workspace" id="main-content" tabindex="-1">
+    <div class="compare-intro"><h1>Same Bevi. A different point of view.</h1><p>Switch screens above to compare the same content. Vote for your favorite across all 20 designs.</p></div>
+    <p class="compare-mobile-hint">Swipe across to see both directions.</p>
+    <div class="compare-scroll"><div class="compare-grid">${pair.map((d, i) => `
+      <section class="compare-column">
+        <div class="compare-select"><span>${i === 0 ? 'A' : 'B'}</span><select data-select="compare" data-side="${i}" aria-label="Choose direction ${i === 0 ? 'A' : 'B'}">${directionOptions(d.id)}</select>${voteButton(d)}</div>
+        ${device(d, state.route.screen)}
+        <div class="compare-footer"><h2>${d.number} / ${d.name}</h2><p>${d.signature}</p><p><strong>Consider:</strong> ${d.tradeoff}</p></div>
+      </section>`).join('')}</div></div>
+  </main>`;
 }
 
 function focusDescriptor(element = document.activeElement) {
@@ -174,6 +214,8 @@ root.addEventListener('click', event => {
   if (button.dataset.action === 'sheet-background' && event.target !== button) return;
   const dir = button.closest('[data-direction]')?.dataset.direction || state.route.ids[0];
   const { action: name, bev: bevId, post: postId, screen, tab, category } = button.dataset;
+  if (name === 'vote') return openBallot(button.dataset.id);
+  if (name === 'results') return openBallot(null, true);
   const v = dir ? view(dir) : null;
   if (studyAction(name, button, dir)) return;
   if (name === 'gallery-filter') { galleryFilter = button.dataset.filter; render(); }
@@ -284,8 +326,14 @@ document.addEventListener('keydown', event => {
 document.querySelector('.skip-link').addEventListener('click', event => {
   event.preventDefault(); root.querySelector('#main-content')?.focus();
 });
-window.addEventListener('hashchange', () => {
-  state.sheet = null; state.route = routeFromHash(); render({ preserveScroll: false });
-});
-state.route = routeFromHash();
-render({ preserveScroll: false });
+function showRoute() {
+  document.querySelector('.ballot[open]')?.close();
+  state.sheet = null;
+  state.route = routeFromHash();
+  render({ preserveScroll: false });
+  if (location.hash === '#vote' || location.hash === '#results') {
+    openBallot(null, location.hash === '#results');
+  }
+}
+window.addEventListener('hashchange', showRoute);
+showRoute();

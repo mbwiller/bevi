@@ -1,12 +1,26 @@
 # Bevi — twenty UI directions
 
-**[Open the interactive gallery](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html)** · **[Compare Quiet + Journal](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#compare/quiet,journal/feed)**
+**[Open the interactive gallery](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html)** · **[Vote for a design](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#vote)** · **[View results](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#results)** · [Compare Quiet + Journal](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#compare/quiet,journal/feed)
 
 Twenty distinct explorations for Bevi, with five core screens per direction and a clickable ranking flow. Arjun and Matt can open the links in a browser without signing in, installing anything or merging a PR.
 
 The same gallery now contains two collections. **Directions 11–20** explore different ways into Bevi: shelves, a constellation, a calendar, a tasting bench, moods, places, group conversations, a daily edition, a scrapbook and personal insights. Each has its own home composition, navigation and interaction. **Directions 01–10** remain available as the original visual studies. You can compare any two across collections.
 
 Everything lives on `prototype/bevi-ui-explorations`. These are independent HTML prototypes, outside the app bundle and production design system.
+
+## Vote for your favorite
+
+Choose **Vote** on a gallery card, inside a design, or next to either design in a comparison. You can also [open the ballot](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#vote) and pick from all 20 designs.
+
+1. Select **Copy & open GitHub**.
+2. Paste the line into the [public voting thread](https://github.com/mbwiller/bevi/issues/408) and select **Comment**. If copying is unavailable, type the line yourself. For example, `Vote Orbit` and `Vote 12` both select Orbit.
+3. Return to the gallery and choose **View results**. Use **Refresh** to check for new votes.
+
+[Preview the voting dialog on a phone](previews/voting.png)
+
+Voting requires a GitHub account. Your GitHub name and comment are public. **One choice per account counts across both collections and all devices.** To change your pick, post a new vote. The newest valid comment by posting order wins, even if you edit an older one. Deleting it exposes any earlier valid vote again. The gallery ignores reactions, bot accounts, and comments with extra text or multiple choices.
+
+The gallery groups votes by GitHub account ID. It cannot tell whether the same person controls multiple accounts. Viewing results reads the public comments from GitHub. If GitHub temporarily limits requests, you can still open the thread to vote and check results again later.
 
 [**Open the new ten**](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#gallery/new) · [**Open the original ten**](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#gallery/original) · [**Compare Orbit + Dispatch**](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#compare/orbit,dispatch/feed)
 
@@ -59,8 +73,8 @@ Every post keeps the Bev icon with its score. When a post has a personal photo, 
 - People, captions, counts and venues are fictional. Beverage names and artwork illustrate the catalog.
 - Scores, recommendations, constellation positions, moods, pairings and dashboard counts are presentation examples. The ranking flow demonstrates the interaction; it does not implement or evaluate the production recommendation or ranking algorithms. Choosing a drink on Flight’s home bench is a local preference preview; the **Start a tasting** action opens the full sample ranking flow.
 - The map is a clickable illustration, with three sample venues; it does not request location access.
-- Likes, saves, comments, ranks and selected photos exist only in memory in this browser tab. Reloading or resetting clears them. File selection is local; there is no upload or API request.
-- Fonts, pictures, icons, scripts and CSS are embedded in `index.html`. The artifact works offline after downloading. The web preview is provided by the public [GitHub HTMLPreview viewer](https://github.com/htmlpreview/htmlpreview.github.com), separate from Bevi’s deployment.
+- Sample likes, saves, comments, ranks and selected photos stay in this browser tab. Reloading or resetting clears the samples and leaves published design votes in place. Photos never leave your device.
+- Fonts, pictures, icons, scripts and CSS are embedded in `index.html`. Downloaded prototypes work offline. Submitting a vote or checking results needs internet access. The public [GitHub HTMLPreview viewer](https://github.com/htmlpreview/htmlpreview.github.com) hosts the preview independently of Bevi’s deployment.
 
 ## Open locally
 
@@ -81,14 +95,15 @@ The build uses Node built-ins only. It embeds the source, local photos/fonts and
 | `src/styles.css` | Independent prototype tokens, layouts and responsive review workspace. |
 | `src/studies.js` | Ten new home architectures, navigation, collection/discovery/profile screens and interactions. |
 | `src/studies.css` | New theme tokens, layouts and collection navigation. |
-| `src/app.js` | Gallery, comparison, deep links and local-only interactions. |
+| `src/app.js` | Gallery, comparison, deep links, review controls and sample interactions. |
+| `src/ballot.js`, `src/ballot.css` | Public voting instructions, choice selection and results from GitHub issue #408. |
 | `build.mjs` | Generates the portable `index.html`. |
 | `check.mjs` | Real-browser smoke checks using Chrome’s protocol and Node built-ins. |
 | `previews/` | Browser-captured images for review directly on GitHub. |
 
 ## Validation
 
-The completed run passed **649 browser assertions** using Chrome for Testing 158.0.8127.18 (Chromium headless shell): all 100 screen routes at desktop, 390px and 320px widths, with no runtime errors or network requests from the standalone artifact. The ten new home designs, collection/discovery/profile screens, story page, comparison view and phone layout were also reviewed visually. The original ten passed the same navigation, save and ranking checks.
+The browser suite checks all 100 screen routes at desktop, 390px and 320px widths. Voting checks cover the preview viewer’s link handling, selection from either collection, keyboard navigation, clipboard fallback, duplicate and changed votes across pages, bot and invalid entries, and incomplete or rate-limited results. Tests use sample comments and make no live requests or public posts.
 
 Run the browser checks with an installed Chrome:
 

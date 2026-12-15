@@ -32,8 +32,8 @@ for (const [family, file, weight] of [
   const data = (await readFile(path.join(root, 'assets', file))).toString('base64');
   fonts += `@font-face{font-family:'${family}';font-style:normal;font-weight:${weight};font-display:swap;src:url(data:font/woff2;base64,${data}) format('woff2')}\n`;
 }
-const css = (await Promise.all(['styles.css', 'studies.css'].map(file => readFile(path.join(root, 'src', file), 'utf8')))).join('\n');
-const sources = await Promise.all(['data.js', 'screens.js', 'studies.js', 'app.js'].map(file => readFile(path.join(root, 'src', file), 'utf8')));
+const css = (await Promise.all(['styles.css', 'studies.css', 'ballot.css'].map(file => readFile(path.join(root, 'src', file), 'utf8')))).join('\n');
+const sources = await Promise.all(['data.js', 'screens.js', 'studies.js', 'ballot.js', 'app.js'].map(file => readFile(path.join(root, 'src', file), 'utf8')));
 const script = `(() => {\n'use strict';\nconst assets = ${JSON.stringify(assets)};\n${sources.join('\n')}\n})();`;
 const html = `<!doctype html>
 <html lang="en">

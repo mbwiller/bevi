@@ -62,6 +62,136 @@ async function click(selector) {
 async function check(expression, message) {
   assert.equal(await evaluate(expression), true, message); checks++;
 }
+async function checkVoting() {
+  // The public HTMLPreview shell injects a raw GitHub base before our script.
+  // A normal hash-only link would navigate away to the HTML source.
+  const wrapped = path.join(profile, 'preview.html');
+  const original = await readFile(path.join(root, 'index.html'), 'utf8');
+  await writeFile(wrapped, original.replace('<head>', '<head><base href="https://raw.githubusercontent.com/mbwiller/bevi/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html">'));
+  await command('Page.navigate', { url: pathToFileURL(wrapped).href });
+  await pause(200); await settled();
+  await check(`document.querySelector('.preview-link').href === location.href + '#cabinet/feed'`,
+    'Thumbnails must stay in the preview when HTMLPreview adds a raw GitHub base.');
+  await check(`[...document.querySelectorAll('.direction-card')].every(card =>
+    card.querySelector('[data-action=vote]')?.dataset.id === card.dataset.card)`,
+    'Every design must have its own vote action.');
+  await click('.site-actions [data-action=vote]');
+  await check(`document.querySelector('.ballot:modal select').options.length === 21 &&
+    document.querySelector('.ballot-next').hidden && document.activeElement.closest('dialog') !== null`,
+    'The gallery should offer 20 choices without casting or preselecting one.');
+  await evaluate(`const pick = document.querySelector('#ballot-design'); pick.value = 'quiet';
+    pick.dispatchEvent(new Event('change'))`);
+  await check(`document.querySelector('.ballot code').textContent === 'Vote Quiet' &&
+    !document.querySelector('.ballot-next').hidden`, 'Picking a design must populate the comment.');
+  await command('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
+  await command('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
+  await settled();
+  await check(`!document.querySelector('dialog[open]') && document.activeElement.matches('.site-actions [data-action=vote]')`,
+    'Escape should restore focus to the vote button.');
+  await click('[data-card=orbit] [data-action=vote]');
+  await check(`document.querySelector('#ballot-design').value === 'orbit' &&
+    document.querySelector('[data-cast]').href === 'https://github.com/mbwiller/bevi/issues/408' &&
+    document.querySelector('[data-cast]').target === '_blank' &&
+    document.querySelector('.ballot-next').textContent.includes('public comment')`,
+    'The card should select the right public ballot and explain the GitHub step.');
+
+  // Exercise the whole tally in the built gallery. The fixture prevents
+  // opening GitHub, writing a real clipboard or ever submitting a test vote.
+  await evaluate(`(() => {
+    const cast = document.querySelector('[data-cast]');
+    cast.addEventListener('click', event => event.preventDefault(), { once: true });
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: {
+      async writeText(line) { window.copiedLine = line; }
+    } });
+    window.originalFetch = window.fetch;
+    window.voteRequests = [];
+    window.fetch = async (url, options) => {
+      const page = Number(new URL(url).searchParams.get('page'));
+      window.voteRequests.push({url, credentials: options.credentials, method: options.method || 'GET'});
+      const comment = (id, account, login, body, type = 'User') =>
+        ({ id, user: { id: account, login, type }, body });
+      if (page === 1) return Response.json([
+        comment(1, 10, 'a', 'Vote Quiet'),
+        comment(2, 11, 'b', '  vOte 12  '),
+        comment(3, 11, 'b', 'Vote Orbit'),
+        comment(4, 12, 'bot', 'Vote Field', 'Bot'),
+        comment(5, 13, 'bad', 'Vote Orbit\\nVote Field'),
+        comment(6, 14, 'unknown', 'Vote 99'),
+        { id: 7, user: null, body: 'Vote Quiet' },
+      ], { headers: { Link: '<https://api.github.com/example?page=2>; rel="next"' } });
+      if (page === 2) return Response.json([
+        comment(11, 10, 'renamed', 'Vote 20'),
+        comment(10, 10, 'renamed', 'Vote 02'),
+        comment(12, 10, 'renamed', 'Interesting!'),
+        comment(13, 15, 'c', 'Vote Orbit'),
+      ]);
+      throw Error('Unexpected page');
+    };
+  })()`);
+  await click('[data-cast]');
+  await check(`window.copiedLine === 'Vote Orbit' && !window.voteRequests.length &&
+    document.querySelector('[data-copy-status]').textContent.includes('Paste')`,
+    'Opening GitHub should copy the choice and leave publication to the voter.');
+  await evaluate(`navigator.clipboard.writeText = async () => { throw Error('denied'); }`);
+  await click('[data-copy]');
+  await check(`document.querySelector('[data-copy-status]').textContent.includes('Type “Vote Orbit”')`,
+    'A blocked clipboard should leave a usable manual option.');
+  await click('.ballot-switch');
+  await check(`window.voteRequests.length === 2 && window.voteRequests.every((request, i) =>
+    request.method === 'GET' && request.credentials === 'omit' &&
+    request.url === 'https://api.github.com/repos/mbwiller/bevi/issues/408/comments?per_page=100&page=' + (i + 1))`,
+    'Reading results must only request the public ballot, including later pages.');
+  await check(`document.querySelector('.ballot-total').textContent.startsWith('3 votes') &&
+    document.querySelectorAll('[data-result]').length === 20 &&
+    document.querySelector('[data-result]').dataset.result === 'orbit' &&
+    document.querySelector('[data-result=orbit] .ballot-count').textContent === '2' &&
+    document.querySelector('[data-result=meter] .ballot-count').textContent === '1' &&
+    document.querySelector('[data-result=quiet] .ballot-count').textContent === '0'`,
+    'Count one latest valid vote per account across pages, renames and duplicate comments. Ignore bots and invalid ballots.');
+  await evaluate(`window.fetch = async url => url.endsWith('page=1')
+    ? Response.json([{id: 1, user: {id: 1, type: 'User'}, body: 'Vote Orbit'}],
+        {headers: {Link: '<https://api.github.com/example?page=2>; rel="next"'}})
+    : new Response('', {status: 503})`);
+  await click('[data-refresh]');
+  await check(`!document.querySelector('[data-result]') && !document.querySelector('.empty-ballot') &&
+    document.querySelector('.ballot-status').textContent.includes('Couldn’t load all votes')`,
+    'Never present incomplete or failed requests as a tally.');
+  await evaluate(`window.fetch = async () => new Response('', {status: 403, headers: {
+    'x-ratelimit-remaining': '0', 'x-ratelimit-reset': String(Math.floor(Date.now() / 1000) + 60)
+  }})`);
+  await click('[data-refresh]');
+  await check(`document.querySelector('.ballot-status').textContent.includes('Try again after') &&
+    !document.querySelector('[data-refresh]').disabled`, 'Rate limits should show a retry time.');
+  await evaluate('window.fetch = async () => Response.json([])');
+  await click('[data-refresh]');
+  await check(`!!document.querySelector('.empty-ballot') && !document.querySelector('[data-result]')`,
+    'A successful empty response must not invent votes.');
+  await click('.ballot-switch');
+  await check(`document.querySelector('#ballot-design').value === 'orbit'`, 'The pick should survive viewing results.');
+  await click('[data-close]');
+  await route('#results');
+  await check(`!!document.querySelector('.ballot:modal .empty-ballot')`, 'Shared results link must open the live tally.');
+  await route('#vote');
+  await check(`!document.querySelector('.ballot:modal .ballot-pick').hidden`, 'Shared ballot link must open voting.');
+  await route('#gallery');
+  await evaluate('window.fetch = window.originalFetch; delete navigator.clipboard;');
+  await click('[data-card=orbit] .preview-link');
+  await check(`location.hash === '#orbit/feed' && !document.querySelector('dialog[open]')`, 'Opening a design must keep the viewer active.');
+  await click('.site-actions [data-action=vote]');
+  await check(`document.querySelector('#ballot-design').value === 'orbit'`, 'Single design voting must select that design.');
+  await click('[data-close]');
+  await command('Emulation.setDeviceMetricsOverride', { width: 601, height: 850, deviceScaleFactor: 1, mobile: false });
+  await check(`document.documentElement.scrollWidth <= innerWidth && document.querySelector('.site-actions [data-action=vote]').getBoundingClientRect().right <= innerWidth`,
+    'The toolbar and single design vote action must fit on a small tablet.');
+  await command('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1100, deviceScaleFactor: 1, mobile: false });
+  await route('#compare/quiet,dispatch/feed');
+  await click('.compare-column [data-action=vote][data-id=dispatch]');
+  await check(`document.querySelector('dialog code').textContent === 'Vote Dispatch'`, 'Vote on either side of a comparison.');
+  await click('[data-close]');
+  await command('Page.navigate', { url: pathToFileURL(path.join(root, 'index.html')).href });
+  await pause(200); await settled();
+  console.log('PASS one vote per GitHub account, changes, pagination, results, failures and keyboard navigation.');
+}
 async function screenShot(file, selector) {
   await settled();
   await evaluate(`document.getElementById('toast')?.style.setProperty('visibility','hidden')`);
@@ -119,6 +249,7 @@ try {
   await check('document.querySelector(".direction-card").dataset.card === "cabinet"', 'The new collection must appear first.');
   await check('[...document.images].every(i => i.complete && i.naturalWidth > 0)', 'Every embedded image should load.');
   if (screenshots) { await mkdir(path.join(root, 'previews'), { recursive: true }); await screenShot('gallery.png'); }
+  await checkVoting();
 
   const originalDirections = ['quiet', 'field', 'journal', 'index', 'studio', 'afterhours', 'pebble', 'cobalt', 'social', 'focus'];
   const newDirections = ['cabinet', 'orbit', 'daybook', 'flight', 'palette', 'atlas', 'commons', 'dispatch', 'mosaic', 'meter'];
@@ -292,6 +423,12 @@ try {
     }
     await route('#gallery/new');
     await check('document.documentElement.scrollWidth <= innerWidth && document.querySelectorAll(".direction-card").length === 10', `${width}px: the new gallery must fit.`);
+    await click('[data-card=cabinet] [data-action=vote]');
+    await check(`document.querySelector('.ballot:modal').scrollWidth <= document.querySelector('.ballot').clientWidth &&
+      document.querySelector('.ballot select').value === 'cabinet' && document.querySelector('[data-cast]').clientHeight >= 44`,
+      `${width}px: voting must fit with a full-size action.`);
+    if (screenshots && width === 390) await screenShot('voting.png', '.ballot');
+    await click('[data-close]');
     console.log(`PASS ${width}px: all 100 screen layouts fit.`);
     if (screenshots && width === 390) { await route('#mosaic/feed'); await screenShot('mobile-new.png'); }
   }
