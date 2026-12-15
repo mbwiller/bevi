@@ -1,182 +1,79 @@
-// GitHub authenticates each public comment. The standalone preview never signs
-// anyone in, stores credentials or submits a ballot on someone's behalf.
-const ballotIssue = 408;
-const ballotPage = `https://github.com/mbwiller/bevi/issues/${ballotIssue}`;
-const ballotAPI = `https://api.github.com/repos/mbwiller/bevi/issues/${ballotIssue}/comments`;
+// The shared poll handles single-choice votes and remembers changes in the
+// voter's browser. Keep the organizer link and individual votes out of this page.
+const ballotPage = 'https://bitibybit.com/s/swift-quorum-638ybv8vfpkfg7';
 
 function voteButton(d, style = 'vote-choice') {
   return action('vote', `${icon('vote')} Vote`, d ? `Vote for ${d.name}` : 'Vote for a design',
     `aria-haspopup="dialog"${d ? ` data-id="${d.id}"` : ''}`, style);
 }
 
-function voteText(design) {
-  return `Vote ${design.name}`;
-}
-
-function tallyBallots(comments) {
-  const choices = new Map();
-  for (const d of directions) {
-    for (const value of [d.name.toLowerCase(), d.number, String(Number(d.number))]) {
-      choices.set(value, d.id);
-    }
-  }
-  const latest = new Map();
-  for (const { id, user, body } of comments) {
-    if (user?.type !== 'User' || !Number.isSafeInteger(user.id) || user.id < 1 ||
-        !Number.isSafeInteger(id) || id < 1 || typeof body !== 'string') continue;
-    const match = /^vote[ \t]+([a-z]+|\d{1,2})$/i.exec(body.trim());
-    const design = match && choices.get(match[1].toLowerCase());
-    // Use the immutable account ID and publication order, across every page.
-    // Editing an older comment cannot supersede a newer valid choice.
-    if (design && id > (latest.get(user.id)?.id ?? 0)) latest.set(user.id, { id, design });
-  }
-  const counts = new Map(directions.map(d => [d.id, 0]));
-  for (const { design } of latest.values()) counts.set(design, counts.get(design) + 1);
-  return { total: latest.size, counts };
-}
-
-async function readBallots(signal) {
-  const comments = [];
-  for (let page = 1; ; page++) {
-    const response = await fetch(`${ballotAPI}?per_page=100&page=${page}`, {
-      signal, credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store',
-    });
-    if (!response.ok) {
-      const error = new Error(`GitHub returned ${response.status}`);
-      const reset = Number(response.headers.get('x-ratelimit-reset')) * 1000;
-      if (response.headers.get('x-ratelimit-remaining') === '0' && reset > Date.now()) {
-        error.retryAt = new Date(reset);
-      }
-      throw error;
-    }
-    const rows = await response.json();
-    if (!Array.isArray(rows)) throw new Error('Missing GitHub comments');
-    comments.push(...rows);
-    if (!response.headers.get('link')?.includes('rel="next"')) break;
-  }
-  return tallyBallots(comments);
-}
-
-function resultsMarkup({ total, counts }) {
-  if (!total) return '<p class="empty-ballot">No votes yet. Be the first to pick a design.</p>';
-  const ordered = [...directions].sort((a, b) => counts.get(b.id) - counts.get(a.id));
-  return `<p class="ballot-total">${total} ${total === 1 ? 'vote' : 'votes'} across both collections</p>
-    <ol class="ballot-ranking">${ordered.map(d => {
-      const count = counts.get(d.id);
-      return `<li data-result="${d.id}">
-        <span class="ballot-index">${d.number}</span>
-        <span class="ballot-name">${d.name}</span>
-        <span class="ballot-track" aria-hidden="true"><span style="width:${count / total * 100}%"></span></span>
-        <span class="ballot-count">${count}</span>
-      </li>`;
-    }).join('')}</ol>`;
-}
-
 function openBallot(initialId, resultsOnly = false) {
+  const design = directions.find(d => d.id === initialId);
+  const title = resultsOnly ? 'Voting results' : design ? `Vote for ${design.name}` : 'Pick one favorite';
+  const hint = resultsOnly
+    ? 'For totals before you vote, tap <strong>Peek at the results without voting</strong>.'
+    : `Select ${design ? `<strong>${design.number} · ${design.name}</strong>` : 'one design'}, then tap <strong>Cast my vote</strong> at the end of the list.`;
   const dialog = document.createElement('dialog');
   dialog.className = 'ballot';
   dialog.setAttribute('aria-labelledby', 'ballot-title');
+  dialog.setAttribute('aria-describedby', 'ballot-hint');
   dialog.innerHTML = `
-    <div class="ballot-top">
-      <span class="overline">Bevi design vote</span>
-      <button class="icon-button" type="button" aria-label="Close voting" data-close>${icon('close')}</button>
-    </div>
-    <h2 id="ballot-title" tabindex="-1" autofocus></h2>
-    <div class="ballot-pick">
-      <p>One vote per GitHub account. A new vote replaces your previous pick, even on another device.</p>
-      <label for="ballot-design">Your favorite</label>
-      <select id="ballot-design">
-        <option value="">Choose one of 20 designs</option>${directionOptions(initialId)}
-      </select>
-      <section class="ballot-next" hidden>
-        <p>Paste this line into a <strong>public comment</strong> on GitHub and select <strong>Comment</strong> to cast your vote.</p>
-        <div class="ballot-line"><code></code><button type="button" data-copy>${icon('copy')} Copy</button></div>
-        <a class="site-button solid control" href="${ballotPage}" target="_blank" rel="noopener noreferrer" data-cast>Copy &amp; open GitHub ${icon('external')}</a>
-        <p role="status" data-copy-status></p>
-      </section>
-    </div>
-    <div class="ballot-results" hidden>
-      <div class="ballot-status" role="status"></div>
-      <div class="ballot-body" tabindex="0" aria-label="Vote totals by design"></div>
-      <div class="ballot-tools">
-        <a href="${ballotPage}" class="control" target="_blank" rel="noopener noreferrer">See public votes ${icon('external')}</a>
-        <button type="button" data-refresh>Refresh</button>
+    <header class="ballot-top">
+      <div>
+        <span class="overline">Bevi design vote</span>
+        <h2 id="ballot-title" tabindex="-1" autofocus>${title}</h2>
       </div>
-    </div>
-    <button type="button" class="ballot-switch"></button>`;
+      <button class="icon-button" type="button" aria-label="Close voting" data-close>${icon('close')}</button>
+    </header>
+    <p id="ballot-hint">${hint}</p>
+    <div class="ballot-panel"><p role="status">Loading the ballot…</p></div>
+    <footer class="ballot-bottom">
+      <p>One vote per person. Use <strong>Change my vote</strong> in this browser to switch.</p>
+      <details>
+        <summary>Ballot not loading?</summary>
+        <p>Check your connection or <a href="${ballotPage}" target="_blank" rel="noopener noreferrer">open the poll on biti by bit ${icon('external')}</a>. Only vote once. A separate tab may not recognize a vote from this page.</p>
+      </details>
+    </footer>`;
   document.body.append(dialog);
-  const get = selector => dialog.querySelector(selector);
-  const title = get('h2');
-  const select = get('select');
-  const code = get('code');
-  const feedback = get('[data-copy-status]');
-  const change = get('.ballot-switch');
-  const status = get('.ballot-status');
-  const results = get('.ballot-body');
-  const refresh = get('[data-refresh]');
-  let pending;
-
-  function updatePick() {
-    const picked = directions.find(d => d.id === select.value);
-    get('.ballot-next').hidden = !picked;
-    code.textContent = picked ? voteText(picked) : '';
-    feedback.textContent = '';
-  }
-  async function copyPick() {
-    const line = code.textContent;
-    try {
-      await navigator.clipboard.writeText(line);
-      if (code.textContent === line) feedback.textContent = 'Copied. Paste it on GitHub and select Comment.';
-    } catch {
-      if (code.textContent === line) feedback.textContent = `Type “${line}” on GitHub and select Comment.`;
-    }
-  }
-  async function refreshResults() {
-    pending?.abort();
-    const request = new AbortController();
-    pending = request;
-    const timer = setTimeout(() => request.abort(), 12000);
-    refresh.disabled = true;
-    status.textContent = 'Checking votes on GitHub…';
-    results.replaceChildren();
-    try {
-      const tally = await readBallots(request.signal);
-      if (pending !== request) return;
-      status.textContent = '';
-      results.innerHTML = resultsMarkup(tally);
-      results.scrollTop = 0;
-    } catch (error) {
-      if (pending !== request) return;
-      status.textContent = error.retryAt
-        ? `GitHub has paused results. Try again after ${error.retryAt.toLocaleTimeString()} or see the public votes below.`
-        : 'Couldn’t load all votes. Refresh or check the public votes on GitHub.';
-    } finally {
-      clearTimeout(timer);
-      if (pending === request) refresh.disabled = false;
-    }
-  }
-  function showPanel(showResults) {
-    pending?.abort();
-    pending = null;
-    get('.ballot-pick').hidden = showResults;
-    get('.ballot-results').hidden = !showResults;
-    title.textContent = showResults ? 'Voting results' : 'Pick your favorite';
-    change.innerHTML = showResults ? `${icon('back')} Back to voting` : `${icon('chart')} View results`;
-    if (dialog.open) title.focus();
-    if (showResults) void refreshResults();
-  }
-
-  select.addEventListener('change', updatePick);
-  get('[data-copy]').addEventListener('click', copyPick);
-  get('[data-cast]').addEventListener('click', copyPick);
-  refresh.addEventListener('click', refreshResults);
-  change.addEventListener('click', () => showPanel(get('.ballot-results').hidden));
-  get('[data-close]').addEventListener('click', () => dialog.close());
-  dialog.addEventListener('close', () => {
-    pending?.abort();
+  const panel = dialog.querySelector('.ballot-panel');
+  const status = panel.querySelector('[role=status]');
+  const help = dialog.querySelector('details');
+  const lifetime = new AbortController();
+  const closed = new Promise(resolve => dialog.addEventListener('close', () => {
+    lifetime.abort();
     dialog.remove();
-  }, { once: true });
-  updatePick();
-  showPanel(resultsOnly);
+    resolve();
+  }, { once: true }));
+  dialog.querySelector('[data-close]').addEventListener('click', () => dialog.close());
   dialog.showModal();
+
+  function loadPoll() {
+    if (!dialog.open) return;
+    status.textContent = 'Loading the ballot…';
+    help.hidden = false;
+    const frame = document.createElement('iframe');
+    frame.title = 'Bevi design ballot and shared results on biti by bit';
+    frame.referrerPolicy = 'no-referrer';
+    frame.setAttribute('sandbox', 'allow-scripts allow-forms allow-same-origin');
+    frame.addEventListener('load', () => status.remove(), { once: true });
+    // A first-time voter can reveal the totals just below the submit button.
+    // Returning voters see their existing choice and results automatically.
+    frame.src = resultsOnly ? ballotPage + '#voteBtn' : ballotPage;
+    panel.append(frame);
+    return closed;
+  }
+
+  // Two tabs opened before either vote is submitted could both look like new
+  // voters. Wait for the first tab to close, then load the current ballot.
+  if (navigator.locks) {
+    status.textContent = 'Close voting in your other Bevi tab to continue here.';
+    help.hidden = true;
+    navigator.locks.request('bevi-design-vote:' + ballotPage, { signal: lifetime.signal }, loadPoll)
+      .catch(() => {
+        // The browser can deny Web Locks in restrictive storage modes.
+        if (dialog.open && !panel.querySelector('iframe')) loadPoll();
+      });
+  } else {
+    loadPoll();
+  }
 }

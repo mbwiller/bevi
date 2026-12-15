@@ -1574,7 +1574,7 @@ button, input, textarea, select { border-radius: 0; }
 }
 
 /* The design poll belongs to the review workspace, outside the sample phones. */
-.gallery-poll, .gallery-poll-actions, .ballot-top, .ballot-tools, .ballot-line {
+.gallery-poll, .gallery-poll-actions, .ballot-top {
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -1609,69 +1609,50 @@ body:has(.ballot[open]) { overflow: hidden; }
 .ballot {
   background: #fbfaf7;
   color: #26382c;
-  width: min(446px, calc(100vw - 28px));
+  width: min(530px, calc(100vw - 24px));
+  height: min(870px, calc(100vh - 32px));
+  height: min(870px, calc(100dvh - 32px));
   max-width: none;
-  max-height: calc(100dvh - 36px);
+  max-height: none;
   border: 1px solid #d6dccf;
-  padding: 24px 28px 12px;
+  padding: 0;
   border-radius: 18px;
   overscroll-behavior: contain;
   box-shadow: 0 22px 74px #1226172b;
 }
+.ballot[open] { display: flex; flex-direction: column; }
 .ballot::backdrop { background: #17211873; }
-.ballot-top { margin: -10px -12px 10px 0; }
+.ballot-top { padding: 20px 14px 0 24px; align-items: flex-start; }
+.ballot-top .icon-button { background: #e8ecdf; margin-top: -4px; }
 .ballot-top .icon { width: 20px; height: 20px; }
-.ballot h2 { font-size: 29px; font-weight: 520; line-height: 1.16; letter-spacing: -1.25px; outline: none; }
-.ballot p, .ballot-status { font-size: 13px; color: #526050; line-height: 1.65; margin-top: 12px; }
-.ballot label { display: block; font-size: 12px; font-weight: 600; margin: 22px 0 8px; }
-.ballot select {
-  display: block;
-  background: #fff;
-  color: inherit;
-  width: 100%;
-  min-height: 50px;
-  border: 1px solid #abb8a6;
-  border-radius: 8px;
-  font-size: 16px;
-  padding: 10px 12px;
-}
-.ballot-next { margin-top: 20px; }
-.ballot-next strong { font-weight: 600; color: #2d4433; }
-.ballot-line { padding: 4px 8px 4px 16px; margin: 12px 0; background: #e8ecdf; border-radius: 8px; }
-.ballot code { font-size: 15px; user-select: all; }
-.ballot-line button, .ballot-tools > *, .ballot-switch {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  font-size: 12px;
-  font-weight: 550;
-  color: #2c4433;
-  min-height: 44px;
-  padding: 4px 8px;
-}
-.ballot [data-cast] { width: 100%; min-height: 48px; font-size: 14px; }
-.ballot [data-copy-status] { font-size: 12px; }
-.ballot [role=status]:empty { display: none; }
-.ballot .ballot-switch { width: 100%; padding: 14px 8px 8px; margin-top: 18px; border-top: 1px solid #d6dccf; }
-.ballot-body { max-height: min(430px, 50dvh); overflow-y: auto; overscroll-behavior: contain; }
-.ballot-body:empty { display: none; }
-.ballot-ranking { list-style: none; padding: 0; margin: 12px 0 0; }
-.ballot-ranking li {
+.ballot h2 { margin-top: 7px; font-size: 26px; font-weight: 550; line-height: 1.16; letter-spacing: -1px; outline: none; }
+.ballot p { font-size: 13px; color: #526050; line-height: 1.55; }
+.ballot strong { font-weight: 600; color: #2c4433; }
+#ballot-hint { padding: 8px 24px 16px; }
+.ballot-panel {
+  border-block: 1px solid #d6dccf;
+  min-height: 230px;
+  position: relative;
+  flex: 1;
   display: grid;
-  grid-template-columns: 20px 85px 1fr minmax(26px, auto);
-  align-items: center;
-  gap: 8px;
-  min-height: 38px;
-  font-size: 13px;
-  font-variant-numeric: tabular-nums;
+  place-items: center;
+  background: #f6f5f1;
 }
-.ballot-index { font-size: 10px; color: #5a6952; }
-.ballot-track { height: 6px; border-radius: 3px; background: #e8ecdf; overflow: hidden; }
-.ballot-track span { display: block; background: #426347; height: 100%; }
-.ballot-count { text-align: right; padding-right: 6px; font-weight: 600; }
-.ballot-tools { margin: 10px -8px -10px; }
-.ballot-tools a { text-decoration: underline; text-underline-offset: 3px; }
+.ballot-panel [role=status] { max-width: 260px; padding: 20px; text-align: center; }
+.ballot-panel iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: none; }
+.ballot-bottom { padding: 12px 24px 0; }
+.ballot-bottom p, .ballot-bottom summary { font-size: 12px; }
+.ballot-bottom summary {
+  color: #2c4433;
+  font-weight: 550;
+  line-height: 20px;
+  min-height: 44px;
+  cursor: pointer;
+  padding: 12px 0;
+}
+.ballot-bottom details p { padding-bottom: 14px; }
+.ballot-bottom a { text-decoration: underline; text-underline-offset: 3px; }
+.ballot-bottom a .icon { vertical-align: middle; width: 14px; height: 14px; }
 
 @media (max-width: 860px) {
   .site-actions .source-link { display: none; }
@@ -1683,16 +1664,28 @@ body:has(.ballot[open]) { overflow: hidden; }
   .gallery-poll-actions { width: 100%; }
   .gallery-poll-actions .site-button { padding: 8px 10px; font-size: 11px; gap: 6px; }
   .site-actions .site-button { gap: 6px; }
-  .ballot { padding: 18px 20px 10px; }
-  .ballot h2 { font-size: 26px; }
+  .ballot { border-radius: 14px; width: calc(100vw - 12px); height: calc(100dvh - 16px); }
+  .ballot-top { padding: 16px 10px 0 16px; }
+  .ballot h2 { font-size: 23px; }
+  #ballot-hint { padding: 6px 16px 12px; }
+  .ballot-bottom { padding: 9px 16px 0; }
 }
 @media (max-width: 380px) {
   .site-header { gap: 6px; padding-inline: 12px; }
   .site-actions .site-button { padding-inline: 8px; }
   .site-actions [data-action=copy-link] .icon, .gallery-poll-actions .icon { display: none; }
   .card-topline .vote-choice { margin-left: 8px; }
-  .ballot-line { padding-inline: 10px 3px; }
-  .ballot code { font-size: 13px; }
+}
+@media (max-height: 510px) {
+  .ballot { height: 100dvh; border-radius: 0; }
+  .ballot-top { padding: 10px 12px 0; }
+  .ballot-top .overline { display: none; }
+  .ballot h2 { margin: 0; font-size: 19px; }
+  .ballot-top .icon-button { position: absolute; top: 9px; right: 8px; }
+  #ballot-hint { padding: 4px 60px 10px 12px; }
+  .ballot-panel { min-height: 150px; }
+  .ballot-bottom { padding: 0 12px; }
+  .ballot-bottom > p { display: none; }
 }
 @media print {
   .gallery-poll, .vote-choice { display: none; }
@@ -2128,187 +2121,84 @@ function studyAction(name, button, dir) {
   return true;
 }
 
-// GitHub authenticates each public comment. The standalone preview never signs
-// anyone in, stores credentials or submits a ballot on someone's behalf.
-const ballotIssue = 408;
-const ballotPage = `https://github.com/mbwiller/bevi/issues/${ballotIssue}`;
-const ballotAPI = `https://api.github.com/repos/mbwiller/bevi/issues/${ballotIssue}/comments`;
+// The shared poll handles single-choice votes and remembers changes in the
+// voter's browser. Keep the organizer link and individual votes out of this page.
+const ballotPage = 'https://bitibybit.com/s/swift-quorum-638ybv8vfpkfg7';
 
 function voteButton(d, style = 'vote-choice') {
   return action('vote', `${icon('vote')} Vote`, d ? `Vote for ${d.name}` : 'Vote for a design',
     `aria-haspopup="dialog"${d ? ` data-id="${d.id}"` : ''}`, style);
 }
 
-function voteText(design) {
-  return `Vote ${design.name}`;
-}
-
-function tallyBallots(comments) {
-  const choices = new Map();
-  for (const d of directions) {
-    for (const value of [d.name.toLowerCase(), d.number, String(Number(d.number))]) {
-      choices.set(value, d.id);
-    }
-  }
-  const latest = new Map();
-  for (const { id, user, body } of comments) {
-    if (user?.type !== 'User' || !Number.isSafeInteger(user.id) || user.id < 1 ||
-        !Number.isSafeInteger(id) || id < 1 || typeof body !== 'string') continue;
-    const match = /^vote[ \t]+([a-z]+|\d{1,2})$/i.exec(body.trim());
-    const design = match && choices.get(match[1].toLowerCase());
-    // Use the immutable account ID and publication order, across every page.
-    // Editing an older comment cannot supersede a newer valid choice.
-    if (design && id > (latest.get(user.id)?.id ?? 0)) latest.set(user.id, { id, design });
-  }
-  const counts = new Map(directions.map(d => [d.id, 0]));
-  for (const { design } of latest.values()) counts.set(design, counts.get(design) + 1);
-  return { total: latest.size, counts };
-}
-
-async function readBallots(signal) {
-  const comments = [];
-  for (let page = 1; ; page++) {
-    const response = await fetch(`${ballotAPI}?per_page=100&page=${page}`, {
-      signal, credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store',
-    });
-    if (!response.ok) {
-      const error = new Error(`GitHub returned ${response.status}`);
-      const reset = Number(response.headers.get('x-ratelimit-reset')) * 1000;
-      if (response.headers.get('x-ratelimit-remaining') === '0' && reset > Date.now()) {
-        error.retryAt = new Date(reset);
-      }
-      throw error;
-    }
-    const rows = await response.json();
-    if (!Array.isArray(rows)) throw new Error('Missing GitHub comments');
-    comments.push(...rows);
-    if (!response.headers.get('link')?.includes('rel="next"')) break;
-  }
-  return tallyBallots(comments);
-}
-
-function resultsMarkup({ total, counts }) {
-  if (!total) return '<p class="empty-ballot">No votes yet. Be the first to pick a design.</p>';
-  const ordered = [...directions].sort((a, b) => counts.get(b.id) - counts.get(a.id));
-  return `<p class="ballot-total">${total} ${total === 1 ? 'vote' : 'votes'} across both collections</p>
-    <ol class="ballot-ranking">${ordered.map(d => {
-      const count = counts.get(d.id);
-      return `<li data-result="${d.id}">
-        <span class="ballot-index">${d.number}</span>
-        <span class="ballot-name">${d.name}</span>
-        <span class="ballot-track" aria-hidden="true"><span style="width:${count / total * 100}%"></span></span>
-        <span class="ballot-count">${count}</span>
-      </li>`;
-    }).join('')}</ol>`;
-}
-
 function openBallot(initialId, resultsOnly = false) {
+  const design = directions.find(d => d.id === initialId);
+  const title = resultsOnly ? 'Voting results' : design ? `Vote for ${design.name}` : 'Pick one favorite';
+  const hint = resultsOnly
+    ? 'For totals before you vote, tap <strong>Peek at the results without voting</strong>.'
+    : `Select ${design ? `<strong>${design.number} · ${design.name}</strong>` : 'one design'}, then tap <strong>Cast my vote</strong> at the end of the list.`;
   const dialog = document.createElement('dialog');
   dialog.className = 'ballot';
   dialog.setAttribute('aria-labelledby', 'ballot-title');
+  dialog.setAttribute('aria-describedby', 'ballot-hint');
   dialog.innerHTML = `
-    <div class="ballot-top">
-      <span class="overline">Bevi design vote</span>
-      <button class="icon-button" type="button" aria-label="Close voting" data-close>${icon('close')}</button>
-    </div>
-    <h2 id="ballot-title" tabindex="-1" autofocus></h2>
-    <div class="ballot-pick">
-      <p>One vote per GitHub account. A new vote replaces your previous pick, even on another device.</p>
-      <label for="ballot-design">Your favorite</label>
-      <select id="ballot-design">
-        <option value="">Choose one of 20 designs</option>${directionOptions(initialId)}
-      </select>
-      <section class="ballot-next" hidden>
-        <p>Paste this line into a <strong>public comment</strong> on GitHub and select <strong>Comment</strong> to cast your vote.</p>
-        <div class="ballot-line"><code></code><button type="button" data-copy>${icon('copy')} Copy</button></div>
-        <a class="site-button solid control" href="${ballotPage}" target="_blank" rel="noopener noreferrer" data-cast>Copy &amp; open GitHub ${icon('external')}</a>
-        <p role="status" data-copy-status></p>
-      </section>
-    </div>
-    <div class="ballot-results" hidden>
-      <div class="ballot-status" role="status"></div>
-      <div class="ballot-body" tabindex="0" aria-label="Vote totals by design"></div>
-      <div class="ballot-tools">
-        <a href="${ballotPage}" class="control" target="_blank" rel="noopener noreferrer">See public votes ${icon('external')}</a>
-        <button type="button" data-refresh>Refresh</button>
+    <header class="ballot-top">
+      <div>
+        <span class="overline">Bevi design vote</span>
+        <h2 id="ballot-title" tabindex="-1" autofocus>${title}</h2>
       </div>
-    </div>
-    <button type="button" class="ballot-switch"></button>`;
+      <button class="icon-button" type="button" aria-label="Close voting" data-close>${icon('close')}</button>
+    </header>
+    <p id="ballot-hint">${hint}</p>
+    <div class="ballot-panel"><p role="status">Loading the ballot…</p></div>
+    <footer class="ballot-bottom">
+      <p>One vote per person. Use <strong>Change my vote</strong> in this browser to switch.</p>
+      <details>
+        <summary>Ballot not loading?</summary>
+        <p>Check your connection or <a href="${ballotPage}" target="_blank" rel="noopener noreferrer">open the poll on biti by bit ${icon('external')}</a>. Only vote once. A separate tab may not recognize a vote from this page.</p>
+      </details>
+    </footer>`;
   document.body.append(dialog);
-  const get = selector => dialog.querySelector(selector);
-  const title = get('h2');
-  const select = get('select');
-  const code = get('code');
-  const feedback = get('[data-copy-status]');
-  const change = get('.ballot-switch');
-  const status = get('.ballot-status');
-  const results = get('.ballot-body');
-  const refresh = get('[data-refresh]');
-  let pending;
-
-  function updatePick() {
-    const picked = directions.find(d => d.id === select.value);
-    get('.ballot-next').hidden = !picked;
-    code.textContent = picked ? voteText(picked) : '';
-    feedback.textContent = '';
-  }
-  async function copyPick() {
-    const line = code.textContent;
-    try {
-      await navigator.clipboard.writeText(line);
-      if (code.textContent === line) feedback.textContent = 'Copied. Paste it on GitHub and select Comment.';
-    } catch {
-      if (code.textContent === line) feedback.textContent = `Type “${line}” on GitHub and select Comment.`;
-    }
-  }
-  async function refreshResults() {
-    pending?.abort();
-    const request = new AbortController();
-    pending = request;
-    const timer = setTimeout(() => request.abort(), 12000);
-    refresh.disabled = true;
-    status.textContent = 'Checking votes on GitHub…';
-    results.replaceChildren();
-    try {
-      const tally = await readBallots(request.signal);
-      if (pending !== request) return;
-      status.textContent = '';
-      results.innerHTML = resultsMarkup(tally);
-      results.scrollTop = 0;
-    } catch (error) {
-      if (pending !== request) return;
-      status.textContent = error.retryAt
-        ? `GitHub has paused results. Try again after ${error.retryAt.toLocaleTimeString()} or see the public votes below.`
-        : 'Couldn’t load all votes. Refresh or check the public votes on GitHub.';
-    } finally {
-      clearTimeout(timer);
-      if (pending === request) refresh.disabled = false;
-    }
-  }
-  function showPanel(showResults) {
-    pending?.abort();
-    pending = null;
-    get('.ballot-pick').hidden = showResults;
-    get('.ballot-results').hidden = !showResults;
-    title.textContent = showResults ? 'Voting results' : 'Pick your favorite';
-    change.innerHTML = showResults ? `${icon('back')} Back to voting` : `${icon('chart')} View results`;
-    if (dialog.open) title.focus();
-    if (showResults) void refreshResults();
-  }
-
-  select.addEventListener('change', updatePick);
-  get('[data-copy]').addEventListener('click', copyPick);
-  get('[data-cast]').addEventListener('click', copyPick);
-  refresh.addEventListener('click', refreshResults);
-  change.addEventListener('click', () => showPanel(get('.ballot-results').hidden));
-  get('[data-close]').addEventListener('click', () => dialog.close());
-  dialog.addEventListener('close', () => {
-    pending?.abort();
+  const panel = dialog.querySelector('.ballot-panel');
+  const status = panel.querySelector('[role=status]');
+  const help = dialog.querySelector('details');
+  const lifetime = new AbortController();
+  const closed = new Promise(resolve => dialog.addEventListener('close', () => {
+    lifetime.abort();
     dialog.remove();
-  }, { once: true });
-  updatePick();
-  showPanel(resultsOnly);
+    resolve();
+  }, { once: true }));
+  dialog.querySelector('[data-close]').addEventListener('click', () => dialog.close());
   dialog.showModal();
+
+  function loadPoll() {
+    if (!dialog.open) return;
+    status.textContent = 'Loading the ballot…';
+    help.hidden = false;
+    const frame = document.createElement('iframe');
+    frame.title = 'Bevi design ballot and shared results on biti by bit';
+    frame.referrerPolicy = 'no-referrer';
+    frame.setAttribute('sandbox', 'allow-scripts allow-forms allow-same-origin');
+    frame.addEventListener('load', () => status.remove(), { once: true });
+    // A first-time voter can reveal the totals just below the submit button.
+    // Returning voters see their existing choice and results automatically.
+    frame.src = resultsOnly ? ballotPage + '#voteBtn' : ballotPage;
+    panel.append(frame);
+    return closed;
+  }
+
+  // Two tabs opened before either vote is submitted could both look like new
+  // voters. Wait for the first tab to close, then load the current ballot.
+  if (navigator.locks) {
+    status.textContent = 'Close voting in your other Bevi tab to continue here.';
+    help.hidden = true;
+    navigator.locks.request('bevi-design-vote:' + ballotPage, { signal: lifetime.signal }, loadPoll)
+      .catch(() => {
+        // The browser can deny Web Locks in restrictive storage modes.
+        if (dialog.open && !panel.querySelector('iframe')) loadPoll();
+      });
+  } else {
+    loadPoll();
+  }
 }
 
 const repository = 'https://github.com/mbwiller/bevi/tree/prototype/bevi-ui-explorations/design/prototypes/ui-explorations';
@@ -2378,13 +2268,13 @@ function gallery() {
   ];
   return `${siteHeader(true)}<main class="gallery-main" id="main-content" tabindex="-1"><section class="gallery-hero"><div><p class="overline">TWENTY DIRECTIONS. ONE BEVI.</p><h1>A wider world<br><em>of good taste.</em></h1></div><div class="hero-aside"><p>Ten visual studies. Ten new interaction ideas.<br>Explore different ways to collect your Bevs, discover your taste and bring your people together.</p><div class="hero-stats"><div><strong>20</strong><span>Distinct directions</span></div><div><strong>02</strong><span>Collections</span></div><div><strong>100</strong><span>Core screens</span></div></div></div></section>
     <div class="gallery-poll">
-      <div><h2>Which Bevi would you use?</h2><p>Pick one favorite across both collections. One vote per GitHub account.</p></div>
+      <div><h2>Which Bevi would you use?</h2><p>One vote per person across all 20 designs. No sign-in needed.</p></div>
       <div class="gallery-poll-actions">
         ${action('results', `${icon('chart')} View results`, 'View voting results', 'aria-haspopup="dialog"', 'site-button subtle')}
         ${action('vote', 'Vote for a design', 'Vote for a design', 'aria-haspopup="dialog"', 'site-button solid')}
       </div>
     </div>
-    <nav class="collection-switch" aria-label="Prototype collections">${[['all', 'All directions', '20'], ['new', 'New interaction studies', '10'], ['original', 'Original visual studies', '10']].map(([id, label, count]) => `<a class="control ${collection === id ? 'selected' : ''}" href="#gallery${id === 'all' ? '' : '/' + id}" ${collection === id ? 'aria-current="page"' : ''}>${label}<span>${count}</span></a>`).join('')}</nav><div class="gallery-toolbar"><h2>Find a direction <span>/ ${shown.length}</span></h2><p>Explore any design. Choose two to compare. Vote for one.</p><div class="gallery-filters" aria-label="Filter visual directions">${[['all', 'All palettes'], ['light', 'Light'], ['dark', 'Dark']].map(([id, label]) => action('gallery-filter', label, `Show ${label.toLowerCase()} directions`, `data-filter="${id}" aria-pressed="${galleryFilter === id}"`, galleryFilter === id ? 'selected' : '')).join('')}</div></div>${groups.filter(group => group.items.length).map(group => `<section class="gallery-group" aria-labelledby="group-${group.id}"><header class="gallery-group-head"><div><span>COLLECTION ${group.number} / ${group.id === 'new' ? 'INTERACTION STUDIES' : 'VISUAL STUDIES'}</span><h2 id="group-${group.id}">${group.title}</h2></div><p>${group.copy}</p></header><div class="direction-grid">${group.items.map(directionCard).join('')}</div></section>`).join('')}<footer class="gallery-footer"><div><h2>Explore a different way into Bevi.</h2><p>The new studies start with collections, calendars, moods, places and conversations. Each has its own in-app navigation. The review toolbar also opens the five core screens, and every direction includes the ranking and photo flow.</p></div><div><h2>A shared starting point.</h2><p>Every direction uses fictional people and sample content. Scores, recommendations, counts and locations are illustrative. Sample activity stays in this tab and resets on reload. Photos stay on your device. Design votes are public on GitHub. <a href="${repository}#credits" target="_blank" rel="noopener noreferrer">Credits & build notes</a></p></div></footer></main>${selectionBar()}`;
+    <nav class="collection-switch" aria-label="Prototype collections">${[['all', 'All directions', '20'], ['new', 'New interaction studies', '10'], ['original', 'Original visual studies', '10']].map(([id, label, count]) => `<a class="control ${collection === id ? 'selected' : ''}" href="#gallery${id === 'all' ? '' : '/' + id}" ${collection === id ? 'aria-current="page"' : ''}>${label}<span>${count}</span></a>`).join('')}</nav><div class="gallery-toolbar"><h2>Find a direction <span>/ ${shown.length}</span></h2><p>Explore any design. Choose two to compare. Vote for one.</p><div class="gallery-filters" aria-label="Filter visual directions">${[['all', 'All palettes'], ['light', 'Light'], ['dark', 'Dark']].map(([id, label]) => action('gallery-filter', label, `Show ${label.toLowerCase()} directions`, `data-filter="${id}" aria-pressed="${galleryFilter === id}"`, galleryFilter === id ? 'selected' : '')).join('')}</div></div>${groups.filter(group => group.items.length).map(group => `<section class="gallery-group" aria-labelledby="group-${group.id}"><header class="gallery-group-head"><div><span>COLLECTION ${group.number} / ${group.id === 'new' ? 'INTERACTION STUDIES' : 'VISUAL STUDIES'}</span><h2 id="group-${group.id}">${group.title}</h2></div><p>${group.copy}</p></header><div class="direction-grid">${group.items.map(directionCard).join('')}</div></section>`).join('')}<footer class="gallery-footer"><div><h2>Explore a different way into Bevi.</h2><p>The new studies start with collections, calendars, moods, places and conversations. Each has its own in-app navigation. The review toolbar also opens the five core screens, and every direction includes the ranking and photo flow.</p></div><div><h2>A shared starting point.</h2><p>Every direction uses fictional people and sample content. Scores, recommendations, counts and locations are illustrative. Sample activity stays in this tab and resets on reload. Photos stay on your device. The <a href="https://bitibybit.com/privacy/" target="_blank" rel="noopener noreferrer">biti by bit</a> poll shares totals without voter names. <a href="${repository}#credits" target="_blank" rel="noopener noreferrer">Credits & build notes</a></p></div></footer></main>${selectionBar()}`;
 }
 function selectionBar() {
   if (!state.shortlist.length) return '';
@@ -2406,7 +2296,7 @@ function directionNotes(d) {
 }
 function workbench() {
   const d = directions.find(d => d.id === state.route.ids[0]);
-  return `${siteHeader(false)}${workToolbar()}<main class="workspace" id="main-content" tabindex="-1"><aside class="variant-nav"><p class="aside-label">The directions</p><nav aria-label="Visual directions">${directions.map(item => `<a class="variant-item control ${item.id === d.id ? 'selected' : ''}" href="#${item.id}/${state.route.screen}" ${item.id === d.id ? 'aria-current="page"' : ''}><span class="variant-number">${item.number}</span>${item.name}<span class="variant-color" style="background:${item.accent}"></span></a>`).join('')}</nav><p class="nav-sample-note">Fictional sample data.<br>Scores and recommendations are illustrative. Likes, saves and posts stay in this tab. Explore without signing in. Vote with GitHub.</p></aside><div class="stage">${device(d, state.route.screen)}<div class="stage-caption"><span><span class="status-dot"></span>Click and scroll to explore</span><span>${icon('cup')} A Bevi design study</span></div></div>${directionNotes(d)}</main>`;
+  return `${siteHeader(false)}${workToolbar()}<main class="workspace" id="main-content" tabindex="-1"><aside class="variant-nav"><p class="aside-label">The directions</p><nav aria-label="Visual directions">${directions.map(item => `<a class="variant-item control ${item.id === d.id ? 'selected' : ''}" href="#${item.id}/${state.route.screen}" ${item.id === d.id ? 'aria-current="page"' : ''}><span class="variant-number">${item.number}</span>${item.name}<span class="variant-color" style="background:${item.accent}"></span></a>`).join('')}</nav><p class="nav-sample-note">Fictional sample data.<br>Scores and recommendations are illustrative. Likes, saves and posts stay in this tab. Explore and vote without signing in.</p></aside><div class="stage">${device(d, state.route.screen)}<div class="stage-caption"><span><span class="status-dot"></span>Click and scroll to explore</span><span>${icon('cup')} A Bevi design study</span></div></div>${directionNotes(d)}</main>`;
 }
 function comparison() {
   const pair = state.route.ids.map(id => directions.find(d => d.id === id));

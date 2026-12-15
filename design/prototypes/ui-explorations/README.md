@@ -10,17 +10,21 @@ Everything lives on `prototype/bevi-ui-explorations`. These are independent HTML
 
 ## Vote for your favorite
 
-Choose **Vote** on a gallery card, inside a design, or next to either design in a comparison. You can also [open the ballot](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#vote) and pick from all 20 designs.
+Choose **Vote** on a gallery card, in a design, or next to either design in a comparison. You can also [open the ballot](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#vote) directly. Everyone uses the same poll for all 20 designs. No account, name or email is required.
 
-1. Select **Copy & open GitHub**.
-2. Paste the line into the [public voting thread](https://github.com/mbwiller/bevi/issues/408) and select **Comment**. If copying is unavailable, type the line yourself. For example, `Vote Orbit` and `Vote 12` both select Orbit.
-3. Return to the gallery and choose **View results**. Use **Refresh** to check for new votes.
+1. Select your favorite in the ballot. If you opened it from a design, the instructions show its number and name. Opening a design or pressing **Vote** alone never submits a choice.
+2. Scroll to the end of the list and press **Cast my vote**. The poll shows your selection and the shared totals.
+3. To switch, reopen the ballot in the same browser and choose **Change my vote**. Select the new design and press **Save my change**. This replaces your previous choice.
+
+To check the totals before voting, open [**View results**](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#results) and select **Peek at the results without voting**. Reopen the ballot to get fresh totals.
 
 [Preview the voting dialog on a phone](previews/voting.png)
 
-Voting requires a GitHub account. Your GitHub name and comment are public. **One choice per account counts across both collections and all devices.** To change your pick, post a new vote. The newest valid comment by posting order wins, even if you edit an older one. Deleting it exposes any earlier valid vote again. The gallery ignores reactions, bot accounts, and comments with extra text or multiple choices.
+**Please vote once per person.** [biti by bit Group Vote](https://bitibybit.com/group-vote/) hosts the single-choice secret ballot. The poll remembers a vote in browser storage. Where supported, the gallery also waits for voting in another tab to close. These checks reduce accidental duplicates. They cannot verify identity across devices or browsers, private sessions or cleared or blocked storage. People on the same Wi-Fi can vote separately.
 
-The gallery groups votes by GitHub account ID. It cannot tell whether the same person controls multiple accounts. Viewing results reads the public comments from GitHub. If GitHub temporarily limits requests, you can still open the thread to vote and check results again later.
+If the ballot fails to load, expand **Ballot not loading?** to open the same poll separately. A separate tab may use different storage. Only use that option if you haven’t already voted, and return there for changes.
+
+The gallery loads the poll only when you open voting or results. Anyone with the link can see totals. The poll does not ask for voter names and receives no demo photos or activity. The provider [limits each poll to 2,000 votes](https://bitibybit.com/api-docs/). [Read the poll provider’s privacy policy](https://bitibybit.com/privacy/).
 
 [**Open the new ten**](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#gallery/new) · [**Open the original ten**](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#gallery/original) · [**Compare Orbit + Dispatch**](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#compare/orbit,dispatch/feed)
 
@@ -73,7 +77,7 @@ Every post keeps the Bev icon with its score. When a post has a personal photo, 
 - People, captions, counts and venues are fictional. Beverage names and artwork illustrate the catalog.
 - Scores, recommendations, constellation positions, moods, pairings and dashboard counts are presentation examples. The ranking flow demonstrates the interaction; it does not implement or evaluate the production recommendation or ranking algorithms. Choosing a drink on Flight’s home bench is a local preference preview; the **Start a tasting** action opens the full sample ranking flow.
 - The map is a clickable illustration, with three sample venues; it does not request location access.
-- Sample likes, saves, comments, ranks and selected photos stay in this browser tab. Reloading or resetting clears the samples and leaves published design votes in place. Photos never leave your device.
+- Sample likes, saves, comments, ranks and selected photos stay in this browser tab. Reloading or resetting clears the samples and leaves design votes in place. Photos never leave your device.
 - Fonts, pictures, icons, scripts and CSS are embedded in `index.html`. Downloaded prototypes work offline. Submitting a vote or checking results needs internet access. The public [GitHub HTMLPreview viewer](https://github.com/htmlpreview/htmlpreview.github.com) hosts the preview independently of Bevi’s deployment.
 
 ## Open locally
@@ -96,21 +100,23 @@ The build uses Node built-ins only. It embeds the source, local photos/fonts and
 | `src/studies.js` | Ten new home architectures, navigation, collection/discovery/profile screens and interactions. |
 | `src/studies.css` | New theme tokens, layouts and collection navigation. |
 | `src/app.js` | Gallery, comparison, deep links, review controls and sample interactions. |
-| `src/ballot.js`, `src/ballot.css` | Public voting instructions, choice selection and results from GitHub issue #408. |
+| `src/ballot.js`, `src/ballot.css` | Shared guest ballot, results, and protection against simultaneous voting in different tabs. |
 | `build.mjs` | Generates the portable `index.html`. |
 | `check.mjs` | Real-browser smoke checks using Chrome’s protocol and Node built-ins. |
 | `previews/` | Browser-captured images for review directly on GitHub. |
 
 ## Validation
 
-The browser suite checks all 100 screen routes at desktop, 390px and 320px widths. Voting checks cover the preview viewer’s link handling, selection from either collection, keyboard navigation, clipboard fallback, duplicate and changed votes across pages, bot and invalid entries, and incomplete or rate-limited results. Tests use sample comments and make no live requests or public posts.
+The browser suite checks all 100 screen routes at desktop, 390px and 320px widths. Voting checks cover the preview viewer’s links, all 20 cards, both sides of a comparison, keyboard dismissal, simultaneous tabs and the fallback when browser locks are unavailable. The default run uses an offline frame and never submits a vote. The optional live check reads the public poll and checks the option labels against the gallery. Use a separate disposable poll for tests that submit or change a choice.
 
 Run the browser checks with an installed Chrome:
 
 ```sh
 node design/prototypes/ui-explorations/check.mjs
-# Also regenerate the individual feed captures:
-node design/prototypes/ui-explorations/check.mjs --screenshots
+# Check the live ballot without voting
+node design/prototypes/ui-explorations/check.mjs --live-ballot
+# Also regenerate the gallery, design and ballot captures
+node design/prototypes/ui-explorations/check.mjs --screenshots --live-ballot
 ```
 
 Set `BEVI_PROTOTYPE_CHROME` to the Chrome executable if it is not in the default macOS location or available as `google-chrome` on Linux. A `chrome-headless-shell` executable is also supported and was used for the completed run. The script uses an isolated temporary browser profile and removes it after the run.
