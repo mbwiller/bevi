@@ -37,7 +37,7 @@ import {
 } from './mappers';
 import { fetchFollowIds } from './follows';
 import type { SnapshotCache } from './snapshot';
-import { mapError } from './errors';
+import { isMissingRpc, mapError } from './errors';
 import { requireUserId } from './currentUser';
 import { clampLimit, decodeCursor, encodeCursor } from './paging';
 
@@ -162,6 +162,15 @@ export function createBevsApi(client: SupabaseClient, snapshots: SnapshotCache):
     });
     if (params.signal) request = request.abortSignal(params.signal);
     const { data, error } = await request;
+    if (isMissingRpc(error)) {
+      // A backend rollout can lag the web deploy. The old matcher is one bounded page.
+      if (offset > 0) return { items: [], nextCursor: null };
+      let legacy = client.rpc('search_bevs', { p_query: q, p_category_id: categoryId, p_limit: limit });
+      if (params.signal) legacy = legacy.abortSignal(params.signal);
+      const result = await legacy;
+      if (result.error) throw mapError(result.error);
+      return { items: ((result.data ?? []) as SearchBevRpcRow[]).map(row => mapSearchRow(client, row)), nextCursor: null };
+    }
     if (error) throw mapError(error);
     const rows = (data ?? []) as Array<SearchBevRpcRow & Omit<ViewerStateRow, 'bev_id'>>;
     return {
@@ -180,6 +189,7 @@ export function createBevsApi(client: SupabaseClient, snapshots: SnapshotCache):
     let request = client.rpc('get_bev_viewer_states', { p_bev_ids: ids });
     if (signal) request = request.abortSignal(signal);
     const { data, error } = await request;
+    if (isMissingRpc(error)) return [];
     if (error) throw mapError(error);
     return ((data ?? []) as ViewerStateRow[]).map(row => ({ bevId: row.bev_id, isRanked: row.is_ranked, inWantToTry: row.in_want_to_try }));
   }
@@ -351,9 +361,14 @@ export function createBevsApi(client: SupabaseClient, snapshots: SnapshotCache):
       const { data, error } = await client.rpc('create_bev_with_barcode', {
         ...args, p_barcode: input.barcode, p_nutrition: input.nutrition ?? null,
       }).single();
-      if (error) throw mapError(error);
-      snapshots.invalidate();
-      return get((data as { id: string }).id);
+      if (!isMissingRpc(error)) {
+        if (error) throw mapError(error);
+        snapshots.invalidate();
+        return get((data as { id: string }).id);
+      }
+      // Keep the old name/brand/flavor dedupe. Never pass the scan as p_upc:
+      // nutrition wrappers attach their barcode AFTER create_bev has deduped.
+      // Without nutrition an old backend cannot retain a standalone scan code.
     }
     // Both nutrition migrations are applied by hand after the backend deploy,
     // so `create` steps down one rung at a time on PGRST202 ("no such
@@ -484,6 +499,7 @@ export function createBevsApi(client: SupabaseClient, snapshots: SnapshotCache):
     let request = client.rpc('lookup_bevs_barcode', { p_barcode: code });
     if (signal) request = request.abortSignal(signal);
     const { data, error } = await request;
+    if (isMissingRpc(error)) return [];
     if (error) throw mapError(error);
     return ((data ?? []) as SearchBevRpcRow[]).map((row) => mapSearchRow(client, row));
   }

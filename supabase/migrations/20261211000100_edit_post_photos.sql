@@ -31,23 +31,8 @@ begin
     raise exception 'BEVI_STALE_POST_PHOTOS' using errcode='23505';
   end if;
 
-  -- Reserve a queue row even when none exists yet. Otherwise another post's
-  -- deletion could enqueue and claim this path before our attachment commits.
-  -- These reservations disappear in this transaction once the row is locked.
-  insert into public.tasting_media_cleanup(owner_id,path)
-    select uid,path from unnest(p_photo_paths) path order by path
-    on conflict(path) do nothing;
-  -- A queued, unclaimed photo can be retained again; an already claimed one
-  -- may be in a Storage delete request and must be uploaded again instead.
-  perform q.id from public.tasting_media_cleanup q where q.path=any(p_photo_paths)
-    order by q.path for update;
-  if exists(select 1 from public.tasting_media_cleanup q
-    where q.path=any(p_photo_paths) and q.claimed_at is not null) then
-    raise exception 'BEVI_VALIDATION' using errcode='22023',detail='photoAssetIds:cleanup_in_progress';
-  end if;
-  -- Cleanup may have completed between the first validation and our reservation.
-  perform private.assert_ranking_post_photos(p_photo_paths);
-  delete from public.tasting_media_cleanup where path=any(p_photo_paths) and claimed_at is null;
+  -- Creation, occasions and edits share one reservation against the cleanup worker.
+  perform private.reserve_tasting_photos(p_photo_paths);
 
   insert into public.tasting_media_cleanup(owner_id,path)
     select uid,path from unnest(saved.photo_paths) path
@@ -59,4 +44,7 @@ end; $$;
 alter function public.edit_tasting_photos(bigint,text[],text[]) owner to postgres;
 revoke all on function public.edit_tasting_photos(bigint,text[],text[]) from public,anon;
 grant execute on function public.edit_tasting_photos(bigint,text[],text[]) to authenticated;
+-- Confirm this separately deployed RPC through the existing app-config response.
+alter table public.app_config add column post_photo_editing_enabled boolean not null default false;
+update public.app_config set post_photo_editing_enabled=true;
 notify pgrst,'reload schema';

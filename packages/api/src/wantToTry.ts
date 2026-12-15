@@ -4,7 +4,7 @@ import { mapError } from './errors';
 import { requireUserId } from './currentUser';
 import { mapBevSummary, mapProfile, type BevSummaryRow, type ProfileViewRow } from './mappers';
 import { clampLimit, decodeCursor, toPage } from './paging';
-import { personalWindowPage, readPersonalWindow } from './personalLists';
+import { matchesPersonalQuery, personalWindowPage, readPersonalWindow } from './personalLists';
 
 interface OffsetCursor {
   offset: number;
@@ -25,7 +25,7 @@ export function createWantToTryApi(client: SupabaseClient): WantToTryApi {
 
       const window = await readPersonalWindow<WantToTryRow>(client, 'list_want_to_try_search', {
         p_category_id: page?.categoryId ?? null,
-      }, page ?? {}, !page?.query?.trim() && !page?.categoryId);
+      }, page ?? {});
       let rows: WantToTryRow[];
       if (window) rows = window.rows.slice(0, window.limit);
       else {
@@ -33,7 +33,11 @@ export function createWantToTryApi(client: SupabaseClient): WantToTryApi {
           .select('created_at, source_user_id, bevs(*, bev_stats(*), bev_icons(path))')
           .eq('user_id', uid).order('created_at', { ascending: false });
         if (error) throw mapError(error);
-        rows = (data as WantToTryRow[]).slice(offset, offset + limit);
+        rows = (data as WantToTryRow[]).filter(row => {
+          const bev = Array.isArray(row.bevs) ? row.bevs[0] : row.bevs;
+          return bev && (!page?.categoryId || bev.category_id === page.categoryId)
+            && (!page?.query?.trim() || matchesPersonalQuery(bev, page.query));
+        }).slice(offset, offset + limit);
       }
 
       const viaIds = [...new Set(rows.map((r) => r.source_user_id).filter((id): id is string => id !== null))];

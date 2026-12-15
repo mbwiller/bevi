@@ -1,5 +1,5 @@
 import { BANDS } from '@bevi/ranking';
-import type { Bucket, Venue, VenueMatch } from '@bevi/shared';
+import { isApiError, type Bucket, type Venue, type VenueMatch } from '@bevi/shared';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import Animated, { ZoomIn, useReducedMotion } from 'react-native-reanimated';
 
@@ -52,6 +52,8 @@ export interface NoteStepProps {
   onAcceptVenue?: () => void;
   /** Optional personal media, independent of the Bev's catalog art. */
   photo?: PhotoUpload;
+  /** Confirmed by the existing app-config read; absent on an old backend. */
+  photosEnabled?: boolean;
 }
 
 /**
@@ -81,6 +83,7 @@ export function NoteStep({
   onPickVenue,
   onAcceptVenue,
   photo,
+  photosEnabled = false,
 }: NoteStepProps) {
   const { colors } = useTheme();
   const reduced = useReducedMotion();
@@ -108,7 +111,7 @@ export function NoteStep({
       </View>
       <View style={styles.body}>
         <Text style={[type.body, styles.center, { color: colors.textSecondary }]}>
-          {photo ? 'Add a photo or note for this post. Both are optional.' : firstInBucket ? 'Nothing to compare yet. Add a note if you like.' : 'Optional. Your friends see it with your ranking.'}
+          {photo && photosEnabled ? 'Add a photo or note for this post. Both are optional.' : firstInBucket ? 'Nothing to compare yet. Add a note if you like.' : 'Optional. Your friends see it with your ranking.'}
         </Text>
         {onPickVenue ? (
           <LocationRow
@@ -119,7 +122,7 @@ export function NoteStep({
             disabled={saving}
           />
         ) : null}
-        {photo ? <RankingPhoto slot={photo} disabled={saving} /> : null}
+        {photo && photosEnabled ? <RankingPhoto slot={photo} disabled={saving} /> : null}
         <TextField
           label="Note"
           placeholder="Tastes like flat Sprite"
@@ -131,9 +134,9 @@ export function NoteStep({
           error={noteError}
           enterKeyHint="done"
           onSubmit={saving ? undefined : onSave}
-          autoFocus={!photo}
+          autoFocus={!(photo && photosEnabled)}
         />
-        {error ? <ErrorState error={error} message={actionErrorMessage(error)} onRetry={onRetry} style={styles.error} /> : null}
+        {error ? <ErrorState error={error} message={isApiError(error) && error.code === 'unsupported' ? 'Photos are not available yet. Remove the photo, then save your ranking.' : actionErrorMessage(error)} onRetry={onRetry} style={styles.error} /> : null}
         <Button variant="primary" block loading={saving} onPress={onSave}>
           Save
         </Button>

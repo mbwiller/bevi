@@ -49,7 +49,7 @@ it('asks before deleting only this post and keeps the current ranking', async ()
 
   await fireEvent.press(screen.getByRole('button', { name: DELETE_POST }));
   expect(screen.getByText('Delete this post?')).toBeTruthy();
-  expect(screen.getByText('This post, its likes and comments will be deleted. Your ranking stays.')).toBeTruthy();
+  expect(screen.getByText('This post, its likes and comments will be deleted. Your ranking stays in your ranked list.')).toBeTruthy();
   expect(spy).not.toHaveBeenCalled();
 
   await fireEvent.press(screen.getByRole('button', { name: `Delete ${post.bev.name}` }));
@@ -152,4 +152,19 @@ describe('captions', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Save' }));
     await waitFor(() => expect(notes()).toEqual(Array(3).fill('Updated everywhere')));
   });
+});
+
+it('offers a separate Remove ranking action with its full consequences', async () => {
+  const post = await ownPost();
+  const ranking = jest.spyOn(api.rankings, 'removeRanking');
+  const justPost = jest.spyOn(api.tastings!, 'remove');
+  const { onClose } = await renderSheet(post);
+  await fireEvent.press(screen.getByRole('button', { name: 'Remove ranking' }));
+  expect(screen.getByText(DELETE_TITLE)).toBeTruthy();
+  expect(screen.getByText(DELETE_BODY)).toBeTruthy();
+  await fireEvent.press(screen.getByRole('button', { name: `Delete ${post.bev.name}` }));
+  await waitFor(() => expect(onClose).toHaveBeenCalled());
+  expect(ranking).toHaveBeenCalledWith(post.bev.id);
+  expect(justPost).not.toHaveBeenCalled();
+  expect((await api.bevs.get(post.bev.id)).myRanking).toBeNull();
 });

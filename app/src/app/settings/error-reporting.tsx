@@ -24,7 +24,7 @@ export default function ErrorReportingScreen() {
   return <SettingsScreen title="Error reporting">
     <SettingsSwitchRow label="Send unexpected errors" checked={enabled} disabled={!loaded} onChange={next => void toggle(next)} />
     <View style={styles.body}>
-      <Text style={[type.body, { color: colors.textSecondary }]}>Helps us fix JavaScript errors. Reports include the error and app version, build and runtime. Form inputs and browsing history are excluded. Credentials are scrubbed.</Text>
+      <Text style={[type.body, { color: colors.textSecondary }]}>Off unless you turn it on. Helps us fix JavaScript errors. Reports include the error and app version, build and runtime. Form inputs and browsing history are not separately collected. Recognized credentials are scrubbed, but messages and stack traces may contain emails, handles or other personal data.</Text>
       <Text style={[type.body, { color: colors.textSecondary }]}>Bevi administrators can read reports for up to 30 days. Deleting your account removes them. Queued reports clear when you sign out or turn this off.</Text>
       <Text style={[type.body, { color: colors.textSecondary }]}>Native crashes continue through Apple’s reports.</Text>
       {canTest ? <Button disabled={!enabled || busy} onPress={() => void test()}>{busy ? 'Sending…' : 'Send test report'}</Button> : null}

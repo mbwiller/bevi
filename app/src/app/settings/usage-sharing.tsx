@@ -18,7 +18,7 @@ export default function UsageSharingScreen() {
   return <SettingsScreen title="Usage sharing">
     <SettingsSwitchRow label="Share app usage" checked={enabled} disabled={!ready || busy} onChange={next => void toggle(next)} />
     <View style={styles.body}>
-      <Text style={[type.body,{ color: colors.textSecondary }]}>Helps Bevi’s founders understand which features work and where people get stuck. Shares signed-in activity, action outcomes, search result counts and your app version and build.</Text>
+      <Text style={[type.body,{ color: colors.textSecondary }]}>Off unless you turn it on. Helps Bevi’s founders understand which features work and where people get stuck. Shares signed-in activity, action outcomes, search result counts and your app version and build.</Text>
       <Text style={[type.body,{ color: colors.textSecondary }]}>Search text, barcodes, captions, credentials, precise location and photos are excluded. Usage is kept for up to 210 days and removed when you delete your account.</Text>
       <Text style={[type.body,{ color: colors.textSecondary }]}>This setting applies to this device. Turning it off clears queued usage. Account and ranking milestones still come from the records needed to run Bevi.</Text>
       {notice ? <Text accessibilityRole="alert" style={[type.body,{ color: colors.text }]}>{notice}</Text> : null}

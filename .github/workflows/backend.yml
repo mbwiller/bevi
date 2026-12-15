@@ -85,6 +85,8 @@ jobs:
       # support.
       - run: supabase start -x studio,imgproxy,inbucket,logflare,vector
 
+      - run: supabase db reset
+
       - run: supabase db lint --level warning
 
       # pgTAP. No-ops cleanly until supabase/tests/*.test.sql exist.
@@ -134,6 +136,42 @@ jobs:
       # The newest *_catalog_seed.sql migration must match data/catalog
       # (scripts/catalog/build-seed-migration.ts generates it).
       - run: npm run catalog:migration -- --check
+
+  old-backend:
+    # The web deploy may precede manual migrations. Exercise the current client
+    # against main at review time (3.16) in an ephemeral local stack, never hosted.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - run: npm ci
+      - name: Install only main migrations in this disposable checkout
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import subprocess
+          for migration in Path('supabase/migrations').glob('*.sql'):
+              migration.unlink()
+          names = subprocess.check_output(['git', 'ls-tree', '-r', '--name-only', 'a2bed9908ba6300a775bf5f153d9d0bbda2e693a', 'supabase/migrations'], text=True).splitlines()
+          for name in names:
+              if name.endswith('.sql'):
+                  Path(name).write_bytes(subprocess.check_output(['git', 'show', 'a2bed9908ba6300a775bf5f153d9d0bbda2e693a:' + name]))
+          PY
+      - run: supabase start -x studio,imgproxy,inbucket,logflare,vector
+      - run: supabase db reset
+      - name: Exercise the main-only backend through the current client
+        run: |
+          eval "$(supabase status -o env --override-name api.url=SUPABASE_URL --override-name auth.anon_key=SUPABASE_PUBLISHABLE_KEY)"
+          export SUPABASE_URL SUPABASE_PUBLISHABLE_KEY
+          BEVI_MAIN_ONLY_BACKEND=1 npm test -w packages/api -- test/oldBackend.live.test.ts
 
   deploy-dev:
     needs: db

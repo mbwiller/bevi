@@ -231,3 +231,14 @@ export function asApiError(e: unknown): ApiError {
 }
 
 export { ApiError, isApiError } from '@bevi/shared';
+
+/** Only schema absence permits compatibility fallback; auth/network errors must surface. */
+export function isMissingRpc(error: unknown): boolean {
+  const code = (error as { code?: string } | null)?.code;
+  return code === 'PGRST202' || code === '42883';
+}
+
+/** New optional operations report schema absence without changing legacy RPC errors. */
+export function optionalRpcError(error: unknown, feature: string): ApiError {
+  return isMissingRpc(error) ? new ApiError('unsupported', `${feature} is not available on this backend yet.`) : mapError(error);
+}

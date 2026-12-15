@@ -712,6 +712,10 @@ export interface BucketBev {
  * is what both are seeded with.
  */
 export interface AppConfig {
+  /** Backend-confirmed photo support. Missing/false keeps upload controls hidden. */
+  rankingPhotosEnabled?: boolean;
+  /** Existing-post editing is deployed separately. Missing/false hides its editor. */
+  postPhotoEditingEnabled?: boolean;
   /**
    * The lowest app version still allowed to use this backend, `x.y.z`. Compare
    * it with the INSTALLED binary's version; a build below it must update.

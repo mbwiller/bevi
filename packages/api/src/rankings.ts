@@ -13,7 +13,7 @@ import {
   type SubmitRankingResult,
   type Venue,
 } from '@bevi/shared';
-import { mapError } from './errors';
+import { isMissingRpc, mapError } from './errors';
 import { requireUserId } from './currentUser';
 import {
   bucketToDb,
@@ -29,7 +29,7 @@ import {
 import { clampLimit, decodeCursor, toPage } from './paging';
 import { loadUserVenues, loadVenuesForPairs, venueKey } from './places';
 import type { SnapshotCache } from './snapshot';
-import { personalWindowPage, readPersonalWindow } from './personalLists';
+import { matchesPersonalQuery, personalWindowPage, readPersonalWindow } from './personalLists';
 
 export interface RankingWithBevRow extends RankingRow {
   bevs: (BevSummaryRow & { category_id: string }) | Array<BevSummaryRow & { category_id: string }>;
@@ -65,7 +65,7 @@ export function createRankingsApi(client: SupabaseClient, snapshots: SnapshotCac
       const window = await readPersonalWindow<RankingWithBevRow>(client, 'list_my_rankings_search', {
         p_bucket: params?.bucket ? bucketToDb(params.bucket) : null,
         p_category_id: params?.categoryId ?? null, p_sort: params?.sort ?? 'score',
-      }, { ...params?.page, query: params?.query, signal: params?.signal }, !params?.query?.trim());
+      }, { ...params?.page, query: params?.query, signal: params?.signal });
       if (window) {
         const rows = window.rows.slice(0, window.limit);
         const venues = await loadVenuesForPairs(client, rows.map((r) => ({ userId: uid, bevId: r.bev_id })));
@@ -79,6 +79,7 @@ export function createRankingsApi(client: SupabaseClient, snapshots: SnapshotCac
         rows = rows.filter((r) => r.bev.categoryId === params.categoryId);
       }
 
+      if (params?.query?.trim()) rows = rows.filter(r => matchesPersonalQuery(r.bev, params.query!));
       const sort = params?.sort ?? 'score';
       const bucketRank: Record<Bucket, number> = { LOVED: 3, FINE: 2, DISLIKED: 1 };
       if (sort === 'score') {
@@ -148,6 +149,9 @@ export function createRankingsApi(client: SupabaseClient, snapshots: SnapshotCac
           ? client.rpc('submit_ranking_with_location', { ...args, p_venue_id: input.venueId })
           : client.rpc('submit_ranking', args)
       ).single();
+      if (input.photoAssetIds?.length && isMissingRpc(error)) {
+        throw new ApiError('unsupported', 'Photo posts are not available on this backend yet. Remove the photo to save your ranking.');
+      }
       if (error) throw mapError(error);
       snapshots.invalidate();
       const row = data as { ranking: RankingRow; bucket_size: number };
@@ -174,6 +178,9 @@ export function createRankingsApi(client: SupabaseClient, snapshots: SnapshotCac
           ? client.rpc('rerank_bev', args)
           : client.rpc('rerank_bev_with_location', { ...args, p_venue_id: input.venueId })
       ).single();
+      if (input.photoAssetIds?.length && isMissingRpc(error)) {
+        throw new ApiError('unsupported', 'Photo posts are not available on this backend yet. Remove the photo to save your ranking.');
+      }
       if (error) throw mapError(error);
       snapshots.invalidate();
       const row = data as { ranking: RankingRow; bucket_size: number };
