@@ -109,11 +109,15 @@ create function pg_temp.usage_event(eid uuid) returns jsonb language sql as $$
  select jsonb_build_array(jsonb_build_object('schemaVersion',1,'id',eid,'sessionId','00000000-0000-4000-8000-00000000a760',
  'name','foreground','occurredAt',now(),'platform','ios','appVersion','0.1.0','build','13','properties','{}'::jsonb));
 $$;
-create temporary table retry_event as select event_id from public.usage_events limit 1;
+create temporary table retry_event as select event_id from public.usage_events
+ where user_id='00000000-0000-4000-8000-00000000a761' order by event_id limit 2;
 grant select on retry_event to authenticated;
 set local role authenticated;
 select throws_ok($q$select public.record_usage_events(pg_temp.usage_event(gen_random_uuid()),auth.uid())$q$,'P0001','BEVI_RATE_LIMITED','daily usage cap limits a single user');
-select lives_ok($q$select public.record_usage_events(pg_temp.usage_event((select event_id from retry_event)),auth.uid())$q$,'replaying a previously accepted event does not spend daily budget');
+select is(public.record_usage_events((select jsonb_agg(pg_temp.usage_event(event_id)->0 order by event_id) from retry_event),auth.uid())->'acceptedIds',
+ (select jsonb_agg(event_id order by event_id) from retry_event),'a full-budget retry acknowledges every accepted ID in order');
+select throws_ok($q$select public.record_usage_events(pg_temp.usage_event((select min(event_id::text)::uuid from retry_event)) ||
+ pg_temp.usage_event(gen_random_uuid()),auth.uid())$q$,'P0001','BEVI_RATE_LIMITED','a replay cannot sneak a new event past the daily cap');
 select set_config('request.jwt.claims','{"sub":"00000000-0000-4000-8000-00000000a762","role":"authenticated"}',true);
 select lives_ok($q$select public.record_usage_events(pg_temp.usage_event(gen_random_uuid()),auth.uid())$q$,'one user does not consume another daily usage budget');
 reset role;
