@@ -39,7 +39,9 @@ describe.skipIf(!enabled)('current client with main-only database', () => {
       expect((await api.rankings.listMine({ query: username })).items).toHaveLength(1);
       expect(await api.analytics!.canRead()).toBe(false);
       expect(await api.lists!.listMine()).toEqual([]);
-      await api.recs.recordImpressions!('unused', []);
+      await expect(api.recs.recordImpressions!('unused', [])).rejects.toMatchObject({ code: 'unsupported' });
+      await expect(api.recs.dismiss!(created.id)).rejects.toMatchObject({ code: 'unsupported' });
+      await expect(api.stats.compareTastes!(userId)).rejects.toMatchObject({ code: 'unsupported' });
       console.info('MAIN-ONLY CHECK PASS: search; scanned Add a Bev; ranking and reranking without photos; feed; post; profile; personal search');
     } finally {
       await api.deleteAccount();

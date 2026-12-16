@@ -61,6 +61,16 @@ it('hides a recommendation only after success, then offers Undo and reset', asyn
   } finally { dismiss.mockRestore(); restore.mockRestore(); }
 });
 
+it('reports an unsupported dismissal without hiding the suggestion or offering Undo', async () => {
+  const first = (await api.recs.getRecommendations()).items[0]!.bev;
+  controls.failNext('unsupported', 'recs.dismiss');
+  await start('/lists?tab=recommended');
+  await fireEvent.press(await screen.findByRole('button', { name: `Not interested in ${first.name}` }));
+  expect(await screen.findByText('Not available yet')).toBeTruthy();
+  expect(screen.getByRole('button', { name: first.name })).toBeTruthy();
+  expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull();
+});
+
 it('keeps the recommendation visible on failed feedback and permits retry', async () => {
   const first=(await api.recs.getRecommendations()).items[0]!.bev;
   controls.failNext('network','recs.dismiss');
