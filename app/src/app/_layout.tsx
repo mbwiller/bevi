@@ -132,6 +132,7 @@ function SessionGate() {
           <Stack.Protected guard={status === 'signedOut'}>
             <Stack.Screen name="(auth)/sign-in" />
             <Stack.Screen name="(auth)/sign-up" />
+            <Stack.Screen name="(auth)/recover" />
           </Stack.Protected>
 
           <Stack.Protected guard={status === 'onboarding'}>
