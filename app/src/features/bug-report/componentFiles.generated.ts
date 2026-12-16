@@ -187,6 +187,7 @@ export const COMPONENT_FILES: Readonly<Record<string, string>> = {
   PostNotificationsRoute: 'app/src/app/settings/post-notifications.tsx',
   PostNotificationsScreen: 'app/src/features/notifications/PostNotificationsScreen.tsx',
   PostPeopleSkeleton: 'app/src/features/notifications/PostNotificationsScreen.tsx',
+  PostPhotoEditor: 'app/src/features/feed/PostPhotoEditor.tsx',
   PostScreen: 'app/src/features/feed/PostScreen.tsx',
   PostSkeletons: 'app/src/features/feed/FeedScreen.tsx',
   PriceTier: 'app/src/components/PriceTier.tsx',

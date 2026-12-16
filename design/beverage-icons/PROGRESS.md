@@ -1,5 +1,16 @@
 # Beverage icon production checkpoint
 
+## Generic drink coverage — 2026-12-09
+
+Added the 10 missing Generic catalog icons: Thai, wintermelon, honeydew and oolong milk teas with boba; strawberry fruit tea and mango green tea with boba; house Chardonnay, Pinot Grigio, Prosecco and rosé served in unbranded glasses. **All 21 Generic catalog rows now have authored art.** Repository coverage is **348 of 381**, with 33 entries still pending; starter coverage remains 40 of 43. This is repository coverage, not a verified live-backend count.
+
+The two recipe modules are `scripts/icons/families/generic-milk-fruit-teas.mjs` and `scripts/icons/families/generic-served-wines.mjs`. Each records inspected serving references, representative choices and uncertainty. Milk colors follow the observed preparation; strawberry keeps the red-to-gold fruit-tea layers. Wine glasses carry pale gold, straw, salmon and sparkling-flute cues without fabricated brands or labels. Shared primitives, the original prototype, all 338 existing SVG/PNG asset hashes and all human verdicts are unchanged.
+
+[Full batch](review/generic-drinks-2026-12-09.png) · [small tiles, light 1](review/generic-drinks-2026-12-09-sizes-light-1.png) · [light 2](review/generic-drinks-2026-12-09-sizes-light-2.png) · [dark 1](review/generic-drinks-2026-12-09-sizes-dark-1.png) · [dark 2](review/generic-drinks-2026-12-09-sizes-dark-2.png). Inspected all ten at 40/56/96/155 px with 8% tile padding; exact reviewed hashes are in `review/review.json`. All ten remain `needs-review`; `icons:report` shows 338 Good and 10 not yet sorted. A person must grant the final aesthetic verdict.
+
+Validation passed: pinned-renderer build, `node scripts/icons/validate.mjs` (348), Pillow `review.py` (348), publisher dry run (348 matching safe SVGs; no writes), and `npm run icons:report`. Full review sheets were regenerated locally; dated batch sheets are committed while historical overview/size snapshots are retained. No native/browser app review, live catalog reconciliation, upload or production publication was performed. The existing `icons-sync` workflow publishes only after a reviewed merge to main.
+
+
 ## Recoup hydration — 2026-11-16
 
 Added Lemon Lime + Ginger, Watermelon Blood Orange + Ginger, and Pineapple Passionfruit + Ginger: US 12 fl oz slim cans, root category `sports`. Catalog now 381 rows; icon collection 338 authored / 43 pending. Exact manufacturer can images and user screenshot inspected; original vector recipes in `scripts/icons/families/recoup.mjs`. Large and 40/56/96/155 px light/dark review: `review/recoup-2026-11-16.png`; reviewed hashes in `review/review.json`. Final aesthetic approval remains pending. All 335 existing PNG and portable SVG hashes are unchanged (three editable GT’s masters have only Node floating-point serialization differences).
