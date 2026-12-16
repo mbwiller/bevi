@@ -68,6 +68,7 @@ describe('meta.getAppConfig', () => {
     const { meta } = metaOver({ status: 200, body: configRow() });
     expect(await meta.getAppConfig()).toEqual({
       rankingPhotosEnabled: false,
+      postPhotoEditingEnabled: false,
       minAppVersion: '1.2.0',
       minContractVersion: '3.1.0',
       maintenance: true,
@@ -82,6 +83,7 @@ describe('meta.getAppConfig', () => {
     });
     expect(await meta.getAppConfig()).toEqual({
       rankingPhotosEnabled: false,
+      postPhotoEditingEnabled: false,
       minAppVersion: '0.0.0',
       minContractVersion: '0.0.0',
       maintenance: false,
@@ -135,4 +137,10 @@ describe('meta.getAppConfig', () => {
 it('only enables ranking photos when the server explicitly supports them', async () => {
   const { meta } = metaOver({ status: 200, body: configRow({ ranking_photos_enabled: true }) });
   expect((await meta.getAppConfig()).rankingPhotosEnabled).toBe(true);
+});
+
+
+it.each([undefined, false, true])('existing-post editing requires its own explicit backend support (%s)', async enabled => {
+  const { meta } = metaOver({ status: 200, body: configRow({ ranking_photos_enabled: true, post_photo_editing_enabled: enabled }) });
+  expect((await meta.getAppConfig()).postPhotoEditingEnabled).toBe(enabled === true);
 });

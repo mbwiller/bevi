@@ -207,7 +207,9 @@
 // 3.26.0: optional personal photos saved atomically on a ranking post, independent of the Bev's icon.
 // AppConfig.rankingPhotosEnabled gates the picker (absent means off); ApiErrorCode adds
 // 'unsupported' for optional operations unavailable on a pre-migration backend.
-export const CONTRACT_VERSION = '3.26.0';
+// 3.27.0: optional post photo editing, stable photo asset identities, stale-edit protection,
+// and backend-confirmed support through the existing AppConfig response.
+export const CONTRACT_VERSION = '3.27.0';
 
 export * from './enums';
 export * from './errors';

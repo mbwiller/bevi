@@ -1,0 +1,58 @@
+<svg width="200" height="260" viewBox="0 0 200 260" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+        <radialGradient id="bev-generic-pinot-grigio-shadow" cx="0.5" cy="0.5" r="0.5" fx="0.5" fy="0.5">
+            <stop offset="0" stop-color="#3c372d" stop-opacity="0.18"/>
+            <stop offset="1" stop-color="#3c372d" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="bev-generic-pinot-grigio-foot" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#c6d4cc" stop-opacity="0.8"/>
+            <stop offset="0.4" stop-color="#fbfffb" stop-opacity="0.95"/>
+            <stop offset="1" stop-color="#a9bcb1" stop-opacity="0.8"/>
+        </linearGradient>
+        <linearGradient id="bev-generic-pinot-grigio-stem" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#9fb3a7"/>
+            <stop offset="0.35" stop-color="#ffffff"/>
+            <stop offset="0.7" stop-color="#dbe6df"/>
+            <stop offset="1" stop-color="#93a99c"/>
+        </linearGradient>
+        <linearGradient id="bev-generic-pinot-grigio-glass" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#ffffff" stop-opacity="0.65"/>
+            <stop offset="0.18" stop-color="#ffffff" stop-opacity="0.12"/>
+            <stop offset="0.65" stop-color="#ffffff" stop-opacity="0.02"/>
+            <stop offset="1" stop-color="#75867c" stop-opacity="0.35"/>
+        </linearGradient>
+        <linearGradient id="bev-generic-pinot-grigio-wine" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#c2c18a"/>
+            <stop offset="0.2" stop-color="#e6e3af"/>
+            <stop offset="0.45" stop-color="#f5efd0"/>
+            <stop offset="0.78" stop-color="#e6e3af"/>
+            <stop offset="1" stop-color="#c2c18a"/>
+        </linearGradient>
+        <linearGradient id="bev-generic-pinot-grigio-depth" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#ffffff" stop-opacity="0.04"/>
+            <stop offset="0.4" stop-color="#ffffff" stop-opacity="0"/>
+            <stop offset="1" stop-color="#9ca36a" stop-opacity="0.28"/>
+        </linearGradient>
+        <clipPath id="bev-generic-pinot-grigio-bowl">
+            <path fill="#000000" stroke="none" d="M 72 26 C 69 45 63 66 60 88 C 59 105 72 120 95 131 Q 100 133 105 131 C 128 120 141 105 140 88 C 137 66 131 45 128 26 Z"/>
+        </clipPath>
+    </defs>
+    <path fill="url(#bev-generic-pinot-grigio-shadow)" stroke="none" d="M 141 239 C 141 245.07513 122.643684 250 100 250 C 77.35632 250 59 245.07513 59 239 C 59 232.92485 77.35632 228 100 228 C 122.643684 228 141 232.92485 141 239 Z"/>
+    <path fill="url(#bev-generic-pinot-grigio-foot)" stroke="#8ea398" stroke-opacity="0.8" d="M 134 230 C 134 233.03755 118.77768 235.49998 100 235.49998 C 81.22232 235.49998 66 233.03755 66 230 C 66 226.96243 81.22232 224.5 100 224.5 C 118.77768 224.5 134 226.96243 134 230 Z"/>
+    <path fill="none" stroke="#ffffff" stroke-opacity="0.75" stroke-width="0.9" d="M 128 228.8 C 128 229.67522 125.05002 230.51459 119.798996 231.13345 C 114.54798 231.75233 107.42607 232.1 100 232.1 C 92.57393 232.1 85.45202 231.75233 80.201004 231.13345 C 74.94998 230.51459 71.99999 229.67522 72 228.8 C 71.99999 227.92479 74.94998 227.08542 80.201004 226.46655 C 85.45202 225.84767 92.57393 225.5 100 225.5 C 107.42607 225.5 114.54798 225.84767 119.798996 226.46655 C 125.05002 227.08542 128 227.92479 128 228.8 Z"/>
+    <path fill="url(#bev-generic-pinot-grigio-stem)" stroke="#8ea398" stroke-opacity="0.8" stroke-width="0.8" d="M 97.7 132 L 102.3 132 L 101.9 226 Q 105.9 227.49998 106.3 228.39998 L 93.7 228.39998 Q 94.1 227.49998 98.1 226 Z"/>
+    <path fill="#000000" stroke="#ffffff" stroke-opacity="0.8" stroke-width="0.9" d="M 99 137 L 99 222"/>
+    <path fill="url(#bev-generic-pinot-grigio-glass)" stroke="#8ea398" stroke-opacity="0.85" stroke-width="1.2" d="M 72 26 C 69 45 63 66 60 88 C 59 105 72 120 95 131 Q 100 133 105 131 C 128 120 141 105 140 88 C 137 66 131 45 128 26 Z"/>
+    <g clip-path="url(#bev-generic-pinot-grigio-bowl)">
+        <path fill="url(#bev-generic-pinot-grigio-wine)" fill-opacity="0.85" stroke="none" d="M 40 92 L 160 92 L 160 134 L 40 134 Z"/>
+        <path fill="url(#bev-generic-pinot-grigio-depth)" stroke="none" d="M 40 92 L 160 92 L 160 134 L 40 134 Z"/>
+        <path fill="#e9e6b9" fill-opacity="0.8" stroke="#c2c18a" stroke-opacity="0.66" d="M 139 92 C 139 95.313705 121.539116 98 100 98 C 78.46089 98 61 95.313705 61 92 C 61 88.686295 78.46089 86 100 86 C 121.539116 86 139 88.686295 139 92 Z"/>
+        <path fill="none" stroke="#fffde0" stroke-opacity="0.65" d="M 64 91.5 Q 100 82.5 136 91.5"/>
+        <path fill="none" stroke="#ffffff" stroke-opacity="0.72" stroke-width="2.8" stroke-linecap="round" d="M 75.8 36 C 71 80 64.5 108 77 116"/>
+        <path fill="none" stroke="#ffffff" stroke-opacity="0.38" stroke-width="1.4" stroke-linecap="round" d="M 125 38 C 130 84 136 104 123 115"/>
+        <path fill="none" stroke="#fffbe1" stroke-opacity="0.52" stroke-width="1.4" d="M 75 118 Q 100 135 125 118"/>
+    </g>
+    <path fill="none" stroke="#91a79b" stroke-opacity="0.48" stroke-width="0.7" d="M 72 26 C 69 45 63 66 60 88 C 59 105 72 120 95 131 Q 100 133 105 131 C 128 120 141 105 140 88 C 137 66 131 45 128 26 Z"/>
+    <path fill="none" stroke="#f6fbf6" stroke-width="1.8" d="M 128 26 C 128 29.20325 115.463974 31.8 100 31.8 C 84.536026 31.8 72 29.20325 72 26 C 72 22.79675 84.536026 20.2 100 20.2 C 115.463974 20.2 128 22.79675 128 26 Z"/>
+    <path fill="none" stroke="#8ea398" stroke-opacity="0.75" stroke-width="0.8" d="M 128.4 26 C 128.4 29.424166 115.68488 32.2 100 32.2 C 84.31511 32.2 71.6 29.424166 71.6 26 C 71.6 22.575834 84.31511 19.8 100 19.8 C 115.68488 19.8 128.4 22.575834 128.4 26 Z"/>
+</svg>

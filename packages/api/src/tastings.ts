@@ -11,15 +11,17 @@ interface TastingRow extends Omit<TastingRecord, 'bucket' | 'photoUrls' | 'venue
 }
 function mapTasting(client: SupabaseClient, row: TastingRow): TastingRecord {
   const { photoPaths, venue, bucket, ...rest } = row;
+  const photos = (photoPaths ?? []).flatMap((assetId) => {
+    const url = publicUrl(client, 'bev-photos', assetId);
+    return url ? [{ assetId, url }] : [];
+  });
   return {
     ...rest,
     id: String(row.id),
     bucket: bucketFromDb(bucket),
     venue: venue ? mapVenue(venue) : null,
-    photoUrls: (photoPaths ?? []).flatMap((path) => {
-      const url = publicUrl(client, 'bev-photos', path);
-      return url ? [url] : [];
-    }),
+    photoUrls: photos.map((photo) => photo.url),
+    photoAssetIds: photos.map((photo) => photo.assetId),
   };
 }
 export async function loadTastingSnapshots(client: SupabaseClient, ids: number[]): Promise<Map<string, TastingRecord>> {
@@ -71,6 +73,28 @@ export function createTastingsApi(client: SupabaseClient): NonNullable<BeviApi['
       await requireUserId(client);
       const { error } = await client.rpc('edit_tasting', { p_event_id: Number(id), p_note: note });
       if (error) throw optionalRpcError(error, 'edit_tasting', 'Post history');
+    },
+    async updatePhotos(id, input) {
+      await requireUserId(client);
+      const eventId = Number(id);
+      if (!/^\d+$/.test(id) || !Number.isSafeInteger(eventId) || eventId < 1)
+        throw new ApiError('validation', 'Invalid post');
+      for (const field of ['photoAssetIds', 'expectedPhotoAssetIds'] as const) {
+        const ids = input[field];
+        if (
+          !Array.isArray(ids) ||
+          ids.length > 3 ||
+          ids.some((assetId) => typeof assetId !== 'string' || !assetId) ||
+          new Set(ids).size !== ids.length
+        )
+          throw new ApiError('validation', 'Choose up to three different photos', { field });
+      }
+      const { error } = await client.rpc('edit_tasting_photos', {
+        p_event_id: eventId,
+        p_photo_paths: input.photoAssetIds,
+        p_expected_photo_paths: input.expectedPhotoAssetIds,
+      });
+      if (error) throw optionalRpcError(error, 'edit_tasting_photos', 'Post photo editing');
     },
     async remove(id) {
       await requireUserId(client);

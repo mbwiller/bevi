@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 260" role="img" aria-labelledby="bev-generic-house-white-chardonnay-title"><title id="bev-generic-house-white-chardonnay-title">House White Chardonnay</title><defs>
+<linearGradient id="bev-generic-house-white-chardonnay-metal"><stop stop-color="#aeb4b3"/><stop offset=".2" stop-color="#f8f8f1"/><stop offset=".48" stop-color="#d3d8d5"/><stop offset=".8" stop-color="#9ba5a1"/><stop offset="1" stop-color="#dce2dd"/></linearGradient>
+<linearGradient id="bev-generic-house-white-chardonnay-glass"><stop stop-color="#fff" stop-opacity=".65"/><stop offset=".18" stop-color="#fff" stop-opacity=".12"/><stop offset=".65" stop-color="#fff" stop-opacity=".02"/><stop offset="1" stop-color="#75867c" stop-opacity=".35"/></linearGradient>
+<linearGradient id="bev-generic-house-white-chardonnay-shade"><stop stop-color="#000" stop-opacity=".12"/><stop offset=".2" stop-color="#fff" stop-opacity=".16"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset=".86" stop-color="#000" stop-opacity=".14"/><stop offset="1" stop-color="#fff" stop-opacity=".09"/></linearGradient>
+<radialGradient id="bev-generic-house-white-chardonnay-shadow"><stop stop-color="#3c372d" stop-opacity=".18"/><stop offset="1" stop-color="#3c372d" stop-opacity="0"/></radialGradient><clipPath id="bev-generic-house-white-chardonnay-bowl"><path d="M70 25C67 40 55 61 54 83C53 108 68 129 94 138Q100 140 106 138C132 129 147 108 146 83C145 61 133 40 130 25Z"/></clipPath><linearGradient id="bev-generic-house-white-chardonnay-wine" ><stop offset="0" stop-color="#c4b05c"/><stop offset="0.2" stop-color="#e5d28a"/><stop offset="0.45" stop-color="#f4e7b7"/><stop offset="0.78" stop-color="#e5d28a"/><stop offset="1" stop-color="#c4b05c"/></linearGradient><linearGradient id="bev-generic-house-white-chardonnay-depth" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.04"/><stop offset="0.4" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#a68e47" stop-opacity="0.28"/></linearGradient><linearGradient id="bev-generic-house-white-chardonnay-stem" ><stop offset="0" stop-color="#9fb3a7"/><stop offset="0.35" stop-color="#ffffff"/><stop offset="0.7" stop-color="#dbe6df"/><stop offset="1" stop-color="#93a99c"/></linearGradient><linearGradient id="bev-generic-house-white-chardonnay-foot" ><stop offset="0" stop-color="#c6d4cc" stop-opacity="0.8"/><stop offset="0.4" stop-color="#fbfffb" stop-opacity="0.95"/><stop offset="1" stop-color="#a9bcb1" stop-opacity="0.8"/></linearGradient></defs><ellipse cx="100" cy="239" rx="41" ry="11" fill="url(#bev-generic-house-white-chardonnay-shadow)"/>
+<ellipse cx="100" cy="230" rx="34" ry="5.5" fill="url(#bev-generic-house-white-chardonnay-foot)" stroke="#8ea398" stroke-opacity=".8" stroke-width="1"/>
+<ellipse cx="100" cy="228.8" rx="28" ry="3.3" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width=".9"/>
+<path d="M97.7 139h4.6l-.4 87q4 1.5 4.4 2.4H93.7q.4-.9 4.4-2.4Z" fill="url(#bev-generic-house-white-chardonnay-stem)" stroke="#8ea398" stroke-opacity=".8" stroke-width=".8"/>
+<path d="M99 144V222" stroke="#fff" stroke-opacity=".8" stroke-width=".9"/>
+<path d="M70 25C67 40 55 61 54 83C53 108 68 129 94 138Q100 140 106 138C132 129 147 108 146 83C145 61 133 40 130 25Z" fill="url(#bev-generic-house-white-chardonnay-glass)" stroke="#8ea398" stroke-opacity=".85" stroke-width="1.2"/>
+<g clip-path="url(#bev-generic-house-white-chardonnay-bowl)">
+<path d="M40 91H160V141H40Z" fill="url(#bev-generic-house-white-chardonnay-wine)" fill-opacity=".85"/>
+<path d="M40 91H160V141H40Z" fill="url(#bev-generic-house-white-chardonnay-depth)"/>
+<ellipse cx="100" cy="91" rx="45" ry="6" fill="#f0df9a" fill-opacity=".8" stroke="#c4b05c" stroke-opacity=".66" stroke-width="1"/>
+<path d="M58 90.5q42-9 84 0" fill="none" stroke="#fffde0" stroke-opacity=".65" stroke-width="1"/>
+
+<path d="M73.8 35C69 79 58.5 107 77 123" fill="none" stroke="#fff" stroke-opacity=".72" stroke-width="2.8" stroke-linecap="round"/>
+<path d="M127 37C132 83 142 103 123 122" fill="none" stroke="#fff" stroke-opacity=".38" stroke-width="1.4" stroke-linecap="round"/>
+<path d="M75 125q25 17 50 0" fill="none" stroke="#fffbe1" stroke-opacity=".52" stroke-width="1.4"/>
+</g>
+<path d="M70 25C67 40 55 61 54 83C53 108 68 129 94 138Q100 140 106 138C132 129 147 108 146 83C145 61 133 40 130 25Z" fill="none" stroke="#91a79b" stroke-opacity=".48" stroke-width=".7"/>
+<ellipse cx="100" cy="25" rx="30" ry="5.8" fill="none" stroke="#f6fbf6" stroke-width="1.8"/>
+<ellipse cx="100" cy="25" rx="30.4" ry="6.2" fill="none" stroke="#8ea398" stroke-opacity=".75" stroke-width=".8"/></svg>
