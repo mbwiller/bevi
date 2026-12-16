@@ -10,6 +10,8 @@ set local bevi.rpc_bypass='false';
 insert into public.follows(follower_id,followee_id) values
  ('00000000-0000-4000-8000-00000000a762','00000000-0000-4000-8000-00000000a761'),
  ('00000000-0000-4000-8000-00000000a763','00000000-0000-4000-8000-00000000a762');
+insert into public.post_notification_subscriptions(subscriber_id,target_id) values
+ ('00000000-0000-4000-8000-00000000a762','00000000-0000-4000-8000-00000000a761');
 insert into public.bevs(id,name,category_id,photo_path,price_tier,status,merged_into) values
  ('00000000-0000-4000-8000-00000000b761','Compatibility beverage','soda','catalog.jpg',1,'active',null),
  ('00000000-0000-4000-8000-00000000b762','Compatibility merged','soda','catalog.jpg',1,'merged','00000000-0000-4000-8000-00000000b761'),
@@ -33,6 +35,20 @@ select is(public.get_tasting_snapshots(array[(select occasion_id from compat_pos
 select ok(not ((public.get_tasting_snapshots(array[(select occasion_id from compat_posts)])->0->'venue') ?| array['created_at','updated_at','status','source','geo']),'tasting venue does not expose the raw table row');
 select is((select count(*)::int from public.get_feed(50,null)),1,'legacy feed excludes occasions even before a rerank');
 select throws_ok($q$select * from public.get_post((select occasion_id from compat_posts))$q$,'P0002','BEVI_NOT_FOUND','legacy post RPC never exposes an occasion');
+set local request.jwt.claims='{"sub":"00000000-0000-4000-8000-00000000a762","role":"authenticated"}';
+select public.like_post((select occasion_id from compat_posts));
+select public.add_comment((select occasion_id from compat_posts),'Occasion reaction');
+select public.like_post((select first_id from compat_posts));
+select public.add_comment((select first_id from compat_posts),'Ranking reaction');
+reset role;
+select is((select count(*)::int from public.push_outbox where kind='post' and feed_event_id=(select first_id from compat_posts)),1,'a subscribed follower still gets a new ranking push');
+select is((select count(*)::int from public.push_outbox where feed_event_id=(select occasion_id from compat_posts)),0,'no occasion or engagement push can lead to a missing legacy post');
+select is((select count(*)::int from public.notifications where feed_event_id=(select occasion_id from compat_posts)),0,'occasion likes and comments skip the legacy inbox');
+select is((select count(*)::int from public.notifications where feed_event_id=(select first_id from compat_posts) and kind in ('like','comment')),2,'ranking likes and comments still notify');
+select is((select count(*)::int from public.post_likes where feed_event_id=(select occasion_id from compat_posts)),1,'the occasion like is saved');
+select is((select count(*)::int from public.post_comments where feed_event_id=(select occasion_id from compat_posts)),1,'the occasion comment is saved');
+set local role authenticated;
+set local request.jwt.claims='{"sub":"00000000-0000-4000-8000-00000000a761","role":"authenticated"}';
 select * from public.rerank_bev('00000000-0000-4000-8000-00000000b761',2::smallint,0,0,'[]','Newest');
 update compat_posts set last_id=(select max(id) from public.feed_events where actor_id=auth.uid());
 select is((select count(*)::int from public.get_feed(50,null)),1,'legacy feed has only newest ranking after rerank');

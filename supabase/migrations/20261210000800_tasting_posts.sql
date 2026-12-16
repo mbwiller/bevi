@@ -47,6 +47,73 @@ end; $$;
 revoke all on function private.snapshot_tasting_post() from public,anon,authenticated;
 create trigger snapshot_tasting_post after insert on public.feed_events for each row execute function private.snapshot_tasting_post();
 
+-- Only a real ranking has a ranking_id at insert time. An occasion writes its
+-- own snapshot below; a deferred check would be too late to prevent fan-out.
+create or replace trigger enqueue_push_on_post
+  after insert on public.feed_events for each row
+  when (new.kind = 'ranked' and new.ranking_id is not null)
+  execute function public.enqueue_push_on_post();
+
+-- Installed clients cannot open an occasion from the inbox. Keep the like
+-- and comment themselves, but skip the inbox row and its downstream push.
+create or replace function public.notify_on_like()
+returns trigger
+language plpgsql
+security definer
+set search_path = public, extensions
+as $$
+declare
+  v_recipient uuid;
+begin
+  begin
+    select e.actor_id into v_recipient
+      from public.feed_events e
+     where e.id = new.feed_event_id
+       and not exists (select 1 from public.tasting_posts t
+                        where t.event_id = e.id and t.kind = 'occasion');
+
+    if v_recipient is not null and v_recipient is distinct from new.user_id then
+      insert into public.notifications (recipient_id, actor_id, kind, feed_event_id)
+      values (v_recipient, new.user_id, 'like', new.feed_event_id)
+      on conflict (recipient_id, actor_id, feed_event_id) where kind = 'like' do nothing;
+    end if;
+  exception when others then
+    raise warning 'notify_on_like: no notification for % on post % (%: %)',
+      new.user_id, new.feed_event_id, sqlstate, sqlerrm;
+  end;
+  return null;
+end;
+$$;
+
+create or replace function public.notify_on_comment()
+returns trigger
+language plpgsql
+security definer
+set search_path = public, extensions
+as $$
+declare
+  v_recipient uuid;
+begin
+  begin
+    select e.actor_id into v_recipient
+      from public.feed_events e
+     where e.id = new.feed_event_id
+       and not exists (select 1 from public.tasting_posts t
+                        where t.event_id = e.id and t.kind = 'occasion');
+
+    if v_recipient is not null and v_recipient is distinct from new.user_id then
+      insert into public.notifications (recipient_id, actor_id, kind, feed_event_id, comment_id)
+      values (v_recipient, new.user_id, 'comment', new.feed_event_id, new.id)
+      on conflict (comment_id) where kind = 'comment' do nothing;
+    end if;
+  exception when others then
+    raise warning 'notify_on_comment: no notification for comment % (%: %)',
+      new.id, sqlstate, sqlerrm;
+  end;
+  return null;
+end;
+$$;
+
 -- Location wrappers write after the ranking RPC. Capture their final venue in the same transaction.
 create function private.finish_tasting_venue() returns trigger
 language plpgsql security definer set search_path=public,extensions as $$
@@ -1353,10 +1420,13 @@ begin
  end loop;
  perform private.reserve_tasting_photos(p_photo_paths);
  perform public.assert_rate('log_tasting',30,interval '1 hour');
- -- Occasions are excluded from legacy RPCs; *_history exposes their snapshots.
- insert into public.feed_events(actor_id,kind,bev_id,ranking_id) values(uid,'ranked',p_bev_id,r.id) returning id into post_id;
- update public.tasting_posts set kind='occasion',occurred_at=coalesce(p_occurred_at,now()),note=nullif(btrim(p_note),''),
-  venue_id=p_venue_id,photo_paths=coalesce(p_photo_paths,'{}'),request_id=p_request_id where event_id=post_id returning * into found_post;
+ -- A tasting snapshots the preference but isn't itself a ranking. A NULL
+ -- link skips both the automatic ranking snapshot and follower push.
+ insert into public.feed_events(actor_id,kind,bev_id,ranking_id)
+ values(uid,'ranked',p_bev_id,null) returning id into post_id;
+ insert into public.tasting_posts(event_id,owner_id,kind,occurred_at,note,score,bucket,venue_id,photo_paths,request_id)
+ values(post_id,uid,'occasion',coalesce(p_occurred_at,now()),nullif(btrim(p_note),''),r.score,r.bucket,
+        p_venue_id,coalesce(p_photo_paths,'{}'),p_request_id) returning * into found_post;
  return private.tasting_json(found_post);
 end; $$;
 revoke all on function public.log_tasting(uuid,text,text,uuid,text[],timestamptz) from public,anon;
