@@ -158,6 +158,10 @@ export default function BevDetailScreen() {
         ) : null}
 
         <FriendsRow friends={bev.friends} />
+        {ranked ? <View style={styles.buttons}>
+          <Pill variant="outlined" accessibilityLabel="Log tasting" onPress={()=>router.push({pathname:'/tastings/[bevId]',params:{bevId:bev.id,mode:'log'}})}>Log tasting</Pill>
+          <Pill variant="outlined" accessibilityLabel="Your tastings" onPress={()=>router.push({pathname:'/tastings/[bevId]',params:{bevId:bev.id}})}>Your tastings</Pill>
+        </View> : null}
 
         <View style={[styles.buttons, bev.friends.length === 0 && styles.buttonsGap]}>
           <Pill

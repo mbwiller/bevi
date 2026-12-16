@@ -1,6 +1,6 @@
 import path from 'path';
 
-import { act, fireEvent, renderRouter, screen, waitFor, within } from 'expo-router/testing-library';
+import { act, cleanup, fireEvent, renderRouter, screen, waitFor, within } from 'expo-router/testing-library';
 
 import * as Notifications from 'expo-notifications';
 
@@ -27,6 +27,9 @@ const APP_DIR = path.resolve(__dirname, '../app');
  * `expect(screen).toHavePathname` can't see it.)
  */
 async function start(status: SessionStatus, initialUrl = '/') {
+  // Some cases render several deep links. Unmount the old navigator before changing
+  // its global session, so it cannot enqueue a redirect into the next router.
+  await cleanup();
   useSession.setState({ status, profile: undefined, checked: true, devForced: true });
   const result = renderRouter(APP_DIR, { initialUrl });
   await result;
@@ -42,6 +45,17 @@ describe('session gate', () => {
     const path = await start(status);
     expect((await screen.findAllByText(title)).length).toBeGreaterThan(0);
     expect(path()).toBe(pathname);
+  });
+
+  it.each([
+    ['signedOut', '/recover', 'Recover your account'],
+    ['onboarding', '/onboarding/profile', 'Your profile'],
+    ['ready', '/feed', 'Your feed'],
+  ] as const)('%s: only signed-out users can open /recover', async (status, pathname, title) => {
+    const path = await start(status, '/recover');
+    await screen.findByText(title);
+    expect(path()).toBe(pathname);
+    if (status !== 'signedOut') expect(screen.queryByText('Recover your account')).toBeNull();
   });
 
   it('keeps routes of another status out of reach', async () => {
@@ -287,7 +301,7 @@ describe('tab bar', () => {
     ['signedOut', '/sign-in', 'Create account'],
     ['onboarding', '/onboarding/profile', 'Your profile'],
   ] as const)('/notifications and /post are out of reach when %s', async (status, pathname, text) => {
-    for (const url of ['/notifications', '/post/abc']) {
+    for (const url of ['/notifications', '/post/abc', '/add/scan', '/list/abc?share=token', '/lists/named', '/tastings/abc', '/user/abc/compare', '/settings/error-reporting', '/settings/recovery-code']) {
       const path = await start(status, url);
       expect((await screen.findAllByText(text)).length).toBeGreaterThan(0);
       expect(path()).toBe(pathname);

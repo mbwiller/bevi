@@ -458,7 +458,7 @@ describe('grouped results', () => {
 
     expect(await screen.findByText('People')).toBeTruthy();
     await waitFor(() => expect(bevSearch).toHaveBeenCalledTimes(1));
-    expect(bevSearch.mock.calls[0]![0]).toMatchObject({ q, limit: 25 });
+    expect(bevSearch.mock.calls[0]![0]).toMatchObject({ q: q.toLowerCase(), limit: 25 });
     expect(userSearch).toHaveBeenCalledTimes(1);
     expect(userSearch.mock.calls[0]![0]).toMatchObject({ q });
     if ((await bevSearch.mock.results[0]!.value).items.length) expect(screen.getByText('Bevs')).toBeTruthy();
@@ -573,8 +573,9 @@ describe('Bev rows', () => {
     await renderSearch();
     await type('coke');
     await screen.findAllByLabelText(/^Rank /);
-    await waitFor(() => expect(client.getQueryData(['bevi', 'bevs', 'detail', ranked.id])).toBeTruthy());
-    await waitFor(() => expect(client.getQueryData(['bevi', 'bevs', 'detail', unranked.id])).toBeTruthy());
+    // Saved/ranked state arrives on the search rows; rendering does not fetch detail.
+    expect(client.getQueryData(keys.bevs.detail(ranked.id))).toBeUndefined();
+    expect(client.getQueryData(keys.bevs.detail(unranked.id))).toBeUndefined();
 
     await fireEvent.press(screen.getByLabelText(`Rank ${unranked.name}`));
     expect(mockPush).toHaveBeenLastCalledWith({ pathname: '/rank/[bevId]', params: { bevId: unranked.id } });

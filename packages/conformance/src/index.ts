@@ -40,6 +40,8 @@ export interface ConformanceOptions {
    * Check streaks (a ranking today → currentStreak 1). Default true (the FakeApi runs with it on).
    */
   checkStreaks?: boolean;
+  /** Exercise the optional contract 3.27 post-photo editing capability. */
+  postPhotoEditing?: boolean;
   /**
    * Makes the signed-in user an internal bug reporter. The contract has no way to do that (an
    * operator runs set_profile_role), so the bugs cases that need one run only when this is given:
@@ -876,6 +878,72 @@ export function runConformance(makeApi: () => BeviApi | Promise<BeviApi>, option
       expect(after.map((r) => [r.bevId, r.position])).toEqual([[b, 0], [c, 1]]);
       expect(after[0]!.score).not.toBe(before[1]!.score);
       await expectCode(api.rankings.removeRanking(a!), 'not_found');
+    });
+  });
+
+  describe('post photo editing (contract 3.27)', () => {
+    const photoIt = options.postPhotoEditing ? it : it.skip;
+    const uploadPhoto = () => api.media.upload({
+      kind: 'bev-photo', file: new Uint8Array([255, 216, 255, 217]), mimeType: 'image/jpeg',
+    });
+
+    photoIt('edits only the selected post, preserves engagement and catalog art, and retries idempotently', async () => {
+      await newUser();
+      const [bevId] = await starterIds(1);
+      await rankAtBottom(bevId!, 'LOVED', 'First ranking');
+      const first = (await api.tastings!.list(bevId!)).items[0]!;
+      const newerPhoto = await uploadPhoto();
+      await api.rankings.rerankBev({ bevId: bevId!, bucket: 'FINE', insertIndex: 0, expectedBucketSize: 0, comparisons: [], photoAssetIds: [newerPhoto.assetId] });
+      const newer = (await api.tastings!.list(bevId!)).items[0]!;
+      expect(newer.id).not.toBe(first.id);
+      await api.feed.like(first.id);
+      await api.comments.add(first.id, 'Keep this comment');
+      const original = await api.feed.getPost(first.id);
+      const catalog = await api.bevs.get(bevId!);
+      const photo = await uploadPhoto();
+      const edit = { photoAssetIds: [photo.assetId], expectedPhotoAssetIds: first.photoAssetIds! };
+      await api.tastings!.updatePhotos!(first.id, edit);
+      await api.tastings!.updatePhotos!(first.id, edit);
+      const saved = await api.feed.getPost(first.id);
+      expect(saved.tasting).toEqual({ ...first, photoUrls: [photo.url], photoAssetIds: [photo.assetId] });
+      expect({ ...saved, tasting: original.tasting }).toEqual(original);
+      expect((await api.feed.getPost(newer.id)).tasting).toEqual(newer);
+      expect((await api.tastings!.list(bevId!)).items).toHaveLength(2);
+      expect(await api.bevs.get(bevId!)).toEqual(catalog);
+      await api.tastings!.updatePhotos!(first.id, { photoAssetIds: [], expectedPhotoAssetIds: [photo.assetId] });
+      expect((await api.feed.getPost(first.id)).tasting!.photoUrls).toEqual([]);
+    });
+
+    photoIt('rejects stale edits, foreign posts and foreign uploads without replacing saved photos', async () => {
+      const owner = await newUser();
+      const [bevId] = await starterIds(1);
+      await rankAtBottom(bevId!);
+      const post = (await api.tastings!.list(bevId!)).items[0]!;
+      const photo = await uploadPhoto(), other = await uploadPhoto();
+      await api.tastings!.updatePhotos!(post.id, { photoAssetIds: [photo.assetId], expectedPhotoAssetIds: [] });
+      await expectCode(api.tastings!.updatePhotos!(post.id, { photoAssetIds: [other.assetId], expectedPhotoAssetIds: [] }), 'conflict');
+      await newUser();
+      const foreign = await uploadPhoto();
+      await expectCode(api.tastings!.updatePhotos!(post.id, { photoAssetIds: [foreign.assetId], expectedPhotoAssetIds: [photo.assetId] }), 'not_found');
+      await signInAs(owner);
+      await expectCode(api.tastings!.updatePhotos!(post.id, { photoAssetIds: [foreign.assetId], expectedPhotoAssetIds: [photo.assetId] }), 'validation');
+      await expectCode(api.tastings!.updatePhotos!(post.id, { photoAssetIds: [photo.assetId, photo.assetId], expectedPhotoAssetIds: [photo.assetId] }), 'validation');
+      expect((await api.feed.getPost(post.id)).tasting!.photoAssetIds).toEqual([photo.assetId]);
+      await api.signOut();
+      await expectCode(api.tastings!.updatePhotos!(post.id, { photoAssetIds: [], expectedPhotoAssetIds: [photo.assetId] }), 'unauthorized');
+    });
+
+    photoIt('keeps onboarding quiz rankings private and refuses personal photos until onboarding is complete', async () => {
+      const user = await newUser({ onboarded: false });
+      const [first, second] = await starterIds(2);
+      await rankAtBottom(first!);
+      expect((await api.tastings!.list(first!)).items).toEqual([]);
+      expect((await api.feed.listUser(user.userId)).items).toEqual([]);
+      const photo = await uploadPhoto();
+      await expectCode(api.rankings.submitRanking({ bevId: second!, bucket: 'FINE', insertIndex: 0, expectedBucketSize: 0, comparisons: [], photoAssetIds: [photo.assetId] }), 'validation');
+      expect((await api.bevs.get(second!)).myRanking).toBeNull();
+      await api.profile.updateMe({ onboarded: true });
+      expect((await api.feed.listUser(user.userId)).items).toEqual([]);
     });
   });
 

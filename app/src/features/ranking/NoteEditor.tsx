@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { useUpdateNote } from '@/api/hooks';
+import { useUpdateTastingNote } from '@/api/hooks/tastings';
 import { Button } from '@/components/Button';
 import { TextField } from '@/components/TextField';
 import { actionErrorMessage } from '@/lib/errorCopy';
@@ -11,8 +12,9 @@ import { spacing } from '@/theme';
 export const NOTE_MAX = 140;
 
 /** Shared sheet body for a ranking's note and a post's caption. Key by item when switching targets. */
-export function NoteEditor({ bevId, initialNote, onSaved, onCancel, label = 'Note', saveLabel = 'Save note' }: {
+export function NoteEditor({ bevId, postId, initialNote, onSaved, onCancel, label = 'Note', saveLabel = 'Save note' }: {
   bevId: string;
+  postId?: string;
   initialNote: string | null;
   onSaved: () => void;
   onCancel: () => void;
@@ -21,6 +23,8 @@ export function NoteEditor({ bevId, initialNote, onSaved, onCancel, label = 'Not
 }) {
   const [note, setNote] = useState(initialNote ?? '');
   const update = useUpdateNote();
+  const updatePost = useUpdateTastingNote();
+  const mutation = postId ? updatePost : update;
   return (
     <View style={styles.pad}>
       <TextField
@@ -30,16 +34,16 @@ export function NoteEditor({ bevId, initialNote, onSaved, onCancel, label = 'Not
         placeholder="What stood out?"
         maxLength={NOTE_MAX}
         hint={`${note.length}/${NOTE_MAX}`}
-        error={update.error ? actionErrorMessage(update.error) : undefined}
+        error={mutation.error ? actionErrorMessage(mutation.error) : undefined}
         autoFocus
       />
       <View style={styles.buttons}>
-        <Button variant="outlined" disabled={update.isPending} onPress={onCancel} style={styles.grow}>Cancel</Button>
+        <Button variant="outlined" disabled={mutation.isPending} onPress={onCancel} style={styles.grow}>Cancel</Button>
         <Button
           variant="primary"
-          loading={update.isPending}
+          loading={mutation.isPending}
           style={styles.grow}
-          onPress={() => update.mutate({ bevId, note: note.trim() }, { onSuccess: onSaved })}
+          onPress={() => postId ? updatePost.mutate({ id:postId, note:note.trim() }, {onSuccess:onSaved}) : update.mutate({ bevId, note: note.trim() }, { onSuccess: onSaved })}
         >
           {saveLabel}
         </Button>

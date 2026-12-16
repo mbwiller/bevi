@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef } from 'react';
 import { isApiError, type Session, type SignInInput, type SignUpInput } from '@bevi/shared';
 
 import { forgetThisDevice } from '@/features/notifications/push/device';
+import { clearWorkDrafts } from '@/features/drafts/storage';
 
 import { api } from '../client';
 import { keys } from '../keys';
@@ -52,6 +53,7 @@ export function useAuthListener(onChange: (session: Session | null) => void, onU
       heard += 1;
       qc.setQueryData(keys.session(), session);
       if (!session) clearUserQueries(qc);
+      void clearWorkDrafts(session?.userId).catch(() => undefined);
       cb.current(session);
     });
     ask.current = () => {
@@ -62,6 +64,7 @@ export function useAuthListener(onChange: (session: Session | null) => void, onU
         (session) => {
           if (stale()) return;
           qc.setQueryData(keys.session(), session);
+          void clearWorkDrafts(session?.userId).catch(() => undefined);
           cb.current(session);
         },
         (e: unknown) => {
@@ -86,6 +89,7 @@ export function useSignIn() {
   return useMutation({
     mutationFn: (input: SignInInput) => api.signIn(input),
     onSuccess: async (session) => {
+      await clearWorkDrafts(session.userId).catch(() => undefined);
       qc.setQueryData(keys.session(), session);
       await resetUserQueries(qc);
     },
@@ -97,6 +101,7 @@ export function useSignUp() {
   return useMutation({
     mutationFn: (input: SignUpInput) => api.signUp(input),
     onSuccess: async (session) => {
+      await clearWorkDrafts(session.userId).catch(() => undefined);
       qc.setQueryData(keys.session(), session);
       await resetUserQueries(qc);
     },
@@ -115,6 +120,7 @@ export function useSignOut() {
     mutationFn: async () => {
       await forgetThisDevice();
       await api.signOut();
+      await clearWorkDrafts().catch(() => undefined);
     },
     onSuccess: () => {
       qc.setQueryData(keys.session(), null);
@@ -126,7 +132,10 @@ export function useSignOut() {
 export function useDeleteAccount() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: () => api.deleteAccount(),
+    mutationFn: async () => {
+      await api.deleteAccount();
+      await clearWorkDrafts().catch(() => undefined);
+    },
     onSuccess: () => {
       qc.setQueryData(keys.session(), null);
       clearUserQueries(qc);

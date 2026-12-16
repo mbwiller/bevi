@@ -65,6 +65,7 @@ function fakeClient(
   return {
     auth: { getUser: async () => ({ data: { user: { id: 'me' } }, error: null }) },
     rpc: (name: string, args: unknown) => {
+      if (name === 'get_tasting_snapshots') return Promise.resolve({ data: [], error: null });
       if (name === 'get_bev_locations') {
         calls.venues = args;
         return Promise.resolve({ data: result.venuesError ? null : (result.venues ?? []), error: result.venuesError ?? null });
@@ -84,7 +85,7 @@ describe('feed.listUser', () => {
 
     const page = await api.listUser(ACTOR, { limit: 2 });
 
-    expect(calls.rpc).toEqual(['get_user_feed', { p_user_id: ACTOR, p_limit: 2, p_before_id: null }]);
+    expect(calls.rpc).toEqual(['get_user_feed_history', { p_user_id: ACTOR, p_limit: 2, p_before_id: null }]);
     expect(page.items.map((i) => i.id)).toEqual(['9', '7']);
     expect(page.items[0]).toMatchObject({ type: 'RANKING', actor: { id: ACTOR }, likeCount: 4, likedByMe: true });
     expect(page.nextCursor).not.toBeNull();
@@ -96,7 +97,7 @@ describe('feed.listUser', () => {
 
     const page = await api.listUser(ACTOR, { limit: 2, cursor: encodeCursor({ beforeId: 7 }) });
 
-    expect(calls.rpc).toEqual(['get_user_feed', { p_user_id: ACTOR, p_limit: 2, p_before_id: 7 }]);
+    expect(calls.rpc).toEqual(['get_user_feed_history', { p_user_id: ACTOR, p_limit: 2, p_before_id: 7 }]);
     expect(page.nextCursor).toBeNull();
   });
 
@@ -119,7 +120,7 @@ describe('feed.getExplore', () => {
     const page = await api.getExplore({ limit: 2 });
 
     const [name, args] = calls.rpc!;
-    expect(name).toBe('get_explore');
+    expect(name).toBe('get_explore_history');
     expect(args).toMatchObject({ p_limit: 2, p_offset: 0 });
     const before = (args as { p_before: string }).p_before;
     expect(Number.isNaN(Date.parse(before))).toBe(false);
@@ -143,7 +144,7 @@ describe('feed.getExplore', () => {
     const api = createFeedApi(fakeClient({ data: [exploreRow(5)] }, second));
     const page2 = await api.getExplore({ limit: 2, cursor: page1.nextCursor! });
 
-    expect(second.rpc).toEqual(['get_explore', { p_limit: 2, p_before: before, p_offset: 2 }]);
+    expect(second.rpc).toEqual(['get_explore_history', { p_limit: 2, p_before: before, p_offset: 2 }]);
     // A short page ends the sequence.
     expect(page2.nextCursor).toBeNull();
   });
@@ -230,7 +231,7 @@ describe('feed.getPost (T-31)', () => {
 
     const item = await api.getPost('9');
 
-    expect(calls.rpc).toEqual(['get_post', { p_event_id: 9 }]);
+    expect(calls.rpc).toEqual(['get_post_history', { p_event_id: 9 }]);
     expect(calls.venues).toEqual({ p_user_ids: [ACTOR], p_bev_ids: ['bev-9'] });
     expect(item).toMatchObject({ id: '9', type: 'RANKING', actor: { id: ACTOR }, likeCount: 4, likedByMe: true, venue: null });
   });

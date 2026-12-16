@@ -211,7 +211,7 @@ export interface FeedPostProps {
   /** "5 hours ago", "Wednesday": printed after the brand in the meta line under the sentence. */
   time?: string;
   saved?: boolean;
-  /** The ranker's own photos, as a scrolling strip with the note under it. Omit for the Bev's own picture beside the note; [] draws no picture. */
+  /** Personal photos are full-width 4:3 media with the note below. Omit or [] for icon and text only. The drink icon always appears beside the rating. */
   photos?: { src?: string; art?: BevArtProps }[];
   /** People the viewer follows who ranked this Bev too (not the author, not the viewer): the first two show as Avatars 24 and bold first names. Empty or omitted: no line. */
   alsoBevdBy?: Person[];

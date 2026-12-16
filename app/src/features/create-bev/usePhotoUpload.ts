@@ -41,6 +41,9 @@ export function usePhotoUpload(kind: UploadMediaInput['kind']) {
   const stateRef = useRef(state);
   // Each choose/clear bumps the generation, so a slow upload of a replaced photo is ignored.
   const generation = useRef(0);
+  // Opening a picker must not invalidate the existing photo's upload if the user cancels.
+  // A separate request counter still makes a later picker, clear, restore or unmount win.
+  const pickerGeneration = useRef(0);
   const inflight = useRef<Promise<string> | null>(null);
   const preparing = useRef<Promise<void> | null>(null);
   const mounted = useRef(true);
@@ -48,6 +51,7 @@ export function usePhotoUpload(kind: UploadMediaInput['kind']) {
     mounted.current = true;
     return () => {
       mounted.current = false;
+      pickerGeneration.current++;
       revokeIfBlob(stateRef.current.photo?.uri);
     };
   }, []);
@@ -90,15 +94,18 @@ export function usePhotoUpload(kind: UploadMediaInput['kind']) {
    */
   const choose = useCallback(
     async (source: PhotoSource): Promise<boolean> => {
+      const request = ++pickerGeneration.current;
+      const previous = generation.current;
+      const isCurrent = () => mounted.current && request === pickerGeneration.current && previous === generation.current;
       if (stateRef.current.pickError) set({ ...stateRef.current, pickError: null });
       let picked: Awaited<ReturnType<typeof pickImage>>;
       try {
         picked = await pickImage(source);
       } catch (pickError) {
-        set({ ...stateRef.current, pickError });
+        if (isCurrent()) set({ ...stateRef.current, pickError });
         return false;
       }
-      if (!picked) return false;
+      if (!isCurrent() || !picked) return false;
       const gen = ++generation.current;
       inflight.current = null;
       set({ phase: 'preparing', photo: null, asset: null, error: null, pickError: null });
@@ -143,6 +150,14 @@ export function usePhotoUpload(kind: UploadMediaInput['kind']) {
     set(EMPTY);
   }, [set]);
 
+  /** A saved draft supplies re-encoded bytes, never a stale remote asset id. */
+  const restore = useCallback((photo: PreparedPhoto) => {
+    const gen = ++generation.current;
+    preparing.current = null;
+    inflight.current = null;
+    void send(photo, gen);
+  }, [send]);
+
   /**
    * The asset id for `bevs.create`, waiting for preparation and uploading (again) if needed.
    * Rejects with the preparation error (`UnsupportedImageError`), the upload error, or `no_photo`.
@@ -156,7 +171,7 @@ export function usePhotoUpload(kind: UploadMediaInput['kind']) {
     throw s.error ?? new Error('no_photo');
   }, [send]);
 
-  return { ...state, choose, retry, clear, invalidate, ensureUploaded };
+  return { ...state, choose, retry, clear, invalidate, restore, ensureUploaded };
 }
 
 export type PhotoUpload = ReturnType<typeof usePhotoUpload>;

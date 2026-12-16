@@ -10,6 +10,12 @@ const client = {
 } as unknown as SupabaseClient;
 
 function fixture() {
+  const hiddenIds: string[] = [];
+  const calls: Array<[string, Record<string, unknown> | undefined]> = [];
+  const localClient = { ...client, rpc: vi.fn(async (name: string, args?: Record<string, unknown>) => {
+    calls.push([name, args]);
+    return { data: name === 'get_hidden_recommendations' ? hiddenIds : name === 'begin_recommendation_request' ? 'request-1' : null, error: null };
+  }) } as unknown as SupabaseClient;
   type Json = Parameters<typeof toViewerSnapshot>[1];
   const json: Json = {
     generatedAt: '2026-12-07T12:00:00Z',
@@ -25,12 +31,44 @@ function fixture() {
     const id = `${category}-${i}`;
     json.bevs.push([id, id, category, null, category, 2, false, null, category === 'beer', 0, null, null, null]);
   }
-  const value = toViewerSnapshot(client, json);
+  const value = toViewerSnapshot(localClient, json);
   const snapshots: SnapshotCache = { get: vi.fn(async () => value), invalidate: vi.fn() };
-  return { value, snapshots, api: createRecsApi(client, snapshots) };
+  return { value, snapshots, hiddenIds, calls, localClient, api: createRecsApi(localClient, snapshots) };
 }
 
 describe('recommendation category scope through the real API adapter', () => {
+  it('suppresses before top-N and exploration, replacing the candidate without changing rankings', async () => {
+    const { api, hiddenIds, value } = fixture();
+    const before = JSON.stringify(value.snapshot.rankings);
+    const first = (await api.getRecommendations({ limit: 1, categoryId: 'coffee' })).items[0]!.bev.id;
+    hiddenIds.push(first);
+    const replacement = await api.getRecommendations({ limit: 1, categoryId: 'coffee' });
+    expect(replacement.items).toHaveLength(1);
+    expect(replacement.items[0]!.bev.id).not.toBe(first);
+    expect(replacement.hiddenCount).toBe(1);
+    expect(JSON.stringify(value.snapshot.rankings)).toBe(before);
+  });
+  it('records served context separately from actual impressions and uses idempotent feedback RPCs', async () => {
+    const { api, calls } = fixture();
+    const served = await api.getRecommendations({ limit: 1, categoryId: 'coffee' });
+    expect(served.requestId).toBe('request-1');
+    expect(calls.find(([name]) => name === 'begin_recommendation_request')?.[1]).toMatchObject({ p_scope: 'coffee',
+      p_policy: `ranking-${RANKING_VERSION}/feedback-1`, p_items: [{ bevId: served.items[0]!.bev.id, position: 0 }] });
+    expect(calls.some(([name]) => name === 'record_recommendation_impressions')).toBe(false);
+    await api.recordImpressions!('request-1',[{ bevId: served.items[0]!.bev.id, position: 0 }]);
+    await api.dismiss!('coffee-1'); await api.restore!('coffee-1'); await api.resetHidden!();
+    expect(calls).toContainEqual(['set_recommendation_hidden',{ p_bev_id: 'coffee-1',p_hidden: true }]);
+    expect(calls).toContainEqual(['set_recommendation_hidden',{ p_bev_id: 'coffee-1',p_hidden: false }]);
+  });
+  it('keeps recommendations usable when served-list instrumentation fails', async () => {
+    const { api, localClient } = fixture();
+    const original = localClient.rpc.bind(localClient);
+    localClient.rpc = ((name: string, args: Record<string, unknown>) => name === 'begin_recommendation_request'
+      ? Promise.reject(new Error('Logging unavailable')) : original(name, args)) as typeof localClient.rpc;
+    const result = await api.getRecommendations({ limit: 1 });
+    expect(result.items).toHaveLength(1);
+    expect(result.requestId).toBeUndefined();
+  });
   it('selects 20 scoped candidates rather than filtering the global top 20', async () => {
     const { value, api } = fixture();
     const global = await api.getRecommendations({ limit: 20 });

@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, Text } from 'react-native';
 
 import { captureError } from '@/lib/crashReporting';
+import { startErrorReporting } from '@/features/error-reporting/reporter';
 import { scrubText } from '@/lib/crashScrub';
 import { spacing, type, useTheme } from '@/theme';
 
@@ -53,6 +54,8 @@ export function errorDetails(error: unknown): string {
 }
 
 export function RootError({ error, retry }: ErrorBoundaryProps) {
+  // The failed layout and its effects are gone; the fallback owns reporting until retry.
+  useEffect(() => startErrorReporting(), []);
   const { colors } = useTheme();
   const [details, setDetails] = useState(false);
   // Once per error, not once per render, and not twice when React replays effects in development.

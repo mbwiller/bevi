@@ -107,10 +107,15 @@ describe('sign in', () => {
     await screen.findAllByText('Your feed');
   });
 
-  it('links to sign up, with the admin reset hint and no reset flow', async () => {
+  it('links to sign up and saved-code recovery', async () => {
     const path = await open();
-    expect(screen.getByText('Forgot your password? Ask an admin to reset it.')).toBeTruthy();
+    expect(screen.getByRole('button', { name:'Forgot password' })).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: 'Create account' }));
     expect(path()).toBe('/sign-up');
   });
+});
+
+it('keeps the admin reset fallback for users without a saved code', async () => {
+  await open();
+  expect(screen.getByText('No saved recovery code? Ask an admin to reset it.')).toBeTruthy();
 });

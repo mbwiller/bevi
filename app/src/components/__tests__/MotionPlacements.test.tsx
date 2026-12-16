@@ -65,18 +65,18 @@ describe('Press', () => {
     expect(onPress).toHaveBeenCalledTimes(1);
   });
 
-  it('FeedPost: the picture and each photo give way; a double-tap on the post still likes', async () => {
+  it('FeedPost: the icon and each photo give way; a double-tap on the post still likes', async () => {
     const onOpen = jest.fn();
     const onLike = jest.fn();
     const { rerender } = await render(<FeedPost actor={ARJUN} bev={BEV} onOpen={onOpen} onLike={onLike} />);
-    const picture = screen.getByTestId('post-picture');
-    expect(styleOf(picture)).toMatchObject(AT_REST);
-    await fireEvent.press(picture);
+    const icon = screen.getByTestId('post-icon');
+    expect(styleOf(icon)).toMatchObject(AT_REST);
+    await fireEvent.press(icon);
     expect(onOpen).toHaveBeenCalledTimes(1);
     await rerender(
       <FeedPost actor={ARJUN} bev={BEV} onOpen={onOpen} onLike={onLike} photos={[{ src: 'https://example.com/1.jpg' }, { src: 'https://example.com/2.jpg' }]} />,
     );
-    const tiles = screen.getAllByRole('button', { name: 'Open Horchata' });
+    const tiles = screen.getAllByRole('button', { name: /^Open Horchata, photo/ });
     expect(tiles).toHaveLength(2);
     for (const t of tiles) expect(styleOf(t)).toMatchObject(AT_REST);
     await fireEvent.press(screen.getByText("Arjun Bev'd Horchata"));

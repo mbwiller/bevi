@@ -1,5 +1,5 @@
 import { BANDS } from '@bevi/ranking';
-import type { Bucket, Venue, VenueMatch } from '@bevi/shared';
+import { isApiError, type Bucket, type Venue, type VenueMatch } from '@bevi/shared';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import Animated, { ZoomIn, useReducedMotion } from 'react-native-reanimated';
 
@@ -16,6 +16,8 @@ import { motion, size, spacing, type, useTheme } from '@/theme';
 
 import { BUCKET_NAME, placeLine } from './copy';
 import { Notice } from './Notice';
+import { RankingPhoto } from './RankingPhoto';
+import type { PhotoUpload } from '@/features/create-bev/usePhotoUpload';
 
 export interface NoteStepProps {
   bucket: Bucket;
@@ -29,6 +31,8 @@ export interface NoteStepProps {
   onNoteChange: (note: string) => void;
   onSave: () => void;
   onSkip: () => void;
+  /** Retry the previous choice, including whether its caption was skipped. */
+  onRetry?: () => void;
   /** Take back the last comparison (absent when there were none). */
   onUndo?: () => void;
   onClose: () => void;
@@ -46,13 +50,17 @@ export interface NoteStepProps {
   onPickVenue?: () => void;
   /** Takes `venueSuggestion` as the place. */
   onAcceptVenue?: () => void;
+  /** Optional personal media, independent of the Bev's catalog art. */
+  photo?: PhotoUpload;
+  /** Confirmed by the existing app-config read; absent on an old backend. */
+  photosEnabled?: boolean;
 }
 
 /**
  * Ranking flow step 3: the score revealed the moment placement finishes (ScoreBubble 72 over
  * "#4 of 31 in Loved", pouring in and counting up from the bucket's lower edge), then where it was
  * had (optional, above the note so it is seen before the keyboard is), an optional 140-character
- * note, then Save (or Skip, which skips the note and still saves a place that was chosen).
+ * note and personal photo, then Save (or Skip caption, which keeps the photo and chosen place).
  */
 export function NoteStep({
   bucket,
@@ -63,6 +71,7 @@ export function NoteStep({
   onNoteChange,
   onSave,
   onSkip,
+  onRetry = onSave,
   onUndo,
   onClose,
   saving,
@@ -73,6 +82,8 @@ export function NoteStep({
   venueSuggestion = null,
   onPickVenue,
   onAcceptVenue,
+  photo,
+  photosEnabled = false,
 }: NoteStepProps) {
   const { colors } = useTheme();
   const reduced = useReducedMotion();
@@ -81,13 +92,13 @@ export function NoteStep({
     <ScrollView contentContainerStyle={styles.content} {...FORM_SCROLL}>
       <View style={styles.top}>
         {onUndo ? (
-          <Button variant="ghost" size="md" icon="undo-2" onPress={onUndo}>
+          <Button variant="ghost" size="md" icon="undo-2" onPress={onUndo} disabled={saving}>
             Undo
           </Button>
         ) : (
           <View />
         )}
-        <IconButton icon="x" label="Discard ranking" variant="filled" onPress={onClose} />
+        <IconButton icon="x" label="Discard ranking" variant="filled" onPress={onClose} disabled={saving} />
       </View>
       {notice ? <Notice>{notice}</Notice> : null}
       <View style={styles.reveal}>
@@ -100,7 +111,7 @@ export function NoteStep({
       </View>
       <View style={styles.body}>
         <Text style={[type.body, styles.center, { color: colors.textSecondary }]}>
-          {firstInBucket ? 'Nothing to compare yet. Add a note if you like.' : 'Optional. Your friends see it with your ranking.'}
+          {photo && photosEnabled ? 'Add a photo or note for this post. Both are optional.' : firstInBucket ? 'Nothing to compare yet. Add a note if you like.' : 'Optional. Your friends see it with your ranking.'}
         </Text>
         {onPickVenue ? (
           <LocationRow
@@ -111,24 +122,26 @@ export function NoteStep({
             disabled={saving}
           />
         ) : null}
+        {photo && photosEnabled ? <RankingPhoto slot={photo} disabled={saving} /> : null}
         <TextField
           label="Note"
           placeholder="Tastes like flat Sprite"
           value={note}
           onChange={onNoteChange}
+          editable={!saving}
           maxLength={NOTE_MAX}
           hint={`${note.length}/${NOTE_MAX}`}
           error={noteError}
           enterKeyHint="done"
           onSubmit={saving ? undefined : onSave}
-          autoFocus
+          autoFocus={!(photo && photosEnabled)}
         />
-        {error ? <ErrorState error={error} message={actionErrorMessage(error)} onRetry={onSave} style={styles.error} /> : null}
+        {error ? <ErrorState error={error} message={isApiError(error) && error.code === 'unsupported' ? 'Photos are not available yet. Remove the photo, then save your ranking.' : actionErrorMessage(error)} onRetry={onRetry} style={styles.error} /> : null}
         <Button variant="primary" block loading={saving} onPress={onSave}>
           Save
         </Button>
         <Button variant="ghost" block disabled={saving} onPress={onSkip}>
-          Skip
+          Skip caption
         </Button>
       </View>
     </ScrollView>

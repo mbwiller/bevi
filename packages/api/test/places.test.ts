@@ -168,6 +168,46 @@ describe('rankings.rerankBev and a place', () => {
   });
 });
 
+describe('ranking post photos', () => {
+  const photos = [`${ME}/photo.jpg`, `${ME}/second.jpg`];
+  it('saves a first-ranking photo and optional place in one RPC with the normal result shape', async () => {
+    const calls: Calls = { rpc: [], invoke: [], from: [] };
+    const api = createRankingsApi(fakeClient({ rpc: { submit_ranking_with_photos: saved } }, calls), snapshots);
+    const result = await api.submitRanking({ ...placement, note: 'My drink', venueId: VENUE_ID, photoAssetIds: photos });
+    expect(calls.rpc).toEqual([['submit_ranking_with_photos', {
+      p_bev_id: 'bev-1', p_bucket: 3, p_insert_index: 0, p_expected_bucket_size: 0,
+      p_comparisons: [], p_note: 'My drink', p_venue_id: VENUE_ID, p_photo_paths: photos,
+    }]]);
+    expect(result).toMatchObject({ bucketSize: 1, ranking: { id: 'r1', score: 8.2 } });
+  });
+  it('reranking with photos keeps an untouched place and distinguishes explicit removal', async () => {
+    const calls: Calls = { rpc: [], invoke: [], from: [] };
+    const api = createRankingsApi(fakeClient({ rpc: { rerank_bev_with_photos: saved } }, calls), snapshots);
+    for (const input of [{}, { venueId: null }, { venueId: VENUE_ID }]) {
+      await api.rerankBev({ ...placement, ...input, photoAssetIds: photos });
+    }
+    expect(calls.rpc.map(([name, args]) => [name, args.p_venue_id, args.p_update_venue, args.p_photo_paths])).toEqual([
+      ['rerank_bev_with_photos', null, false, photos],
+      ['rerank_bev_with_photos', null, true, photos],
+      ['rerank_bev_with_photos', VENUE_ID, true, photos],
+    ]);
+  });
+  it('an empty photo list still works on the existing photo-less path', async () => {
+    const calls: Calls = { rpc: [], invoke: [], from: [] };
+    await createRankingsApi(fakeClient({ rpc: { submit_ranking: saved } }, calls), snapshots)
+      .submitRanking({ ...placement, photoAssetIds: [] });
+    expect(calls.rpc.map(([name]) => name)).toEqual(['submit_ranking']);
+  });
+  it('a photo validation failure never falls back to saving the ranking without the photo', async () => {
+    const calls: Calls = { rpc: [], invoke: [], from: [] };
+    const api = createRankingsApi(fakeClient({ rpc: { submit_ranking_with_photos: {
+      error: { code: '22023', message: 'BEVI_VALIDATION', details: 'photoAssetIds', hint: null },
+    } } }, calls), snapshots);
+    await expect(api.submitRanking({ ...placement, photoAssetIds: photos })).rejects.toMatchObject({ code: 'validation' });
+    expect(calls.rpc).toHaveLength(1);
+  });
+});
+
 describe('rankings.setVenue, locationSummary and RankedBev.venue', () => {
   it('setVenue returns the venue, numbers as numbers', async () => {
     const calls: Calls = { rpc: [], invoke: [], from: [] };
@@ -212,12 +252,12 @@ describe('rankings.setVenue, locationSummary and RankedBev.venue', () => {
   it('listMine puts each ranking\'s place on it, and null where there is none', async () => {
     const api = createRankingsApi(
       fakeClient({
-        rpc: { get_user_bev_locations: { data: [{ bev_id: 'bev-1', venue: venueJson }] } },
-        tables: {
-          rankings: [
+        rpc: {
+          get_bev_locations: { data: [{ user_id: ME, bev_id: 'bev-1', venue: venueJson }] },
+          list_my_rankings_search: { data: [
             { ...rankingRow, bevs: bevRow },
             { ...rankingRow, id: 'r2', bev_id: 'bev-2', position: 1, bevs: { ...bevRow, id: 'bev-2', name: 'Seltzer' } },
-          ],
+          ] },
         },
       }),
       snapshots,

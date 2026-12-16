@@ -13,6 +13,12 @@ export interface ErrorCopy {
 
 // Design-system voice: say what happened and what to do, no apologies, no codes.
 const COPY: Record<ApiErrorCode, ErrorCopy> = {
+  unsupported: {
+    title: 'Not available yet',
+    message: 'This feature is not available yet. Try again after the next update.',
+    icon: 'clock',
+    retry: false,
+  },
   network: {
     title: "You're offline",
     message: "We'll show this again as soon as you're back online.",

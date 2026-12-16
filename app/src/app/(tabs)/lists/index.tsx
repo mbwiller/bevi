@@ -57,7 +57,7 @@ export default function ListsScreen() {
 
   return (
     <SafeAreaView edges={['top', 'left', 'right']} style={[styles.screen, { backgroundColor: colors.surface }]}>
-      <Header centered title="Lists" />
+      <Header centered title="Lists" actions={[{icon:'list',label:'My lists',onPress:()=>router.push('/lists/named')}]}/>
       <View style={styles.scope}>
         <ListScopeDropdown label={scopeLabel} onPress={() => setScopeOpen(true)} />
       </View>

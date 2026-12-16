@@ -12,6 +12,8 @@ import { IconButton } from '@/components/IconButton';
 import { ProgressStrip } from '@/components/ProgressStrip';
 import { Skeleton } from '@/components/Skeleton';
 import { SortToggle } from '@/components/SortToggle';
+import { SearchBar } from '@/components/SearchBar';
+import { useDebouncedValue } from '@/features/add-bev/useDebouncedValue';
 import { categoryById, type CategoryInfo } from '@/lib/categories';
 import { formatShortDate } from '@/lib/time';
 import { size, spacing } from '@/theme';
@@ -83,8 +85,10 @@ export function BevdTab({ categoryId, categories, onCategory, onCategoryPress }:
   const [sheet, setSheet] = useState<'filters' | 'bucket' | 'collection' | null>(null);
   const progress = useCategoryProgress();
   const [acting, setActing] = useState<RankedBev | null>(null);
+  const [search, setSearch] = useState('');
+  const searchQuery = useDebouncedValue(search.trim());
 
-  const query = useMyRankings({ bucket, categoryId, sort });
+  const query = useMyRankings({ bucket, categoryId, sort, query: searchQuery });
   const rows = useMemo(() => flattenPages(query.data), [query.data]);
   const counts = useBucketCounts();
   const total = BUCKET_ORDER.every((b) => counts[b] != null)
@@ -134,10 +138,16 @@ export function BevdTab({ categoryId, categories, onCategory, onCategoryPress }:
         onPress={() => setSort(SORTS[(SORTS.indexOf(sort) + 1) % SORTS.length]!)}
         onSearch={false}
       />
+      <View style={listStyles.summary}>
+        <SearchBar placeholder="Search name, brand or flavor" value={search} onChange={setSearch} />
+      </View>
     </View>
   );
 
-  const empty =
+  const empty = searchQuery ? (
+    <EmptyState icon="search" title="No Bevs match your search" body="Try another name, brand or flavor."
+      action="Clear search" onAction={() => setSearch('')} />
+  ) :
     filtered || (total ?? 0) > 0 ? (
       <EmptyState
         icon="list-filter"
@@ -168,7 +178,7 @@ export function BevdTab({ categoryId, categories, onCategory, onCategoryPress }:
         keyExtractor={(r) => r.id}
         header={header}
         empty={empty}
-        resetScrollKey={`${sort}|${bucket ?? ''}|${categoryId ?? ''}`}
+        resetScrollKey={`${sort}|${bucket ?? ''}|${categoryId ?? ''}|${searchQuery}`}
       />
       <FilterSheet
         open={sheet === 'filters'}

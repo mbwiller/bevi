@@ -67,3 +67,16 @@ it.each(['feed', 'profile', 'post'] as const)("does not offer caption editing on
   expect(screen.queryByRole('button', { name: ADD_CAPTION })).toBeNull();
   expect(screen.queryByRole('button', { name: EDIT_CAPTION })).toBeNull();
 });
+
+it.each(['feed', 'profile', 'post'] as const)('shows personal photos alongside the catalog icon on %s', async (surface) => {
+  const [ranked] = (await api.rankings.listMine()).items;
+  controls.setIconStatus(ranked!.bev.id, 'completed');
+  const first = await api.media.upload({ kind: 'bev-photo', file: new Uint8Array([1]), mimeType: 'image/jpeg' });
+  const second = await api.media.upload({ kind: 'bev-photo', file: new Uint8Array([2]), mimeType: 'image/jpeg' });
+  const post = await api.tastings!.log({ bevId: ranked!.bev.id, requestId: 'post-personal-photos', photoAssetIds: [first.assetId, second.assetId] });
+  await open(surface === 'post' ? `/post/${post.id}` : `/${surface}`);
+  const card = within(await screen.findByTestId(`feed-post-${post.id}`));
+  expect(card.getByLabelText(`${ranked!.bev.name} icon`)).toBeTruthy();
+  expect(card.getByTestId('post-photo-image-1', { includeHiddenElements: true }).props.source).toEqual([{ uri: first.url }]);
+  expect(card.getByTestId('post-photo-image-2', { includeHiddenElements: true }).props.source).toEqual([{ uri: second.url }]);
+});

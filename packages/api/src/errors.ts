@@ -231,3 +231,18 @@ export function asApiError(e: unknown): ApiError {
 }
 
 export { ApiError, isApiError } from '@bevi/shared';
+
+/** 42883 can also mean a broken helper or operator inside an existing RPC.
+ * Match the missing public function itself, never a substring in its context. */
+export function isMissingRpc(error: unknown, rpc: string): boolean {
+  const pg = error as { code?: string; message?: unknown } | null;
+  if (pg?.code === 'PGRST202') return true;
+  if (pg?.code !== '42883' || typeof pg.message !== 'string') return false;
+  const missing = /^function\s+(?:(?:public|"public")\.)?"?([a-z_][a-z0-9_]*)"?\s*\(/i.exec(pg.message);
+  return missing?.[1] === rpc;
+}
+
+/** New optional operations report schema absence without changing legacy RPC errors. */
+export function optionalRpcError(error: unknown, rpc: string, feature: string): ApiError {
+  return isMissingRpc(error, rpc) ? new ApiError('unsupported', `${feature} is not available on this backend yet.`) : mapError(error);
+}

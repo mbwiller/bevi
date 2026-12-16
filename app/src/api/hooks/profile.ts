@@ -1,5 +1,5 @@
-import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import type { CategoryId, Profile, Session, UpdateMeInput } from '@bevi/shared';
+import { keepPreviousData, useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { ApiError, type CategoryId, type Profile, type Session, type UpdateMeInput } from '@bevi/shared';
 
 import { api } from '../client';
 import { keys } from '../keys';
@@ -26,6 +26,7 @@ export function useUserSearch(q: string, opts: QueryOpts & { limit?: number } = 
     queryFn: ({ pageParam }) => api.profile.searchUsers({ q, cursor: pageParam, limit: opts.limit ?? 25 }),
     ...cursorPaging,
     enabled: opts.enabled ?? q.trim().length > 0,
+    placeholderData: keepPreviousData,
   });
 }
 
@@ -64,6 +65,18 @@ export function useTasteProfile(userId: string | undefined) {
 function onProfileSaved(qc: ReturnType<typeof useQueryClient>, profile: Profile) {
   qc.setQueryData(keys.me(), profile);
   qc.setQueryData<Session | null>(keys.session(), (s) => (s ? { ...s, handle: profile.handle } : s));
+}
+
+/** Fresh on focus and periodically while visible, so either person's changes are picked up. */
+export function useTasteComparison(userId: string) {
+  return useInfiniteQuery({
+    queryKey: keys.stats.comparison(userId),
+    queryFn: ({ pageParam }) => {
+      if (!api.stats.compareTastes) throw new ApiError('unknown', 'Taste comparison is unavailable. Try again after updating Bevi.');
+      return api.stats.compareTastes(userId, { cursor: pageParam });
+    },
+    ...cursorPaging, enabled: !!userId, staleTime: 0, refetchInterval: 60_000,
+  });
 }
 
 export function useUpdateMe() {

@@ -23,6 +23,7 @@ beforeEach(() => {
       global: { n: 0, mean: null, stddev: null, byCategoryMean: {} },
       users: [], categoryStats: [], bevs: [], rankings: [],
     }, error: null };
+    if (name === 'get_hidden_recommendations') return { data: [], error: null };
     throw new Error(`Unexpected RPC ${name}`);
   });
 });

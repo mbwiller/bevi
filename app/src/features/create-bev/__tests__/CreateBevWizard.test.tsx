@@ -1,3 +1,4 @@
+import { draftEpoch, loadCreationDraft, saveCreationDraft, clearWorkDrafts } from '@/features/drafts/storage';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, configure, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { AccessibilityInfo, Linking, StyleSheet } from 'react-native';
@@ -44,7 +45,9 @@ let client: QueryClient;
 const JPEG_BYTES = new Uint8Array([0xff, 0xd8, 0xff, 0xd9]);
 const asset = { uri: 'blob:photo', width: 3000, height: 4000, mimeType: 'image/jpeg' } as Awaited<ReturnType<typeof pickImage>>;
 
-beforeEach(() => {
+beforeEach(async () => {
+  await clearWorkDrafts();
+  (AccessibilityInfo.announceForAccessibility as jest.Mock).mockClear();
   controls.setLatency(0);
   controls.resetToFixtures();
   controls.signInAs('tester');
@@ -69,10 +72,10 @@ afterEach(() => {
   mockPrepare.mockReset();
 });
 
-async function renderWizard(initialName?: string) {
+async function renderWizard(initialName?: string, initialBarcode?: string) {
   await render(
     <QueryClientProvider client={client}>
-      <CreateBevWizard initialName={initialName} />
+      <CreateBevWizard initialName={initialName} initialBarcode={initialBarcode} />
     </QueryClientProvider>,
   );
 }
@@ -141,6 +144,32 @@ it('walks photo → details → "Looks new" → create, uploading in the backgro
     priceEstimated: true,
   });
   expect(mockReplace).toHaveBeenCalledWith({ pathname: '/rank/[bevId]', params: { bevId: made.id, entry: 'created' } });
+});
+
+it('prefills an unknown catalog scan from product metadata without replacing typed fields', async () => {
+  jest.spyOn(api.nutrition!, 'lookupProduct').mockResolvedValue({ barcode: '87654321', name: 'Scan fixture soda',
+    brand: 'Scan fixture brand', categoryId: 'soda', nutrition: null });
+  await renderWizard('', '87654321');
+  await addPhoto();
+  await fireEvent.press(screen.getByRole('button', { name: 'Next' }));
+  await waitFor(() => expect(screen.getByLabelText('Name').props.value).toBe('Scan fixture soda'));
+  expect(screen.getByLabelText('Brand or shop (optional)').props.value).toBe('Scan fixture brand');
+  await fireEvent.changeText(screen.getByLabelText('Name'), 'My corrected name');
+  expect(screen.getByLabelText('Name').props.value).toBe('My corrected name');
+});
+
+it('permits manual creation and retains a scan code when outside metadata is unavailable', async () => {
+  jest.spyOn(api.nutrition!, 'lookupProduct').mockRejectedValue(new Error('Directory unavailable'));
+  const create = jest.spyOn(api.bevs, 'create');
+  await renderWizard('', '87654321');
+  await addPhoto();
+  await fireEvent.press(screen.getByRole('button', { name: 'Next' }));
+  await fillDetails({ name: 'Manual scanned fixture soda', category: 'Soda' });
+  await fireEvent.press(screen.getByRole('button', { name: 'Next' }));
+  await screen.findByText('Looks new');
+  await fireEvent.press(await screen.findByRole('button', { name: 'Add and rank it' }));
+  await waitFor(() => expect(mockReplace).toHaveBeenCalledWith(expect.objectContaining({ pathname: '/rank/[bevId]' })), READY_TIMEOUT);
+  expect(create).toHaveBeenCalledWith(expect.objectContaining({ barcode: '87654321', name: 'Manual scanned fixture soda' }));
 });
 
 it('shows "Processing photo…" and retries create while the photo is not ready', async () => {
@@ -894,4 +923,20 @@ it('keeps a label read through a barcode scan with no nutrition and through Back
   await fireEvent.press(await screen.findByRole('button', { name: 'Add and rank it' }));
   await waitFor(() => expect(mockReplace).toHaveBeenCalled(), READY_TIMEOUT);
   expect(create.mock.calls.at(-1)![0].nutrition).toMatchObject({ source: 'label-ocr', productName: 'Qzx Renamed Soda' });
+});
+
+
+it('offers a saved creation after relaunch, restores fields and fresh-upload photos, and clears it on success', async () => {
+  const session = (await api.getSession())!;
+  await saveCreationDraft(session.userId, { form: { name: 'Qzx Restored Tonic', brand: 'Restored brand', flavor: '', categoryId: 'soda', priceTier: null, priceEstimated: true }, step: 1, nutrition: null, scanned: null }, { uri: 'blob:gone', file: JPEG_BYTES, mimeType: 'image/jpeg', width: 600, height: 800 }, null, draftEpoch());
+  const create = jest.spyOn(api.bevs, 'create');
+  await renderWizard();
+  await fireEvent.press(await screen.findByLabelText('Resume draft'));
+  expect(screen.getByLabelText('Name').props.value).toBe('Qzx Restored Tonic');
+  expect(create).not.toHaveBeenCalled();
+  await fireEvent.press(screen.getByLabelText('Next'));
+  await screen.findByText('Looks new');
+  await fireEvent.press(screen.getByLabelText('Add and rank it'));
+  await waitFor(() => expect(mockReplace).toHaveBeenCalled(), READY_TIMEOUT);
+  expect(await loadCreationDraft(session.userId)).toBeNull();
 });

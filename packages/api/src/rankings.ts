@@ -13,7 +13,7 @@ import {
   type SubmitRankingResult,
   type Venue,
 } from '@bevi/shared';
-import { mapError } from './errors';
+import { isMissingRpc, mapError } from './errors';
 import { requireUserId } from './currentUser';
 import {
   bucketToDb,
@@ -29,6 +29,7 @@ import {
 import { clampLimit, decodeCursor, toPage } from './paging';
 import { loadUserVenues, loadVenuesForPairs, venueKey } from './places';
 import type { SnapshotCache } from './snapshot';
+import { matchesPersonalQuery, personalWindowPage, readPersonalWindow } from './personalLists';
 
 export interface RankingWithBevRow extends RankingRow {
   bevs: (BevSummaryRow & { category_id: string }) | Array<BevSummaryRow & { category_id: string }>;
@@ -61,6 +62,15 @@ export function createRankingsApi(client: SupabaseClient, snapshots: SnapshotCac
   return {
     async listMine(params): Promise<Page<RankedBev>> {
       const uid = await requireUserId(client);
+      const window = await readPersonalWindow<RankingWithBevRow>(client, 'list_my_rankings_search', {
+        p_bucket: params?.bucket ? bucketToDb(params.bucket) : null,
+        p_category_id: params?.categoryId ?? null, p_sort: params?.sort ?? 'score',
+      }, { ...params?.page, query: params?.query, signal: params?.signal });
+      if (window) {
+        const rows = window.rows.slice(0, window.limit);
+        const venues = await loadVenuesForPairs(client, rows.map((r) => ({ userId: uid, bevId: r.bev_id })));
+        return personalWindowPage(rows.map((r) => mapRankedBev(client, r, venues.get(venueKey(uid, r.bev_id)) ?? null)), window);
+      }
       const limit = clampLimit(params?.page?.limit);
       const { offset } = decodeCursor<OffsetCursor>(params?.page?.cursor) ?? { offset: 0 };
 
@@ -69,6 +79,7 @@ export function createRankingsApi(client: SupabaseClient, snapshots: SnapshotCac
         rows = rows.filter((r) => r.bev.categoryId === params.categoryId);
       }
 
+      if (params?.query?.trim()) rows = rows.filter(r => matchesPersonalQuery(r.bev, params.query!));
       const sort = params?.sort ?? 'score';
       const bucketRank: Record<Bucket, number> = { LOVED: 3, FINE: 2, DISLIKED: 1 };
       if (sort === 'score') {
@@ -132,10 +143,15 @@ export function createRankingsApi(client: SupabaseClient, snapshots: SnapshotCac
       // (20261119193100). Without one, the function every older client calls,
       // so a ranking with no place does not depend on that migration.
       const { data, error } = await (
-        input.venueId
+        input.photoAssetIds?.length
+          ? client.rpc('submit_ranking_with_photos', { ...args, p_venue_id: input.venueId ?? null, p_photo_paths: input.photoAssetIds })
+          : input.venueId
           ? client.rpc('submit_ranking_with_location', { ...args, p_venue_id: input.venueId })
           : client.rpc('submit_ranking', args)
       ).single();
+      if (input.photoAssetIds?.length && isMissingRpc(error, 'submit_ranking_with_photos')) {
+        throw new ApiError('unsupported', 'Photo posts are not available on this backend yet. Remove the photo to save your ranking.');
+      }
       if (error) throw mapError(error);
       snapshots.invalidate();
       const row = data as { ranking: RankingRow; bucket_size: number };
@@ -155,10 +171,16 @@ export function createRankingsApi(client: SupabaseClient, snapshots: SnapshotCac
       // `venueId` left out keeps the place, which plain rerank_bev does by not
       // touching it. Given, a string replaces it and null removes it.
       const { data, error } = await (
-        input.venueId === undefined
+        input.photoAssetIds?.length
+          ? client.rpc('rerank_bev_with_photos', { ...args, p_photo_paths: input.photoAssetIds,
+              p_venue_id: input.venueId ?? null, p_update_venue: input.venueId !== undefined })
+          : input.venueId === undefined
           ? client.rpc('rerank_bev', args)
           : client.rpc('rerank_bev_with_location', { ...args, p_venue_id: input.venueId })
       ).single();
+      if (input.photoAssetIds?.length && isMissingRpc(error, 'rerank_bev_with_photos')) {
+        throw new ApiError('unsupported', 'Photo posts are not available on this backend yet. Remove the photo to save your ranking.');
+      }
       if (error) throw mapError(error);
       snapshots.invalidate();
       const row = data as { ranking: RankingRow; bucket_size: number };

@@ -1,5 +1,6 @@
 import { MAX_CATEGORY_PICKS, type CategoryId, type Profile } from '@bevi/shared';
 import { useRouter } from 'expo-router';
+import { beginUsage } from '@/features/usage/events';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -103,6 +104,7 @@ function PicksForm({ me, saved }: { me: Profile; saved: readonly CategoryId[] })
   const inFlight = useRef(false);
   const submit = async () => {
     if (picks.length === 0 || inFlight.current) return;
+    const emit = beginUsage();
     inFlight.current = true;
     setSaving(true);
     setError(null);
@@ -110,6 +112,7 @@ function PicksForm({ me, saved }: { me: Profile; saved: readonly CategoryId[] })
       // Always saved, even when the picks look unchanged: the cached list may be stale, and the
       // starter screen builds its first round from what this returns.
       await setCategoryPicks.mutateAsync([...picks]);
+      emit('onboarding', { step: 'picks' });
       router.push('/onboarding/starter');
     } catch (e) {
       setError(formErrorMessage(e));

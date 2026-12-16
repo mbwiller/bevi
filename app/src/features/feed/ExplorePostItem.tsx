@@ -30,10 +30,11 @@ export const ExplorePostItem = memo(function ExplorePostItem({ item, following, 
       <FeedPost
         actor={item.actor}
         bev={item.bev}
+        photos={item.tasting?.photoUrls.map((src) => ({ src }))}
         score={item.score}
         bucket={item.bucket}
         note={item.note}
-        time={item.createdAt}
+        time={item.tasting?.occurredAt ?? item.createdAt}
         // Text, not a link: the map draws the viewer and the people they follow, and an Explore
         // author is neither, so there would be no pin to open.
         place={item.venue?.name}

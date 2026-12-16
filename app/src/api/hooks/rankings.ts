@@ -11,7 +11,7 @@ export function useMyRankings(params: MyRankingsParams = {}) {
   const { limit, ...filters } = params;
   return useInfiniteQuery({
     queryKey: keys.rankings.mine(params),
-    queryFn: ({ pageParam }) => api.rankings.listMine({ ...filters, page: { cursor: pageParam, limit } }),
+    queryFn: ({ pageParam, signal }) => api.rankings.listMine({ ...filters, page: { cursor: pageParam, limit }, signal }),
     ...cursorPaging,
   });
 }

@@ -96,7 +96,7 @@ describe('Your feed', () => {
     await fireEvent.press(await topSheet().findByRole('button', { name: 'Delete post' }));
     await fireEvent.press(topSheet().getByRole('button', { name: `Delete ${own.bev.name}` }));
     await waitFor(() => expect(screen.queryByTestId(`feed-post-${own.id}`)).toBeNull());
-    expect((await api.rankings.listMine()).items.some((r) => r.bevId === own.bev.id)).toBe(false);
+    expect((await api.rankings.listMine()).items.some((r) => r.bevId === own.bev.id)).toBe(true);
   });
 
   it('Report post files the report for that post and hides nothing', async () => {

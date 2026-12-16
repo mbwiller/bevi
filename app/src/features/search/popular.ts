@@ -4,6 +4,7 @@ import { useEffect, useMemo } from 'react';
 
 import { flattenPages, useLeaderboardBevs } from '@/api/hooks';
 import { categoryById } from '@/lib/categories';
+import { useSearchViewerState } from './viewerState';
 
 /** How many Bevs "Popular on Bevi" lists. */
 export const POPULAR_COUNT = 10;
@@ -29,14 +30,15 @@ export function popularBevs(rows: readonly LeaderboardRow[], canSeeAlcohol: bool
  * The all-categories Bevs leaderboard (the cache Lists' Top tab shares), cut down by `popularBevs`.
  * Someone who has ranked most of the first page gets the next one or two read for them.
  */
-export function usePopularBevs(canSeeAlcohol: boolean) {
+export function usePopularBevs(canSeeAlcohol: boolean, enabled = true) {
   const query = useLeaderboardBevs();
   const bevs = useMemo(() => popularBevs(flattenPages(query.data), canSeeAlcohol), [query.data, canSeeAlcohol]);
+  const state = useSearchViewerState(bevs, enabled);
   const pages = query.data?.pages.length ?? 0;
   const { hasNextPage, isFetchingNextPage, isError, fetchNextPage } = query;
   const short = bevs.length < POPULAR_COUNT;
   useEffect(() => {
-    if (short && pages > 0 && pages < POPULAR_MAX_PAGES && hasNextPage && !isFetchingNextPage && !isError) void fetchNextPage();
-  }, [short, pages, hasNextPage, isFetchingNextPage, isError, fetchNextPage]);
-  return { query, bevs };
+    if (enabled && short && pages > 0 && pages < POPULAR_MAX_PAGES && hasNextPage && !isFetchingNextPage && !isError) void fetchNextPage();
+  }, [enabled, short, pages, hasNextPage, isFetchingNextPage, isError, fetchNextPage]);
+  return { query, bevs: state.bevs, viewerState: state.query };
 }

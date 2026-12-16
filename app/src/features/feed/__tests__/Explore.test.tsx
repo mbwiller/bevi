@@ -75,6 +75,19 @@ const settled = () => waitFor(() => expect(client.isFetching()).toBe(0));
 const postCard = (p: ExplorePost) => screen.getByTestId(`explore-post-${p.id}`);
 const explorePages = () => client.getQueryData<{ pages: Page<ExplorePost>[] }>(keys.explore())?.pages ?? [];
 
+it('shows every personal photo without replacing a drink icon in Explore', async () => {
+  const [original] = await firstPage();
+  const photoUrls = ['https://example.com/personal-1.jpg', 'https://example.com/personal-2.jpg'];
+  const post: ExplorePost = { ...original!, bev: { ...original!.bev, iconUrl: 'https://example.com/catalog-icon.png' },
+    tasting: { id: original!.id, bevId: original!.bev.id, kind: 'occasion', occurredAt: original!.createdAt,
+      note: original!.note, score: original!.score, bucket: original!.bucket, venue: null, photoUrls, legacySnapshot: false } };
+  jest.spyOn(api.feed, 'getExplore').mockResolvedValue({ items: [post], nextCursor: null });
+  await start();
+  const card = within(await screen.findByTestId(`explore-post-${post.id}`));
+  expect(card.getByLabelText(`${post.bev.name} icon`)).toBeTruthy();
+  photoUrls.forEach((uri, i) => expect(card.getByTestId(`post-photo-image-${i + 1}`, { includeHiddenElements: true }).props.source).toEqual([{ uri }]));
+});
+
 describe('segments', () => {
   it('Your feed is the default; Explore is a tab that keeps itself in the URL', async () => {
     const getExplore = jest.spyOn(api.feed, 'getExplore');

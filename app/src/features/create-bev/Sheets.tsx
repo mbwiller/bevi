@@ -38,18 +38,21 @@ export function DiscardBevSheet({
   onDiscard,
   onKeep,
   onClosed,
+  onSaveLater,
 }: {
   open: boolean;
   onDiscard: () => void;
   onKeep: () => void;
   /** After the sheet has really gone (Sheet's `onClosed`): the moment it is safe to leave the screen. */
   onClosed?: () => void;
+  onSaveLater?: () => void;
 }) {
   const { colors } = useTheme();
   return (
     <Sheet open={open} title="Discard this Bev?" onClose={onKeep} onClosed={onClosed}>
       <View style={styles.body}>
         <Text style={[type.body, styles.text, { color: colors.textSecondary }]}>The photo and details you added won&apos;t be saved.</Text>
+        {onSaveLater ? <Button variant="outlined" block onPress={onSaveLater}>Save for later</Button> : null}
         <Button variant="primary" block onPress={onDiscard}>
           Discard
         </Button>

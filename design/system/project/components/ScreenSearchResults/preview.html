@@ -1,4 +1,4 @@
-<!-- @dsCard group="Screens" height=852 width=393 page -->
+<!-- @dsCard group="Screens" height=852 width=802 page -->
 <!doctype html>
 <html lang="en">
 <head>
@@ -31,7 +31,10 @@
   .ab-recent { display: flex; align-items: center; min-height: 60px; padding-left: 16px; }
   .ab-recent-main { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; }
   .ab-recent-text { display: flex; flex-direction: column; min-width: 0; }
-  .ab-foot { position: absolute; left: 0; right: 0; bottom: 0; padding: 12px 16px; border-top: 1px solid var(--border); background: var(--surface); }</style>
+  .ab-foot { position: absolute; left: 0; right: 0; bottom: 0; padding: 12px 16px; border-top: 1px solid var(--border); background: var(--surface); }
+  .search-pair { display: flex; gap: var(--space-gutter); align-items: flex-start; }
+  .search-page { padding: var(--space-sm) var(--space-gutter); }
+  .search-page p { margin-bottom: var(--space-xs); }</style>
 </head>
 <body>
 <div id="root"></div>
@@ -60,21 +63,39 @@
   var ARJUN = { name: 'Arjun Cheema', handle: 'acheema5' };
   var FRIENDS = [{ name: 'Jack Torres', handle: 'jackt' }, { name: 'Priya Nair', handle: 'priya' }, { name: 'Sam Okafor', handle: 'samo' }, { name: 'Lena Park', handle: 'lenap' }, ARJUN, { name: 'Diego Ruiz', handle: 'dr' }];
 
-  ReactDOM.createRoot(document.getElementById('root')).render(h('div', { className: 'phone' },
+  ReactDOM.createRoot(document.getElementById('root')).render(h('div', { className: 'search-pair' },
+h('div', { className: 'phone' },
   h('div', { className: 'status' }, '9:41', h('span', { className: 'status-r' }, h('span', { className: 'batt' }, h('i')))),
-  h('div', { className: 'scroll' }, 
+  h('div', { className: 'scroll' },
   h(F, null,
     h(B.Header, { title: 'Add a Bev' }),
     h('div', { className: 'ab-q' }, h(B.SearchBar, { variant: 'outlined', placeholder: 'Search a Bev or a person', id: 'add-q', value: 'co' }), h(B.Button, { variant: 'ghost' }, 'Cancel')),
-    h('div', { className: 'ab-pills' }, h(B.Pill, { variant: 'filled', icon: 'camera' }, 'Snap it')),
+    h('div', { className: 'ab-pills' }, h(B.Pill, { variant: 'filled', icon: 'camera' }, 'Snap it'), h(B.Pill, { variant: 'outlined', icon: 'scan-barcode' }, 'Scan barcode')),
     h(B.SectionHeader, { title: 'Bevs' }),
     h(B.BevRow, { bev: BEVS.mexicanCoke, showImage: true, score: 8.7, count: 362 }),
     h(B.BevRow, { bev: BEVS.coldBrew, showImage: true, score: 8.1, count: 41, saved: true }),
+    h('div', { className: 'search-page' }, h(B.Button, { variant: 'ghost', block: true }, 'Load more Bevs')),
     h(B.SectionHeader, { title: 'People' }),
     h(B.UserRow, { user: { name: 'Cody Lin', handle: 'codyl' }, following: false }),
     h(B.UserRow, { user: { name: 'Colette Ames', handle: 'colette' }, following: true, divider: false }),
+    h('div', { className: 'search-page' }, h(B.Button, { variant: 'ghost', block: true }, 'Load more People')),
     h('div', { className: 'ab-foot' }, h(B.Button, { variant: 'outlined', block: true, icon: 'circle-plus' }, "Can't find it? Add a new Bev")))),
-  h('div', { className: 'tabbar' }, h(B.TabBar, { active: 'add', user: ME }))));
+  h('div', { className: 'tabbar' }, h(B.TabBar, { active: 'add', user: ME }))),
+h('div', { className: 'phone' },
+  h('div', { className: 'status' }, '9:41', h('span', { className: 'status-r' }, h('span', { className: 'batt' }, h('i')))),
+  h('div', { className: 'scroll' },
+  h(F, null,
+    h(B.Header, { title: 'Add a Bev' }),
+    h('div', { className: 'ab-q' }, h(B.SearchBar, { variant: 'outlined', placeholder: 'Search a Bev or a person', id: 'add-q', value: 'co' }), h(B.Button, { variant: 'ghost' }, 'Cancel')),
+    h('div', { className: 'ab-pills' }, h(B.Pill, { variant: 'filled', icon: 'camera' }, 'Snap it'), h(B.Pill, { variant: 'outlined', icon: 'scan-barcode' }, 'Scan barcode')),
+    h(B.SectionHeader, { title: 'Bevs' }),
+    h(B.BevRow, { bev: BEVS.mexicanCoke, showImage: true, score: 8.7, count: 362 }),
+    h('div', { className: 'search-page' }, h('p', { className: 'body bv-meta', role: 'alert' }, "Couldn't load more Bevs"), h(B.Button, { variant: 'ghost', block: true }, 'Retry Bevs')),
+    h(B.SectionHeader, { title: 'People' }),
+    h(B.UserRow, { user: { name: 'Cody Lin', handle: 'codyl' }, following: false }),
+    h('div', { className: 'search-page' }, h(B.Button, { variant: 'ghost', block: true, loading: true, 'aria-label': 'Loading more people' }, 'Load more People')),
+    h('div', { className: 'ab-foot' }, h(B.Button, { variant: 'outlined', block: true, icon: 'circle-plus' }, "Can't find it? Add a new Bev")))),
+  h('div', { className: 'tabbar' }, h(B.TabBar, { active: 'add', user: ME })))));
 </script>
 </body>
 </html>

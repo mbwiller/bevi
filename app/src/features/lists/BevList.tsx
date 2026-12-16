@@ -1,4 +1,4 @@
-import { FlashList, type FlashListRef, type ListRenderItem } from '@shopify/flash-list';
+import { FlashList, type FlashListProps, type FlashListRef, type ListRenderItem } from '@shopify/flash-list';
 import { useCallback, useEffect, useRef, type ReactElement, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
@@ -32,6 +32,8 @@ export interface ListQueryState {
 }
 
 export interface BevListProps<T> {
+  onViewableItemsChanged?: FlashListProps<T>['onViewableItemsChanged'];
+  viewabilityConfig?: FlashListProps<T>['viewabilityConfig'];
   data: readonly T[];
   query: ListQueryState;
   renderItem: ListRenderItem<T>;
@@ -52,7 +54,7 @@ export interface BevListProps<T> {
  * What replaces the skeleton (the rows, or the empty or error state) arrives (`Arrive`): the rows of
  * the first paint rise together, and rows from a later page or scrolled into view hold still.
  */
-export function BevList<T>({ data, query, renderItem, keyExtractor, header, empty, resetScrollKey }: BevListProps<T>) {
+export function BevList<T>({ data, query, renderItem, keyExtractor, header, empty, resetScrollKey, onViewableItemsChanged, viewabilityConfig }: BevListProps<T>) {
   const listRef = useRef<FlashListRef<T>>(null);
   const arrival = useArrival(query.isPending);
   const renderRow = useCallback<ListRenderItem<T>>(
@@ -80,6 +82,8 @@ export function BevList<T>({ data, query, renderItem, keyExtractor, header, empt
       data={data}
       renderItem={renderRow}
       keyExtractor={keyExtractor}
+      onViewableItemsChanged={onViewableItemsChanged}
+      viewabilityConfig={viewabilityConfig}
       ListHeaderComponent={header}
       ListEmptyComponent={<>{body}</>}
       ListFooterComponent={query.isFetchingNextPage ? <SkeletonRows count={2} /> : <View style={styles.foot} />}

@@ -10,6 +10,7 @@ import { errorDetails, RootError } from '../RootError';
 // Rendered bare, as Expo Router renders it: in place of the root layout, so with no
 // QueryClientProvider, no SafeAreaProvider and no gesture root around it.
 jest.mock('@/lib/crashReporting', () => ({ captureError: jest.fn() }));
+jest.mock('@/features/error-reporting/reporter', () => ({ startErrorReporting: () => () => {} }));
 
 
 type Json = { props?: Record<string, unknown>; children?: unknown } | string | null;
