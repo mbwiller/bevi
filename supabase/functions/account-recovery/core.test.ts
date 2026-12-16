@@ -1,4 +1,5 @@
 import { recoveryHash, recoveryRequest, type RecoveryDeps } from './core.ts';
+import { revokeResetSessions } from './sessions.ts';
 
 function equal(actual: unknown, expected: unknown) {
   if (JSON.stringify(actual) !== JSON.stringify(expected))
@@ -175,3 +176,44 @@ Deno.test('hosted client-IP header takes precedence over caller forwarding heade
   await recoveryRequest(second, f.deps);
   equal(f.keys[0], f.keys[1]);
 });
+
+Deno.test('two trusted network addresses produce two distinct reset buckets', async () => {
+  const f = fixture();
+  for (const ip of ['192.0.2.1', '192.0.2.2']) {
+    const req = request({ action: 'reset' }, '198.51.100.1');
+    req.headers.set('cf-connecting-ip', ip);
+    equal((await recoveryRequest(req, f.deps)).status, 400);
+  }
+  equal(new Set(f.keys).size, 2);
+  equal(f.counts().claims, 0);
+});
+
+for (const failure of ['none', 'missing_email', 'sign_in', 'no_session', 'global_sign_out', 'thrown']) {
+  Deno.test(`session revocation: ${failure} preserves a successful password change and logs no personal data`, async () => {
+    const f = fixture();
+    const warnings: string[] = [];
+    const scopes: string[] = [];
+    const auth = {
+      signInWithPassword: async () => ({
+        data: { session: failure === 'no_session' ? null : {} },
+        error: failure === 'sign_in' ? new Error('private Auth details') : null,
+      }),
+      signOut: async ({ scope }: { scope: 'global' }) => {
+        scopes.push(scope);
+        if (failure === 'thrown') throw new Error('private Auth details');
+        return { error: failure === 'global_sign_out' ? new Error('private Auth details') : null };
+      },
+    };
+    f.deps.updatePassword = (_id, password) => revokeResetSessions(
+      failure === 'missing_email' ? undefined : 'fixture@example.test', password, () => auth, (line) => warnings.push(line),
+    );
+    equal((await recoveryRequest(request(reset), f.deps)).status, 200);
+    equal(f.counts().finishes, 1);
+    equal(f.counts().aborts, 0);
+    equal(scopes, ['none', 'global_sign_out', 'thrown'].includes(failure) ? ['global'] : []);
+    const stage = failure === 'no_session' ? 'sign_in' : failure === 'thrown' ? 'global_sign_out' : failure;
+    equal(warnings.map((line) => JSON.parse(line)), failure === 'none' ? [] : [
+      { event: 'recovery_session_revocation_failed', stage },
+    ]);
+  });
+}

@@ -17,7 +17,7 @@ export async function readPersonalWindow<T>(
   const { data, error } = await request;
   if (error) {
     // Callers apply the same query/category filters to their legacy read.
-    if (isMissingRpc(error)) return null;
+    if (isMissingRpc(error, rpc)) return null;
     throw mapError(error);
   }
   return { rows: (data ?? []) as T[], offset, limit };

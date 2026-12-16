@@ -1,5 +1,3 @@
-begin;
-
 -- #360: comparison is evidence from actual rankings, not a new similarity score.
 create function public.compare_tastes(p_user_id uuid, p_offset integer default 0, p_limit integer default 20)
 returns jsonb language plpgsql stable security invoker set search_path = public as $$
@@ -34,5 +32,3 @@ end;
 $$;
 revoke all on function public.compare_tastes(uuid,integer,integer) from public, anon;
 grant execute on function public.compare_tastes(uuid,integer,integer) to authenticated;
-
-commit;

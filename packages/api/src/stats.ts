@@ -1,6 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { ApiError, type CategoryProgress, type ProfileStats, type StatsApi, type TasteProfileRow, type TasteComparisonItem } from '@bevi/shared';
-import { mapError } from './errors';
+import { mapError, optionalRpcError } from './errors';
 import { requireUserId } from './currentUser';
 import { bucketFromDb, mapBevSummary, mapCategoryProgress, mapTasteProfileRow, type BevSummaryRow, type CategoryProgressRow, type TasteProfileRpcRow } from './mappers';
 import { clampLimit, decodeCursor, encodeCursor } from './paging';
@@ -46,7 +46,7 @@ export function createStatsApi(client: SupabaseClient): StatsApi {
       const raw = decodeCursor<{ offset?: unknown }>(page?.cursor)?.offset;
       const offset = typeof raw === 'number' && Number.isSafeInteger(raw) && raw >= 0 ? raw : 0;
       const { data, error } = await client.rpc('compare_tastes', { p_user_id: userId, p_offset: offset, p_limit: limit + 1 });
-      if (error) throw mapError(error);
+      if (error) throw optionalRpcError(error, 'compare_tastes', 'Taste comparison');
       const result = data as { overlap: number; items: Array<{ bev: BevSummaryRow; mine: { bucket: number; score: number };
         theirs: { bucket: number; score: number }; kind: TasteComparisonItem['kind'] }> };
       return {
