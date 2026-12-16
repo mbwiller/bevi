@@ -1,5 +1,15 @@
 begin;
 select no_plan();
+-- Inspect the CLI's replayed history, including the photo editor when installed.
+select is((select count(*)::int from supabase_migrations.schema_migrations
+ where version between '20261210000200' and '20261210001500'),14,'all base migrations recorded in CLI history');
+select is((select count(*)::int from supabase_migrations.schema_migrations m, unnest(m.statements) s
+ where (m.version between '20261210000200' and '20261210001500' or m.version='20261211000100')
+ and btrim(s,E' ;\n\t\r') ~* '^(begin|commit)$'),0,'files leave the version insert in the CLI transaction');
+select is((select count(*)::int from supabase_migrations.schema_migrations
+ where version in ('20261210000300','20261210000800','20261210000900','20261210001300')
+ and btrim(statements[1],E' ;\n\t\r') = 'set local lock_timeout = ''5s'''),4,'hot migrations set a local lock timeout before DDL');
+select ok(to_regprocedure('public.rerank_bev_with_photos(uuid,smallint,integer,integer,text[],jsonb,text,uuid,boolean)') is not null,'runbook rerank photo signature resolves');
 insert into auth.users(id,email,raw_user_meta_data,aud,role) values
  ('00000000-0000-4000-8000-00000000a761','compatowner@users.bevi.app','{}','authenticated','authenticated'),
  ('00000000-0000-4000-8000-00000000a762','compatfollower@users.bevi.app','{}','authenticated','authenticated'),

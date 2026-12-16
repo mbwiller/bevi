@@ -1,4 +1,4 @@
-begin;
+set local lock_timeout = '5s';
 
 -- Separate occasion content from the one current preference ranking.
 create table public.tasting_posts (
@@ -21,20 +21,6 @@ revoke all on public.tasting_posts from anon, authenticated;
 -- definer RPCs that apply the post's own visibility (feed_event_visible) or owner scope.
 create index tasting_posts_owner_idx on public.tasting_posts(owner_id,event_id desc);
 
--- Preserve only the content that still exists at cutover; historical changes cannot be inferred.
--- Block concurrent feed writes until the snapshot trigger is installed. Reads
--- remain available during the backfill; the later FK DDL lock performs no scan.
-lock table public.feed_events in share row exclusive mode;
-insert into public.tasting_posts(event_id,owner_id,occurred_at,note,score,bucket,venue_id,legacy_snapshot)
-select e.id,e.actor_id,e.created_at,r.note,r.score,r.bucket,l.venue_id,true
-from public.feed_events e join public.rankings r on r.id=e.ranking_id
-left join public.bev_locations l on l.user_id=e.actor_id and l.bev_id=e.bev_id;
-
--- A re-rank deletes/reinserts its ranking. Keep the old post and its independent snapshot.
-alter table public.feed_events drop constraint feed_events_ranking_id_fkey;
-alter table public.feed_events add constraint feed_events_ranking_id_fkey foreign key(ranking_id) references public.rankings(id) on delete set null not valid;
--- Validation runs in 00900, a separate migration transaction, after this DDL lock releases.
-
 create function private.snapshot_tasting_post() returns trigger
 language plpgsql security definer set search_path=public,extensions as $$
 begin
@@ -46,6 +32,19 @@ begin
 end; $$;
 revoke all on function private.snapshot_tasting_post() from public,anon,authenticated;
 create trigger snapshot_tasting_post after insert on public.feed_events for each row execute function private.snapshot_tasting_post();
+
+-- CREATE TRIGGER takes SHARE ROW EXCLUSIVE until this migration commits.
+-- Install it before copying existing rows so writes cannot miss the snapshot,
+-- without requiring a standalone LOCK TABLE in the CLI's implicit transaction.
+insert into public.tasting_posts(event_id,owner_id,occurred_at,note,score,bucket,venue_id,legacy_snapshot)
+select e.id,e.actor_id,e.created_at,r.note,r.score,r.bucket,l.venue_id,true
+from public.feed_events e join public.rankings r on r.id=e.ranking_id
+left join public.bev_locations l on l.user_id=e.actor_id and l.bev_id=e.bev_id;
+
+-- A re-rank deletes/reinserts its ranking. Keep the old post and its independent snapshot.
+alter table public.feed_events drop constraint feed_events_ranking_id_fkey;
+alter table public.feed_events add constraint feed_events_ranking_id_fkey foreign key(ranking_id) references public.rankings(id) on delete set null not valid;
+-- Validation runs in 00900, a separate migration transaction, after this DDL lock releases.
 
 -- Only a real ranking has a ranking_id at insert time. An occasion writes its
 -- own snapshot below; a deferred check would be too late to prevent fan-out.
@@ -1445,5 +1444,3 @@ begin
 end; $$;
 revoke all on function public.edit_tasting(bigint,text,boolean) from public,anon;
 grant execute on function public.edit_tasting(bigint,text,boolean) to authenticated;
-
-commit;
