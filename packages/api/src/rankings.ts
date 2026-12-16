@@ -149,7 +149,7 @@ export function createRankingsApi(client: SupabaseClient, snapshots: SnapshotCac
           ? client.rpc('submit_ranking_with_location', { ...args, p_venue_id: input.venueId })
           : client.rpc('submit_ranking', args)
       ).single();
-      if (input.photoAssetIds?.length && isMissingRpc(error)) {
+      if (input.photoAssetIds?.length && isMissingRpc(error, 'submit_ranking_with_photos')) {
         throw new ApiError('unsupported', 'Photo posts are not available on this backend yet. Remove the photo to save your ranking.');
       }
       if (error) throw mapError(error);
@@ -178,7 +178,7 @@ export function createRankingsApi(client: SupabaseClient, snapshots: SnapshotCac
           ? client.rpc('rerank_bev', args)
           : client.rpc('rerank_bev_with_location', { ...args, p_venue_id: input.venueId })
       ).single();
-      if (input.photoAssetIds?.length && isMissingRpc(error)) {
+      if (input.photoAssetIds?.length && isMissingRpc(error, 'rerank_bev_with_photos')) {
         throw new ApiError('unsupported', 'Photo posts are not available on this backend yet. Remove the photo to save your ranking.');
       }
       if (error) throw mapError(error);

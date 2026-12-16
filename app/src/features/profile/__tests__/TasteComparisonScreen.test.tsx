@@ -40,6 +40,13 @@ it('states limited evidence without inventing a percentage', async () => {
   expect(await screen.findByText('This uses 1 common ranking. Rank more of the same Bevs for a fuller comparison.')).toBeTruthy();
   expect(screen.queryByText(/%/)).toBeNull();
 });
+it('distinguishes unavailable comparisons from having no shared rankings', async () => {
+  controls.failNext('unsupported', 'stats.compareTastes');
+  await start();
+  expect(await screen.findByText('Not available yet')).toBeTruthy();
+  expect(screen.queryByText('No shared rankings yet')).toBeNull();
+});
+
 it('offers a useful empty state and retries a failed comparison', async () => {
   jest.spyOn(api.stats, 'compareTastes').mockRejectedValueOnce(new ApiError('network','Offline')).mockResolvedValue({ items: [], overlap: 0, nextCursor: null });
   await start();

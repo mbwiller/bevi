@@ -45,7 +45,8 @@ describe('editing post photos',()=>{
   [{code:'P0002',message:'BEVI_NOT_FOUND'},'not_found'],
   [{code:'22023',message:'BEVI_VALIDATION',details:'photoAssetIds'},'validation'],
   [{code:'PGRST202',message:'Function unavailable'},'unsupported'],
-  [{code:'42883',message:'Function unavailable'},'unsupported'],
+  [{code:'42883',message:'function edit_tasting_photos(bigint, text[], text[]) does not exist'},'unsupported'],
+  [{code:'42883',message:'function private.reserve_tasting_photos(text[]) does not exist'},'unknown'],
  ])('surfaces backend failures without pretending the photo was saved',async(error,code)=>{
   const {c,rpc}=client(null);rpc.mockResolvedValue({data:null,error});
   await expect(createTastingsApi(c).updatePhotos!('12',input)).rejects.toMatchObject({code});

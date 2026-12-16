@@ -1,7 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { MIN_N_USER, RANKING_VERSION, RECOMMEND_N, localDayKey, parseTimestamp, recommend } from '@bevi/ranking';
 import type { Recommendation, RecommendationsResult, RecsApi } from '@bevi/shared';
-import { isMissingRpc, mapError } from './errors';
+import { isMissingRpc, mapError, optionalRpcError } from './errors';
 import { requireUserId } from './currentUser';
 import type { SnapshotCache } from './snapshot';
 
@@ -31,7 +31,7 @@ export function createRecsApi(client: SupabaseClient, snapshots: SnapshotCache):
   async function setHidden(bevId: string, hidden: boolean) {
     await requireUserId(client);
     const { error } = await client.rpc('set_recommendation_hidden', { p_bev_id: bevId, p_hidden: hidden });
-    if (error && !isMissingRpc(error)) throw mapError(error);
+    if (error) throw optionalRpcError(error, 'set_recommendation_hidden', 'Recommendation feedback');
   }
   return {
     dismiss: (bevId) => setHidden(bevId, true),
@@ -39,17 +39,17 @@ export function createRecsApi(client: SupabaseClient, snapshots: SnapshotCache):
     async resetHidden() {
       await requireUserId(client);
       const { error } = await client.rpc('reset_hidden_recommendations');
-      if (error && !isMissingRpc(error)) throw mapError(error);
+      if (error) throw optionalRpcError(error, 'reset_hidden_recommendations', 'Recommendation feedback');
     },
     async recordImpressions(requestId, rows) {
       await requireUserId(client);
       const { error } = await client.rpc('record_recommendation_impressions', { p_request_id: requestId, p_rows: rows });
-      if (error && !isMissingRpc(error)) throw mapError(error);
+      if (error) throw optionalRpcError(error, 'record_recommendation_impressions', 'Recommendation impressions');
     },
     async getRecommendations(params = {}): Promise<RecommendationsResult> {
       const uid = await requireUserId(client);
       const hidden = await client.rpc('get_hidden_recommendations');
-      if (hidden.error && !isMissingRpc(hidden.error)) throw mapError(hidden.error);
+      if (hidden.error && !isMissingRpc(hidden.error, 'get_hidden_recommendations')) throw mapError(hidden.error);
       const hiddenIds = (hidden.data ?? []) as string[];
       const { snapshot, summaries, viewer } = await snapshots.get(uid);
       const generatedAt = snapshot.generatedAt;

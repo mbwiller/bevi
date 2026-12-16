@@ -50,6 +50,7 @@ export function OwnPostSheet({ post, onClose, onDeleted }: { post: FeedItem | nu
   const removal = postOnly ? removePost : remove;
   const canEditPhotos = appConfig.data?.postPhotoEditingEnabled === true && !!api.tastings?.updatePhotos && shown?.tasting?.photoAssetIds !== undefined
     && shown.tasting.photoAssetIds.length === shown.tasting.photoUrls.length;
+  const confirmLabel = postOnly ? 'Delete' : 'Remove';
 
   const postId = post?.id;
   useEffect(() => {
@@ -123,7 +124,7 @@ export function OwnPostSheet({ post, onClose, onDeleted }: { post: FeedItem | nu
               variant="primary"
               loading={removal.isPending}
               style={styles.grow}
-              accessibilityLabel={`Delete ${shown.bev.name}`}
+              accessibilityLabel={`${confirmLabel} ${shown.bev.name}`}
               onPress={() =>
                 removal.mutate(postOnly ? shown.id : shown.bev.id, {
                   onSuccess: () => {
@@ -137,7 +138,7 @@ export function OwnPostSheet({ post, onClose, onDeleted }: { post: FeedItem | nu
                 })
               }
             >
-              Delete
+              {confirmLabel}
             </Button>
           </View>
         </View>

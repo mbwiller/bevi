@@ -162,7 +162,7 @@ export function createBevsApi(client: SupabaseClient, snapshots: SnapshotCache):
     });
     if (params.signal) request = request.abortSignal(params.signal);
     const { data, error } = await request;
-    if (isMissingRpc(error)) {
+    if (isMissingRpc(error, 'search_bevs_page')) {
       // A backend rollout can lag the web deploy. The old matcher is one bounded page.
       if (offset > 0) return { items: [], nextCursor: null };
       let legacy = client.rpc('search_bevs', { p_query: q, p_category_id: categoryId, p_limit: limit });
@@ -189,7 +189,7 @@ export function createBevsApi(client: SupabaseClient, snapshots: SnapshotCache):
     let request = client.rpc('get_bev_viewer_states', { p_bev_ids: ids });
     if (signal) request = request.abortSignal(signal);
     const { data, error } = await request;
-    if (isMissingRpc(error)) return [];
+    if (isMissingRpc(error, 'get_bev_viewer_states')) return [];
     if (error) throw mapError(error);
     return ((data ?? []) as ViewerStateRow[]).map(row => ({ bevId: row.bev_id, isRanked: row.is_ranked, inWantToTry: row.in_want_to_try }));
   }
@@ -361,7 +361,7 @@ export function createBevsApi(client: SupabaseClient, snapshots: SnapshotCache):
       const { data, error } = await client.rpc('create_bev_with_barcode', {
         ...args, p_barcode: input.barcode, p_nutrition: input.nutrition ?? null,
       }).single();
-      if (!isMissingRpc(error)) {
+      if (!isMissingRpc(error, 'create_bev_with_barcode')) {
         if (error) throw mapError(error);
         snapshots.invalidate();
         return get((data as { id: string }).id);
@@ -499,7 +499,7 @@ export function createBevsApi(client: SupabaseClient, snapshots: SnapshotCache):
     let request = client.rpc('lookup_bevs_barcode', { p_barcode: code });
     if (signal) request = request.abortSignal(signal);
     const { data, error } = await request;
-    if (isMissingRpc(error)) return [];
+    if (isMissingRpc(error, 'lookup_bevs_barcode')) return [];
     if (error) throw mapError(error);
     return ((data ?? []) as SearchBevRpcRow[]).map((row) => mapSearchRow(client, row));
   }

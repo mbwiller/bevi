@@ -1395,7 +1395,7 @@ Everything the backend still carries only for clients that have not been gated o
 | Thing | Where | Last contract version that used it | Safe to delete when | Note |
 |---|---|---|---|---|
 | `search_bevs(text,text,int)` as a client entry point | `supabase/migrations/20261112000300_bev_icon_paths.sql` | 3.23.0 | `min_contract_version >= 3.24.0` **and** `min_app_version` >= the first native build cut at 3.24.0 (TBD when shipped), **and** ungated TestFlight builds 2/3 expired or removed, **and** `search_bevs_page` no longer depends on this function | 3.24.0 clients call `search_bevs_page` for real continuation and viewer flags. The new RPC reuses this matcher internally, so gating old clients alone does not permit deletion. No floor is raised by #389. |
-| Legacy `get_feed`, `get_user_feed`, `get_explore`, `get_post` behavior | `20261210000800_tasting_posts.sql` | 3.16.0 installed clients; any later client using the legacy RPCs | `min_contract_version` and `min_app_version` exclude **every** build using the legacy RPCs, including ungated TestFlight builds 2/3, and the new client's missing-RPC fallback has been retired | These RPCs show only the newest live ranking per actor/Bev, with its current score/note, and exclude occasions. New clients use `*_history` and fall back on PGRST202/42883. Filtering happens before pagination. Do not remove filtering merely because 3.27 has merged. |
+| Legacy `get_feed`, `get_user_feed`, `get_explore`, `get_post` behavior | `20261210000800_tasting_posts.sql` | 3.16.0 installed clients; any later client using the legacy RPCs | `min_contract_version` and `min_app_version` exclude **every** build using the legacy RPCs, including ungated TestFlight builds 2/3, and the new client's missing-RPC fallback has been retired | These RPCs show only the newest live ranking per actor/Bev, with its current score/note, and exclude occasions. New clients use `*_history` and fall back on PGRST202 or 42883 naming that RPC. Occasions have no ranking link at insert, so no follower push is queued; occasion engagement skips inbox and push while legacy post links are unsupported. Filtering happens before pagination. Do not remove filtering merely because 3.27 has merged. |
 | `feed_events_ranking_id_fkey` changed from CASCADE to SET NULL | `20261210000800_tasting_posts.sql`; validated in the separate `20261210000900` transaction | Legacy removal semantics still used by 3.16.0 | Never restore CASCADE as a routine rollback after history is accepted; any eventual history retirement requires an explicit data-retention decision as well as the client gates above | Reranking preserves snapshots. Explicit `remove_ranking` still removes all ranking posts; independent occasions survive. The app distinguishes Delete post from Remove ranking. NOT VALID avoids a scan while the DROP/ADD lock is held; 00900 validates after that transaction commits. |
 | Missing-RPC rollout fallbacks and absent photo capability | `packages/api/src/`; `AppConfig.rankingPhotosEnabled` | New web/OTA clients can reach pre-stack backends | All supported environments have the fifteen migrations and Arjun has verified them; remove only in a separately reviewed change | No-photo ranking uses shipped RPCs. Photo controls require the existing app-config response to explicitly enable them; missing flag is false, not a raised version floor. Catalog fallback returns one bounded page; standalone scanned barcodes cannot be retained on an old backend without nutrition. |
 | _(worked example, not real)_ `get_bev` | `supabase/migrations/<ts>_bev_reads.sql` | 2.17.0 | `min_contract_version >= 2.18.0` **and** `min_app_version >= 1.4.0` | Superseded by `get_bev_v2`, which returns `nutrition` as columns instead of nested json. Drop the function and this row in the same PR. |
@@ -1446,17 +1446,20 @@ The founders must name an owner for the new `founders-dashboard/` workspace.
    and drops unsupported telemetry without retrying. Do not raise either
    minimum-version floor: installed 3.16 clients remain supported. Retention
    and error-reporting switches are off unless explicitly enabled on that device.
-4. Apply the migrations below **one migration transaction at a time**, in
-   timestamp order. Each file has explicit BEGIN/COMMIT boundaries; the current
-   Supabase CLI does not supply them. Do not wrap all files in one outer transaction: 00900 must
-   release the exclusive lock from 00800 before validating the FK. Schedule a
-   quiet write window: 00800 holds SHARE ROW EXCLUSIVE on `feed_events` during
-   its snapshot backfill and trigger installation, blocking concurrent feed
-   writes so none can escape the snapshot. Reads continue until its brief FK
-   DDL lock. A maintenance flag alone cannot gate the oldest binaries. Observe active transactions and use
-   a short operator-session `lock_timeout` (for example 5 seconds) and a
-   measured `statement_timeout`; if a lock times out, let that migration roll
-   back, resolve the blocker, and retry before advancing.
+4. After confirming the intended project and pending versions, run `npx supabase db push`.
+   It applies all pending files in timestamp order, **each in its own transaction**,
+   including that file's `supabase_migrations.schema_migrations` insert. Do not add
+   explicit transaction boundaries. Files 00300, 00800, 00900 and 01300 set
+   `set local lock_timeout = '5s';` before DDL. A lock timeout rolls back **only
+   that file** and stops the push. Earlier versions remain committed. Resolve
+   the blocking transaction, confirm recorded versions, then rerun `npx supabase db push`
+   to resume at the failed file. The limit bounds lock waits, not scan time.
+
+   Schedule a quiet write window: installing the snapshot trigger in 00800 takes
+   SHARE ROW EXCLUSIVE on `feed_events` before backfill, blocking feed writes
+   until commit. Reads continue until the brief FK lock upgrade. Commit releases
+   that lock before 00900 validates the FK. A maintenance flag alone cannot gate
+   the oldest binaries.
 
 ### Ordered migrations, verification, skipped-step effects and rollback
 
@@ -1481,21 +1484,21 @@ of these additive tables/functions; preserve user content.
 | 4. `20261210000500_recommendation_feedback.sql` | New tables/indexes; trigger creation takes brief SHARE ROW EXCLUSIVE on `want_to_try` and `rankings`. Usually <1s, excluding waits. | `select to_regclass('public.hidden_recommendations'), to_regprocedure('public.get_hidden_recommendations()');` Non-null; `select jobname from cron.job where jobname='purge-recommendation-observations';` One row. | Recommendations still render; hide/impression persistence unavailable. Rollback: prior client; disable the two outcome triggers only if they cause failures, retain records and purge job. |
 | 5. `20261210000600_named_lists.sql` | New tables/indexes, brief FK metadata locks on profiles/Bevs; usually <1s. | `select to_regprocedure('public.get_my_named_lists()'), to_regclass('public.named_lists');` Both non-null. | Empty named-list index; explicit writes unavailable. Rollback: prior client, preserve lists/share tokens. |
 | 6. `20261210000700_app_error_reports.sql` | New table/index; no hot-table scan; usually <1s. | `select to_regprocedure('public.record_app_error(jsonb)'); select jobname from cron.job where jobname='purge-app-error-reports';` Non-null / one row. | Automatic reports are discarded as unsupported. Rollback: keep sharing off, retain the 30-day purge job; no operational screen depends on collection. |
-| 7. `20261210000800_tasting_posts.sql` | SHARE ROW EXCLUSIVE on `feed_events` during backfill blocks feed writes for seconds to minutes; new FKs also hold metadata locks on referenced profiles/venues. FK DROP then takes ACCESS EXCLUSIVE on `feed_events`; ADD NOT VALID also locks `rankings`. These later locks last until commit without an FK validation scan, normally <1s after acquisition. | `select convalidated,confdeltype from pg_constraint where conrelid='public.feed_events'::regclass and conname='feed_events_ranking_id_fkey';` Expect false / `n`. `select to_regprocedure('public.get_feed_history(integer,bigint)'),to_regprocedure('public.get_post_history(bigint)');` Non-null. | New history unavailable, legacy feed still works. Do not leave rollout paused here: attachment reservation is installed by 00900. Rollback: prior client plus photo flag off if installed; **keep snapshots and SET NULL** after any new history exists. Do not restore CASCADE and delete history. |
+| 7. `20261210000800_tasting_posts.sql` | SHARE ROW EXCLUSIVE on `feed_events` during backfill blocks feed writes for seconds to minutes; new FKs also hold metadata locks on referenced profiles/venues. FK DROP then takes ACCESS EXCLUSIVE on `feed_events`; ADD NOT VALID also locks `rankings`. These later locks last until commit without an FK validation scan, normally <1s after acquisition. | `select convalidated,confdeltype from pg_constraint where conrelid='public.feed_events'::regclass and conname='feed_events_ranking_id_fkey';` Expect true / `n` after the full push (false / `n` only if stopped between 00800 and 00900). `select to_regprocedure('public.get_feed_history(integer,bigint)'),to_regprocedure('public.get_post_history(bigint)');` Non-null. | New history unavailable, legacy feed still works. Do not leave rollout paused here: attachment reservation is installed by 00900. Rollback: prior client plus photo flag off if installed; **keep snapshots and SET NULL** after any new history exists. Do not restore CASCADE and delete history. |
 | 8. `20261210000900_tasting_media_cleanup.sql` | FK VALIDATE takes SHARE UPDATE EXCLUSIVE on `feed_events` and ROW SHARE on `rankings`; reads/writes remain allowed; scan seconds to minutes. New queue and trigger metadata locks usually <1s. | Repeat FK query: true / `n`. `select to_regprocedure('private.reserve_tasting_photos(text[])'); select jobname from cron.job where jobname='tasting-media-cleanup';` Non-null / one row. | New attachments fail closed; deleted media cannot be reclaimed. Rollback: pause cleanup cron (`select cron.alter_job(jobid,active:=false) from cron.job where jobname='tasting-media-cleanup';`), retain queue/snapshots, keep photo controls off; never delete storage rows with SQL. |
 | 9. `20261210001000_account_recovery_codes.sql` | New service-only tables and functions, brief profile FK metadata lock; usually <1s. | `select to_regprocedure('public.record_account_recovery_attempt(text,text)'),to_regprocedure('public.claim_account_recovery(text,text,text,text)'); select jobname from cron.job where jobname='purge-recovery-attempts';` Non-null / one row. | Recovery function fails closed; signed-in usage remains normal and admin assistance remains available. Rollback: disable recovery endpoint until repaired; **never restore the unthrottled function** or delete saved code hashes. |
 | 10. `20261210001100_recovery_code_diagnostic_scrub.sql` | Replace helper only, usually <1s. | `select private.scrub_app_error_text(repeat('a',64))='[redacted]';` True. | Recognized recovery codes may enter opted-in diagnostics. Keep reporting off until applied. Rollback: retain the stronger scrubber, disable reporting; no raw-code data restoration. |
 | 11. `20261210001200_catalog_search_pages.sql` | Function DDL only, usually <1s. | `select to_regprocedure('public.search_bevs_page(text,text,integer,integer)'),to_regprocedure('public.get_bev_viewer_states(uuid[])');` Both non-null. | Search returns the legacy bounded page with no next cursor and viewer-state batches return empty. Rollback: prior client; keep both old and new RPCs. |
 | 12. `20261210001300_founder_analytics.sql` | New tables/profile-fact backfill; FKs and triggers hold SHARE ROW EXCLUSIVE on `profiles`/`ranking_events` until commit. Recommendation ALTERs hold ACCESS EXCLUSIVE; ordinary index builds also lock `ranking_events`/recommendation tables. Signup/ranking/observation writes may wait for the complete index scans: seconds to minutes by size, not just metadata time. | `select to_regprocedure('public.record_usage_events(jsonb,uuid)'),to_regprocedure('public.can_read_founder_analytics()'); select jobname from cron.job where jobname='purge-usage-observations';` Non-null / one row. | Opted-in usage drops without affecting app actions; milestones/dashboard not available. Rollback: keep device sharing off, disable `analytics_profile_milestone`/`analytics_ranking_milestone` triggers if malfunctioning, retain data/purge; record any resulting coverage gap. |
 | 13. `20261210001400_founder_analytics_reports.sql` | Function DDL only, usually <1s; report scans happen on demand, not at migration time. | `select to_regprocedure('public.get_founder_analytics(jsonb)');` Non-null. | Founders cannot query reports. Rollback: previous dashboard deployment; retain aggregates and access controls. |
-| 14. `20261210001500_ranking_post_photos.sql` | Function definitions and a short ACCESS EXCLUSIVE lock on singleton `app_config`; normally <1s, excluding waits. | `select ranking_photos_enabled from public.app_config; select to_regprocedure('public.submit_ranking_with_photos(uuid,smallint,integer,integer,text[],jsonb,text,uuid)');` True / non-null. | Picker stays hidden, no-photo ranking uses old RPCs; forced photo requests return typed unsupported. Rollback: `update public.app_config set ranking_photos_enabled=false;`, prior client if needed; retain attached photos and RPCs. Config polling may take five minutes. |
+| 14. `20261210001500_ranking_post_photos.sql` | Function definitions and a short ACCESS EXCLUSIVE lock on singleton `app_config`; normally <1s, excluding waits. | `select ranking_photos_enabled from public.app_config; select to_regprocedure('public.submit_ranking_with_photos(uuid,smallint,integer,integer,text[],jsonb,text,uuid)'), to_regprocedure('public.rerank_bev_with_photos(uuid,smallint,integer,integer,text[],jsonb,text,uuid,boolean)');` True / both non-null. | Picker stays hidden, no-photo ranking uses old RPCs; forced photo requests return typed unsupported. Rollback: `update public.app_config set ranking_photos_enabled=false;`, prior client if needed; retain attached photos and RPCs. Config polling may take five minutes. |
 | 15. `20261211000100_edit_post_photos.sql` (from #406) | Function DDL and brief ACCESS EXCLUSIVE on singleton `app_config`; attachment row/advisory locks are per request. Usually <1s. | `select to_regprocedure('public.edit_tasting_photos(bigint,text[],text[])'); select post_photo_editing_enabled from public.app_config;` Non-null / true. | Existing-post photo editor stays hidden; ordinary ranking/captions continue. Rollback: `update public.app_config set post_photo_editing_enabled=false;`, previous app editor deployment if needed; retain post media and edit RPC. Config polling may take five minutes. |
 
 Do not merge/deploy the upper branches before the lower branch is accepted.
 The files numbered 1–14 live in #365; number 15 arrives in #406. Install all
-fifteen before enabling the full post-photo UI. Use the operator's usual
-migration application process; this runbook deliberately provides no unattended
-hosted `db push` script.
+fifteen before enabling the full post-photo UI. Verify the recorded versions
+and all final-state queries after the push; if interrupted, check only the
+versions that committed.
 
 ### Function secrets and deployment (Arjun only)
 
@@ -1540,23 +1543,40 @@ Verification, in this order:
    curl --fail-with-body -i -X POST "$BEVI_CLEANUP_URL" -H 'Content-Type: application/json' --data '{}'
    ```
 
-2. Confirm the hosted gateway overwrites `CF-Connecting-IP`, or appends a
-   trustworthy final `X-Forwarded-For` address on the fallback route. The handler
-   hashes that address and fails closed if it is absent/invalid. In a controlled
-   test-account recovery, changing caller-supplied forwarding headers must not
-   change the counted IP. Check **counts only**, not IPs or digest values:
-   `select count(*),max(hits) from public.account_recovery_attempts where key like 'reset:ip:%';`.
-   Check two independent networks produce independent buckets before opening
-   recovery. If ingress does not guarantee this header provenance, keep the
-   endpoint disabled and configure a trusted proxy before rollout. See the
-   [Supabase platform-header guidance](https://supabase.com/docs/guides/api/query-plans).
-3. In a designated test account, generate/save a code, sign out, recover, and
-   sign back into the **same user ID**. Check five wrong current passwords then
-   a sixth attempt gives 429; check transient Auth failure and an expired
-   unfinished lease in the local stack, not by injecting faults into real user
-   accounts. Confirm the generic error message reveals no account identity.
-   Confirm an old refresh session is rejected; already-issued JWTs live until
-   their configured expiry. Delete the test account through the app afterward.
+2. **Verify client IP separation before opening recovery.** During a quiet window,
+   record the result of this query, then send one probe from each of two distinct,
+   previously unused networks (for example Wi-Fi and cellular) and repeat the query:
+
+   ```sql
+   select count(distinct key) from public.account_recovery_attempts where key like 'reset:ip:%';
+   ```
+
+   ```bash
+   curl -i -X POST "$BEVI_RECOVERY_URL" -H 'Content-Type: application/json' --data '{"action":"reset"}'
+   ```
+
+   These incomplete probes reach IP admission, then return 400 without claiming a
+   code. Expect **two new keys**, not two hits on one key. Do not log addresses or
+   hashes. If the delta is not two, rule out reused networks and concurrent traffic.
+   A shared last proxy hop can collapse all callers into one 50/hour bucket; absent
+   or invalid headers yield 503. Keep recovery disabled until ingress overwrites
+   `CF-Connecting-IP` or supplies a verified client hop in `X-Forwarded-For`.
+   If the trusted hop differs, update `clientIp` in `account-recovery/core.ts` and
+   its tests for the verified gateway chain, redeploy, and repeat. Never trust an
+   arbitrary caller-supplied prefix. Confirm changing that prefix cannot change
+   the counted key.
+3. **Verify session revocation.** Leave a disposable account signed in on device A.
+   Generate and save a code, then reset from a signed-out browser B. Sign in on B
+   with the new password and verify the same user ID. On A, force a normal session
+   refresh or wait for the access JWT to expire and reopen the app. The old refresh
+   session must be rejected and require sign-in; a cached, unexpired access JWT is
+   not evidence either way. Check function logs for `recovery_session_revocation_failed`
+   (stage only: `missing_email`, `sign_in` or `global_sign_out`). If a warning occurs or
+   A refreshes successfully, pause recovery, investigate Auth availability and
+   limits, fix and repeat on a fresh test account. The password change may already
+   have succeeded; do not reissue the spent code. Delete the test account afterward.
+   Check five wrong current passwords then a sixth attempt gives 429, transient
+   Auth failures and expired unfinished claims on the local stack only.
 4. Trigger cleanup via `select private.drain_tasting_media_cleanup();` after
    creating/deleting a disposable test post. Inspect
    `select count(*),max(attempts),count(*) filter(where last_error is not null) from public.tasting_media_cleanup;`.
@@ -1566,7 +1586,10 @@ Verification, in this order:
    resetting a claim while its worker may still be deleting is unsafe.
 5. Exercise the same account using 3.16 and the new web/OTA client: legacy feed,
    profile, Explore and post links show only the newest ranking; new clients
-   show history/occasions. Confirm Delete post keeps the ranking, Remove ranking
+   show history/occasions. With a subscribed follower, confirm a new ranking
+   sends a post push but an occasion does not. Likes/comments on occasions
+   remain visible on the post without an inbox item or push.
+   Confirm Delete post keeps the ranking, Remove ranking
    removes its ranking posts, caption/photo edits preserve engagement, and
    onboarding emits no posts. Photo controls appear only after app config
    confirms support. Test camera/library on an actual iPhone separately.

@@ -47,6 +47,17 @@ describe('session gate', () => {
     expect(path()).toBe(pathname);
   });
 
+  it.each([
+    ['signedOut', '/recover', 'Recover your account'],
+    ['onboarding', '/onboarding/profile', 'Your profile'],
+    ['ready', '/feed', 'Your feed'],
+  ] as const)('%s: only signed-out users can open /recover', async (status, pathname, title) => {
+    const path = await start(status, '/recover');
+    await screen.findByText(title);
+    expect(path()).toBe(pathname);
+    if (status !== 'signedOut') expect(screen.queryByText('Recover your account')).toBeNull();
+  });
+
   it('keeps routes of another status out of reach', async () => {
     const path = await start('signedOut', '/settings');
     await screen.findByText('Create account');

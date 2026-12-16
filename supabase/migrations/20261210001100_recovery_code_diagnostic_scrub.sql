@@ -1,5 +1,3 @@
-begin;
-
 -- Include the saved-code display and normalized forms in the server scrubber.
 create or replace function private.scrub_app_error_text(p_text text) returns text
 language sql immutable set search_path = public, extensions as $$
@@ -13,5 +11,3 @@ language sql immutable set search_path = public, extensions as $$
     '\m[a-f0-9]{64}\M', '[redacted]', 'gi');
 $$;
 revoke all on function private.scrub_app_error_text(text) from public,anon,authenticated;
-
-commit;
