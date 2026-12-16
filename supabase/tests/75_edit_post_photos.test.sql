@@ -1,5 +1,7 @@
 begin;
 select no_plan();
+select is((select count(*)::int from supabase_migrations.schema_migrations
+ where version='20261211000100'),1,'photo editor migration has a CLI receipt');
 select ok((select post_photo_editing_enabled from public.app_config), 'app config confirms the installed photo edit RPC');
 
 insert into auth.users(id,email,raw_user_meta_data,aud,role) values
