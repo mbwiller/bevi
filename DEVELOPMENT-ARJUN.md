@@ -1543,23 +1543,40 @@ Verification, in this order:
    curl --fail-with-body -i -X POST "$BEVI_CLEANUP_URL" -H 'Content-Type: application/json' --data '{}'
    ```
 
-2. Confirm the hosted gateway overwrites `CF-Connecting-IP`, or appends a
-   trustworthy final `X-Forwarded-For` address on the fallback route. The handler
-   hashes that address and fails closed if it is absent/invalid. In a controlled
-   test-account recovery, changing caller-supplied forwarding headers must not
-   change the counted IP. Check **counts only**, not IPs or digest values:
-   `select count(*),max(hits) from public.account_recovery_attempts where key like 'reset:ip:%';`.
-   Check two independent networks produce independent buckets before opening
-   recovery. If ingress does not guarantee this header provenance, keep the
-   endpoint disabled and configure a trusted proxy before rollout. See the
-   [Supabase platform-header guidance](https://supabase.com/docs/guides/api/query-plans).
-3. In a designated test account, generate/save a code, sign out, recover, and
-   sign back into the **same user ID**. Check five wrong current passwords then
-   a sixth attempt gives 429; check transient Auth failure and an expired
-   unfinished lease in the local stack, not by injecting faults into real user
-   accounts. Confirm the generic error message reveals no account identity.
-   Confirm an old refresh session is rejected; already-issued JWTs live until
-   their configured expiry. Delete the test account through the app afterward.
+2. **Verify client IP separation before opening recovery.** During a quiet window,
+   record the result of this query, then send one probe from each of two distinct,
+   previously unused networks (for example Wi-Fi and cellular) and repeat the query:
+
+   ```sql
+   select count(distinct key) from public.account_recovery_attempts where key like 'reset:ip:%';
+   ```
+
+   ```bash
+   curl -i -X POST "$BEVI_RECOVERY_URL" -H 'Content-Type: application/json' --data '{"action":"reset"}'
+   ```
+
+   These incomplete probes reach IP admission, then return 400 without claiming a
+   code. Expect **two new keys**, not two hits on one key. Do not log addresses or
+   hashes. If the delta is not two, rule out reused networks and concurrent traffic.
+   A shared last proxy hop can collapse all callers into one 50/hour bucket; absent
+   or invalid headers yield 503. Keep recovery disabled until ingress overwrites
+   `CF-Connecting-IP` or supplies a verified client hop in `X-Forwarded-For`.
+   If the trusted hop differs, update `clientIp` in `account-recovery/core.ts` and
+   its tests for the verified gateway chain, redeploy, and repeat. Never trust an
+   arbitrary caller-supplied prefix. Confirm changing that prefix cannot change
+   the counted key.
+3. **Verify session revocation.** Leave a disposable account signed in on device A.
+   Generate and save a code, then reset from a signed-out browser B. Sign in on B
+   with the new password and verify the same user ID. On A, force a normal session
+   refresh or wait for the access JWT to expire and reopen the app. The old refresh
+   session must be rejected and require sign-in; a cached, unexpired access JWT is
+   not evidence either way. Check function logs for `recovery_session_revocation_failed`
+   (stage only: `missing_email`, `sign_in` or `global_sign_out`). If a warning occurs or
+   A refreshes successfully, pause recovery, investigate Auth availability and
+   limits, fix and repeat on a fresh test account. The password change may already
+   have succeeded; do not reissue the spent code. Delete the test account afterward.
+   Check five wrong current passwords then a sixth attempt gives 429, transient
+   Auth failures and expired unfinished claims on the local stack only.
 4. Trigger cleanup via `select private.drain_tasting_media_cleanup();` after
    creating/deleting a disposable test post. Inspect
    `select count(*),max(attempts),count(*) filter(where last_error is not null) from public.tasting_media_cleanup;`.
@@ -1569,7 +1586,10 @@ Verification, in this order:
    resetting a claim while its worker may still be deleting is unsafe.
 5. Exercise the same account using 3.16 and the new web/OTA client: legacy feed,
    profile, Explore and post links show only the newest ranking; new clients
-   show history/occasions. Confirm Delete post keeps the ranking, Remove ranking
+   show history/occasions. With a subscribed follower, confirm a new ranking
+   sends a post push but an occasion does not. Likes/comments on occasions
+   remain visible on the post without an inbox item or push.
+   Confirm Delete post keeps the ranking, Remove ranking
    removes its ranking posts, caption/photo edits preserve engagement, and
    onboarding emits no posts. Photo controls appear only after app config
    confirms support. Test camera/library on an actual iPhone separately.

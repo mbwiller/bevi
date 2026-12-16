@@ -1,5 +1,6 @@
 import { createClient } from '@supabase/supabase-js';
 import { recoveryRequest } from './core.ts';
+import { revokeResetSessions } from './sessions.ts';
 
 Deno.serve((request) => {
   const url = Deno.env.get('SUPABASE_URL')!;
@@ -42,12 +43,9 @@ Deno.serve((request) => {
     async updatePassword(userId, password) {
       const { data, error } = await admin.auth.admin.updateUserById(userId, { password });
       if (error) throw error;
-      // Revoke refresh sessions after the successful password update.
-      const email = data.user?.email;
-      if (!email) return;
-      const revoker = createClient(url, anon, { auth: { persistSession: false, autoRefreshToken: false } });
-      const { error: signInError } = await revoker.auth.signInWithPassword({ email, password });
-      if (!signInError) await revoker.auth.signOut({ scope: 'global' });
+      await revokeResetSessions(data.user?.email, password, () =>
+        createClient(url, anon, { auth: { persistSession: false, autoRefreshToken: false } }).auth
+      );
     },
     async finish(userId, requestId, intentHash) {
       const { data, error } = await admin.rpc('finish_account_recovery', {
