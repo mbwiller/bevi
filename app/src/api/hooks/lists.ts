@@ -15,8 +15,8 @@ export function useWantToTry(params?: { query?: string; categoryId?: CategoryId 
 }
 
 /** Empty `items` below 3 rankings. */
-export function useRecommendations(limit = 20, categoryId?: CategoryId) {
-  return useQuery({ queryKey: keys.recommendations(limit, categoryId), queryFn: () => api.recs.getRecommendations({ limit, categoryId }) });
+export function useRecommendations(limit = 20, categoryId?: CategoryId, enabled = true) {
+  return useQuery({ enabled, queryKey: keys.recommendations(limit, categoryId), queryFn: () => api.recs.getRecommendations({ limit, categoryId }) });
 }
 
 export function useRefreshRecommendations() {

@@ -4,7 +4,11 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { configure, fireEvent, render, screen, waitFor, within } from '@testing-library/react-native';
 
+import { Linking, Share } from 'react-native';
 import { api } from '@/api/client';
+import { applyBlock } from '@/api/hooks/safety';
+import { keys } from '@/api/keys';
+import * as position from '../position';
 import { controls } from '@/testing/fakeApi';
 import { FRIEND, ME } from '@/testing/fakeApi/people';
 
@@ -13,7 +17,7 @@ import { ADD_LOCATIONS, ADD_THEM, MAP_EMPTY_ACTION, MAP_EMPTY_FRIENDS, MAP_EMPTY
 
 const mockPush = jest.fn();
 const mockSetParams = jest.fn();
-let mockParams: { venue?: string; scope?: string } = {};
+let mockParams: { venue?: string; scope?: string; post?: string } = {};
 const mockRouter = { push: mockPush, setParams: mockSetParams, back: jest.fn(), replace: jest.fn(), canGoBack: () => true };
 jest.mock('expo-router', () => ({
   useRouter: () => mockRouter,
@@ -41,10 +45,15 @@ beforeEach(() => {
   mockParams = {};
   mockPush.mockClear();
   mockSetParams.mockClear();
-  client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity }, mutations: { retry: false, gcTime: Infinity } } });
+  client = new QueryClient({
+    defaultOptions: { queries: { retry: false, gcTime: Infinity }, mutations: { retry: false, gcTime: Infinity } },
+  });
 });
 
-afterEach(() => client.clear());
+afterEach(() => {
+  client.clear();
+  jest.restoreAllMocks();
+});
 
 /**
  * Tags Bevs with places: two of mine at the first venue and the second, and one of a friend's at
@@ -81,7 +90,7 @@ it('with no places yet it says so, counts the Bevs that have none, and adds them
   expect(mockPush).not.toHaveBeenCalled();
 });
 
-it('with nothing Bev\'d yet the empty map still leads to Bev\'d', async () => {
+it("with nothing Bev'd yet the empty map still leads to Bev'd", async () => {
   for (const r of (await api.rankings.listMine({ page: { limit: 50 } })).items) await api.rankings.removeRanking(r.bevId);
   await renderScreen();
   await fireEvent.press(await screen.findByRole('button', { name: MAP_EMPTY_ACTION }));
@@ -100,7 +109,7 @@ it('"Add them" on the line under the tabs opens the one-at-a-time sheet over the
   expect(mockPush).not.toHaveBeenCalled();
 });
 
-it('has two views, You and Friends, and opens on You: a place per venue with how many Bevs you had there', async () => {
+it('keeps You and Friends separate and opens on You: a place per venue with how many Bevs you had there', async () => {
   const { first, second } = await seedPlaces();
   await renderScreen();
 
@@ -119,11 +128,11 @@ it('Friends shows only the places of people you follow, and You brings yours bac
 
   await fireEvent.press(screen.getByText('Friends'));
   await waitFor(() => expect(screen.queryByRole('button', { name: new RegExp(`^${second.name}`) })).toBeNull());
-  expect(screen.getByRole('button', { name: new RegExp(`^${first.name}, 1 Bev ·`) })).toBeTruthy();
+  expect(await screen.findByRole('button', { name: new RegExp(`^${first.name}, 1 Bev ·`) })).toBeTruthy();
 
   await fireEvent.press(screen.getByText('You'));
   expect(await screen.findByRole('button', { name: new RegExp(`^${second.name}, 1 Bev ·`) })).toBeTruthy();
-  expect(screen.getByRole('button', { name: new RegExp(`^${first.name}, 1 Bev ·`) })).toBeTruthy();
+  expect(await screen.findByRole('button', { name: new RegExp(`^${first.name}, 1 Bev ·`) })).toBeTruthy();
 });
 
 it('Friends with nothing to show does not send you to your own list', async () => {
@@ -161,10 +170,8 @@ it('under Friends a place opens what the people you follow had there', async () 
   await renderScreen();
   await screen.findByRole('button', { name: new RegExp(`^${second.name}`) });
   await fireEvent.press(screen.getByText('Friends'));
-  // Wait for the Friends places themselves: until they load, You's stay up, and the first place is
-  // in both.
   await waitFor(() => expect(screen.queryByRole('button', { name: new RegExp(`^${second.name}`) })).toBeNull());
-  await fireEvent.press(screen.getByRole('button', { name: new RegExp(`^${first.name}, 1 Bev ·`) }));
+  await fireEvent.press(await screen.findByRole('button', { name: new RegExp(`^${first.name}, 1 Bev ·`) }));
 
   const sheet = await screen.findByTestId('sheet');
   expect(await within(sheet).findByText(theirs.bev.name)).toBeTruthy();
@@ -194,7 +201,8 @@ it("arriving from a friend's post (?venue=&scope=friends) opens Friends on that 
 
 it('the nudge goes once every Bev has a place', async () => {
   const [here] = (await api.venues.search({ query: '', near: HERE, limit: 1 })).map((m) => m.venue);
-  for (const r of (await api.rankings.listMine({ page: { limit: 100 } })).items) await api.rankings.setVenue(r.bev.id, here!.id);
+  for (const r of (await api.rankings.listMine({ page: { limit: 100 } })).items)
+    await api.rankings.setVenue(r.bev.id, here!.id);
   await renderScreen();
   await screen.findByRole('button', { name: new RegExp(`^${here!.name}`) });
   expect(screen.queryByTestId('bevd-map-nudge')).toBeNull();
@@ -205,5 +213,138 @@ it('a failed load can be retried', async () => {
   controls.failNext('network', 'venues.bevdMap');
   await renderScreen();
   await fireEvent.press(await screen.findByRole('button', { name: /try again|retry/i }));
-  expect(await screen.findAllByRole('button', { name: / Bevs? /})).not.toHaveLength(0);
+  expect(await screen.findAllByRole('button', { name: / Bevs? / })).not.toHaveLength(0);
+});
+
+it('opens directions at this branch, its website and a shareable Google Maps link without the viewer location', async () => {
+  const { first } = await seedPlaces();
+  const links = jest.spyOn(Linking, 'openURL').mockResolvedValue(true);
+  const share = jest.spyOn(Share, 'share').mockResolvedValue({ action: 'sharedAction' });
+  const locate = jest.spyOn(position, 'currentPosition');
+  await renderScreen();
+  await fireEvent.press(await screen.findByRole('button', { name: new RegExp('^' + first.name) }));
+  await fireEvent.press(await screen.findByLabelText('Directions in Google Maps'));
+  expect(links).toHaveBeenCalledWith('https://www.google.com/maps/dir/?api=1&destination=40.7762%2C-73.9495');
+  await fireEvent.press(screen.getByLabelText('Website'));
+  expect(links).toHaveBeenCalledWith(first.website);
+  await fireEvent.press(screen.getByLabelText('Google Maps'));
+  await fireEvent.press(screen.getByLabelText('Share place'));
+  expect(share).toHaveBeenCalledWith({ url: links.mock.calls[2]![0] });
+  expect(decodeURIComponent(links.mock.calls[2]![0])).toContain(first.address);
+  expect(locate).not.toHaveBeenCalled();
+  links.mockRejectedValueOnce(new Error('failed'));
+  await fireEvent.press(screen.getByLabelText('Directions in Google Maps'));
+  expect(await screen.findByText(/Couldn't open this link/)).toBeTruthy();
+});
+
+it('opens an occasion at its original branch even with no current ranking pin', async () => {
+  const [mine] = (await api.rankings.listMine()).items;
+  const venue = (await api.venues.search({ query: 'Lexington Deli' }))[0]!.venue;
+  const record = await api.tastings!.log({ bevId: mine!.bev.id, venueId: venue.id, requestId: 'historical-place' });
+  mockParams = { venue: venue.id, post: record.id, scope: 'mine' };
+  await renderScreen();
+  const sheet = within(await screen.findByTestId('sheet'));
+  expect(await sheet.findByText('From this post')).toBeTruthy();
+  expect(sheet.getByText(venue.name)).toBeTruthy();
+  expect(sheet.getByText(mine!.bev.name)).toBeTruthy();
+  expect(sheet.queryByText('Website')).toBeNull();
+  expect(sheet.queryByText(/Nothing to show/)).toBeNull();
+  expect(sheet.getByLabelText('Directions in Google Maps')).toBeTruthy();
+  expect((await api.venues.bevdMap()).length).toBe(0);
+});
+
+it('does not trust a mismatched or stale post link as a source of place details', async () => {
+  const [mine] = (await api.rankings.listMine()).items;
+  const venue = (await api.venues.search({ query: 'Lexington Deli' }))[0]!.venue;
+  const record = await api.tastings!.log({ bevId: mine!.bev.id, venueId: venue.id, requestId: 'wrong-place' });
+  mockParams = { venue: 'wrong-id', post: record.id, scope: 'mine' };
+  await renderScreen();
+  const sheet = within(await screen.findByTestId('sheet'));
+  expect(await sheet.findByText(/Nothing to show/)).toBeTruthy();
+  expect(sheet.queryByLabelText('Directions in Google Maps')).toBeNull();
+  expect(sheet.queryByText(venue.name)).toBeNull();
+});
+
+it('filters current places by address, switches to the accessible list and opens the same branch', async () => {
+  const { first, second } = await seedPlaces();
+  await renderScreen();
+  await fireEvent.changeText(await screen.findByPlaceholderText('Search these places'), first.address!);
+  await waitFor(() => expect(screen.queryByRole('button', { name: new RegExp('^' + second.name) })).toBeNull());
+  await fireEvent.press(screen.getByLabelText('Show place list'));
+  const list = within(await screen.findByTestId('bevd-place-list'));
+  await fireEvent.press(await list.findByText(first.name));
+  expect(await screen.findByLabelText('Directions in Google Maps')).toBeTruthy();
+});
+
+it('Discover finds a branch, fetches its drink states together and saves from the sheet', async () => {
+  const search = jest.spyOn(api.venues, 'search');
+  const states = jest.spyOn(api.bevs, 'getViewerStates');
+  const save = jest.spyOn(api.wantToTry, 'add');
+  await renderScreen();
+  await fireEvent.press(screen.getByText('Discover'));
+  await fireEvent.changeText(await screen.findByPlaceholderText('Search shops, cafés or addresses'), 'Yorkville Coffee');
+  await waitFor(() => expect(search).toHaveBeenCalledWith(expect.objectContaining({ query: 'Yorkville Coffee' })));
+  await waitFor(() => expect(screen.queryByRole('button', { name: /^Lexington Deli/ })).toBeNull());
+  await fireEvent.press(await screen.findByRole('button', { name: /^Yorkville Coffee Works/ }));
+  const sheet = within(await screen.findByTestId('sheet'));
+  expect(await sheet.findByText('Drinks listed on Bevi')).toBeTruthy();
+  const venue = await api.venues.get('venue-1');
+  expect(await sheet.findByText(venue.bevs[0]!.name)).toBeTruthy();
+  expect(sheet.queryByText(/Nothing to show/)).toBeNull();
+  const saves = await sheet.findAllByLabelText('Save to Want to Try');
+  expect(states).toHaveBeenCalledWith(venue.bevs.map((b) => b.id).sort(), expect.anything());
+  await fireEvent.press(saves[0]!);
+  await waitFor(() => expect(save).toHaveBeenCalledTimes(1));
+  expect(await sheet.findAllByLabelText('Saved to Want to Try')).not.toHaveLength(0);
+});
+
+it('panning does not start a new directory search until Search this area is pressed', async () => {
+  const search = jest.spyOn(api.venues, 'search');
+  await renderScreen();
+  await fireEvent.press(screen.getByText('Discover'));
+  await screen.findByRole('button', { name: /^Yorkville Coffee Works/ });
+  const calls = search.mock.calls.length;
+  await fireEvent(screen.getByTestId('bevd-map'), 'regionChangeComplete', {
+    latitude: 41,
+    longitude: -74,
+    latitudeDelta: 0.02,
+    longitudeDelta: 0.02,
+  });
+  expect(search).toHaveBeenCalledTimes(calls);
+  await fireEvent.press(await screen.findByLabelText('Search this area'));
+  await waitFor(() => expect(search).toHaveBeenCalledWith({ query: '', near: { lat: 41, lng: -74 } }));
+  expect(await screen.findByText(/No matches here/)).toBeTruthy();
+  expect(screen.getByTestId('bevd-map')).toBeTruthy();
+});
+
+it('locates only on request, handles denial and lets the user retry', async () => {
+  const locate = jest
+    .spyOn(position, 'currentPosition')
+    .mockResolvedValueOnce({ kind: 'denied' })
+    .mockResolvedValueOnce({ kind: 'ok', position: HERE });
+  await renderScreen();
+  await fireEvent.press(screen.getByText('Discover'));
+  expect(locate).not.toHaveBeenCalled();
+  await fireEvent.press(screen.getByLabelText('Use my location'));
+  expect(await screen.findByText(/Location is off/)).toBeTruthy();
+  await fireEvent.press(screen.getByLabelText('Use my location'));
+  expect(await screen.findByLabelText('You are here')).toBeTruthy();
+  expect(screen.queryByText(/Location is off/)).toBeNull();
+  await fireEvent.press(screen.getByLabelText('Show place list'));
+  expect(await screen.findByText(/^50 ft ·/)).toBeTruthy();
+});
+
+it('drops cached friends and Discover visits on a block, preserving the private map', async () => {
+  const { first } = await seedPlaces();
+  const friends = keys.venues.bevdMap('friends');
+  const combined = keys.venues.bevdAt(first.id, 'all');
+  const mine = keys.venues.bevdMap('mine');
+  const social = await api.venues.bevdMap({ scope: 'friends' });
+  client.setQueryData(friends, social);
+  client.setQueryData(combined, await api.venues.bevdAt(first.id, { scope: 'all' }));
+  client.setQueryData(mine, await api.venues.bevdMap({ scope: 'mine' }));
+  applyBlock(client, social[0]!.people[0]!.id);
+  expect(client.getQueryData(friends)).toBeUndefined();
+  expect(client.getQueryData(combined)).toBeUndefined();
+  expect(client.getQueryData(mine)).toHaveLength(2);
 });

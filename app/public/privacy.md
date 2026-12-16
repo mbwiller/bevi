@@ -32,7 +32,7 @@ People signed in to Bevi can see your display name, username, rankings and notes
 
 - No ads or advertising trackers. We keep the limited usage, recommendation observations and error reports described above.
 - We never sell or share your data.
-- Your phone's position is never stored. If you allow location, Add location uses it to list the places nearest you: it is sent with that one search and then dropped. When a search falls back to Google's directory, Google gets the search and a rounded position (to about 100 metres).
+- Bevi doesn’t save your device location. If you allow location, Add location can use it to find places nearby. When that search falls back to Google’s directory, Google gets the search and a rounded position (to about 100 metres). On the Map tab, Use my location centres the map on you. Discover sends the search and map area to Bevi to find places. Apple Maps on iPhone and Google Maps on the web load the area you view. Directions sends the destination to Google Maps. Bevi does not send your starting point with the link.
 
 ## Deleting your account
 

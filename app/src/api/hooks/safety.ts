@@ -3,7 +3,7 @@ import type { BlockedUser, Comment, ExplorePost, FeedItem, Notification, Profile
 
 import { api } from '../client';
 import { keys } from '../keys';
-import { cursorPaging, filterCachedItems, mapCachedItems, rollback, snapshot } from './util';
+import { cursorPaging, filterCachedItems, mapCachedItems, resetSocialPlaces, rollback, snapshot } from './util';
 
 /**
  * The people the caller has blocked, most recently blocked first (Settings > Blocked accounts).
@@ -44,6 +44,7 @@ const personKeys = (userId: string) => [
  *   who've had it") and recommendations refetch, since the follows between you are gone.
  */
 export function applyBlock(qc: QueryClient, userId: string): void {
+  resetSocialPlaces(qc);
   const withoutTheirComments = (post: FeedItem): FeedItem =>
     post.comments?.some((c) => c.author.id === userId) ? { ...post, comments: post.comments.filter((c) => c.author.id !== userId) } : post;
   qc.setQueriesData({ queryKey: keys.feed() }, (data: unknown) =>

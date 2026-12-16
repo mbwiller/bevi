@@ -1,4 +1,3 @@
-// Parked 2026-11-11 (TASKS.md D-16, M-32): unmounted, kept for the Bev Maps integration.
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import type { VenueDetail, VenueFilters, VenuePin } from '@bevi/shared';
 
@@ -13,7 +12,7 @@ export const VENUES_STALE_MS = 60_000;
 export const NEIGHBORHOODS_STALE_MS = 60 * 60_000;
 
 /**
- * The Search tab map's pins (M-16): `venues.inView` for a viewport the map has settled on (debounce
+ * The Discover map's catalog pins (M-16): `venues.inView` for a viewport the map has settled on (debounce
  * its `idle` events in the caller). Bounds are rounded and the zoom floored into the key and the
  * request alike, and the previous pins stay on screen while the next viewport loads. Disabled until
  * the map reports a viewport.

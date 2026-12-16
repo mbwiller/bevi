@@ -1,20 +1,28 @@
+import type { BevdScope, LatLng } from '@bevi/shared';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useEffect, useMemo, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ActivityIndicator, Keyboard, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { useBevdMap, useLocationSummary } from '@/api/hooks';
+import { useBevdMap, useLocationSummary, useMe, usePost } from '@/api/hooks';
+import { Button } from '@/components/Button';
 import { EmptyState } from '@/components/EmptyState';
 import { ErrorState } from '@/components/ErrorState';
 import { Header } from '@/components/Header';
 import { PRESSED } from '@/components/HitTarget';
 import { Icon } from '@/components/Icon';
+import { IconButton } from '@/components/IconButton';
+import { SearchBar } from '@/components/SearchBar';
 import { SegmentedTabs } from '@/components/SegmentedTabs';
 import { Skeleton } from '@/components/Skeleton';
-import { size, spacing, type, useTheme } from '@/theme';
+import { useDebouncedValue } from '@/features/add-bev/useDebouncedValue';
+import { DEFAULT_CENTER } from '@/features/map/mapOptions';
+import { radius, size, spacing, type, useTheme } from '@/theme';
 
 import { BevdCanvas } from './BevdCanvas';
+import { BevdPlaceList } from './BevdPlaceList';
 import { BevdPlaceSheet } from './BevdPlaceSheet';
+import type { MapPlace } from './bevdCanvasTypes';
 import {
   ADD_LOCATIONS,
   ADD_THEM,
@@ -25,66 +33,160 @@ import {
   MAP_TITLE,
   backfillLine,
 } from './copy';
-import type { MapScope } from './openPlace';
+import { focusRegion, moved, regionFor, type MapRegion } from './mapCamera';
+import { filterPlaces, matchingPost } from './mapPlaces';
 import { PlaceBevsSheet } from './PlaceBevsSheet';
+import { currentPosition } from './position';
+import { useDiscoverPlaces } from './useDiscoverPlaces';
 
 const SCOPES = [
   { id: 'mine', label: 'You' },
   { id: 'friends', label: 'Friends' },
-] as const satisfies readonly { id: MapScope; label: string }[];
+  { id: 'all', label: 'Discover' },
+] as const;
+const initialArea = focusRegion(DEFAULT_CENTER);
 
-const parseScope = (id: string | undefined): MapScope => (id === 'friends' ? 'friends' : 'mine');
-
-/**
- * The Map tab (BEV-22): where you had your Bevs, and under Friends where the people you follow had
- * theirs. One pin per place; a pin opens what was had there. `?venue=<id>&scope=<mine|friends>` (a
- * post's place line) opens on that place in that view.
- *
- * The map is only as full as the list is tagged, so while some of the viewer's Bevs have no place
- * a line under the tabs says how many, and "Add them" opens a sheet over the map that goes through
- * them one at a time (`PlaceBevsSheet`).
- */
 export function BevdMapScreen() {
-  const { colors } = useTheme();
+  const { colors, elevation } = useTheme();
   const router = useRouter();
-  const params = useLocalSearchParams<{ venue?: string; scope?: string }>();
-  const [scope, setScope] = useState<MapScope>('mine');
-  const [selected, setSelected] = useState<string | null>(null);
+  const params = useLocalSearchParams<{ venue?: string; scope?: string; post?: string }>();
+  const [scope, setScope] = useState<BevdScope>('mine');
+  const [selection, setSelection] = useState<{ id: string; post?: string } | null>(null);
+  const selected = selection?.id ?? null;
   const [adding, setAdding] = useState(false);
-  const pins = useBevdMap(scope);
+  const [list, setList] = useState(false);
+  const [unavailable, setUnavailable] = useState(false);
+  const [text, setText] = useState('');
+  const debounced = useDebouncedValue(text.trim());
+  const query = text.trim() ? debounced : '';
+  const discover = scope === 'all';
+  const [area, setArea] = useState(initialArea);
+  const [restricted, setRestricted] = useState(false);
+  const [camera, setCamera] = useState<MapRegion>();
+  const [viewport, setViewport] = useState<MapRegion>();
+  const [group, setGroup] = useState<string[] | null>(null);
+  const [locating, setLocating] = useState(false);
+  const [location, setLocation] = useState<LatLng | null>(null);
+  const [notice, setNotice] = useState('');
+  const fix = useRef(0);
+  const pins = useBevdMap(scope, !discover);
   const summary = useLocationSummary();
+  const me = useMe().data;
+  const post = usePost(selection?.post, { fresh: true });
+  const original = matchingPost(post.fetchStatus !== 'idle' || post.error ? null : post.data, selected, scope, me?.id);
+  // Only pressing Search this area (or Locate) changes the area sent to the API.
+  // A pan updates the camera and local clusters without requesting another page.
+  const places = useDiscoverPlaces(discover, query, area, restricted);
+  const nudge = scope === 'mine' ? backfillLine(summary.data) : null;
+  const fallback = useCallback(() => setUnavailable(true), []);
+  const clear = useCallback(() => setSelection(null), []);
 
-  // A place line was tapped: open on that venue, in the view the post's author is in, and drop the
-  // params so tapping the same place again later still arrives as a change.
+  const changeScope = useCallback((next: BevdScope) => {
+    fix.current++;
+    setLocating(false);
+    setNotice('');
+    setText('');
+    setRestricted(false);
+    setCamera(undefined);
+    setViewport(undefined);
+    setGroup(null);
+    setSelection(null);
+    setScope(next);
+  }, []);
+  useEffect(
+    () => () => {
+      fix.current++;
+    },
+    [],
+  );
   const wanted = typeof params.venue === 'string' ? params.venue : '';
-  const wantedScope = parseScope(typeof params.scope === 'string' ? params.scope : undefined);
+  const postId = typeof params.post === 'string' ? params.post : undefined;
+  const wantedScope = params.scope === 'friends' ? 'friends' : 'mine';
   useEffect(() => {
     if (!wanted) return;
-    setScope(wantedScope);
-    setSelected(wanted);
-    router.setParams({ venue: undefined, scope: undefined });
-  }, [wanted, wantedScope, router]);
+    changeScope(wantedScope);
+    setSelection({ id: wanted, post: postId });
+    setList(false);
+    router.setParams({ venue: undefined, scope: undefined, post: undefined });
+  }, [wanted, wantedScope, postId, router, changeScope]);
 
-  const data = useMemo(() => pins.data ?? [], [pins.data]);
-  const seed = data.find((p) => p.venue.id === selected) ?? null;
-  const nudge = backfillLine(summary.data);
-  const toBevd = () => router.push('/lists');
+  const data = useMemo(() => {
+    if (discover) return places.data;
+    const rows = pins.isPlaceholderData ? [] : (pins.data ?? []);
+    return query ? filterPlaces(rows, query) : rows;
+  }, [discover, places.data, pins.data, pins.isPlaceholderData, query]);
+  const seed = data.find((p) => p.venue.id === selected);
+  const extra: MapPlace | null = original && !seed ? { venue: original.venue, source: 'post' } : null;
+  const visible = extra ? [extra, ...data] : data;
+  const focus = seed?.venue ?? extra?.venue;
+  const fit = useMemo(() => regionFor(data) ?? undefined, [data]);
+  const selectionCamera = useMemo(() => (focus ? focusRegion(focus, true) : undefined), [focus]);
+  const target = selectionCamera ?? camera ?? (discover && (!query || restricted) ? area : fit) ?? area;
+  const loading = discover ? places.loading : pins.isPending || pins.isPlaceholderData;
+  const error = discover ? places.error : pins.error;
+  const retry = discover ? places.retry : () => void pins.refetch();
+  const showList = list || unavailable;
+  const showSearch = discover || !!pins.data?.length || !!text;
+  const idle = !loading && !error && !data.length;
+  const searchHere = discover && !showList && viewport && moved(area, viewport) && !selection;
   const addThem = () => {
-    setSelected(null);
+    clear();
     setAdding(true);
+  };
+  const locate = async () => {
+    const request = ++fix.current;
+    setLocating(true);
+    setNotice('');
+    const result = await currentPosition();
+    if (request !== fix.current) return;
+    setLocating(false);
+    if (result.kind !== 'ok') {
+      setLocation(null);
+      setNotice(
+        result.kind === 'denied'
+          ? 'Location is off. Search for a place or move the map.'
+          : 'Couldn’t find your location. Try again.',
+      );
+      return;
+    }
+    const next = focusRegion(result.position);
+    setLocation(result.position);
+    setCamera(next);
+    setGroup(null);
+    if (discover) {
+      setArea(next);
+      setRestricted(true);
+    }
+  };
+  const select = (id: string) => {
+    Keyboard.dismiss();
+    if (viewport && !showList) setCamera(viewport);
+    setSelection({ id });
+  };
+  const zoomGroup = (ids: string[]) => {
+    const members = data.filter((p) => ids.includes(p.venue.id));
+    const next = regionFor(members);
+    if (!next) return;
+    const span = (viewport ?? target).longitudeDelta / 3;
+    const same = members.every((p) => p.venue.lat === members[0]?.venue.lat && p.venue.lng === members[0]?.venue.lng);
+    if (same || span < 0.0005) {
+      setGroup(ids);
+      setList(true);
+      return;
+    }
+    setCamera({ ...next, latitudeDelta: span, longitudeDelta: span });
   };
 
   let body;
-  if (pins.isPending) {
+  if (!discover && loading && !extra)
     body = (
       <View style={styles.pad} testID="bevd-map-loading">
         <Skeleton variant="block" height={160} />
         <Skeleton variant="text" lines={3} />
       </View>
     );
-  } else if (pins.error && data.length === 0) {
-    body = <ErrorState error={pins.error} onRetry={() => void pins.refetch()} />;
-  } else if (data.length === 0) {
+  else if (error && !visible.length && !loading) body = <ErrorState error={error} onRetry={retry} />;
+  else if (idle && !discover && !extra && !query)
     body = (
       <View style={styles.empty}>
         {scope === 'friends' ? (
@@ -95,27 +197,97 @@ export function BevdMapScreen() {
             title={MAP_EMPTY_TITLE}
             body={MAP_EMPTY_BODY}
             action={nudge ? ADD_LOCATIONS : MAP_EMPTY_ACTION}
-            onAction={nudge ? addThem : toBevd}
+            onAction={nudge ? addThem : () => router.push('/lists')}
           />
         )}
+        <Button style={styles.discover} variant="ghost" onPress={() => changeScope('all')}>
+          Discover places
+        </Button>
       </View>
     );
-  } else {
-    body = <BevdCanvas pins={data} scope={scope} selectedId={selected} onSelect={setSelected} onClear={() => setSelected(null)} />;
-  }
+  else if (showList)
+    body = (
+      <BevdPlaceList
+        location={location}
+        pins={group ? visible.filter((p) => group.includes(p.venue.id)) : visible}
+        selectedId={selected}
+        scope={scope}
+        onSelect={select}
+        note={
+          unavailable ? 'Map unavailable. Tap a place for details and directions.' : group ? 'Places at this pin' : undefined
+        }
+      />
+    );
+  else
+    body = (
+      <BevdCanvas
+        pins={visible}
+        scope={scope}
+        selectedId={selected}
+        onSelect={select}
+        onClear={clear}
+        camera={target}
+        location={location}
+        onMove={setViewport}
+        onGroup={zoomGroup}
+        onUnavailable={fallback}
+      />
+    );
 
   return (
     <SafeAreaView edges={['top', 'left', 'right']} style={[styles.screen, { backgroundColor: colors.surface }]}>
-      <Header title={MAP_TITLE} />
+      <Header
+        title={MAP_TITLE}
+        actions={
+          unavailable || !showSearch
+            ? []
+            : [
+                {
+                  icon: list ? 'map' : 'list',
+                  label: list ? 'Show map' : 'Show place list',
+                  onPress: () => {
+                    Keyboard.dismiss();
+                    setGroup(null);
+                    if (!list && viewport) setCamera(viewport);
+                    setList(!list);
+                  },
+                },
+              ]
+        }
+      />
       <SegmentedTabs
         variant="underline-text"
         tabs={[...SCOPES]}
         value={scope}
         onChange={(id) => {
-          setSelected(null);
-          setScope(parseScope(id));
+          Keyboard.dismiss();
+          changeScope(id === 'all' ? 'all' : id === 'friends' ? 'friends' : 'mine');
         }}
       />
+      {showSearch ? (
+        <View style={styles.search}>
+          <SearchBar
+            style={styles.field}
+            placeholder={discover ? 'Search shops, cafés or addresses' : 'Search these places'}
+            value={text}
+            onChange={(value) => {
+              fix.current++;
+              setLocating(false);
+              setText(value.slice(0, 80));
+              setGroup(null);
+              setRestricted(false);
+              setCamera(undefined);
+              setNotice('');
+            }}
+            onSubmit={() => Keyboard.dismiss()}
+          />
+          {locating ? (
+            <ActivityIndicator style={styles.locating} color={colors.primary} />
+          ) : (
+            <IconButton label="Use my location" icon="navigation" size={22} onPress={() => void locate()} />
+          )}
+        </View>
+      ) : null}
       {nudge ? (
         <Pressable
           accessibilityRole="button"
@@ -125,14 +297,63 @@ export function BevdMapScreen() {
           testID="bevd-map-nudge"
         >
           <Icon name="map-pin" size={16} strokeWidth={2} color={colors.primary} />
-          <Text style={[type.body, styles.nudgeText, { color: colors.text }]} numberOfLines={2}>
+          <Text style={[type.body, styles.field, { color: colors.text }]} numberOfLines={2}>
             {nudge}
           </Text>
           <Text style={[type.body, styles.nudgeAction, { color: colors.primary }]}>{ADD_THEM}</Text>
         </Pressable>
       ) : null}
-      <View style={styles.body}>{body}</View>
-      <BevdPlaceSheet venueId={selected} scope={scope} seed={seed} onClose={() => setSelected(null)} />
+      {notice ? (
+        <Text accessibilityRole="alert" style={[type.body, styles.notice, { color: colors.text }]}>
+          {notice}
+        </Text>
+      ) : null}
+      {idle && (discover || query) && !extra ? (
+        <Text accessibilityLiveRegion="polite" style={[type.body, styles.notice, { color: colors.textSecondary }]}>
+          {discover
+            ? showList
+              ? 'No matches here. Search by name or use your location.'
+              : 'No matches here. Move the map or try another search.'
+            : 'No matching places.'}
+        </Text>
+      ) : null}
+      <View style={styles.body}>
+        {body}
+        {searchHere ? (
+          <Button
+            style={[styles.here, { boxShadow: elevation.floating }]}
+            icon="search"
+            onPress={() => {
+              setArea(viewport);
+              setCamera(viewport);
+              setRestricted(true);
+              setNotice('');
+            }}
+          >
+            Search this area
+          </Button>
+        ) : null}
+        {discover && loading ? <ActivityIndicator style={styles.loading} color={colors.primary} /> : null}
+        {!showList && viewport && fit && moved(fit, viewport) && visible.length > 0 ? (
+          <IconButton
+            label="Fit places on map"
+            icon="maximize-2"
+            size={22}
+            style={[styles.fit, { backgroundColor: colors.surface, boxShadow: elevation.floating }]}
+            onPress={() => setCamera({ ...fit })}
+          />
+        ) : null}
+      </View>
+      <BevdPlaceSheet
+        venueId={selected}
+        scope={scope}
+        seed={seed ?? extra}
+        post={original?.post}
+        resolvingPost={!!selection?.post && (post.isFetching || !me)}
+        postError={post.error}
+        retryPost={() => void post.refetch()}
+        onClose={clear}
+      />
       <PlaceBevsSheet open={adding} onClose={() => setAdding(false)} />
     </SafeAreaView>
   );
@@ -143,6 +364,20 @@ const styles = StyleSheet.create({
   body: { flex: 1 },
   pad: { padding: spacing.gutter, gap: spacing.lg },
   empty: { flex: 1, justifyContent: 'center', paddingHorizontal: spacing.xxl, paddingBottom: spacing.xxl },
+  discover: { alignSelf: 'center', marginTop: spacing.lg },
+  search: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingLeft: spacing.gutter,
+    paddingRight: spacing.sm,
+    paddingVertical: spacing.xs,
+  },
+  field: { flex: 1, minWidth: 0 },
+  locating: { width: size.target, height: size.target },
+  here: { position: 'absolute', top: spacing.lg, alignSelf: 'center', borderRadius: radius.pill },
+  fit: { position: 'absolute', top: spacing.md, right: spacing.md, borderRadius: radius.pill },
+  notice: { textAlign: 'center', paddingHorizontal: spacing.gutter, paddingVertical: spacing.sm },
+  loading: { position: 'absolute', top: spacing.lg, left: spacing.gutter },
   nudge: {
     minHeight: size.target,
     flexDirection: 'row',
@@ -151,6 +386,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.gutter,
     paddingVertical: spacing.sm,
   },
-  nudgeText: { flex: 1, minWidth: 0 },
   nudgeAction: { fontWeight: '600' },
 });

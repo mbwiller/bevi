@@ -110,3 +110,12 @@ export function invalidateAfterVenueChange(qc: QueryClient): Promise<unknown> {
     qc.invalidateQueries({ queryKey: keys.venues.bevd }),
   ]);
 }
+
+/** Drop social place results immediately when the set of visible people changes.
+ * A refresh alone leaves the last person's avatar and orders visible while offline. */
+export function resetSocialPlaces(qc: QueryClient) {
+  void qc.resetQueries({
+    queryKey: keys.venues.bevd,
+    predicate: ({ queryKey }) => queryKey.at(-1) === 'friends' || queryKey.at(-1) === 'all',
+  });
+}

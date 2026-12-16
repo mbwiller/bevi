@@ -1,13 +1,17 @@
-// What BevdCanvas.tsx and BevdCanvas.web.tsx share. A file of its own because neither of those can
-// import the other: on the web './BevdCanvas' resolves to BevdCanvas.web.tsx.
+import type { BevdPin, BevdScope, LatLng, Venue, VenueMatch, VenuePin } from '@bevi/shared';
+import type { MapRegion } from './mapCamera';
 
-import type { BevdPin, BevdScope } from '@bevi/shared';
-
+/** Discovery results and a post-only pin must never masquerade as current rankings. */
+export type MapPlace = BevdPin | VenuePin | VenueMatch | { venue: Venue; source: 'post' };
 export interface BevdCanvasProps {
-  pins: readonly BevdPin[];
+  pins: readonly MapPlace[];
   scope: BevdScope;
   selectedId: string | null;
   onSelect: (venueId: string) => void;
-  /** Deselects (a tap on the map itself). */
   onClear: () => void;
+  camera?: MapRegion;
+  onMove?: (region: MapRegion) => void;
+  location?: LatLng | null;
+  onGroup?: (ids: string[]) => void;
+  onUnavailable?: () => void;
 }
