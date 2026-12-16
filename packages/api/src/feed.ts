@@ -112,8 +112,9 @@ async function toFeedPage(client: SupabaseClient, rpc: string, rows: FeedRpcRow[
 }
 
 async function historyRpc(client: SupabaseClient, legacy: string, args: Record<string, unknown>) {
-  const result = await client.rpc(`${legacy}_history`, args);
-  return isMissingRpc(result.error) ? client.rpc(legacy, args) : result;
+  const rpc = `${legacy}_history`;
+  const result = await client.rpc(rpc, args);
+  return isMissingRpc(result.error, rpc) ? client.rpc(legacy, args) : result;
 }
 
 export function createFeedApi(client: SupabaseClient): FeedApi {

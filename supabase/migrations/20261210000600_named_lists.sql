@@ -1,5 +1,3 @@
-begin;
-
 create table public.named_lists (
  id uuid primary key default gen_random_uuid(), user_id uuid not null references public.profiles(id) on delete cascade,
  name text not null check(length(trim(name)) between 1 and 80), share_token uuid unique,
@@ -110,5 +108,3 @@ revoke all on function public.get_my_named_lists(),public.get_named_list(uuid,uu
  public.edit_named_list(uuid,text,text,boolean,uuid,uuid) from public,anon;
 grant execute on function public.get_my_named_lists(),public.get_named_list(uuid,uuid),public.create_named_list(text),
  public.edit_named_list(uuid,text,text,boolean,uuid,uuid) to authenticated;
-
-commit;

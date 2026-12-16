@@ -7,21 +7,21 @@ export function createNamedListsApi(client: SupabaseClient): NamedListsApi {
   async function edit(id: string, action: string, args: Record<string, unknown> = {}): Promise<NamedBevList> {
     await requireUserId(client);
     const { data, error } = await client.rpc('edit_named_list', { p_list_id: id, p_action: action, ...args });
-    if (error) throw optionalRpcError(error, 'Named lists');
+    if (error) throw optionalRpcError(error, 'edit_named_list', 'Named lists');
     return data as NamedBevList;
   }
   return {
     async listMine() {
       await requireUserId(client);
       const { data, error } = await client.rpc('get_my_named_lists');
-      if (isMissingRpc(error)) return [];
-      if (error) throw optionalRpcError(error, 'Named lists');
+      if (isMissingRpc(error, 'get_my_named_lists')) return [];
+      if (error) throw optionalRpcError(error, 'get_my_named_lists', 'Named lists');
       return (data ?? []) as NamedBevList[];
     },
     async create(name) {
       await requireUserId(client);
       const { data, error } = await client.rpc('create_named_list', { p_name: name });
-      if (error) throw optionalRpcError(error, 'Named lists');
+      if (error) throw optionalRpcError(error, 'create_named_list', 'Named lists');
       return data as NamedBevList;
     },
     rename: (id, name) => edit(id, 'rename', { p_name: name }),
@@ -31,7 +31,7 @@ export function createNamedListsApi(client: SupabaseClient): NamedListsApi {
     async get(id, shareToken) {
       await requireUserId(client);
       const { data, error } = await client.rpc('get_named_list', { p_list_id: id, p_share_token: shareToken ?? null });
-      if (error) throw optionalRpcError(error, 'Named lists');
+      if (error) throw optionalRpcError(error, 'get_named_list', 'Named lists');
       const result = data as {
         list: NamedBevList;
         items: { bev: BevSummaryRow; position: number; ranked?: boolean; saved?: boolean }[];

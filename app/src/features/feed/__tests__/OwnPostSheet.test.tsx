@@ -162,7 +162,9 @@ it('offers a separate Remove ranking action with its full consequences', async (
   await fireEvent.press(screen.getByRole('button', { name: 'Remove ranking' }));
   expect(screen.getByText(DELETE_TITLE)).toBeTruthy();
   expect(screen.getByText(DELETE_BODY)).toBeTruthy();
-  await fireEvent.press(screen.getByRole('button', { name: `Delete ${post.bev.name}` }));
+  expect(screen.getByText('Remove')).toBeTruthy();
+  expect(screen.queryByText('Delete')).toBeNull();
+  await fireEvent.press(screen.getByRole('button', { name: `Remove ${post.bev.name}` }));
   await waitFor(() => expect(onClose).toHaveBeenCalled());
   expect(ranking).toHaveBeenCalledWith(post.bev.id);
   expect(justPost).not.toHaveBeenCalled();

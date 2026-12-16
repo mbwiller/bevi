@@ -695,6 +695,25 @@ it('removing a selected photo saves a caption-only ranking', async () => {
   expect((await api.tastings!.list(bev.id)).items[0]!.photoUrls).toEqual([]);
 });
 
+it.each([undefined, false])('resumes the caption without uploading saved bytes when photo support is %s', async supported => {
+  controls.setAppConfig({ rankingPhotosEnabled: supported });
+  const [bev] = await unranked(1);
+  const session = (await api.getSession())!;
+  await saveRankingDraft(session.userId, bev!.id, { note: 'Caption only', bucket: 'LOVED' }, draftEpoch(), POST_PHOTO);
+  const upload = jest.spyOn(api.media, 'upload');
+  const submit = jest.spyOn(api.rankings, 'submitRanking');
+  await renderRank(bev!.id);
+  await fireEvent.press(await screen.findByLabelText('Resume draft'));
+  await chooseBucket('Loved it');
+  await answerAllNewBetter(bev!.name);
+  expect(screen.queryByLabelText('Your post photo')).toBeNull();
+  await fireEvent.press(screen.getByLabelText('Save'));
+  await screen.findByText('Done');
+  expect(upload).not.toHaveBeenCalled();
+  expect(submit.mock.calls[0]![0].photoAssetIds).toBeUndefined();
+  expect((await api.tastings!.list(bev!.id)).items[0]!.note).toBe('Caption only');
+});
+
 it('resumes a personal photo by uploading its saved bytes with fresh placement', async () => {
   const [bev] = await unranked(1);
   const session = (await api.getSession())!;

@@ -1,4 +1,4 @@
-begin;
+set local lock_timeout = '5s';
 
 -- #393 / contract 3.25. No existing RPC changes, no export-token use.
 create table public.analytics_collection (
@@ -165,8 +165,6 @@ begin
   if jsonb_array_length(p_events)>0 then perform public.assert_rate('usage_events',60,interval '1 minute'); end if;
   -- Serialize batches for this user so concurrent requests cannot pass the daily cap.
   perform pg_advisory_xact_lock(hashtextextended('usage-daily:'||uid::text,0));
-  select count(*) into daily_count from public.usage_events where user_id=uid
-    and received_at >= date_trunc('day',now() at time zone 'UTC') at time zone 'UTC';
   for v in select * from jsonb_array_elements(p_events) loop
     if jsonb_typeof(v)<>'object' or v->>'schemaVersion' is distinct from '1' or jsonb_typeof(v->'schemaVersion')<>'number'
        or exists(select 1 from jsonb_object_keys(v) x where x not in
@@ -187,6 +185,12 @@ begin
     -- First accepted payload wins, even if a replay arrives after the late window.
     if exists(select 1 from public.usage_events where user_id=uid and event_id=eid) then
       accepted:=accepted||jsonb_build_array(eid); continue;
+    end if;
+    -- Only the first unseen ID needs a daily count. A replay-only batch
+    -- returns its original acknowledgements even at the daily limit.
+    if daily_count is null then
+      select count(*) into daily_count from public.usage_events where user_id=uid
+        and received_at >= date_trunc('day',now() at time zone 'UTC') at time zone 'UTC';
     end if;
     begin ts:=(v->>'occurredAt')::timestamptz;
     exception when others then raise exception 'BEVI_VALIDATION' using errcode='22023'; end;
@@ -293,5 +297,3 @@ select cron.schedule('purge-usage-observations','43 3 * * *',$$
   delete from public.usage_event_days where day<((now()-interval '210 days') at time zone 'America/New_York')::date;
   delete from public.usage_user_days where day<((now()-interval '210 days') at time zone 'America/New_York')::date;
 $$);
-
-commit;

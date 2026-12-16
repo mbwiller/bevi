@@ -59,6 +59,7 @@ export function RankFlow({ bevId, rerank = false, detailIfRanked = false, return
   const reduced = useReducedMotion();
   const bevQ = useBev(bevId);
   const appConfig = useAppConfig();
+  const photosEnabled = appConfig.data?.rankingPhotosEnabled === true;
   const me = useMe();
   const submit = useSubmitRanking();
   const rerankBev = useRerankBev();
@@ -296,7 +297,7 @@ export function RankFlow({ bevId, rerank = false, detailIfRanked = false, return
     setSaveError(null);
     setNoteError(undefined);
     try {
-      if (photo.phase !== 'empty') input.photoAssetIds = [await photo.ensureUploaded()];
+      if (photosEnabled && photo.phase !== 'empty') input.photoAssetIds = [await photo.ensureUploaded()];
       if (!isCurrent()) return;
       const res = await (m === 'rerank' ? rerankBev : submit).mutateAsync(input);
       if (!isCurrent()) return;
@@ -348,8 +349,8 @@ export function RankFlow({ bevId, rerank = false, detailIfRanked = false, return
     prefilled.current = true;
     flow().setNote(draft.note);
     if (draft.venue !== undefined) flow().setVenue(draft.venue);
-    if (draft.photo) photo.restore(draft.photo);
-    if (draft.missingPhoto) setDraftError('Your caption is restored. Choose your photo again before saving.');
+    if (photosEnabled && draft.photo) photo.restore(draft.photo);
+    if (photosEnabled && draft.missingPhoto) setDraftError('Your caption is restored. Choose your photo again before saving.');
     setNotice('Your note is restored. Compare again using your current list.');
     setDraft(null);
     // Even the bucket is chosen anew: no stored comparisons or submit payload is replayed.
@@ -437,7 +438,7 @@ export function RankFlow({ bevId, rerank = false, detailIfRanked = false, return
           onClose={close}
           saving={savingPhoto || submit.isPending || rerankBev.isPending}
           photo={photo}
-          photosEnabled={appConfig.data?.rankingPhotosEnabled === true}
+          photosEnabled={photosEnabled}
           error={saveError}
           noteError={noteError}
           notice={notice}

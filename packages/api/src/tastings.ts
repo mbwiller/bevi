@@ -28,8 +28,8 @@ export async function loadTastingSnapshots(client: SupabaseClient, ids: number[]
   if (!ids.length) return new Map();
   const { data, error } = await client.rpc('get_tasting_snapshots', { p_ids: ids });
   // A new client may run before the additive migration. Legacy feed behavior remains usable.
-  if (isMissingRpc(error)) return new Map();
-  if (error) throw optionalRpcError(error, 'Post history');
+  if (isMissingRpc(error, 'get_tasting_snapshots')) return new Map();
+  if (error) throw optionalRpcError(error, 'get_tasting_snapshots', 'Post history');
   return new Map(
     (data as TastingRow[]).map((row) => {
       const mapped = mapTasting(client, row);
@@ -48,8 +48,8 @@ export function createTastingsApi(client: SupabaseClient): NonNullable<BeviApi['
         p_limit: limit,
         p_before_id: cursor?.beforeId ?? null,
       });
-      if (isMissingRpc(error)) return { items: [], nextCursor: null };
-      if (error) throw optionalRpcError(error, 'Post history');
+      if (isMissingRpc(error, 'list_bev_tastings')) return { items: [], nextCursor: null };
+      if (error) throw optionalRpcError(error, 'list_bev_tastings', 'Post history');
       const items = (data as TastingRow[]).map((row) => mapTasting(client, row));
       const last = items.at(-1);
       return { items, nextCursor: items.length === limit && last ? encodeCursor({ beforeId: Number(last.id) }) : null };
@@ -66,13 +66,13 @@ export function createTastingsApi(client: SupabaseClient): NonNullable<BeviApi['
         p_photo_paths: input.photoAssetIds ?? [],
         p_occurred_at: input.occurredAt ?? null,
       });
-      if (error) throw optionalRpcError(error, 'Post history');
+      if (error) throw optionalRpcError(error, 'log_tasting', 'Post history');
       return mapTasting(client, data as TastingRow);
     },
     async updateNote(id, note) {
       await requireUserId(client);
       const { error } = await client.rpc('edit_tasting', { p_event_id: Number(id), p_note: note });
-      if (error) throw optionalRpcError(error, 'Post history');
+      if (error) throw optionalRpcError(error, 'edit_tasting', 'Post history');
     },
     async updatePhotos(id, input) {
       await requireUserId(client);
@@ -94,12 +94,12 @@ export function createTastingsApi(client: SupabaseClient): NonNullable<BeviApi['
         p_photo_paths: input.photoAssetIds,
         p_expected_photo_paths: input.expectedPhotoAssetIds,
       });
-      if (error) throw optionalRpcError(error, 'Post photo editing');
+      if (error) throw optionalRpcError(error, 'edit_tasting_photos', 'Post photo editing');
     },
     async remove(id) {
       await requireUserId(client);
       const { error } = await client.rpc('edit_tasting', { p_event_id: Number(id), p_delete: true });
-      if (error) throw optionalRpcError(error, 'Post history');
+      if (error) throw optionalRpcError(error, 'edit_tasting', 'Post history');
     },
   };
 }

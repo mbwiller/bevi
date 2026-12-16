@@ -6,7 +6,7 @@ export function createDiagnosticsApi(client: SupabaseClient): NonNullable<BeviAp
   return { async record(report) {
     await requireUserId(client);
     const { data, error } = await client.rpc('record_app_error', { p_report: report });
-    if (error) throw optionalRpcError(error, 'Error reporting');
+    if (error) throw optionalRpcError(error, 'record_app_error', 'Error reporting');
     return data as string;
   } };
 }

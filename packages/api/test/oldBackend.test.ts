@@ -5,6 +5,7 @@ import { createRankingsApi } from '../src/rankings';
 import { createWantToTryApi } from '../src/wantToTry';
 import { createFeedApi } from '../src/feed';
 import { createRecsApi } from '../src/recs';
+import { createStatsApi } from '../src/stats';
 import { createTastingsApi, loadTastingSnapshots } from '../src/tastings';
 import { createNamedListsApi } from '../src/namedLists';
 import { createAnalyticsApi } from '../src/analytics';
@@ -23,9 +24,9 @@ const additions = new Set(['search_bevs_page','get_bev_viewer_states','create_be
   'submit_ranking_with_photos','rerank_bev_with_photos','list_my_rankings_search','list_want_to_try_search',
   'get_tasting_snapshots','list_bev_tastings','log_tasting','edit_tasting','get_my_named_lists','create_named_list','get_named_list','edit_named_list',
   'get_hidden_recommendations','set_recommendation_hidden','reset_hidden_recommendations','begin_recommendation_request','record_recommendation_impressions',
-  'record_usage_events','can_read_founder_analytics','record_app_error']);
+  'record_usage_events','can_read_founder_analytics','record_app_error','compare_tastes']);
 
-function fixture(code = 'PGRST202') {
+function fixture(code = 'PGRST202', message?: string) {
   const answers: Record<string, unknown> = {
     search_bevs: [bev], get_bev: bev, create_bev: bev, get_bev_nutrition: null,
     get_feed: [post], get_user_feed: [post], get_explore: [post], get_post: [post],
@@ -38,7 +39,7 @@ function fixture(code = 'PGRST202') {
   ] };
   const rpc = vi.fn((name: string, _args?: unknown) => {
     const result = additions.has(name) || name.endsWith('_history')
-      ? { data: null, error: { code, message: 'function not found' } }
+      ? { data: null, error: { code, message: message ?? (code === '42883' ? `function public.${name}(uuid) does not exist` : 'function not found') } }
       : { data: answers[name] ?? null, error: null };
     const query = { single: () => Promise.resolve(result), maybeSingle: () => Promise.resolve(result), abortSignal: (_s: AbortSignal) => query,
       then: (resolve: (r: unknown) => unknown) => Promise.resolve(result).then(resolve) };
@@ -109,13 +110,21 @@ describe.each(['PGRST202', '42883'])('pre-migration backend (%s)', code => {
     for (const name of ['get_feed','get_user_feed','get_explore','get_post']) expect(rpc.mock.calls.some(([n]) => n === name)).toBe(true);
     expect(await loadTastingSnapshots(client, [1])).toEqual(new Map());
   });
-  it('optional list/history reads and recommendation feedback do not break screens', async () => {
+  it('does not acknowledge feedback, impressions or comparisons the server cannot handle', async () => {
+    const { client, snapshots } = fixture(code);
+    const recs = createRecsApi(client, snapshots);
+    const unsupported = { code: 'unsupported' };
+    await expect(recs.dismiss!(bid)).rejects.toMatchObject(unsupported);
+    await expect(recs.restore!(bid)).rejects.toMatchObject(unsupported);
+    await expect(recs.resetHidden!()).rejects.toMatchObject(unsupported);
+    await expect(recs.recordImpressions!('request', [])).rejects.toMatchObject(unsupported);
+    await expect(createStatsApi(client).compareTastes!(uid)).rejects.toMatchObject(unsupported);
+  });
+  it('keeps optional list/history and recommendation reads usable', async () => {
     const { client, snapshots, rpc } = fixture(code);
     expect(await createTastingsApi(client).list(bid)).toEqual({ items: [], nextCursor: null });
     expect(await createNamedListsApi(client).listMine()).toEqual([]);
     const recs = createRecsApi(client, snapshots);
-    await recs.dismiss!(bid); await recs.restore!(bid); await recs.resetHidden!();
-    await recs.recordImpressions!('request', []);
     expect((await recs.getRecommendations()).items).toEqual([]);
     expect(rpc.mock.calls.some(([n]) => n === 'begin_recommendation_request')).toBe(true);
     expect(await createAnalyticsApi(client).canRead()).toBe(false);
@@ -125,4 +134,18 @@ describe.each(['PGRST202', '42883'])('pre-migration backend (%s)', code => {
     await expect(createAnalyticsApi(client).record([], uid)).rejects.toMatchObject({ code: 'unsupported' });
     await expect(createDiagnosticsApi(client).record({ id: 'test-report', capturedAt: now, appVersion: '0.1.0', build: '13', runtimeVersion: 'v1', platform: 'ios', source: 'test', name: 'Error', message: 'synthetic' })).rejects.toMatchObject({ code: 'unsupported' });
   });
+});
+
+it.each([
+  'function private.search_bevs_page(text) does not exist',
+  'function public.search_bevs_page_helper(text) does not exist',
+  'function private.lookup(uuid) does not exist in search_bevs_page',
+  'operator does not exist: uuid = text',
+  'function not found',
+])('does not mask an internal 42883: %s', async message => {
+  const { client, snapshots, rpc } = fixture('42883', message);
+  await expect(createBevsApi(client, snapshots).search({ q: 'tea' })).rejects.toMatchObject({ code: 'unknown' });
+  await expect(createFeedApi(client).getFeed()).rejects.toMatchObject({ code: 'unknown' });
+  await expect(createRecsApi(client, snapshots).dismiss!(bid)).rejects.toMatchObject({ code: 'unknown' });
+  expect(rpc.mock.calls.map(([name]) => name)).toEqual(['search_bevs_page', 'get_feed_history', 'set_recommendation_hidden']);
 });
