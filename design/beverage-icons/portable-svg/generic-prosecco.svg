@@ -1,0 +1,70 @@
+<svg width="200" height="260" viewBox="0 0 200 260" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+        <radialGradient id="bev-generic-prosecco-shadow" cx="0.5" cy="0.5" r="0.5" fx="0.5" fy="0.5">
+            <stop offset="0" stop-color="#3c372d" stop-opacity="0.18"/>
+            <stop offset="1" stop-color="#3c372d" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="bev-generic-prosecco-foot" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#c6d4cc" stop-opacity="0.8"/>
+            <stop offset="0.4" stop-color="#fbfffb" stop-opacity="0.95"/>
+            <stop offset="1" stop-color="#a9bcb1" stop-opacity="0.8"/>
+        </linearGradient>
+        <linearGradient id="bev-generic-prosecco-stem" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#9fb3a7"/>
+            <stop offset="0.35" stop-color="#ffffff"/>
+            <stop offset="0.7" stop-color="#dbe6df"/>
+            <stop offset="1" stop-color="#93a99c"/>
+        </linearGradient>
+        <linearGradient id="bev-generic-prosecco-glass" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#ffffff" stop-opacity="0.65"/>
+            <stop offset="0.18" stop-color="#ffffff" stop-opacity="0.12"/>
+            <stop offset="0.65" stop-color="#ffffff" stop-opacity="0.02"/>
+            <stop offset="1" stop-color="#75867c" stop-opacity="0.35"/>
+        </linearGradient>
+        <linearGradient id="bev-generic-prosecco-wine" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#bec78d"/>
+            <stop offset="0.2" stop-color="#e1e5b5"/>
+            <stop offset="0.45" stop-color="#f2f2d0"/>
+            <stop offset="0.78" stop-color="#e1e5b5"/>
+            <stop offset="1" stop-color="#bec78d"/>
+        </linearGradient>
+        <linearGradient id="bev-generic-prosecco-depth" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#ffffff" stop-opacity="0.04"/>
+            <stop offset="0.4" stop-color="#ffffff" stop-opacity="0"/>
+            <stop offset="1" stop-color="#a2ad72" stop-opacity="0.28"/>
+        </linearGradient>
+        <clipPath id="bev-generic-prosecco-bowl">
+            <path fill="#000000" stroke="none" d="M 79 24 C 77 48 75 77 76 106 C 77 131 86 148 97 151 L 103 151 C 114 148 123 131 124 106 C 125 77 123 48 121 24 Z"/>
+        </clipPath>
+    </defs>
+    <path fill="url(#bev-generic-prosecco-shadow)" stroke="none" d="M 134 239 C 134 245.07513 118.77768 250 100 250 C 81.22232 250 66 245.07513 66 239 C 66 232.92485 81.22232 228 100 228 C 118.77768 228 134 232.92485 134 239 Z"/>
+    <path fill="url(#bev-generic-prosecco-foot)" stroke="#8ea398" stroke-opacity="0.8" d="M 128 230 C 128 233.03755 115.463974 235.49998 100 235.49998 C 84.536026 235.49998 72 233.03755 72 230 C 72 226.96243 84.536026 224.5 100 224.5 C 115.463974 224.5 128 226.96243 128 230 Z"/>
+    <path fill="none" stroke="#ffffff" stroke-opacity="0.75" stroke-width="0.9" d="M 123 228.8 C 123 229.67522 120.5768 230.51459 116.263466 231.13345 C 111.950134 231.75233 106.099976 232.1 100 232.1 C 93.900024 232.1 88.049866 231.75233 83.736534 231.13345 C 79.4232 230.51459 76.99999 229.67522 77 228.8 C 76.99999 227.92479 79.4232 227.08542 83.736534 226.46655 C 88.049866 225.84767 93.900024 225.5 100 225.5 C 106.099976 225.5 111.950134 225.84767 116.263466 226.46655 C 120.5768 227.08542 123 227.92479 123 228.8 Z"/>
+    <path fill="url(#bev-generic-prosecco-stem)" stroke="#8ea398" stroke-opacity="0.8" stroke-width="0.8" d="M 97.7 152 L 102.3 152 L 101.9 226 Q 105.9 227.49998 106.3 228.39998 L 93.7 228.39998 Q 94.1 227.49998 98.1 226 Z"/>
+    <path fill="#000000" stroke="#ffffff" stroke-opacity="0.8" stroke-width="0.9" d="M 99 157 L 99 222"/>
+    <path fill="url(#bev-generic-prosecco-glass)" stroke="#8ea398" stroke-opacity="0.85" stroke-width="1.2" d="M 79 24 C 77 48 75 77 76 106 C 77 131 86 148 97 151 L 103 151 C 114 148 123 131 124 106 C 125 77 123 48 121 24 Z"/>
+    <g clip-path="url(#bev-generic-prosecco-bowl)">
+        <path fill="url(#bev-generic-prosecco-wine)" fill-opacity="0.85" stroke="none" d="M 40 49 L 160 49 L 160 154 L 40 154 Z"/>
+        <path fill="url(#bev-generic-prosecco-depth)" stroke="none" d="M 40 49 L 160 49 L 160 154 L 40 154 Z"/>
+        <path fill="#edf0c8" fill-opacity="0.8" stroke="#bec78d" stroke-opacity="0.66" d="M 122 49 C 122 51.20914 112.15026 53 100 53 C 87.84974 53 78 51.20914 78 49 C 78 46.79086 87.84974 45 100 45 C 112.15026 45 122 46.79086 122 49 Z"/>
+        <path fill="none" stroke="#fffde0" stroke-opacity="0.65" d="M 81 48.5 Q 100 42.5 119 48.5"/>
+        <path fill="#fffee9" fill-opacity="0.65" stroke="#bdc282" stroke-opacity="0.55" stroke-width="0.4" d="M 97.1 135 C 97.1 135.29173 96.98411 135.57153 96.77782 135.77782 C 96.571526 135.98412 96.29174 136.1 96 136.1 C 95.70826 136.1 95.428474 135.98412 95.22218 135.77782 C 95.01589 135.57153 94.9 135.29173 94.9 135 C 94.9 134.70827 95.01589 134.42847 95.22218 134.22218 C 95.428474 134.01588 95.70826 133.9 96 133.9 C 96.29174 133.9 96.571526 134.01588 96.77782 134.22218 C 96.98411 134.42847 97.1 134.70827 97.1 135 Z"/>
+        <path fill="#fffee9" fill-opacity="0.65" stroke="#bdc282" stroke-opacity="0.55" stroke-width="0.4" d="M 104.3 126 C 104.3 126.34477 104.16304 126.675446 103.91925 126.91924 C 103.675446 127.16304 103.34478 127.3 103 127.3 C 102.65522 127.3 102.324554 127.16304 102.08076 126.91924 C 101.83697 126.675446 101.7 126.34477 101.7 126 C 101.7 125.65523 101.83697 125.324554 102.08076 125.08076 C 102.324554 124.83696 102.65522 124.7 103 124.7 C 103.34478 124.7 103.675446 124.83696 103.91925 125.08076 C 104.16304 125.324554 104.3 125.65523 104.3 126 Z"/>
+        <path fill="#fffee9" fill-opacity="0.65" stroke="#bdc282" stroke-opacity="0.55" stroke-width="0.4" d="M 97.85 117 C 97.85 117.46944 97.46944 117.85 97 117.85 C 96.530556 117.85 96.15001 117.46944 96.15001 117 C 96.15001 116.530556 96.530556 116.15001 97 116.15001 C 97.46944 116.15001 97.85 116.530556 97.85 117 Z"/>
+        <path fill="#fffee9" fill-opacity="0.65" stroke="#bdc282" stroke-opacity="0.55" stroke-width="0.4" d="M 105.4 107 C 105.4 107.37131 105.2525 107.7274 104.98995 107.98995 C 104.7274 108.252495 104.3713 108.4 104 108.4 C 103.6287 108.4 103.2726 108.252495 103.01005 107.98995 C 102.7475 107.7274 102.6 107.37131 102.6 107 C 102.6 106.62869 102.7475 106.27259 103.01005 106.01005 C 103.2726 105.7475 103.6287 105.6 104 105.6 C 104.3713 105.6 104.7274 105.7475 104.98995 106.01005 C 105.2525 106.27259 105.4 106.62869 105.4 107 Z"/>
+        <path fill="#fffee9" fill-opacity="0.65" stroke="#bdc282" stroke-opacity="0.55" stroke-width="0.4" d="M 97.2 96 C 97.2 96.66274 96.66274 97.2 96 97.2 C 95.33726 97.2 94.8 96.66274 94.8 96 C 94.8 95.33726 95.33726 94.8 96 94.8 C 96.66274 94.8 97.2 95.33726 97.2 96 Z"/>
+        <path fill="#fffee9" fill-opacity="0.65" stroke="#bdc282" stroke-opacity="0.55" stroke-width="0.4" d="M 102.8 85 C 102.8 85.21217 102.71572 85.41566 102.5657 85.56569 C 102.41566 85.71572 102.21218 85.8 102 85.8 C 101.78782 85.8 101.58434 85.71572 101.4343 85.56569 C 101.28428 85.41566 101.2 85.21217 101.2 85 C 101.2 84.78783 101.28428 84.58434 101.4343 84.43431 C 101.58434 84.28428 101.78782 84.2 102 84.2 C 102.21218 84.2 102.41566 84.28428 102.5657 84.43431 C 102.71572 84.58434 102.8 84.78783 102.8 85 Z"/>
+        <path fill="#fffee9" fill-opacity="0.65" stroke="#bdc282" stroke-opacity="0.55" stroke-width="0.4" d="M 108.09999 74 C 108.09999 74.60751 107.60751 75.1 107 75.1 C 106.39249 75.1 105.9 74.60751 105.9 74 C 105.9 73.39249 106.39249 72.9 107 72.9 C 107.60751 72.9 108.09999 73.39249 108.09999 74 Z"/>
+        <path fill="#fffee9" fill-opacity="0.65" stroke="#bdc282" stroke-opacity="0.55" stroke-width="0.4" d="M 92.25 66 C 92.25 66.69035 91.69035 67.25 91 67.25 C 90.30964 67.25 89.74999 66.69035 89.74999 66 C 89.74999 65.30965 90.30964 64.75 91 64.75 C 91.69035 64.75 92.25 65.30965 92.25 66 Z"/>
+        <path fill="#fffee9" fill-opacity="0.65" stroke="#bdc282" stroke-opacity="0.55" stroke-width="0.4" d="M 103.90001 57 C 103.90001 57.238697 103.80518 57.467613 103.6364 57.6364 C 103.46761 57.80518 103.23869 57.9 103 57.9 C 102.76131 57.9 102.53238 57.80518 102.363594 57.6364 C 102.194824 57.467613 102.1 57.238697 102.1 57 C 102.1 56.761303 102.194824 56.532387 102.363594 56.3636 C 102.53238 56.19482 102.76131 56.1 103 56.1 C 103.23869 56.1 103.46761 56.19482 103.6364 56.3636 C 103.80518 56.532387 103.90001 56.761303 103.90001 57 Z"/>
+        <path fill="#fffee9" fill-opacity="0.65" stroke="#bdc282" stroke-opacity="0.55" stroke-width="0.4" d="M 94.8 50 C 94.8 50.212173 94.715706 50.415657 94.5657 50.56568 C 94.41566 50.715714 94.21218 50.8 94 50.8 C 93.78782 50.8 93.58434 50.715714 93.4343 50.56568 C 93.284294 50.415657 93.2 50.212173 93.2 50 C 93.2 49.787827 93.284294 49.584343 93.4343 49.43432 C 93.58434 49.284286 93.78782 49.2 94 49.2 C 94.21218 49.2 94.41566 49.284286 94.5657 49.43432 C 94.715706 49.584343 94.8 49.787827 94.8 50 Z"/>
+        <path fill="#fffee9" fill-opacity="0.65" stroke="#bdc282" stroke-opacity="0.55" stroke-width="0.4" d="M 109.80001 96 C 109.80001 96.21217 109.71572 96.415665 109.56569 96.56569 C 109.41566 96.71572 109.21217 96.8 109 96.8 C 108.78783 96.8 108.58434 96.71572 108.43431 96.56569 C 108.28429 96.415665 108.2 96.21217 108.2 96 C 108.2 95.78783 108.28429 95.584335 108.43431 95.43431 C 108.58434 95.28428 108.78783 95.2 109 95.2 C 109.21217 95.2 109.41566 95.28428 109.56569 95.43431 C 109.71572 95.584335 109.80001 95.78783 109.80001 96 Z"/>
+        <path fill="#fffee9" fill-opacity="0.65" stroke="#bdc282" stroke-opacity="0.55" stroke-width="0.4" d="M 90.700005 110 C 90.700005 110.3866 90.3866 110.700005 90 110.700005 C 89.6134 110.700005 89.299995 110.3866 89.299995 110 C 89.299995 109.6134 89.6134 109.299995 90 109.299995 C 90.3866 109.299995 90.700005 109.6134 90.700005 110 Z"/>
+        <path fill="none" stroke="#ffffff" stroke-opacity="0.72" stroke-width="2" stroke-linecap="round" d="M 82.8 34 C 78 37 81.5 65 88 136"/>
+        <path fill="none" stroke="#ffffff" stroke-opacity="0.38" stroke-width="1.4" stroke-linecap="round" d="M 118 36 C 123 41 119 61 112 135"/>
+        <path fill="none" stroke="#fffbe1" stroke-opacity="0.52" stroke-width="1.4" d="M 87 138 Q 100 155 113 138"/>
+    </g>
+    <path fill="none" stroke="#91a79b" stroke-opacity="0.48" stroke-width="0.7" d="M 79 24 C 77 48 75 77 76 106 C 77 131 86 148 97 151 L 103 151 C 114 148 123 131 124 106 C 125 77 123 48 121 24 Z"/>
+    <path fill="none" stroke="#f6fbf6" stroke-width="1.8" d="M 121 24 C 121 26.54051 111.597984 28.6 100 28.6 C 88.402016 28.6 79 26.54051 79 24 C 79 21.45949 88.402016 19.4 100 19.4 C 111.597984 19.4 121 21.45949 121 24 Z"/>
+    <path fill="none" stroke="#8ea398" stroke-opacity="0.75" stroke-width="0.8" d="M 121.4 24 C 121.4 26.761423 111.81889 29 100 29 C 88.18111 29 78.6 26.761423 78.6 24 C 78.6 21.238577 88.18111 19 100 19 C 111.81889 19 121.4 21.238577 121.4 24 Z"/>
+</svg>

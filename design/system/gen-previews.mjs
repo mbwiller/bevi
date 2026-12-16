@@ -400,7 +400,7 @@ h(function Demo() {
       alsoBevdBy: [ARJUN],
       comments: [{ author: FRIENDS[2], body: 'tiger sugar > everything' }], commentCount: 12 }),
     h(B.FeedPost, Object.assign({ actor: FRIENDS[3], bev: BEVS.topo, score: 6.1, time: 'Monday', likeCount: 1, note: 'fine. it is water' }, ACTIONS)),
-    h('p', { className: 'pv-label pv-mat' }, "Personal photos fill the post; the drink icon stays beside the rating"),
+    h('p', { className: 'pv-label pv-mat' }, "Personal photos fill the post; the drink icon stays in the corner"),
     h(B.FeedPost, Object.assign({ actor: FRIENDS[1], bev: BEVS.coldBrew, score: 8.6, time: 'Sunday', note: 'the nitro tap at the 3rd ave one',
       photos: [{ art: BEVS.coldBrew.art }, { art: BEVS.matcha.art }, { art: BEVS.horchata.art }] }, ACTIONS)),
     h('p', { className: 'pv-label pv-mat' }, "Explore: the plain post (no heart, counts or comments) with the author's Follow pill"),
@@ -645,17 +645,17 @@ P.ScreenRankingNote = [{ group: 'Screens', height: 852, width: 393, isPage: true
   .nt-top { display: flex; align-items: center; justify-content: space-between; padding: 0 8px; height: 44px; }
   .nt-reveal { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 16px 16px 4px; text-align: center; }
   .nt-body { display: flex; flex-direction: column; gap: 16px; padding: 16px 16px 0; }
-  .nt-kb { position: absolute; left: 0; right: 0; bottom: 0; height: 291px; background: var(--input); border-top: 1px solid var(--border); }`, phone(null, `
+  .nt-kb { display: none; }`, phone(null, `
   h(F, null,
     h('div', { className: 'nt-top' }, h(B.Button, { variant: 'ghost', size: 'md', icon: 'undo-2' }, 'Undo'), h(B.IconButton, { icon: 'x', label: 'Discard ranking', variant: 'filled' })),
     h('div', { className: 'nt-reveal' },
       h(B.ScoreBubble, { score: 8.9, size: 72 }),
       h('p', { className: 'screenTitle' }, '#4 of 31 in Loved')),
     h('div', { className: 'nt-body' },
-      h('p', { className: 'body bv-meta', style: { textAlign: 'center' } }, 'Optional. Your friends see it with your ranking.'),
-      h(B.TextField, { label: 'Note', placeholder: 'Tastes like flat Sprite', hint: '0/140', id: 'nt-note' }),
+      h('p', { className: 'body bv-meta', style: { textAlign: 'center' } }, 'Add a photo or note for this post. Both are optional.'),
       h(B.Button, { variant: 'outlined', block: true, icon: 'image' }, 'Add a photo'),
       h(B.Button, { variant: 'outlined', block: true, icon: 'camera' }, 'Take photo'),
+      h(B.TextField, { label: 'Note', placeholder: 'Tastes like flat Sprite', hint: '0/140', id: 'nt-note' }),
       h(B.Button, { variant: 'primary', block: true }, 'Save'),
       h(B.Button, { variant: 'ghost', block: true }, 'Skip caption')),
     h('div', { className: 'nt-kb', 'aria-hidden': true }))`)];

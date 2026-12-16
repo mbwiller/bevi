@@ -590,6 +590,8 @@ it.each([['library', 'Add a photo'], ['camera', 'Take photo']] as const)(
     const bev = await photoRanking();
     const before = await api.bevs.get(bev.id);
     expect(before.iconUrl).toBeTruthy();
+    expect(screen.getByLabelText('Note').props.autoFocus).toBe(false);
+    expect(screen.getByText('Add a photo or note for this post. Both are optional.')).toBeTruthy();
     const submit = jest.spyOn(api.rankings, 'submitRanking');
     await fireEvent.changeText(screen.getByLabelText('Note'), 'My drink today');
     await fireEvent.press(screen.getByRole('button', { name: button }));

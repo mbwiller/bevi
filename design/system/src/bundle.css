@@ -215,7 +215,7 @@
 .bv-actions { display: flex; align-items: center; margin-right: -8px; }
 .bv-catmark { color: var(--text); }
 
-/* FeedPost: Avatar 44 and the sentence, catalog icon beside the score, personal photos above the
+/* FeedPost: Avatar 44 and the sentence, catalog icon in a photo corner, personal photos above the
    note, the "Bev'd it too" line, and a foot with the social actions on the left and the Bev's on the right. */
 .bv-post { position: relative; padding: var(--space-lg) var(--space-gutter) var(--space-xs); background: var(--surface); touch-action: manipulation; }
 .bv-post-media { position: relative; }
@@ -233,6 +233,7 @@
 .bv-post-score { flex: none; }
 .bv-post-rating { display: flex; align-items: center; gap: var(--space-sm); margin-top: var(--space-sm); }
 .bv-post-icon { display: flex; align-items: center; justify-content: center; min-width: var(--size-target); min-height: var(--size-target); }
+.bv-post-icon-corner { position: absolute; right: var(--space-sm); bottom: var(--space-sm); padding: var(--space-xs); border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--surface); }
 .bv-post-more { margin-right: -8px; margin-left: -4px; }
 .bv-post-body { display: flex; align-items: stretch; gap: var(--space-md); margin-top: var(--space-md); }
 .bv-post-side { display: flex; flex-direction: column; gap: var(--space-sm); flex: 1; min-width: 0; padding: 2px 0; }

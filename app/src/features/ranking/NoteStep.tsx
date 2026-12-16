@@ -111,7 +111,7 @@ export function NoteStep({
       </View>
       <View style={styles.body}>
         <Text style={[type.body, styles.center, { color: colors.textSecondary }]}>
-          {firstInBucket ? 'Nothing to compare yet. Add a note if you like.' : 'Optional. Your friends see it with your ranking.'}
+          {photo && photosEnabled ? 'Add a photo or note for this post. Both are optional.' : firstInBucket ? 'Nothing to compare yet. Add a note if you like.' : 'Optional. Your friends see it with your ranking.'}
         </Text>
         {onPickVenue ? (
           <LocationRow
@@ -122,6 +122,7 @@ export function NoteStep({
             disabled={saving}
           />
         ) : null}
+        {photo && photosEnabled ? <RankingPhoto slot={photo} disabled={saving} /> : null}
         <TextField
           label="Note"
           placeholder="Tastes like flat Sprite"
@@ -133,9 +134,8 @@ export function NoteStep({
           error={noteError}
           enterKeyHint="done"
           onSubmit={saving ? undefined : onSave}
-          autoFocus
+          autoFocus={!(photo && photosEnabled)}
         />
-        {photo && photosEnabled ? <RankingPhoto slot={photo} disabled={saving} /> : null}
         {error ? <ErrorState error={error} message={isApiError(error) && error.code === 'unsupported' ? 'Photos are not available yet. Remove the photo, then save your ranking.' : actionErrorMessage(error)} onRetry={onRetry} style={styles.error} /> : null}
         <Button variant="primary" block loading={saving} onPress={onSave}>
           Save

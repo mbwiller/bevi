@@ -174,7 +174,7 @@ export function alsoBevdParts(people: FeedActor[] | undefined, count?: number): 
  * A ranking in the Feed and on Profile › Activity: "**Arjun** Bev'd **Horchata**".
  *
  * Head: Avatar 44, the sentence (two lines at most) over the meta line (category icon, brand, time),
- * catalog icon beside the ScoreBubble. Body: personal photos in full-width frames, the
+ * ScoreBubble under the meta line. Body: personal photos in full-width frames with a corner icon, the
  * note below, and the Bevi score comparison. Without a photo, icon and text. Then the
  * optional "Bev'd it too" line, the foot (heart and comment on the left, Rank it and Want to Try on
  * the right) and the comments.
@@ -242,6 +242,11 @@ export function FeedPost({
   const also = alsoBevdParts(alsoBevdBy, alsoBevdCount);
   const social = !!(onFollow || onLike || onComment);
   const hasFoot = social || !!(onRank || onSave);
+  const drinkIcon = (
+    <FeedbackPressable onPress={onOpen} accessibilityRole="button" accessibilityLabel={`Open ${bev.name}`} style={styles.iconTarget} testID="post-icon">
+      <BevImage size={POST_ICON} {...image} alt={`${bev.name} icon`} />
+    </FeedbackPressable>
+  );
 
   const onBackgroundTap = () => {
     if (!onLike) return;
@@ -344,9 +349,7 @@ export function FeedPost({
             </Pressable>
           ) : null}
           <View style={styles.rating} testID="post-rating">
-            <FeedbackPressable onPress={onOpen} accessibilityRole="button" accessibilityLabel={`Open ${bev.name}`} style={styles.iconTarget} testID="post-icon">
-              <BevImage size={POST_ICON} {...image} alt={`${bev.name} icon`} />
-            </FeedbackPressable>
+            {media === 'none' ? drinkIcon : null}
             {score != null || scoreVariant ? <ScoreBubble score={score} variant={scoreVariant} bucket={bucket ?? undefined} /> : null}
           </View>
         </View>
@@ -369,6 +372,9 @@ export function FeedPost({
               ))}
             </ScrollView>
           </Pressable>
+          <View testID="post-icon-corner" style={[styles.iconCorner, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+            {drinkIcon}
+          </View>
           {burst ? <LikeBurst key={burst} /> : null}
         </View>
       ) : null}
@@ -518,6 +524,7 @@ const styles = StyleSheet.create({
   wrap: Platform.OS === 'web' ? ({ overflowWrap: 'anywhere' } as TextStyle) : {},
   rating: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginTop: spacing.sm },
   iconTarget: { width: size.target, minHeight: size.target, alignItems: 'center', justifyContent: 'center' },
+  iconCorner: { position: 'absolute', right: spacing.gutter + spacing.sm, bottom: spacing.sm, padding: spacing.xs, borderWidth: 1, borderRadius: radius.card },
   photo: { borderRadius: radius.photo, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
   beviLine: { marginTop: spacing.xs },
   media: { marginTop: spacing.md, marginHorizontal: -spacing.gutter },
