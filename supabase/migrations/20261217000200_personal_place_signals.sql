@@ -19,7 +19,11 @@ revoke all on private.visible_saved_menu from public, anon, authenticated;
 -- Keep the saved-only lookup small. No location is stored, and no social data,
 -- recommendation tracking or prediction snapshot is required. The 100 m
 -- margin covers rounding the center to three decimals before leaving the phone.
-create function public.nearby_saved_venues(p_lat double precision, p_lng double precision)
+-- Registration can run at night. A temporary closure must not prevent a
+-- region from being armed. Ordinary reads always respect known closures.
+create function public.nearby_saved_venues(
+  p_lat double precision, p_lng double precision, p_for_monitoring boolean default false
+)
 returns table(venue jsonb, distance_m integer, saved_count integer, saved jsonb)
 language plpgsql stable security definer set search_path = public, extensions as $$
 declare
@@ -41,7 +45,7 @@ begin
      where v.status = 'active' and v.place_type in ('cafe','store')
        and v.geo <@ search_box
        and private.distance_m(p_lat, p_lng, v.lat, v.lng) <= 2100
-       and (not v.hours_known or public.venue_open_at(v.hours_osm, now()) is not false)
+       and (p_for_monitoring is true or not v.hours_known or public.venue_open_at(v.hours_osm, now()) is not false)
   ), matches as (
     select m.*, row_number() over (partition by m.venue_id order by m.created_at desc, m.bev_id) as pos
       from private.visible_saved_menu m join nearby n on n.id = m.venue_id
@@ -126,11 +130,11 @@ begin
 end;
 $$;
 
-alter function public.nearby_saved_venues(double precision,double precision) owner to postgres;
+alter function public.nearby_saved_venues(double precision,double precision,boolean) owner to postgres;
 alter function public.venue_highlights(uuid[]) owner to postgres;
-revoke all on function public.nearby_saved_venues(double precision,double precision),
+revoke all on function public.nearby_saved_venues(double precision,double precision,boolean),
   public.venue_highlights(uuid[]) from public, anon;
-grant execute on function public.nearby_saved_venues(double precision,double precision),
+grant execute on function public.nearby_saved_venues(double precision,double precision,boolean),
   public.venue_highlights(uuid[]) to authenticated;
 
 alter table public.app_config add column venue_highlights_enabled boolean not null default false;
