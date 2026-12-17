@@ -1,6 +1,7 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { ApiError, type Bev, type BevSearchResult, type BevViewerState, type CategoryId, type FeedItem, type Page, type Profile, type ProfileStats, type Session, type WantToTryItem } from '@bevi/shared';
 
+import { refreshSavedNearby } from '@/features/notifications/nearby/reminders';
 import { api } from '../client';
 import { keys } from '../keys';
 import { cursorPaging, filterCachedItems, mapCachedItems, snapshot } from './util';
@@ -146,6 +147,7 @@ function settleSaved(qc: QueryClient, bevId: string, ctx: SavedContext | undefin
   if (qc.isMutating({ mutationKey: SAVED_MUTATION, predicate: m => (m.state.context as SavedContext | undefined)?.accountId === ctx.accountId }) > 1) return;
   void qc.invalidateQueries({ queryKey: keys.wantToTry() });
   void qc.resetQueries({ queryKey: keys.venues.highlightsAll });
+  void refreshSavedNearby();
   void qc.invalidateQueries({ queryKey: keys.stats.mine() });
   void qc.invalidateQueries({ queryKey: keys.feed() });
   void qc.invalidateQueries({ queryKey: keys.bevs.searchAll });

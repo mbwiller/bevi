@@ -19,7 +19,7 @@ import { Skeleton } from '@/components/Skeleton';
 import { useDebouncedValue } from '@/features/add-bev/useDebouncedValue';
 import { DEFAULT_CENTER } from '@/features/map/mapOptions';
 import { reminderPosition } from '@/features/notifications/nearby/reminders';
-import { isDrinkSpot, NEARBY_METRES } from '@/features/notifications/nearby/rules';
+import { isDrinkSpot, NEARBY_METRES, rounded } from '@/features/notifications/nearby/rules';
 import { radius, size, spacing, type, useTheme } from '@/theme';
 
 import { BevdCanvas } from './BevdCanvas';
@@ -41,6 +41,7 @@ import { filterPlaces, matchingPost, metresFrom } from './mapPlaces';
 import { PlaceBevsSheet } from './PlaceBevsSheet';
 import { currentPosition } from './position';
 import { useDiscoverPlaces } from './useDiscoverPlaces';
+import { useNearbySaved } from './useNearbySaved';
 
 const SCOPES = [
   { id: 'mine', label: 'You' },
@@ -54,6 +55,7 @@ export function BevdMapScreen() {
   const router = useRouter();
   const params = useLocalSearchParams<{ venue?: string; scope?: string; post?: string; nearby?: string }>();
   const [nearbyOnly, setNearbyOnly] = useState(false);
+  const [savedRequest, setSavedRequest] = useState<number | null>(null);
   const [scope, setScope] = useState<BevdScope>('mine');
   const [selection, setSelection] = useState<{ id: string; post?: string } | null>(null);
   const selected = selection?.id ?? null;
@@ -71,18 +73,22 @@ export function BevdMapScreen() {
   const [shownIds, setShownIds] = useState<string[]>([]);
   const [group, setGroup] = useState<string[] | null>(null);
   const [locating, setLocating] = useState(false);
-  const [location, setLocation] = useState<LatLng | null>(null);
+  const [deviceLocation, setLocation] = useState<LatLng | null>(null);
   const [notice, setNotice] = useState('');
   const fix = useRef(0);
   const pins = useBevdMap(scope, !discover);
   const summary = useLocationSummary();
-  const me = useMe().data;
+  const profile = useMe();
+  const me = profile.data;
+  const savedOnly = nearbyOnly && savedRequest !== null;
+  const nearby = useNearbySaved(me?.id, savedOnly ? savedRequest : null);
+  const location = savedOnly ? (nearby.result?.here ?? null) : deviceLocation;
   const post = usePost(selection?.post, { fresh: true });
   const original = matchingPost(post.fetchStatus !== 'idle' || post.error ? null : post.data, selected, scope, me?.id);
   // Locate, a reminder tap or Search this area can change the area sent to the API.
   // A pan updates the camera and local clusters without requesting another page.
   const waitingForLocation = nearbyOnly && !location;
-  const places = useDiscoverPlaces(discover && !waitingForLocation, query, area, restricted);
+  const places = useDiscoverPlaces(discover && !waitingForLocation && !savedOnly, query, area, restricted);
   const nudge = scope === 'mine' ? backfillLine(summary.data) : null;
   const fallback = useCallback(() => setUnavailable(true), []);
   const clear = useCallback(() => setSelection(null), []);
@@ -118,14 +124,16 @@ export function BevdMapScreen() {
   }, [wanted, wantedScope, postId, router, changeScope]);
 
   useEffect(() => {
-    if (params.nearby !== '1' || wanted) return;
+    if ((params.nearby !== '1' && params.nearby !== 'saved') || wanted) return;
     router.setParams({ nearby: undefined });
     changeScope('all');
     setNearbyOnly(true);
     setLocation(null);
     setList(true);
-    setLocating(true);
     const request = ++fix.current;
+    setSavedRequest(params.nearby === 'saved' ? request : null);
+    if (params.nearby === 'saved') return;
+    setLocating(true);
     void reminderPosition().then((here) => {
       if (request !== fix.current) return;
       setLocating(false);
@@ -134,13 +142,18 @@ export function BevdMapScreen() {
         return;
       }
       setLocation(here);
-      setArea(focusRegion(here));
+      setArea(focusRegion(rounded(here)));
       setRestricted(true);
     });
   }, [params.nearby, wanted, router, changeScope]);
 
+  useEffect(() => {
+    if (savedOnly && location) setArea(focusRegion(rounded(location)));
+  }, [savedOnly, location]);
+
   const data = useMemo(() => {
     if (discover) {
+      if (savedOnly) return nearby.result?.matches ?? [];
       if (nearbyOnly) {
         if (!location) return [];
         return places.data.filter((p) => isDrinkSpot(p.venue) && metresFrom(location, p.venue) <= NEARBY_METRES);
@@ -149,7 +162,7 @@ export function BevdMapScreen() {
     }
     const rows = pins.isPlaceholderData ? [] : (pins.data ?? []);
     return query ? filterPlaces(rows, query) : rows;
-  }, [discover, places.data, pins.data, pins.isPlaceholderData, query, location, nearbyOnly]);
+  }, [discover, places.data, pins.data, pins.isPlaceholderData, query, location, nearbyOnly, savedOnly, nearby.result]);
   const seed = data.find((p) => p.venue.id === selected);
   const extra: MapPlace | null = original && !seed ? { venue: original.venue, source: 'post' } : null;
   const branches = extra ? [extra, ...data] : data;
@@ -159,6 +172,21 @@ export function BevdMapScreen() {
   // External links must resolve to a real, visible branch before requesting its details.
   const requested = branches.filter((p) => shown.has(p.venue.id)).map((p) => p.venue.id);
   const highlights = useVenueHighlights(me?.id, requested);
+  // The saved lookup is fresher than a cached pin. It can stand on its own
+  // when predictions are unavailable or a branch falls outside the usual page.
+  if (savedOnly)
+    for (const { venue, savedCount, saved } of nearby.result?.matches ?? []) {
+      const row = highlights.get(venue.id);
+      highlights.set(venue.id, {
+        venueId: venue.id,
+        friendCount: 0,
+        friendFavorite: null,
+        prediction: null,
+        ...row,
+        savedCount,
+        saved,
+      });
+    }
   // The You tab must not show other people's orders.
   if (scope === 'mine')
     for (const [id, row] of highlights) {
@@ -173,9 +201,32 @@ export function BevdMapScreen() {
   const fit = useMemo(() => regionFor(data) ?? undefined, [data]);
   const selectionCamera = useMemo(() => (focus ? focusRegion(focus, true) : undefined), [focus]);
   const target = selectionCamera ?? camera ?? (discover && (!query || restricted) ? area : fit) ?? area;
-  const loading = discover ? locating || places.loading : pins.isPending || pins.isPlaceholderData;
-  const error = discover ? (waitingForLocation ? null : places.error) : pins.error;
-  const retry = discover ? places.retry : () => void pins.refetch();
+  const loading = savedOnly
+    ? !profile.error && nearby.loading
+    : discover
+      ? locating || places.loading
+      : pins.isPending || pins.isPlaceholderData;
+  const error = savedOnly
+    ? (profile.error ?? nearby.error)
+    : discover
+      ? waitingForLocation
+        ? null
+        : places.error
+      : pins.error;
+  const retry = savedOnly
+    ? profile.error
+      ? () => void profile.refetch()
+      : nearby.retry
+    : discover
+      ? places.retry
+      : () => void pins.refetch();
+  const message =
+    savedOnly && !loading && !error && !location
+      ? 'Couldn’t check nearby saved drinks. Check your reminder and location settings.'
+      : notice;
+  useEffect(() => {
+    if (savedOnly && !loading && selected && !seed) clear();
+  }, [savedOnly, loading, selected, seed, clear]);
   const showSearch = discover || !!pins.data?.length || !!text;
   const idle = !loading && !error && !data.length && !waitingForLocation;
   const searchHere = discover && !showList && viewport && moved(area, viewport) && !selection;
@@ -265,13 +316,15 @@ export function BevdMapScreen() {
         scope={scope}
         onSelect={select}
         note={
-          nearbyOnly && location
-            ? 'Nearby cafés and shops'
-            : unavailable
-              ? 'Map unavailable. Tap a place for details and directions.'
-              : group
-                ? 'Places at this pin'
-                : undefined
+          savedOnly && visible.length
+            ? 'Nearby menus with drinks on your Want to Try list. Availability can change.'
+            : nearbyOnly && !savedOnly && location
+              ? 'Nearby cafés and shops'
+              : unavailable
+                ? 'Map unavailable. Tap a place for details and directions.'
+                : group
+                  ? 'Places at this pin'
+                  : undefined
         }
       />
     );
@@ -362,18 +415,20 @@ export function BevdMapScreen() {
           <Text style={[type.body, styles.nudgeAction, { color: colors.primary }]}>{ADD_THEM}</Text>
         </Pressable>
       ) : null}
-      {notice ? (
+      {message ? (
         <Text accessibilityRole="alert" style={[type.body, styles.notice, { color: colors.text }]}>
-          {notice}
+          {message}
         </Text>
       ) : null}
       {idle && (discover || query) && !extra ? (
         <Text accessibilityLiveRegion="polite" style={[type.body, styles.notice, { color: colors.textSecondary }]}>
-          {discover
-            ? showList
-              ? 'No matches here. Search by name or use your location.'
-              : 'No matches here. Move the map or try another search.'
-            : 'No matching places.'}
+          {savedOnly
+            ? 'No drinks from your Want to Try list are listed nearby right now.'
+            : discover
+              ? showList
+                ? 'No matches here. Search by name or use your location.'
+                : 'No matches here. Move the map or try another search.'
+              : 'No matching places.'}
         </Text>
       ) : null}
       {!showList && highlights.size > 0 ? (
@@ -424,7 +479,7 @@ export function BevdMapScreen() {
         ) : null}
       </View>
       <BevdPlaceSheet
-        venueId={selected}
+        venueId={savedOnly && !seed ? null : selected}
         scope={scope}
         seed={selected ? visible.find((pin) => pin.venue.id === selected) : null}
         post={original?.post}

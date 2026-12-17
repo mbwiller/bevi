@@ -148,6 +148,9 @@ it.each([
   ['/notifications', '/notifications'],
   ['/map?nearby=1', '/map?nearby=1'],
   ['/map?nearby=1&lat=12', '/notifications'],
+  ['/map?nearby=saved', '/map?nearby=saved'],
+  ['/map?nearby=saved&venue=1', '/notifications'],
+  ['/map?nearby=saved#more', '/notifications'],
   ['https://evil.example/', '/notifications'],
   ['/settings/delete-account', '/notifications'],
 ])('a tapped push for %s opens %s', async (url, where) => {

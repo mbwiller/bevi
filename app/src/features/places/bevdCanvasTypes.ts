@@ -1,8 +1,17 @@
-import type { BevdPin, BevdScope, LatLng, Venue, VenueHighlight, VenueMatch, VenuePin } from '@bevi/shared';
+import type {
+  BevdPin,
+  BevdScope,
+  LatLng,
+  NearbySavedVenue,
+  Venue,
+  VenueHighlight,
+  VenueMatch,
+  VenuePin,
+} from '@bevi/shared';
 import type { MapRegion } from './mapCamera';
 
 /** Discovery results and a post-only pin must never masquerade as current rankings. */
-export type MapPlace = (BevdPin | VenuePin | VenueMatch | { venue: Venue; source: 'post' }) & {
+export type MapPlace = (BevdPin | VenuePin | VenueMatch | NearbySavedVenue | { venue: Venue; source: 'post' }) & {
   highlight?: VenueHighlight;
 };
 export interface BevdCanvasProps {

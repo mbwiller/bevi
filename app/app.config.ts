@@ -101,7 +101,7 @@ const config: ExpoConfig = {
     // The barcode scan (features/create-bev/BarcodeCamera.tsx). The same camera string, stated
     // here too so neither plugin's default can replace it, and no microphone: nothing records.
     ['expo-camera', { cameraPermission: CAMERA_PERMISSION, microphonePermission: false, recordAudioAndroid: false }],
-    // Only the optional Nearby drink spots switch asks for Always. Expo's iOS
+    // Only the optional nearby reminder switches ask for Always. Expo's iOS
     // geofencing consumer requires the location background mode even without
     // continuous updates. Map and Add location still use When In Use.
     [

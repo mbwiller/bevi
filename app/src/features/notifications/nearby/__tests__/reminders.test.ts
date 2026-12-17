@@ -15,10 +15,12 @@ import {
   nearbyState,
   quietNearbyToday,
   refreshNearby,
+  refreshSavedNearby,
   reminderPosition,
+  savedReminder,
   TASK,
 } from '../reminders';
-import { AREA, SPOT, daytime, dayStamp, regions, today, drinkSpots } from '../rules';
+import { AREA, SPOT, daytime, dayStamp, regions, today, drinkSpots, savedSpots } from '../rules';
 import '../task';
 
 jest.mock('../../push/availability', () => ({ pushAvailable: () => true }));
@@ -265,4 +267,219 @@ it('stops while paused and forgets the opt-in on sign-out or account change', as
   await nearbySession();
   expect(await nearbyState(id)).toBe('off');
   expect(loc.stopGeofencingAsync).toHaveBeenCalledTimes(3);
+});
+
+async function nearbyMenu() {
+  const { venue, bevs } = await api.venues.get('venue-1');
+  const { id: bevId, name, brand } = bevs[0]!;
+  return { venue, saved: [{ bevId, name, brand }], savedCount: 1, distanceMeters: 0 };
+}
+
+it('preserves the old switch without inferring saved consent or accepting damaged storage', async () => {
+  const lookup = jest.spyOn(api.venues, 'nearbySaved');
+  await AsyncStorage.setItem(TASK + '.owner', id);
+  expect(await nearbyState(id)).toBe('on');
+  expect(await nearbyState(id, 'saved')).toBe('off');
+  expect(await savedReminder(id)).toBeNull();
+  await refreshSavedNearby();
+  expect(loc.getCurrentPositionAsync).not.toHaveBeenCalled();
+  await enter();
+  expect(lookup).not.toHaveBeenCalled();
+  expect(Notifications.scheduleNotificationAsync).toHaveBeenCalledWith(
+    expect.objectContaining({
+      content: expect.objectContaining({ data: { url: '/map?nearby=1' } }),
+    }),
+  );
+  for (const raw of [
+    '{',
+    JSON.stringify({ v: 2, owner: id, generic: true, saved: true }),
+    JSON.stringify({ v: 1, owner: id, generic: false, saved: 'true' }),
+  ]) {
+    await AsyncStorage.setItem(TASK + '.owner', raw);
+    expect(await nearbyState(id, 'saved')).toBe('off');
+    expect(await nearbyState(id)).toBe('off');
+    expect(await savedReminder(id)).toBeNull();
+  }
+});
+
+it('can use saved menus alone, with a rounded center and a generic lock screen', async () => {
+  const match = await nearbyMenu();
+  const lookup = jest.spyOn(api.venues, 'nearbySaved').mockResolvedValue([match]);
+  const search = jest.spyOn(api.venues, 'search');
+  expect(await enableNearby(id, 'saved')).toBe('on');
+  expect(await nearbyState(id)).toBe('off');
+  expect(await nearbyState(id, 'saved')).toBe('on');
+  expect(await reminderPosition()).toBeNull();
+  expect(lookup).toHaveBeenCalledWith({ lat: 40.776, lng: -73.95 });
+  expect(loc.startGeofencingAsync.mock.calls[0]![1]![1]!.identifier).toBe(SPOT + 'venue-1');
+  await Promise.all([enter(), enter()]);
+  expect(Notifications.scheduleNotificationAsync).toHaveBeenCalledTimes(1);
+  expect(Notifications.scheduleNotificationAsync).toHaveBeenCalledWith({
+    trigger: null,
+    content: {
+      title: 'Feeling thirsty?',
+      body: expect.stringMatching(/Want to Try/),
+      data: { url: '/map?nearby=saved' },
+      sound: false,
+    },
+  });
+  const note = JSON.stringify(jest.mocked(Notifications.scheduleNotificationAsync).mock.calls);
+  const local = JSON.stringify(await AsyncStorage.multiGet(await AsyncStorage.getAllKeys()));
+  for (const secret of [
+    here.lat.toString(),
+    here.lng.toString(),
+    match.venue.name,
+    match.venue.id,
+    match.saved[0]!.bevId,
+    match.saved[0]!.name,
+  ]) {
+    expect(note).not.toContain(secret);
+    expect(local).not.toContain(secret);
+  }
+  expect(note).not.toContain(id);
+  expect((await savedReminder(id))?.matches).toHaveLength(1);
+  lookup.mockResolvedValue([]);
+  expect((await savedReminder(id))?.matches).toEqual([]);
+  expect(search).not.toHaveBeenCalled();
+});
+
+it('recomputes eligibility at exact phone distance without trusting the server distance or malformed menus', async () => {
+  const row = await nearbyMenu();
+  const point = (metres: number) => ({ ...row, venue: { ...row.venue, lng: here.lng, lat: here.lat + metres / 111195 } });
+  const matches = savedSpots(
+    here,
+    [
+      point(301),
+      point(299),
+      point(2500),
+      { ...row, savedCount: 0 },
+      { ...row, saved: [] },
+      { ...row, venue: { ...row.venue, placeType: 'bar' } },
+      { ...row, venue: { ...row.venue, lat: NaN } },
+    ],
+    300,
+  );
+  expect(matches).toHaveLength(1);
+  expect(matches[0]!.distanceMeters).toBeCloseTo(299, 1);
+});
+
+it('gives the saved menu a region and one shared alert ahead of closer generic spots, then turns off just that switch', async () => {
+  const row = await nearbyMenu();
+  const preferred = { ...row, venue: { ...row.venue, id: 'saved-branch', lat: here.lat + 0.0019 } };
+  const saved = jest.spyOn(api.venues, 'nearbySaved').mockResolvedValue([preferred]);
+  expect(await enableNearby(id)).toBe('on');
+  expect(await enableNearby(id, 'saved')).toBe('on');
+  expect(loc.startGeofencingAsync.mock.calls.at(-1)![1]![1]!.identifier).toEqual(SPOT + 'saved-branch');
+  await enter();
+  expect(Notifications.scheduleNotificationAsync).toHaveBeenCalledWith(
+    expect.objectContaining({
+      content: expect.objectContaining({ data: { url: '/map?nearby=saved' } }),
+    }),
+  );
+  saved.mockClear();
+  expect(await disableNearby('saved', id)).toBe('off');
+  expect(await nearbyState(id)).toBe('on');
+  expect(await nearbyState(id, 'saved')).toBe('off');
+  expect(await savedReminder(id)).toBeNull();
+  await enter();
+  expect(Notifications.scheduleNotificationAsync).toHaveBeenCalledTimes(1);
+  jest.setSystemTime(new Date(2026, 11, 17, 11));
+  await enter();
+  expect(Notifications.scheduleNotificationAsync).toHaveBeenCalledTimes(2);
+  expect(saved).not.toHaveBeenCalled();
+});
+
+it('keeps saved-only active after disabling general reminders, even if the first search was empty', async () => {
+  const row = await nearbyMenu();
+  const saved = jest.spyOn(api.venues, 'nearbySaved').mockResolvedValue([]);
+  await enableNearby(id, 'saved');
+  await enableNearby(id);
+  await disableNearby('generic', id);
+  expect(await nearbyState(id, 'saved')).toBe('on');
+  expect(await reminderPosition()).toBeNull();
+  expect(loc.startGeofencingAsync.mock.calls.at(-1)![1]).toHaveLength(1);
+  await enter();
+  expect(Notifications.scheduleNotificationAsync).not.toHaveBeenCalled();
+  saved.mockResolvedValue([row]);
+  await refreshSavedNearby();
+  expect(loc.startGeofencingAsync.mock.calls.at(-1)![1]![1]!.identifier).toBe(SPOT + row.venue.id);
+  saved.mockResolvedValue([]);
+  await enter();
+  expect(Notifications.scheduleNotificationAsync).not.toHaveBeenCalled();
+  await disableNearby('saved', id);
+  expect(await AsyncStorage.getItem(TASK + '.owner')).toBeNull();
+  expect(loc.stopGeofencingAsync).toHaveBeenLastCalledWith(TASK);
+});
+
+it.each([
+  'unsupported',
+  'read failure',
+  'session change',
+  'opt out',
+  'paused while looking up',
+  'no saved drink',
+  'logged while looking up',
+])('never substitutes a generic alert for a saved-only subscription on %s', async (cause) => {
+  const row = await nearbyMenu();
+  const saved = jest.spyOn(api.venues, 'nearbySaved').mockResolvedValue([row]);
+  const generic = jest.spyOn(api.venues, 'search');
+  await enableNearby(id, 'saved');
+  saved.mockClear();
+  if (cause === 'unsupported') controls.setAppConfig({ venueHighlightsEnabled: false });
+  saved.mockImplementationOnce(async () => {
+    if (cause === 'read failure') throw new Error('offline');
+    if (cause === 'session change') controls.signInAs(FRIEND.handle);
+    if (cause === 'opt out') await disableNearby('saved', id);
+    if (cause === 'paused while looking up')
+      await api.notifications.updateSettings({ ...(await api.notifications.getSettings()), paused: true });
+    if (cause === 'logged while looking up') await quietNearbyToday();
+    return cause === 'no saved drink' ? [] : [row];
+  });
+  await enter();
+  if (cause === 'unsupported') {
+    expect(saved).not.toHaveBeenCalled();
+    expect(loc.getCurrentPositionAsync).toHaveBeenCalledTimes(1);
+  }
+  expect(generic).not.toHaveBeenCalled();
+  expect(Notifications.scheduleNotificationAsync).not.toHaveBeenCalled();
+});
+
+it('fails closed before requesting location on an unsupported backend and keeps the existing preference on failure', async () => {
+  controls.setAppConfig({ venueHighlightsEnabled: false });
+  expect(await enableNearby(id, 'saved')).toBe('unavailable');
+  expect(loc.getForegroundPermissionsAsync).not.toHaveBeenCalled();
+  expect(loc.getCurrentPositionAsync).not.toHaveBeenCalled();
+  await enableNearby(id);
+  controls.setAppConfig({ venueHighlightsEnabled: true });
+  jest.spyOn(api.venues, 'nearbySaved').mockRejectedValueOnce(new Error('offline'));
+  expect(await enableNearby(id, 'saved')).toBe('unavailable');
+  expect(await nearbyState(id)).toBe('on');
+  expect(await nearbyState(id, 'saved')).toBe('off');
+});
+
+it('signing out during permission setup cannot commit the late opt-in', async () => {
+  loc.getBackgroundPermissionsAsync.mockResolvedValueOnce(ask);
+  loc.requestBackgroundPermissionsAsync.mockImplementationOnce(async () => {
+    await nearbySession();
+    return grant;
+  });
+  expect(await enableNearby(id, 'saved')).toBe('off');
+  expect(await nearbyState(id, 'saved')).toBe('off');
+  expect(loc.startGeofencingAsync).not.toHaveBeenCalled();
+});
+
+it('rechecks account and permission on tap and discards a response after opt-out', async () => {
+  const row = await nearbyMenu();
+  const saved = jest.spyOn(api.venues, 'nearbySaved').mockResolvedValue([row]);
+  await enableNearby(id, 'saved');
+  expect(await savedReminder(userIdFor(FRIEND.handle))).toBeNull();
+  loc.getBackgroundPermissionsAsync.mockResolvedValueOnce(ask);
+  expect(await savedReminder(id)).toBeNull();
+  expect(loc.requestBackgroundPermissionsAsync).not.toHaveBeenCalled();
+  expect(saved).toHaveBeenCalledTimes(1);
+  saved.mockImplementationOnce(async () => {
+    await disableNearby();
+    return [row];
+  });
+  expect(await savedReminder(id)).toBeNull();
 });

@@ -1,7 +1,7 @@
 import type { BevdScope, FeedItem, LatLng } from '@bevi/shared';
 
 import { bevdPinPeople } from '@/features/map/pinContent';
-import { pinSummary } from './highlights';
+import { drinkName, pinSummary } from './highlights';
 import { bevCount, pinSubtitle, placeDetail } from './copy';
 import type { MapPlace } from './bevdCanvasTypes';
 import type { MapRegion } from './mapCamera';
@@ -9,6 +9,7 @@ import type { MapRegion } from './mapCamera';
 export const peopleFor = (pin: MapPlace, scope: BevdScope) => ('people' in pin ? bevdPinPeople(pin, scope) : []);
 export function placeLine(pin: MapPlace) {
   if ('mineCount' in pin) return pinSubtitle(pin);
+  if ('saved' in pin && pin.saved.length) return pin.saved.map(drinkName).join(', ');
   const count = 'bevCount' in pin ? bevCount(pin.bevCount) : null;
   return [count, placeDetail(pin.venue)].filter(Boolean).join(' · ');
 }

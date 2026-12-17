@@ -2,7 +2,7 @@
 // nudge, the sheet a place opens, the empty states and arriving from a post's place line.
 
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { configure, fireEvent, render, screen, waitFor, within } from '@testing-library/react-native';
+import { act, configure, fireEvent, render, screen, waitFor, within } from '@testing-library/react-native';
 
 import { Linking, Share } from 'react-native';
 import { api } from '@/api/client';
@@ -22,6 +22,7 @@ let mockParams: { venue?: string; scope?: string; post?: string; nearby?: string
 const mockRouter = { push: mockPush, setParams: mockSetParams, back: jest.fn(), replace: jest.fn(), canGoBack: () => true };
 jest.mock('expo-router', () => ({
   useRouter: () => mockRouter,
+  useIsFocused: () => true,
   useLocalSearchParams: () => mockParams,
 }));
 
@@ -405,4 +406,96 @@ it('an unavailable signal service leaves a working place and directions',async()
   await waitFor(()=>expect(read).toHaveBeenCalled());
   await screen.findByLabelText('Directions in Google Maps');
   expect(screen.queryByText('Predicted drink score')).toBeNull();
+});
+
+it('a saved reminder opens only the freshly matched menu and names the drink even when pin enrichment fails', async () => {
+  mockParams = { nearby: 'saved' };
+  const { venue, bevs } = await api.venues.get('venue-1');
+  const drink = bevs[0]!;
+  if ((await api.bevs.get(drink.id)).myRanking) await api.rankings.removeRanking(drink.id);
+  await api.wantToTry.add(drink.id);
+  const lookup = jest.spyOn(reminders, 'savedReminder').mockResolvedValue({
+    here: HERE,
+    matches: [
+      {
+        venue,
+        distanceMeters: 0,
+        savedCount: 1,
+        saved: [{ bevId: drink.id, name: drink.name, brand: drink.brand }],
+      },
+    ],
+  });
+  const search = jest.spyOn(api.venues, 'search');
+  const inView = jest.spyOn(api.venues, 'inView');
+  const locate = jest.spyOn(position, 'currentPosition');
+  jest.spyOn(api.venues, 'highlights').mockRejectedValue(new Error('offline'));
+  await renderScreen();
+  const cafe = await screen.findByRole('button', { name: /^Yorkville Coffee Works.*1 saved/ });
+  expect(cafe.props.accessibilityLabel).toContain(drink.name);
+  expect(lookup).toHaveBeenCalledWith((await api.profile.getMe()).id);
+  expect(mockSetParams).toHaveBeenCalledWith({ nearby: undefined });
+  expect(search).not.toHaveBeenCalled();
+  expect(inView).not.toHaveBeenCalled();
+  expect(locate).not.toHaveBeenCalled();
+  expect(screen.queryByText('Lexington Deli')).toBeNull();
+  await fireEvent.press(cafe);
+  const sheet = within(await screen.findByTestId('sheet'));
+  expect(await sheet.findByLabelText('Directions in Google Maps')).toBeTruthy();
+  await fireEvent.press(await sheet.findByText(drink.name));
+  await waitFor(() => expect(mockPush).toHaveBeenCalledWith({ pathname: '/bev/[id]', params: { id: drink.id } }));
+});
+
+it('drops stale matches after a bookmark reset, and typing leaves the saved-only view', async () => {
+  mockParams = { nearby: 'saved' };
+  const { venue, bevs } = await api.venues.get('venue-1');
+  const drink = bevs[0]!;
+  const lookup = jest
+    .spyOn(reminders, 'savedReminder')
+    .mockResolvedValueOnce({
+      here: HERE,
+      matches: [
+        { venue, distanceMeters: 0, savedCount: 1, saved: [{ bevId: drink.id, name: drink.name, brand: drink.brand }] },
+      ],
+    })
+    .mockResolvedValue({ here: HERE, matches: [] });
+  const search = jest.spyOn(api.venues, 'search');
+  await renderScreen();
+  expect(await screen.findByRole('button', { name: /^Yorkville Coffee Works.*1 saved/ })).toBeTruthy();
+  await act(async () => {
+    await client.resetQueries({ queryKey: keys.venues.highlightsAll });
+  });
+  expect(await screen.findByText(/No drinks from your Want to Try list/)).toBeTruthy();
+  expect(lookup).toHaveBeenCalledTimes(2);
+  expect(screen.queryByText(venue.name)).toBeNull();
+  expect(search).not.toHaveBeenCalled();
+  await fireEvent.changeText(screen.getByPlaceholderText('Search shops, cafés or addresses'), 'Lexington Deli');
+  expect(await screen.findByRole('button', { name: /^Lexington Deli/ })).toBeTruthy();
+  expect(lookup).toHaveBeenCalledTimes(2);
+});
+
+it('a saved link with expired consent never falls through to generic places or asks for permission', async () => {
+  mockParams = { nearby: 'saved' };
+  const locate = jest.spyOn(position, 'currentPosition');
+  const search = jest.spyOn(api.venues, 'search');
+  const generic = jest.spyOn(reminders, 'reminderPosition');
+  jest.spyOn(reminders, 'savedReminder').mockResolvedValue(null);
+  await renderScreen();
+  expect(await screen.findByText(/Couldn’t check nearby saved drinks/)).toBeTruthy();
+  expect(locate).not.toHaveBeenCalled();
+  expect(generic).not.toHaveBeenCalled();
+  expect(search).not.toHaveBeenCalled();
+});
+
+it('retries a failed saved lookup without broadening the search', async () => {
+  mockParams = { nearby: 'saved' };
+  const lookup = jest
+    .spyOn(reminders, 'savedReminder')
+    .mockRejectedValueOnce(new Error('offline'))
+    .mockResolvedValue({ here: HERE, matches: [] });
+  const search = jest.spyOn(api.venues, 'search');
+  await renderScreen();
+  await fireEvent.press(await screen.findByRole('button', { name: /try again|retry/i }));
+  expect(await screen.findByText(/No drinks from your Want to Try list/)).toBeTruthy();
+  expect(lookup).toHaveBeenCalledTimes(2);
+  expect(search).not.toHaveBeenCalled();
 });

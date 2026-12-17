@@ -3,6 +3,7 @@ import * as Location from 'expo-location';
 import { AppState } from 'react-native';
 
 import { api } from '@/api/client';
+import { preferences, type NearbyMode, type NearbyPreferences } from './preferences';
 import { pushAvailable } from '../push/availability';
 import { getPushPermission, showNearbyReminder } from '../push/push';
 import {
@@ -13,6 +14,7 @@ import {
   NEARBY_METRES,
   regions,
   rounded,
+  savedSpots,
   today,
   validPoint,
 } from './rules';
@@ -27,6 +29,39 @@ export type NearbyState = 'off' | 'on' | 'permission' | 'unavailable';
 let generation = 0;
 let lastRefresh = 0;
 let checking = false;
+let pendingOwner: string | undefined;
+let refreshId = 0;
+let writes = Promise.resolve();
+
+// Serialize only device writes, never a permission prompt or network request.
+// An opt-out can invalidate an in-flight lookup immediately.
+function updateDevice<T>(operation: () => Promise<T>) {
+  const result = writes.then(operation);
+  writes = result.then(
+    () => undefined,
+    () => undefined,
+  );
+  return result;
+}
+
+async function read() {
+  return preferences(await AsyncStorage.getItem(OWNER));
+}
+
+async function sameAccount(owner: string) {
+  return (await api.getSession())?.userId === owner;
+}
+
+async function stillEnabled(pref: NearbyPreferences, version: number) {
+  const stored = await read();
+  return (
+    generation === version && stored?.owner === pref.owner && stored.generic === pref.generic && stored.saved === pref.saved
+  );
+}
+
+async function supportsSaved() {
+  return !!api.venues.nearbySaved && (await api.meta.getAppConfig()).venueHighlightsEnabled === true;
+}
 
 async function allowed(ask = false) {
   if (!pushAvailable() || (await getPushPermission()) !== 'granted') return false;
@@ -51,41 +86,72 @@ async function freshFix() {
     if (!fix || !(Math.abs(Date.now() - fix.timestamp) <= FIX_MAX_AGE)) return null;
     const { latitude: lat, longitude: lng, accuracy, speed } = fix.coords;
     const here = { lat, lng };
-    if (!validPoint(here) || accuracy === null || !(accuracy >= 0 && accuracy <= 100)) return null;
+    if (!validPoint(here) || accuracy === null || !Number.isFinite(accuracy) || !(accuracy >= 0 && accuracy <= 100))
+      return null;
     return { here, timestamp: fix.timestamp, movingFast: (speed ?? 0) > 5 };
   } finally {
     clearTimeout(timer);
   }
 }
 
-async function directory(current: () => boolean) {
+async function directory(pref: NearbyPreferences, current: () => boolean, savedReady = false) {
+  const savedEnabled = pref.saved && (savedReady || (await supportsSaved()));
+  if ((!pref.generic && !savedEnabled) || !current()) return null;
   const fix = await freshFix();
-  if (!fix || !current()) return null;
-  const matches = await api.venues.search({ query: '', near: rounded(fix.here), limit: 20 });
-  return { ...fix, spots: drinkSpots(fix.here, matches) };
+  if (!fix || !current() || !(await sameAccount(pref.owner)) || !(await allowed()) || !current()) return null;
+  const near = rounded(fix.here);
+  const [matches, saved] = await Promise.all([
+    pref.generic ? api.venues.search({ query: '', near, limit: 20 }) : [],
+    savedEnabled ? api.venues.nearbySaved!(near) : [],
+  ]);
+  // Give the limited region slots to saved menus first. regions() groups
+  // duplicate branches and adjacent places, including across the two lists.
+  const preferred = savedSpots(fix.here, saved).map(({ venue, distanceMeters }) => ({ venue, metres: distanceMeters }));
+  const spots = [...preferred, ...drinkSpots(fix.here, matches)];
+  return { ...fix, spots, hasSaved: preferred.some((spot) => spot.metres <= NEARBY_METRES) };
 }
 
-/** Even a forged deep link cannot ask for permission or locate an opted-out account. */
-export async function reminderPosition() {
+/** A deep link can never ask for permission or substitute consent for the other kind. */
+async function openReminder(mode: NearbyMode, owner?: string) {
   const version = generation;
+  const pref = await read();
+  if (!pref?.[mode] || (owner && pref.owner !== owner) || !(await allowed()) || !(await sameAccount(pref.owner)))
+    return null;
+  if ((await api.notifications.getSettings()).paused || (mode === 'saved' && !(await supportsSaved()))) return null;
+  if (!(await stillEnabled(pref, version))) return null;
+  const fix = await freshFix();
+  if (!fix || !(await sameAccount(pref.owner)) || !(await allowed()) || !(await stillEnabled(pref, version))) return null;
+  return { here: fix.here, pref, version };
+}
+
+export async function reminderPosition() {
   try {
-    const owner = await AsyncStorage.getItem(OWNER);
-    if (!owner || !(await allowed()) || (await api.getSession())?.userId !== owner) return null;
-    if ((await api.notifications.getSettings()).paused || version !== generation) return null;
-    const fix = await freshFix();
-    return fix && (await stillEnabled(owner, version)) ? fix.here : null;
+    return (await openReminder('generic'))?.here ?? null;
   } catch {
     return null;
   }
 }
 
+/** Re-read current matches on tap. Never trust an earlier notification, a
+ * supplied venue ID, or the first page of a generic directory search. */
+export async function savedReminder(owner: string) {
+  const request = await openReminder('saved', owner);
+  if (!request) return null;
+  const { here, pref, version } = request;
+  const rows = await api.venues.nearbySaved!(rounded(here));
+  if (
+    !(await sameAccount(owner)) ||
+    !(await allowed()) ||
+    (await api.notifications.getSettings()).paused ||
+    !(await stillEnabled(pref, version))
+  )
+    return null;
+  return { here, matches: savedSpots(here, rows, NEARBY_METRES) };
+}
+
 async function stopMonitoring() {
   lastRefresh = 0;
   if (await Location.hasStartedGeofencingAsync(TASK)) await Location.stopGeofencingAsync(TASK);
-}
-
-async function stillEnabled(owner: string, version: number) {
-  return (await AsyncStorage.getItem(OWNER)) === owner && generation === version;
 }
 
 async function monitor(result: NonNullable<Awaited<ReturnType<typeof directory>>>, version: number) {
@@ -95,9 +161,10 @@ async function monitor(result: NonNullable<Awaited<ReturnType<typeof directory>>
   lastRefresh = Date.now();
 }
 
-export async function nearbyState(userId: string): Promise<NearbyState> {
+export async function nearbyState(userId: string, mode: NearbyMode = 'generic'): Promise<NearbyState> {
   try {
-    if ((await AsyncStorage.getItem(OWNER)) !== userId) return 'off';
+    const pref = await read();
+    if (pref?.owner !== userId || !pref[mode]) return 'off';
     return (await allowed()) ? 'on' : 'permission';
   } catch {
     return 'unavailable';
@@ -105,32 +172,66 @@ export async function nearbyState(userId: string): Promise<NearbyState> {
 }
 
 /** Called only by the explicit switch, after the phone already allows notifications. */
-export async function enableNearby(userId: string): Promise<NearbyState> {
+export async function enableNearby(userId: string, mode: NearbyMode = 'generic'): Promise<NearbyState> {
   const version = ++generation;
+  pendingOwner = userId;
+  const current = () => generation === version;
   try {
+    const existing = await read();
+    if (!(await sameAccount(userId)) || (await api.notifications.getSettings()).paused || !current()) return 'off';
+    if (mode === 'saved' && !(await supportsSaved())) return 'unavailable';
+    if (!current()) return 'off';
     if (!(await allowed(true))) return 'permission';
-    if ((await api.getSession())?.userId !== userId || (await api.notifications.getSettings()).paused) return 'off';
-    if (generation !== version) return 'off';
-    const result = await directory(() => generation === version);
-    if (!result || (await api.getSession())?.userId !== userId || generation !== version) return 'unavailable';
-    await monitor(result, version);
-    if (generation !== version) return 'off';
-    await AsyncStorage.setItem(OWNER, userId);
-    return 'on';
+    if (!current() || !(await sameAccount(userId))) return 'off';
+    const pref: NearbyPreferences = {
+      owner: userId,
+      generic: mode === 'generic' || (existing?.owner === userId && existing.generic),
+      saved: mode === 'saved' || (existing?.owner === userId && existing.saved),
+    };
+    const result = await directory(pref, current, mode === 'saved');
+    if (!result) return current() ? 'unavailable' : 'off';
+    if (!(await sameAccount(userId)) || (await api.notifications.getSettings()).paused || !current()) return 'off';
+    return await updateDevice(async (): Promise<NearbyState> => {
+      if (!current()) return 'off';
+      await monitor(result, version);
+      if (!current()) return 'off';
+      try {
+        await AsyncStorage.setItem(OWNER, JSON.stringify({ v: 1, ...pref }));
+      } catch (error) {
+        await stopMonitoring();
+        throw error;
+      }
+      return current() ? 'on' : 'off';
+    });
   } catch {
-    if (generation === version) await disableNearby();
+    // A failed second opt-in never revokes the other switch.
+    lastRefresh = 0;
     return 'unavailable';
+  } finally {
+    if (current()) pendingOwner = undefined;
   }
 }
 
-export async function disableNearby(): Promise<NearbyState> {
-  generation++;
+export async function disableNearby(mode?: NearbyMode, owner?: string): Promise<NearbyState> {
+  const version = ++generation;
+  pendingOwner = undefined;
   try {
-    await AsyncStorage.removeItem(OWNER);
-    await stopMonitoring();
+    const remaining = await updateDevice(async () => {
+      const pref = mode ? await read() : null;
+      if (owner && pref?.owner !== owner) return false;
+      if (pref && mode) pref[mode] = false;
+      const keep = pref?.generic || pref?.saved;
+      try {
+        if (keep) await AsyncStorage.setItem(OWNER, JSON.stringify({ v: 1, ...pref }));
+        else await AsyncStorage.removeItem(OWNER);
+      } finally {
+        await stopMonitoring();
+      }
+      return keep;
+    });
+    if (remaining && generation === version) await refreshNearby(false);
     return 'off';
   } catch {
-    await stopMonitoring().catch(() => undefined);
     return 'unavailable';
   }
 }
@@ -138,26 +239,53 @@ export async function disableNearby(): Promise<NearbyState> {
 /** Invalidate in-flight work even if sign-out lands in the middle of a permission prompt. */
 export async function nearbySession(userId?: string) {
   if (!pushAvailable()) return;
-  if (!userId) generation++;
-  const owner = await AsyncStorage.getItem(OWNER).catch(() => null);
-  if (owner && owner !== userId) await disableNearby();
+  if (!userId || (pendingOwner && pendingOwner !== userId)) {
+    await disableNearby();
+    return;
+  }
+  const version = generation;
+  const pref = await read().catch(() => null);
+  if (pref && pref.owner !== userId && version === generation) await disableNearby();
 }
 
-/** Refresh on foreground and when Pause all changes. Keep consent separate from Pause all. */
+/** Refresh on foreground, after a relevant save, and when Pause all changes.
+ * Keep consent separate from Pause all. */
 export async function refreshNearby(paused?: boolean) {
+  return refreshRegions(paused, false);
+}
+
+export async function refreshSavedNearby() {
+  return refreshRegions(undefined, true);
+}
+
+async function refreshRegions(paused: boolean | undefined, savedChanged: boolean) {
   if (!pushAvailable()) return;
-  if (paused) generation++;
+  if (paused) {
+    generation++;
+    pendingOwner = undefined;
+  }
   const version = generation;
   try {
-    const owner = await AsyncStorage.getItem(OWNER);
-    if (!owner || version !== generation) return;
-    if (paused || !(await allowed())) return await stopMonitoring();
-    if (paused === undefined && Date.now() - lastRefresh < REFRESH_INTERVAL) return;
-    if ((await api.getSession())?.userId !== owner) return;
-    if ((await api.notifications.getSettings()).paused) return await stopMonitoring();
-    if (!(await stillEnabled(owner, version))) return;
-    const result = await directory(() => generation === version);
-    if (result && (await stillEnabled(owner, version))) await monitor(result, version);
+    const pref = await read();
+    if (!pref || version !== generation || (savedChanged && !pref.saved) || pendingOwner) return;
+    if (paused || !(await allowed())) {
+      return await updateDevice(async () => {
+        if (version === generation) await stopMonitoring();
+      });
+    }
+    if (paused === undefined && !savedChanged && Date.now() - lastRefresh < REFRESH_INTERVAL) return;
+    if (!(await sameAccount(pref.owner)) || !(await stillEnabled(pref, version))) return;
+    const attempt = ++refreshId;
+    const current = () => version === generation && attempt === refreshId;
+    const stopped = (await api.notifications.getSettings()).paused;
+    if (!current()) return;
+    const result = stopped ? null : await directory(pref, current);
+    if (!current() || !(await sameAccount(pref.owner))) return;
+    await updateDevice(async () => {
+      if (!(await stillEnabled(pref, version)) || !current()) return;
+      if (result) await monitor(result, version);
+      else if (stopped || !pref.generic) await stopMonitoring();
+    });
   } catch {
     // Temporary failure. Retry on the next foreground, never prompt here.
   }
@@ -167,7 +295,7 @@ export async function refreshNearby(paused?: boolean) {
 export async function quietNearbyToday() {
   if (!pushAvailable()) return;
   try {
-    if (await AsyncStorage.getItem(OWNER)) await AsyncStorage.setItem(QUIET_DAY, dayStamp(new Date()));
+    if (await read()) await AsyncStorage.setItem(QUIET_DAY, dayStamp(new Date()));
   } catch {
     // The background check also reads the latest activity from Bevi.
   }
@@ -183,9 +311,9 @@ async function inactive(owner: string, day: number) {
   return inactiveSinceMidnight(posts.items[0], day) && inactiveSinceMidnight(rankings.items[0], day);
 }
 
-/** Several overlapping regions can enter together. Only one check can reserve today's alert. */
+/** Both kinds and all overlapping regions share one local day reservation. */
 export async function onNearbyRegion(leftArea: boolean) {
-  if (checking || !pushAvailable() || AppState.currentState === 'active') return;
+  if (checking || pendingOwner || !pushAvailable() || AppState.currentState === 'active') return;
   const version = generation;
   const now = new Date();
   if (!daytime(now)) return;
@@ -193,22 +321,33 @@ export async function onNearbyRegion(leftArea: boolean) {
   const stamp = dayStamp(now);
   checking = true;
   try {
-    const owner = await AsyncStorage.getItem(OWNER);
-    if (!owner || (await AsyncStorage.getItem(QUIET_DAY)) === stamp || !(await allowed())) return;
-    if ((await api.getSession())?.userId !== owner || (await api.notifications.getSettings()).paused) return;
-    if (!(await inactive(owner, day)) || !(await stillEnabled(owner, version))) return;
-    const result = await directory(() => generation === version);
-    if (!result || !(await stillEnabled(owner, version))) return;
-    if (leftArea) await monitor(result, version);
+    const pref = await read();
+    if (!pref || (await AsyncStorage.getItem(QUIET_DAY)) === stamp || !(await allowed())) return;
+    if (!(await sameAccount(pref.owner)) || (await api.notifications.getSettings()).paused) return;
+    if (!(await inactive(pref.owner, day)) || !(await stillEnabled(pref, version))) return;
+    const attempt = refreshId;
+    const current = () => generation === version && attempt === refreshId;
+    const result = await directory(pref, current);
+    if (!result || !current() || !(await stillEnabled(pref, version))) return;
+    if (leftArea)
+      await updateDevice(async () => {
+        if (current()) await monitor(result, version);
+      });
+    if (!result.hasSaved && !pref.generic) return;
     const nearby = result.spots.filter((spot) => spot.metres <= NEARBY_METRES);
     if (!nearby.length || result.movingFast) return;
-    if ((await api.getSession())?.userId !== owner || !(await allowed()) || !(await stillEnabled(owner, version))) return;
-    if ((await AsyncStorage.getItem(QUIET_DAY)) === stamp || AppState.currentState !== 'background') return;
+    if (!(await sameAccount(pref.owner)) || !(await allowed()) || (await api.notifications.getSettings()).paused) return;
+    if (
+      !(await stillEnabled(pref, version)) ||
+      (await AsyncStorage.getItem(QUIET_DAY)) === stamp ||
+      AppState.currentState !== 'background'
+    )
+      return;
     const end = new Date();
-    if (!daytime(end) || today(end) !== day || end.getTime() - result.timestamp > FIX_MAX_AGE) return;
+    if (!current() || !daytime(end) || today(end) !== day || end.getTime() - result.timestamp > FIX_MAX_AGE) return;
     // Reserve before delivery. A failed storage write must never allow repeated alerts.
     await AsyncStorage.setItem(QUIET_DAY, stamp);
-    if (version === generation && AppState.currentState === 'background') await showNearbyReminder(nearby.length > 1);
+    if (current() && AppState.currentState === 'background') await showNearbyReminder(nearby.length > 1, result.hasSaved);
   } catch {
     // No alert on missing permissions, offline, unverifiable activity or failed storage.
   } finally {

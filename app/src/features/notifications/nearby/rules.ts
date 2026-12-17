@@ -1,4 +1,4 @@
-import type { LatLng, Venue, VenueMatch } from '@bevi/shared';
+import type { LatLng, NearbySavedVenue, Venue, VenueMatch } from '@bevi/shared';
 import type { LocationRegion } from 'expo-location';
 
 import { metresFrom } from '@/features/places/mapPlaces';
@@ -26,7 +26,7 @@ export function inactiveSinceMidnight(latest: { createdAt: string } | undefined,
 }
 
 export function validPoint({ lat, lng }: LatLng) {
-  return Math.abs(lat) <= 90 && Math.abs(lng) <= 180;
+  return Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180;
 }
 
 export function rounded(point: LatLng, precision = 1000) {
@@ -47,6 +47,19 @@ export function drinkSpots(here: LatLng, matches: VenueMatch[]) {
     .map((venue) => ({ venue, metres: metresFrom(here, venue) }))
     .filter((s) => s.metres <= 2000)
     .sort((a, b) => a.metres - b.metres);
+}
+
+/** The RPC searches a little beyond the rounded centre. Apply the exact
+ * radius on the phone and require a real matching drink, even for a deep link. */
+export function savedSpots(here: LatLng, rows: NearbySavedVenue[], radius = 2000) {
+  return rows
+    .filter(
+      ({ venue, savedCount, saved }) =>
+        isDrinkSpot(venue) && savedCount > 0 && saved.length > 0 && saved.some((drink) => drink.bevId && drink.name.trim()),
+    )
+    .map((row) => ({ ...row, distanceMeters: metresFrom(here, row.venue) }))
+    .filter((row) => row.distanceMeters <= radius)
+    .sort((a, b) => a.distanceMeters - b.distanceMeters);
 }
 
 /** iOS allows 20 regions. Keep one for refreshing the selection when leaving
