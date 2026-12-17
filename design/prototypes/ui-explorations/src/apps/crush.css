@@ -1,0 +1,78 @@
+/* 39 · Crush */
+.theme-crush {
+  --bg: #fff9f6; --surface: #fff; --text: #33192a; --muted: #765968; --accent: #c32b52;
+  --tint: #ffe4e8; --line: #efdde3; --radius: 20px;
+}
+.crush { height: 100%; display: flex; flex-direction: column; padding: 0 4.4cqw; overflow: hidden; }
+.crush-top { display: flex; align-items: center; margin-right: -8px; padding-block: .6cqh 1.35cqh; }
+.crush-top .app-logo { margin-right: auto; color: var(--accent); transform: rotate(-5deg); }
+.crush-top .wordmark { font-weight: 700; font-size: 37px; letter-spacing: -2.8px; }
+.crush-stack { position: relative; isolation: isolate; flex: 1; margin: 16px 0 0; min-height: 300px; }
+.crush-stack:before, .crush-stack:after {
+  content: ''; position: absolute; inset: -9px 12px 60px; border-radius: 30px; background: #fac5d5;
+  border: 2px solid var(--bg); z-index: -1;
+}
+.crush-stack:after { inset: -17px 26px 60px; background: #ffc68b; z-index: -2; }
+.crush-card {
+  --ink: #391620; background: linear-gradient(158deg,var(--top), var(--bottom) 87%);
+  display: flex; flex-direction: column; position: absolute; inset: 0;
+  border-radius: 28px; color: var(--ink); box-shadow: 0 8px 18px #7a300e18;
+  touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; overflow: hidden;
+}
+.crush-card:active { cursor: grabbing; }
+.crush-card .bev-art { -webkit-user-drag: none; }
+.crush-meta {
+  display: flex; justify-content: space-between; font-size: 13px; font-weight: 700;
+  align-items: center; padding: 2.1cqh 5cqw 0; z-index: 1;
+}
+.crush-meta span:first-child { padding: 5px 12px; background: #fff8; border-radius: 30px; }
+.crush-hero { position: relative; flex: 1; pointer-events: none; }
+.crush-scene { position: absolute; left: 0; width: 100%; height: 111%; top: -6%; }
+.crush-hero .bev-art {
+  position: absolute; inset: -7% 12%; width: 76%; height: 114%; transform: rotate(-12deg);
+  filter: drop-shadow(9px 17px 9px #57270d38);
+}
+.crush-card-copy { padding: 1.8cqh 5.5cqw 1.8cqh; z-index: 1; }
+.crush-card-copy p { font-weight: 550; font-size: 14px; }
+.crush-card-copy > button { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 7px; text-align: left; }
+.crush-card h1 { font-size: clamp(30px,9.6cqw,40px); line-height: 1.05; letter-spacing: -1.7px; font-weight: 700; }
+.crush-card[data-bev=poppi] h1 { font-size: 8cqw; }
+.crush-social { margin-top: 1cqh; padding-top: .7cqh; border-top: 1px solid #46162238; display: flex; gap: 9px; align-items: center; }
+.crush-social > button { display: flex; gap: 6px; align-items: center; font-weight: 650; font-size: 13px; }
+.crush-social .icon { width: 19px; }
+.crush-social > button:last-child { margin-left: auto; color: currentColor; }
+.crush-social .drink-mark { gap: 0; }
+.crush-social .drink-mark .bev-art { height: 33px; width: 26px; }
+.crush-social .score { min-width: 30px; background: none; color: inherit; font-size: 18px; }
+.crush-stamp {
+  position: absolute; right: 25px; top: 70px; z-index: 2; padding: 6px 14px; border-radius: 10px;
+  background: #ffe4de; color: #c02547; border: 4px solid; transform: rotate(12deg); font-size: 31px;
+  line-height: 1; font-weight: 700; opacity: 0; pointer-events: none;
+}
+.crush-card.keep .crush-stamp { color: #065c48; background: #defff0; left: 25px; right: auto; transform: rotate(-12deg); }
+.crush-choices { display: flex; align-items: center; padding: 2.2cqh 0 2cqh; gap: 10px; }
+.crush-choices button {
+  box-shadow: 0 3px 6px #7f445209,0 2px 1px #57262a0c; background: white; border: 1px solid #f3e9e8;
+  border-radius: 40px; display: flex; justify-content: center; align-items: center; gap: 5px;
+  min-height: clamp(49px,7cqh,58px); flex: 1; font-size: 15px; font-weight: 700;
+}
+.crush-choices .icon { width: 22px; height: 22px; stroke-width: 2.4; }
+.crush-choices button:first-child { color: #cc2c53; }
+.crush-choices button:last-child { color: white; background: #07624f; border-color: transparent; }
+.crush-choices button[aria-pressed=true] .icon { fill: currentColor; }
+.crush-choices .crush-rank { font-size: 13px; flex-direction: column; gap: 2px; background: none; border: 0; box-shadow: none; flex: .63; }
+.crush-rank .icon { width: 21px; color: #bd3b14; fill: #ffb441; }
+.theme-crush .apps-nav [aria-current] .icon { fill: #ffe1e1; }
+.crush-empty { margin: auto; display: grid; justify-items: center; gap: 12px; }
+.crush-empty .bev-art { width: 75px; height: 128px; }
+.crush-empty h1 { font-size: 26px; letter-spacing: -1px; }
+.crush-empty p { margin-bottom: 12px; }
+@container handset (max-height: 730px) {
+  .crush-top { padding-block: 0 3px; }
+  .crush-top .wordmark { font-size: 32px; }
+  .crush-card-copy { padding-block: 1cqh; }
+  .crush-card h1 { font-size: 31px; }
+  .crush-meta { padding-top: 10px; }
+  .crush-social { margin-top: 3px; padding-top: 0; }
+  .crush-choices { padding-block: 1.6cqh; }
+}

@@ -1,0 +1,63 @@
+/* 41 · Pulse */
+.theme-pulse {
+  --app-font: Inter, sans-serif; --bg: #090d0c; --surface: #101713; --text: #f8fbf6;
+  --muted: #a0afa7; --accent: #74e39b; --accent-text: #07130b;
+  --line: #222c28; --tint: #1a2720; --radius: 15px; color-scheme: dark;
+}
+.pulse { padding: 0 var(--gutter) 18px; font-variant-numeric: tabular-nums; --graph: #54eb96; }
+.pulse.falling { --graph: #ff977f; }
+.pulse header, .pulse-header, .pulse-header button, .pulse-value, .pulse-change, .pulse-context, .pulse-row, .pulse-context button { display: flex; align-items: center; }
+.pulse header { justify-content: space-between; margin: 3px -8px 1cqh 0; }
+.pulse header > span { color: var(--muted); font-size: 12px; font-weight: 550; }
+.pulse header .wordmark { font-size: 28px; }
+.pulse-header { justify-content: space-between; margin-inline: -6px -10px; }
+.pulse-header > button { gap: 4px; }
+.pulse-header .bev-art { width: 32px; height: 45px; }
+.pulse-header h1 { font-size: 22px; font-weight: 600; letter-spacing: -.75px; }
+.pulse-header > button:first-child .icon { width: 16px; color: var(--muted); }
+.pulse-value { gap: 12px; align-items: baseline; margin-top: .55cqh; }
+.pulse-value strong { font-size: clamp(48px,6.9cqh,62px); line-height: 1.03; letter-spacing: -3.4px; font-weight: 510; }
+.pulse-value span { font-size: 18px; font-weight: 500; color: var(--muted); }
+.pulse-change { gap: 9px; margin-top: 7px; font-size: 14px; }
+.pulse-change strong { color: var(--graph); font-weight: 600; }
+.pulse-change span { color: var(--muted); font-size: 13px; }
+.pulse-plot { position: relative; height: clamp(138px,22.8cqh,210px); margin: 2cqh -2px 0; color: var(--graph); }
+.pulse-plot svg { width: 100%; height: 100%; overflow: visible; }
+.pulse-plot input { margin: 0; position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; touch-action: pan-y; cursor: crosshair; }
+.pulse-plot:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 4px; }
+.pulse-dates { display: flex; justify-content: space-between; color: var(--muted); font-size: 11px; padding-block: 5px; }
+.pulse-ranges { display: flex; justify-content: space-between; margin: 1cqh -5px 1cqh; }
+.pulse-ranges button { font-size: 13px; font-weight: 600; width: 16%; border-radius: 25px; color: var(--graph); }
+.pulse-ranges button[aria-pressed=true] { color: var(--bg); background: var(--graph); }
+.pulse-context { gap: 7px; border-block: 1px solid var(--line); padding-block: 9px; }
+.pulse-context button { justify-content: center; gap: 5px; font-size: 13px; }
+.pulse-context .round-portrait { width: 25px; height: 25px; }
+.pulse-context .drink-mark { gap: 0; }
+.pulse-context .score { min-width: 31px; height: 32px; background: none; color: var(--text); }
+.pulse-context [data-action=like] { margin-left: auto; }
+.pulse-context .drink-mark .bev-art { width: 24px; height: 32px; }
+.pulse-context .icon { width: 17px; }
+.pulse-context .pulse-rank { padding-inline: 16px; color: var(--accent); border: 1px solid #4b8060; border-radius: 32px; font-weight: 650; }
+.pulse h2 { font-size: 20px; font-weight: 600; letter-spacing: -.65px; margin: 2.5cqh 0 .7cqh; }
+.pulse-row {
+  text-align: left; gap: 10px; width: 100%; padding-block: 7px; border-bottom: 1px solid var(--line); --spark: var(--accent);
+}
+.pulse-row.falling { --spark: #ff977f; }
+.pulse-row .bev-art { width: 32px; height: 45px; }
+.pulse-row strong { display: block; font-size: 14px; letter-spacing: -.2px; font-weight: 600; }
+.pulse-row small { display: block; font-size: 11px; margin-top: 3px; color: var(--muted); }
+.pulse-row svg { width: 18cqw; height: 26px; color: var(--spark); margin-left: auto; }
+.pulse-row b { width: 48px; text-align: center; font-weight: 650; color: var(--spark); font-size: 16px; }
+.theme-pulse .apps-nav .nav-rank .icon { border-radius: 50%; }
+@container handset (max-width: 358px) {
+  .pulse-context { gap: 4px; }
+  .pulse-context button { font-size: 12px; }
+  .pulse-context .pulse-rank { padding-inline: 12px; }
+  .pulse-row { gap: 7px; }
+}
+@container handset (max-height: 725px) {
+  .pulse header { margin-bottom: 0; }
+  .pulse-plot { height: 20cqh; margin-top: 1.2cqh; }
+  .pulse-context { padding-block: 6px; }
+  .pulse h2 { margin-top: 2cqh; }
+}

@@ -28,6 +28,7 @@ const fusionPairs = [
 const fusionDirections = fusionPairs.map(([id]) => id);
 const latestDirections = ['pour', 'dial', 'postcard', 'junction', 'bloom', 'roundtable'];
 const latestViews = [...latestDirections, 'pour-everyday'];
+const appDirections = ['loop', 'detour', 'crush', 'echo', 'pulse', 'flash', 'rounds', 'quest'];
 const profile = await mkdtemp(path.join(tmpdir(), 'bevi-ui-review-'));
 const chrome = spawn(chromePath, [
   '--headless=new', '--disable-gpu', '--no-first-run', '--no-default-browser-check',
@@ -621,6 +622,363 @@ async function checkEveryday() {
   console.log('PASS Pour Everyday: eight products, optional serving details, quick rankings, search, separate posts and one list entry.');
 }
 
+async function waitForControl(selector) {
+  for (let i = 0; i < 60; i++) {
+    if (await evaluate(`!!document.querySelector(${JSON.stringify(selector)})`)) {
+      await settled();
+      return;
+    }
+    await pause(50);
+  }
+  throw Error('Missing after ' + context + ': ' + selector);
+}
+async function checkApps() {
+  await route('#gallery/apps');
+  await check(`[...document.querySelectorAll('.direction-card')].map(c => c.dataset.card).join() === '${appDirections.join()}' &&
+    document.querySelectorAll('[data-select=jump] option').length === 9 &&
+    !document.querySelector('iframe, [data-action=vote], [data-action=results]') &&
+    [...document.querySelectorAll('.direction-card')].every(c => c.querySelector('.latest-name small') &&
+      c.querySelector('.drink-mark .bev-art + .score'))`, 'Eight app studies have labeled inspirations and illustrated scores.');
+  await click('[data-filter=dark]');
+  await check(`[...document.querySelectorAll('[data-select=jump] option')].map(o=>o.value).join() === ',echo,pulse,flash'`,
+    'Jump menu follows the palette filter.');
+  await click('[data-filter=all]');
+  await click('[data-action=compare-open]');
+  await check(`location.hash === '#compare/loop,flash/feed' && !document.querySelector('[data-action=vote]')`,
+    'Compare the two photo directions directly.');
+  await click('.flash-subject [data-action=save]');
+  await check(`document.querySelector('.loop-post [data-action=save][data-bev=diet]').getAttribute('aria-pressed') === 'true'`,
+    'The same drink is saved across the two studies.');
+  await click('[data-action=reset]');
+  await click('.work-toolbar a');
+  await evaluate(`(() => { const el = document.querySelector('[data-select=jump]');
+    el.value='loop'; el.dispatchEvent(new Event('change',{bubbles:true})); })()`);
+  await waitForControl('.live-device .loop-strip');
+  await check(`location.hash === '#loop/feed'`, 'Jump opens an individual study.');
+
+  await click('.loop-strip [data-id=MC]');
+  await check(`document.querySelector('.loop-story').dataset.bev === 'oat' &&
+    document.querySelectorAll('.loop-progress i').length === 2`, 'Maya has two stories.');
+  await click('.loop-story-sheet .sheet-top [data-action=close-sheet]');
+  await check(`document.activeElement.dataset.id === 'MC' && document.activeElement.dataset.post === 'maya-orange'`,
+    'Return to Maya even though the unread story changed.');
+  await click('.loop-strip [data-id=MC]');
+  await click('.loop-step[data-control=back]');
+  await click('.loop-step[data-control=arrow]');
+  await check(`document.querySelector('.loop-story').dataset.bev === 'orange' &&
+    document.querySelectorAll('.loop-progress .seen').length === 2`, 'Step backward and forward within a story.');
+  await click('.loop-note [data-action=like]');
+  await click('.loop-answer');
+  await addSampleReply('Great with brunch!');
+  await check(`document.querySelector('.loop-post[data-entry=maya-orange] .loop-reply').textContent.includes('Great with brunch!') &&
+    !!document.querySelector('[data-entry=maya-orange] [data-action=like][aria-pressed=true]') &&
+    !document.querySelector('[data-entry=maya-oat] .loop-reply')`, 'Story likes and replies follow the right feed post.');
+  await click('.loop-media[data-bev=topo]');
+  await check(`!!document.querySelector('[data-entry=nina-topo] [data-action=like][aria-pressed=true]')`, 'Tap media to like a post.');
+  await click('.loop-strip [data-action=rank-start]');
+  await click('[data-action=rank-select][data-bev=diet]');
+  await finishSampleRanking('diet','okay','sodaPhoto');
+  await route('#loop/feed');
+  await click('.loop-strip [data-id=AL]');
+  await check(`document.querySelector('.loop-story').dataset.bev === 'diet' &&
+    document.querySelector('.loop-story .personal-photo').src === document.querySelector('.loop-media img').src`,
+    'New posts have their own stories and keep their selected photo.');
+  await click('.loop-story-sheet .sheet-top [data-action=close-sheet]');
+  await click('[data-action=reset]');
+
+  await route('#detour/feed');
+  await click('.detour-pin[data-venue=deli]');
+  await check(`document.querySelector('.detour-panel h1').textContent === 'Lake Deli' &&
+    document.querySelector('.detour-drink button').dataset.bev === 'diet'`, 'Pin selection changes place and drink.');
+  await click('.detour-find');
+  await check(`document.querySelectorAll('.detour-option').length === 4 &&
+    document.querySelector('.detour-option').dataset.venue === 'greenhouse'`, 'Sort all stops by walking time.');
+  await click('.detour-option[data-venue=sunday]');
+  await click('[data-action=detour-preview]');
+  await check(`document.querySelector('[data-action=detour-back]').disabled &&
+    document.querySelector('.walk-cue h2').textContent.includes('Pine')`, 'Start at the first turn.');
+  await click('[data-action=detour-next]');
+  await check(`document.querySelector('.walk-cue h2').textContent.includes('Willow') &&
+    document.querySelector('.detour-drawing polyline').getAttribute('points') === '83,246 83,150'`, 'Move along the selected route.');
+  await click('[data-action=detour-back]');
+  await click('[data-action=detour-next]');
+  await click('[data-action=detour-next]');
+  await check(`document.querySelector('.walk-cue h2').textContent === 'Sunday Coffee' &&
+    document.querySelector('.walk-actions [data-action=rank-start]').dataset.bev === 'oat'`, 'Arrive and rank the right drink.');
+  await click('[data-action=detour-end]');
+  await check(`!!document.querySelector('[data-action=detour-preview]')`, 'Exit the walk preview.');
+
+  await route('#crush/feed');
+  await click('.crush-choices [data-action=save]');
+  await check(`document.querySelector('.crush-card').dataset.bev === 'diet' && document.activeElement.matches('.crush-card')`,
+    'Saving opens the next card with keyboard focus.');
+  await click('[data-action=crush-undo]');
+  await check(`!!document.querySelector('.crush-choices [data-bev=orange][aria-pressed=false]')`, 'Undo restores an unsaved card.');
+  for (const key of ['ArrowRight','ArrowLeft','ArrowLeft','ArrowLeft']) {
+    await command('Input.dispatchKeyEvent', {type:'keyDown', key, code:key});
+    await command('Input.dispatchKeyEvent', {type:'keyUp', key, code:key});
+    await settled();
+  }
+  await check(`document.querySelector('.crush-card').dataset.bev === 'poppi'`, 'Use both arrow keys to work through the deck.');
+  await click('.crush-choices [data-action=save]');
+  await click('[data-action=crush-undo]');
+  await check(`!!document.querySelector('.crush-choices [data-bev=poppi][aria-pressed=true]')`,
+    'Undo never removes an existing bookmark.');
+  for (let i = 0; i < 4; i++) await click('[data-action=crush-skip]');
+  await check(`document.querySelector('.crush-empty').textContent.includes('1 of 8')`, 'Count explicit keeps in the finished deck.');
+  await click('[data-action=crush-restart]');
+  await check(`document.querySelector('.crush-card').dataset.bev === 'orange' &&
+    !!document.querySelector('.crush-choices [aria-pressed=true]')`, 'Restart keeps saved drinks.');
+  await click('.apps-nav [data-action=study-saved]');
+  await check(`document.querySelectorAll('.lib-item').length === 3 && !document.querySelector('.lib-open[data-bev=diet]')`,
+    'Pass leaves the existing list alone.');
+  await click('[data-action=reset]');
+
+  await route('#echo/feed');
+  await click('[data-action=echo-history]');
+  await check(`!document.querySelector('[data-action=echo-restore]')`, 'No fabricated matches.');
+  await click('.sheet-top [data-action=close-sheet]');
+  await click('.echo-button');
+  await check(`document.querySelector('.echo-result').dataset.bev === 'topo' &&
+    document.querySelector('.echo-reason').textContent.includes('bubbles')`, 'The drop gives a pick and a reason.');
+  await click('[data-action=echo-match]');
+  await check(`document.querySelector('.echo-result').dataset.bev === 'poppi'`, 'Another finds the next match.');
+  await click('[data-mood=Creamy]');
+  await click('.echo-button');
+  await check(`document.querySelector('.echo-result').dataset.bev === 'horchata'`, 'Creamy has different picks.');
+  await click('[data-action=echo-history]');
+  await click('[data-action=echo-restore][data-page="2"]');
+  await check(`document.querySelector('.echo-result').dataset.bev === 'topo' &&
+    !!document.querySelector('[data-mood=Fizzy][aria-pressed=true]')`, 'History restores the pick and craving.');
+
+  await route('#pulse/feed');
+  await check(`document.querySelector('.pulse-value strong').textContent === '8.4' &&
+    document.querySelector('.pulse-change strong').textContent === '+1.2'`, 'Start with the one-month community change.');
+  await click('[data-input=pulse-cursor]');
+  await check(`document.querySelector('.pulse-value strong').textContent === '7.5' &&
+    document.querySelector('.pulse-change span').textContent === 'Dec 2' &&
+    document.querySelector('.pulse-marker').getAttribute('transform') === 'translate(180 0)' &&
+    document.querySelector('[data-input=pulse-cursor]').getAttribute('aria-valuetext').includes('7.5 out of ten')`,
+    'Scrub the chart to update the marker, date and accessible value.');
+  for (const [label,intervals] of [['1W',7], ['3M',30], ['6M',26], ['1Y',52], ['1M',30]]) {
+    await click(`[data-action=pulse-period][data-choice="${label}"]`);
+    await check(`document.querySelector('[data-input=pulse-cursor]').value === '${intervals}' &&
+      document.querySelector('.pulse-plot polyline').points.length === ${intervals+1} &&
+      [...document.querySelectorAll('.pulse-row polyline')].every(line=>line.points.length === ${intervals+1}) &&
+      document.querySelector('.pulse-value strong').textContent === '8.4'`, 'Time range retains the last observed score.');
+    if (label === '1Y') {
+      await check(`[...document.querySelectorAll('.pulse-dates span')].map(s=>s.textContent).join('|') === 'Dec 17, 2025|Dec 17, 2026'`,
+        'One-year dates should distinguish the years.');
+      await click('[data-input=pulse-cursor]');
+      await check(`document.querySelector('.pulse-change span').textContent === 'Jun 17, 2026' &&
+        document.querySelector('[data-input=pulse-cursor]').getAttribute('aria-valuetext').startsWith('Jun 17, 2026')`,
+        'Scrub to an actual midyear observation in the sparsely sampled range.');
+    }
+  }
+  await click('.pulse-row[data-bev=diet]');
+  await check(`document.querySelector('.pulse-value strong').textContent === '8.1' &&
+    !!document.querySelector('.pulse.falling .pulse-row[data-bev=topo]') &&
+    document.querySelector('.pulse-rank').dataset.bev === 'diet'`, 'Switch the chart, drink and trend direction together.');
+
+  await checkFlash();
+
+  await route('#rounds/feed');
+  await click('[data-action=rounds-tab][data-tab=inbox]');
+  await check(`document.querySelectorAll('.rounds-entry').length === 3`, 'For me only shows messages addressed to Alex.');
+  await click('.rounds-reply');
+  await check(`document.querySelector('[name=recipient]').disabled &&
+    document.querySelector('[name=recipient]').value === 'MC' && !document.querySelector('[data-form=recommendation]').checkValidity()`,
+    'A reply keeps its recipient and requires a drink.');
+  await evaluate(`document.querySelector('[name=drink]').value='oat'; document.querySelector('[name=note]').value='Try it <iced>.'`);
+  await click('[data-form=recommendation] button');
+  await check(`document.querySelector('.rounds-entry').textContent.includes('Try it <iced>.') &&
+    document.querySelector('.rounds-entry').textContent.includes('Maya') && !!document.querySelector('.rounds-local')`,
+    'Sent shows the demo recipient and literal note.');
+  await click('[data-action=rounds-tab][data-tab=friends]');
+  await check(`document.querySelector('.rounds-reply').textContent.includes('Iced oat latte')`, 'A reply marks its request answered.');
+  await click('[data-control=ask]');
+  await evaluate(`document.querySelector('[name=recipient]').value='TP'; document.querySelector('[name=note]').value='   '`);
+  await click('[data-form=recommendation] button');
+  await check(`!document.querySelector('[name=note]').validity.valid`, 'Reject blank questions.');
+  await evaluate(`(() => { const el = document.querySelector('[name=note]'); el.value='Anything fizzy?';
+    el.dispatchEvent(new Event('input',{bubbles:true})); })()`);
+  await click('[data-form=recommendation] button');
+  await check(`document.querySelectorAll('.rounds-entry').length === 2 &&
+    document.querySelector('.rounds-entry').textContent.includes('Anything fizzy?') &&
+    document.querySelector('.rounds-entry').textContent.includes('Theo')`, 'A request stays in the local outbox.');
+
+  await route('#quest/feed');
+  for (const [i,id] of ['topo','matcha','coldBrew','horchata'].entries()) {
+    await check(`document.querySelectorAll('.quest-progress .complete').length === ${i} &&
+      document.querySelector('.quest-stone.current').dataset.page === '${i}'`, 'One lesson is active.');
+    await click('.quest-stone.current');
+    if (!i) {
+      await click('[data-action=quest-choose][data-bev=oat]');
+      await check(`!!document.querySelector('.quest-answers .wrong') &&
+        !document.querySelector('[data-action=quest-claim]') && document.querySelector('.quest-response').textContent.includes('Try again')`,
+        'Wrong answers give hints and no XP.');
+    }
+    await click(`[data-action=quest-choose][data-bev=${id}]`);
+    await check(`!!document.querySelector('.quest-answers .right') && document.activeElement.matches('[data-action=quest-claim]')`,
+      'Collect once after a correct answer.');
+    await click('[data-action=quest-claim]');
+  }
+  await check(`document.querySelector('.quest-win').textContent.includes('40 XP')`, 'Four lessons unlock the prize.');
+  await click('[data-action=quest-restart]');
+  await check(`document.querySelector('.quest-prize').disabled && !document.querySelector('.quest-progress .complete')`,
+    'Restart clears lesson progress.');
+  await route('#quest/profile');
+  await click('[data-action=profile-tab][data-tab=activity]');
+  await check(`!document.querySelector('.study-post')`, 'A quiz or a recommendation never creates a tasting.');
+  await click('[data-action=reset]');
+  console.log('PASS Collection 05: gallery, stories, walk, deck, matches, trends, photos, requests and lessons.');
+}
+
+async function checkFlash() {
+  await route('#flash/feed');
+  await click('[data-action=flash-next]');
+  await check(`document.querySelector('.flash-subject button').dataset.bev === 'matcha'`, 'Change sample drink.');
+  await click('[data-action=flash-sticker]');
+  await click('[data-action=flash-move]');
+  await click('[data-action=flash-filter]');
+  await check(`document.querySelector('.flash-sticker').style.left === '42%' &&
+    document.querySelector('.flash-view').style.filter.includes('sepia')`, 'Move the sticker and change the look.');
+  await click('.flash-shutter');
+  await waitForControl('.flash-review');
+  await check(`document.querySelector('.flash-view').naturalWidth === 800 &&
+    !document.querySelector('.flash-sticker')`, 'Capture the edited photo as a single image.');
+  await click('[data-action=flash-retake]');
+  await click('[data-action=flash-filter]');
+  // Exercise the fallback for browsers without canvas filter support.
+  await evaluate(`window.savedFilter=Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype,'filter');
+    delete CanvasRenderingContext2D.prototype.filter`);
+  try {
+    await click('.flash-shutter');
+    await waitForControl('.flash-review');
+  } finally {
+    await evaluate(`if(window.savedFilter) Object.defineProperty(CanvasRenderingContext2D.prototype,'filter',window.savedFilter); delete window.savedFilter`);
+  }
+  await check(`(() => {
+    const im = document.querySelector('.flash-view'), c = document.createElement('canvas');
+    c.width = 100; c.height = 150;
+    const ctx = c.getContext('2d');
+    ctx.drawImage(im,0,0,c.width,c.height);
+    const [r,g,b] = ctx.getImageData(48,80,1,1).data;
+    const rgba = ctx.getImageData(42,21,30,40).data;
+    return Math.max(r,g,b)-Math.min(r,g,b) < 3 && rgba.some((v,i) => !(i%4) && v-rgba[i+1] > 75);
+  })()`, 'Noir keeps the picture gray and the heart sticker pink.');
+  await evaluate(`window.captured=document.querySelector('.flash-view').src; void 0`);
+  await click('[data-action=flash-rank]');
+  await finishSampleRanking('matcha');
+  await check(`document.querySelector('.study-post .personal-photo').src === window.captured &&
+    document.querySelector('.study-post .drink-mark .bev-art').alt.includes('matcha')`,
+    'Publish the edited picture and keep the matching drink icon.');
+  await route('#loop/feed');
+  await check(`document.querySelector('.loop-media img').src === window.captured`, 'The same picture appears in Loop.');
+  await evaluate('delete window.captured');
+  await route('#flash/feed');
+  const selectPhoto = async asset => {
+    const doc = await command('DOM.getDocument');
+    const input = await command('DOM.querySelector', {nodeId:doc.root.nodeId,selector:'[data-input=flash-photo]'});
+    await command('DOM.setFileInputFiles', {nodeId:input.nodeId,files:[path.join(root,'assets',asset)]});
+  };
+  await selectPhoto('Inter-OFL.txt');
+  await waitForControl('.flash-status:not([hidden])');
+  await check(`document.querySelector('.flash-status').textContent.includes('JPG') &&
+    !document.querySelector('.flash-shutter').disabled`, 'Recover after an invalid photo.');
+  await selectPhoto('iced-coffee.jpg');
+  await waitForControl('.flash-local');
+  await check(`!document.querySelector('.flash-sticker, .flash-subject') &&
+    document.querySelector('.flash-view').style.filter === 'none'`, 'A new local image starts with no assumed drink or effects.');
+  await click('.flash-shutter');
+  await waitForControl('.flash-review');
+  await click('[data-action=flash-rank]');
+  await click('[data-action=rank-select][data-bev=oat]');
+  await finishSampleRanking('oat');
+  await check(`document.querySelectorAll('.study-post .personal-photo').length === 2 &&
+    document.querySelector('.study-post .personal-photo').naturalWidth === 800 &&
+    document.querySelector('.study-post .post-photo').dataset.bev === 'oat'`, 'Choose a Bev for an imported photo.');
+  await click('[data-action=reset]');
+}
+
+async function checkAppsTouch(width) {
+  await route('#gallery/apps');
+  await check(`document.documentElement.scrollWidth <= innerWidth &&
+    document.querySelector('.collection-switch').scrollWidth <= document.querySelector('.collection-switch').clientWidth + 1 &&
+    document.querySelectorAll('.direction-card').length === 8`, 'The app gallery fits on a phone.');
+  await touchStudy('[data-card=crush] .preview-link');
+  const swipe = async dx => {
+    const {x,y} = await evaluate(`(() => {
+      const hero = document.querySelector('.crush-hero');
+      hero.scrollIntoView({block:'center'});
+      const rect = hero.getBoundingClientRect();
+      return {x:rect.left + rect.width/2,y:rect.top + rect.height/2};
+    })()`);
+    const send = (type, left) => command('Input.dispatchTouchEvent', {
+      type, touchPoints:type === 'touchEnd' ? [] : [{x:left,y}],
+    });
+    await send('touchStart',x);
+    for (let i = 1; i <= 6; i++) await send('touchMove',x+dx*i/6);
+    await send('touchEnd');
+    await settled();
+  };
+  await swipe(32);
+  await check(`document.querySelector('.crush-card').dataset.bev === 'orange'`, 'A small movement leaves the current drink alone.');
+  await swipe(113);
+  await check(`document.querySelector('.crush-card').dataset.bev === 'diet'`, 'Swipe right to save.');
+  await swipe(-113);
+  await check(`document.querySelector('.crush-card').dataset.bev === 'matcha'`, 'Swipe left to pass.');
+  await touchStudy('.apps-nav [data-action=study-saved]');
+  await check(`!!document.querySelector('.lib-open[data-bev=orange]') && !document.querySelector('.lib-open[data-bev=diet]')`,
+    'Touch saves only the right swipe.');
+  await route('#loop/feed');
+  await touchStudy('.loop-strip [data-id=MC]');
+  await touchStudy('.loop-step[data-control=arrow]');
+  await check(`document.querySelector('.loop-story').dataset.bev === 'orange'`, 'Tap through stories.');
+  await route('#detour/feed');
+  await touchStudy('.detour-pin[data-venue=greenhouse]');
+  await touchStudy('[data-action=detour-preview]');
+  await check(`document.querySelector('.walk-cue h2').textContent.includes('Elm')`, 'Tap a nearby shop to preview the walk.');
+  await route('#echo/feed');
+  await touchStudy('[data-mood=Bold]');
+  await touchStudy('.echo-button');
+  await check(`document.querySelector('.echo-result').dataset.bev === 'coldBrew'`, 'Tap the drop after selecting Bold.');
+  await route('#pulse/feed');
+  await touchStudy('.pulse-plot input',true);
+  await check(`document.querySelector('.pulse-plot input').value === '0' &&
+    document.querySelector('.pulse-change span').textContent === document.querySelector('.pulse-dates span').textContent`,
+    'Scrub to the start of the rating history.');
+  await route('#flash/feed');
+  const sticker = await evaluate(`(() => {
+    const el = document.querySelector('.flash-sticker');
+    el.scrollIntoView({block:'center'});
+    const r = el.getBoundingClientRect();
+    return {x:r.left+r.width/2,y:r.top+r.height/2};
+  })()`);
+  await command('Input.dispatchTouchEvent',{type:'touchStart', touchPoints:[sticker]});
+  await command('Input.dispatchTouchEvent',{type:'touchMove', touchPoints:[{x:sticker.x+60,y:sticker.y+82}]});
+  await command('Input.dispatchTouchEvent',{type:'touchEnd', touchPoints:[]});
+  await pause(100);
+  await check(`(() => {
+    const style = document.querySelector('.flash-sticker').style;
+    return parseFloat(style.left)>18 && parseFloat(style.left)<30 && parseFloat(style.top)>28;
+  })()`, 'Drag the sticker directly without triggering the tap shortcut.');
+  await touchStudy('.flash-shutter');
+  await waitForControl('.flash-review');
+  await touchStudy('[data-action=flash-rank]');
+  await check(`document.querySelector('.rank-hero .bev-art').alt.includes('Diet Coke')`, 'Capture and rate a soda on a phone.');
+  await route('#rounds/feed');
+  await touchStudy('.rounds-shortcuts [data-id=NB]');
+  await check(`document.querySelector('[name=recipient]').value === 'NB'`, 'The friend shortcut sets the recipient.');
+  await route('#quest/feed');
+  await touchStudy('.quest-launch');
+  await touchStudy('.quest-answers [data-bev=topo]');
+  await touchStudy('[data-action=quest-claim]');
+  await check(`document.querySelector('.quest-stone.current').dataset.page === '1'`, 'Play a full lesson by touch.');
+  await touchStudy('[data-action=reset]');
+  console.log(`PASS ${width}px: touch interactions for all eight app studies.`);
+}
+
 // Mobile emulation exercises the native range input with a finger, including
 // its competition with the surrounding phone's vertical scrolling.
 async function touchStudy(selector, tune = false) {
@@ -685,7 +1043,8 @@ async function checkLatestTouch() {
     await touchStudy('.mail-card');
     await check(`document.querySelector('.mail-message').textContent.includes('afternoon ritual')`, 'Tap to flip a postcard.');
     await touchStudy('[data-action=reset]');
-    console.log(`PASS ${width}px: touch controls for all six new designs.`);
+    console.log(`PASS ${width}px: touch controls for Collection 04 and Pour Everyday.`);
+    await checkAppsTouch(width);
   }
   await command('Emulation.setTouchEmulationEnabled', { enabled: false });
   await command('Emulation.setDeviceMetricsOverride', { width: 320, height: 844, deviceScaleFactor: 1, mobile: false });
@@ -710,10 +1069,10 @@ async function checkVoting() {
   await writeFile(wrapped, original.replace('<head>', '<head><base href="https://raw.githubusercontent.com/mbwiller/bevi/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html">'));
   await command('Page.navigate', { url: pathToFileURL(wrapped).href });
   await pause(200); await settled();
-  await check(`document.querySelector('.preview-link').href === location.href + '#pour/feed'`,
+  await check(`document.querySelector('.preview-link').href === location.href + '#loop/feed'`,
     'Thumbnails must stay in the preview when HTMLPreview adds a raw GitHub base.');
   await check(`document.querySelectorAll('.direction-card [data-action=vote]').length === 30 &&
-    [...document.querySelectorAll('.direction-card')].every(card => card.dataset.batch === 'latest'
+    [...document.querySelectorAll('.direction-card')].every(card => ['latest','apps'].includes(card.dataset.batch)
       ? !card.querySelector('[data-action=vote]') : card.querySelector('[data-action=vote]')?.dataset.id === card.dataset.card) &&
     document.querySelector('.gallery-poll').textContent.includes('01–30')`,
     'Only choices on the existing ballot should show a vote action.');
@@ -864,7 +1223,7 @@ async function makeOverview(directions, output = 'overview.png', collection = '0
   await command('Page.navigate', { url: pathToFileURL(path.join(root, 'index.html')).href });
   await pause(100); await settled();
   await route('#gallery');
-  const descriptions = await evaluate(`Object.fromEntries([...document.querySelectorAll('.direction-card')].map(c => [c.dataset.card, {number:c.dataset.number,name:c.querySelector('h3').textContent,tagline:c.querySelector('.source-pair')?.innerText.replace(/\\s*×\\s*/, ' × ') || c.querySelector('.card-copy p').textContent,color:c.querySelector('.preview-stage').style.getPropertyValue('--stage')}]))`);
+  const descriptions = await evaluate(`Object.fromEntries([...document.querySelectorAll('.direction-card')].map(c => [c.dataset.card, {number:c.dataset.number,name:c.querySelector('h3').textContent,tagline:c.querySelector('.latest-name small')?.textContent || c.querySelector('.source-pair')?.innerText.replace(/\\s*×\\s*/, ' × ') || c.querySelector('.card-copy p').textContent,color:c.querySelector('.preview-stage').style.getPropertyValue('--stage')}]))`);
   const font = (await readFile(path.join(root, 'assets/inter-latin.woff2'))).toString('base64');
   const cards = [];
   for (const id of directions) {
@@ -875,7 +1234,14 @@ async function makeOverview(directions, output = 'overview.png', collection = '0
   }
   const html = `<!doctype html><html><head><meta charset="utf-8"><style>@font-face{font-family:Inter;src:url(data:font/woff2;base64,${font});font-weight:400 800}*{box-sizing:border-box}body{margin:0;background:#f5f4f0;color:#283126;font-family:Inter,sans-serif;padding:48px;width:1800px}header{display:flex;justify-content:space-between;align-items:end;border-bottom:1px solid #ccd5c4;padding-bottom:26px;margin-bottom:30px}header h1{font-size:42px;font-weight:500;letter-spacing:-1.9px;margin:0}header p{font-size:12px;color:#65755a;line-height:1.8;margin:0}header small{font-size:10px;letter-spacing:2px;display:block;margin-bottom:13px}.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:30px 22px}.picture{padding:17px;border-radius:10px;display:flex;justify-content:center}.picture img{width:269px;height:583px;object-fit:contain}h2{font-weight:500;font-size:22px;letter-spacing:-.6px;margin:15px 0 7px;display:flex;align-items:center;gap:12px}h2 span{font-size:11px;letter-spacing:0;color:#7a836f}article p{font-size:10px;color:#626f59;margin:0}footer{font-size:10px;color:#65755a;border-top:1px solid #ccd5c4;margin-top:32px;padding-top:20px;display:flex;justify-content:space-between}</style></head><body><header><div><small>BEVI / UI EXPLORATIONS</small><h1>Ten directions. One good taste.</h1></div><p>10 visual directions · 5 core screens each · Clickable ranking flows<br>Same fictional people and sample content, different ways to feel like Bevi.</p></header><div class="grid">${cards.join('')}</div><footer><span>Open the interactive gallery from the branch README to explore and compare.</span><span>prototype/bevi-ui-explorations · Design studies / 01</span></footer></body></html>`;
   const file = path.join(profile, 'overview.html');
-  const edition = collection === '04'
+  const edition = collection === '05'
+    ? html.replace('Ten directions. One good taste.', 'Eight ways into Bevi.')
+      .replace('10 visual directions', '8 app-inspired designs')
+      .replace('Same fictional people and sample content, different ways to feel like Bevi.', 'Tap a story, preview a walk or swipe a drink into your list.')
+      .replace('Design studies / 01', 'Design studies / 05')
+      .replace('width:1800px', 'width:1580px').replace('repeat(5,1fr)', 'repeat(4,1fr)')
+      .replace('width:269px;height:583px', 'width:312px;height:676px').replace('font-size:10px;color:#626f59', 'font-size:14px;color:#475440')
+    : collection === '04'
     ? html.replace('Ten directions. One good taste.', 'Five originals and a fusion.')
       .replace('10 visual directions', '6 new designs')
       .replace('Same fictional people and sample content, different ways to feel like Bevi.', 'Explore the latest six, including Commons × Orbit at the Roundtable.')
@@ -916,18 +1282,19 @@ try {
   await command('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1100, deviceScaleFactor: 1, mobile: false });
   await command('Page.navigate', { url: pathToFileURL(path.join(root, 'index.html')).href });
   await pause(200); await settled();
-  await check('document.querySelectorAll(".direction-card").length === 36 && new Set([...document.querySelectorAll("[data-card]")].map(c=>c.dataset.card)).size === 36', 'Gallery must show each of the 36 directions once.');
-  await check('document.querySelector(".direction-card").dataset.card === "pour"', 'The new collection must appear first.');
+  await check('document.querySelectorAll(".direction-card").length === 44 && new Set([...document.querySelectorAll("[data-card]")].map(c=>c.dataset.card)).size === 44', 'Gallery must show each of the 44 directions once.');
+  await check('document.querySelector(".direction-card").dataset.card === "loop"', 'The new collection must appear first.');
   await check('[...document.images].every(i => i.complete && i.naturalWidth > 0)', 'Every embedded image should load.');
   if (screenshots) { await mkdir(previewDir, { recursive: true }); await screenShot('gallery.png'); }
   const ballotStub = await checkVoting();
   await checkFusions();
   await checkLatest();
   await checkEveryday();
+  await checkApps();
 
   const originalDirections = ['quiet', 'field', 'journal', 'index', 'studio', 'afterhours', 'pebble', 'cobalt', 'social', 'focus'];
   const newDirections = ['cabinet', 'orbit', 'daybook', 'flight', 'palette', 'atlas', 'commons', 'dispatch', 'mosaic', 'meter'];
-  const directions = [...originalDirections, ...newDirections, ...fusionDirections, ...latestViews];
+  const directions = [...originalDirections, ...newDirections, ...fusionDirections, ...latestDirections, ...appDirections, 'pour-everyday'];
   const screens = ['feed', 'lists', 'discover', 'map', 'profile'];
   for (const [index, id] of directions.entries()) {
     for (const screen of screens) {
@@ -971,7 +1338,7 @@ try {
       await settled();
       await check('!!document.querySelector(".photo-picker > img")', `${id}: a local image file must populate the post photo.`);
     }
-    const samplePhoto = id === 'pour-everyday' ? 'coffeePhoto' : 'matchaPhoto';
+    const samplePhoto = id === 'pour-everyday' || appDirections.includes(id) ? 'coffeePhoto' : 'matchaPhoto';
     await click(`[data-action="sample-photo"][data-photo="${samplePhoto}"]`);
     if (id === 'quiet') await click('[data-action="sample-photo"][data-photo="coffeePhoto"]');
     await evaluate(`(() => { const e=document.querySelector('[data-input=caption]'); e.value='A new little favorite.'; e.dispatchEvent(new Event('input',{bubbles:true})); })()`);
@@ -981,7 +1348,7 @@ try {
     await click('[data-action="rank-done"]');
     await check('document.querySelector(".app-content").textContent.includes("A new little favorite.")', `${id}: ranking must create a post.`);
     await check('!!document.querySelector(".live-device .personal-photo[alt^=Alex]")', `${id}: post must use the selected photo.`);
-    if (fusionDirections.includes(id) || latestViews.includes(id)) {
+    if (fusionDirections.includes(id) || latestViews.includes(id) || appDirections.includes(id)) {
       await check(`!!document.querySelector('.study-post .drink-mark .bev-art + .score')`,
         `${id}: the posted photo should keep its illustrated score.`);
       if (['halo', 'frame', 'brief'].includes(id)) {
@@ -1084,7 +1451,7 @@ try {
   await check('document.querySelectorAll(".live-device").length === 2 && [...document.querySelectorAll(".app-content")].every(e => e.getAttribute("aria-label").endsWith("lists screen"))', 'Comparison deep link must show matching screens.');
   if (screenshots) { await route('#compare/quiet,journal/feed'); await screenShot('comparison.png'); }
   await route('#gallery'); await click('[data-action="gallery-filter"][data-filter="dark"]');
-  await check('document.querySelectorAll(".direction-card").length === 7 && ["afterhours", "flight", "commons", "nightcap", "frame", "dial", "roundtable"].every(id => document.querySelector(`[data-card="${id}"]`))', 'Gallery dark filter must include all four collections.');
+  await check('document.querySelectorAll(".direction-card").length === 10 && ["afterhours", "flight", "commons", "nightcap", "frame", "dial", "roundtable", "echo", "pulse", "flash"].every(id => document.querySelector(`[data-card="${id}"]`))', 'Gallery dark filter must include all four collections.');
   await click('[data-action="gallery-filter"][data-filter="all"]');
   await route('#gallery/new');
   await check('document.querySelectorAll(".direction-card").length === 10 && [...document.querySelectorAll(".direction-card")].every(c => c.dataset.batch === "new")', 'New collection links must show only directions 11–20.');
@@ -1105,8 +1472,8 @@ try {
       for (const screen of screens) {
         await route(`#${id}/${screen}`);
         await check('document.documentElement.scrollWidth <= innerWidth && [...document.querySelectorAll(".app-content")].every(e => e.scrollWidth <= e.clientWidth + 1)', `${width}px ${id}/${screen} must fit horizontally.`);
-        if ((screen === 'feed' && fusionDirections.includes(id)) || latestViews.includes(id)) {
-          await check(`[...document.querySelectorAll('.fusion-ui button, .latest-ui button')].every(b =>
+        if ((screen === 'feed' && fusionDirections.includes(id)) || latestViews.includes(id) || appDirections.includes(id)) {
+          await check(`[...document.querySelectorAll('.fusion-ui button, .latest-ui button, .apps-ui button')].every(b =>
             b.offsetHeight >= 44 && b.offsetWidth >= 44 && b.getAttribute('aria-label'))`, `${width}px ${id}/${screen}: controls need full tap targets and labels.`);
         }
       }
@@ -1116,7 +1483,7 @@ try {
       document.querySelectorAll('.direction-card').length === 6 &&
       document.querySelector('[data-card=pour] .preview-stage').getBoundingClientRect().top < innerHeight * .55 &&
       document.querySelector('.collection-switch').scrollWidth <= document.querySelector('.collection-switch').clientWidth + 1`,
-      `${width}px: Latest should show all five filters and start the first preview above the fold.`);
+      `${width}px: Collection 04 should show all six filters and start the first preview above the fold.`);
     await click('[data-card=roundtable] .preview-link');
     await click('[data-action=reset]');
     await check(`document.querySelector('.round-compose').getBoundingClientRect().bottom <=
@@ -1179,6 +1546,7 @@ try {
     await makeOverview(newDirections, 'overview-new.png', '02');
     await makeOverview(fusionDirections, 'overview-fusion.png', '03');
     await makeOverview(latestDirections, 'overview-latest.png', '04');
+    await makeOverview(appDirections, 'overview-apps.png', '05');
   }
   console.log(`PASS ${checks} browser assertions; no runtime errors; no network requests.`);
   if (process.argv.includes('--live-ballot')) await checkLiveBallot(ballotStub);

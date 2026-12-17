@@ -46,7 +46,7 @@ function shelfDrink(item, index = 0) {
 }
 function studyMoment(d, post = allPosts()[0], title = 'A moment from your circle') {
   return `<section class="study-moment"><div class="study-section-title"><h2>${title}</h2><span>${esc(postTime(post))}</span></div>
-    <article class="study-post">${postPhoto(post, '', true)}${postTitle(post, false)}<p class="caption">${esc(post.caption)}</p><div class="study-byline">${avatar(post)}<span>${esc(post.user)}</span></div>${postActions(post)}</article>
+    <article class="study-post">${postPhoto(post, '', true)}${isAppStudy(d) ? '' : postTitle(post, false)}<p class="caption">${esc(post.caption)}</p><div class="study-byline">${avatar(post)}<span>${esc(post.user)}</span></div>${postActions(post)}</article>
   </section>`;
 }
 function cabinetHome(d) {

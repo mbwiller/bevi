@@ -1,0 +1,101 @@
+/* 37 · Loop */
+.theme-loop {
+  --bg: #fff; --surface: #fff; --text: #191819; --muted: #67666c; --accent: #c02d4c;
+  --line: #ebe8e8; --tint: #f8eeed; --radius: 12px; --app-font: Inter, sans-serif;
+}
+.loop-head { display: flex; align-items: center; padding: 5px 8px 4px var(--gutter); }
+.loop-head .app-logo { margin-right: auto; }
+.loop-head .wordmark { font-size: 36px; letter-spacing: -2.65px; }
+.loop-head [data-action=notifications] { position: relative; }
+.loop-head [data-action=notifications]:after {
+  content: ''; position: absolute; border: 2px solid white; background: #e64548; width: 7px; height: 7px;
+  border-radius: 50%; top: 9px; right: 9px;
+}
+.loop-strip {
+  display: flex; justify-content: space-between; gap: 4px; padding: 10px 4cqw 15px;
+  border-bottom: 1px solid var(--line);
+}
+.loop-strip button { font-size: 11px; display: grid; justify-items: center; gap: 6px; }
+.loop-ring {
+  width: 16.1cqw; height: 16.1cqw; position: relative; padding: 3px; display: block;
+  background: conic-gradient(from 32deg, #e84c81, #fa6734, #ffbc49, #ee8260, #d84595, #e84c81);
+  border-radius: 50%;
+}
+.loop-seen .loop-ring { background: #e5e4e7; padding: 2px; }
+.loop-seen:first-child .loop-ring { background: none; }
+.apps-ui .loop-ring .round-portrait { width: 100%; height: 100%; border: 2px solid white; }
+.loop-ring .icon { position: absolute; right: -2px; bottom: 0; border-radius: 50%; background: #17161d; color: white; border: 2px solid white; padding: 3px; width: 23px; height: 23px; }
+.loop-post { padding: 7px 0 14px; position: relative; border-bottom: 1px solid var(--line); }
+.loop-post > div:first-child { display: flex; justify-content: space-between; padding: 0 6px 7px 15px; }
+.loop-byline { display: flex; align-items: center; gap: 10px; text-align: left; }
+.apps-ui .loop-byline .round-portrait { width: 36px; height: 36px; }
+.loop-byline span { display: grid; gap: 4px; }
+.loop-byline strong { font-size: 14px; letter-spacing: -.35px; }
+.loop-byline small { color: var(--muted); font-size: 11px; }
+.loop-media {
+  width: 100%; height: clamp(255px,42.5cqh,101cqw); display: grid; place-items: center;
+  overflow: hidden; position: relative; background: var(--tint);
+}
+.loop-media:not(:disabled):hover { opacity: 1; }
+.loop-media .personal-photo, .loop-art { position: absolute; inset: 0; width: 100%; height: 100%; }
+.loop-media[data-bev=oat] .personal-photo { object-position: center 28%; }
+.loop-art { display: grid; place-items: center; background: var(--drink); }
+.loop-art .bev-art { width: 65%; height: 70%; transform: rotate(-9deg); }
+.loop-burst { filter: drop-shadow(0 6px 18px #4e282e40); width: 90px; height: 90px; fill: #fff; color: white; opacity: 0; }
+.loop-tag {
+  position: absolute; top: clamp(255px,42.5cqh,101cqw); left: 14px;
+  background: #fffffff7; display: flex; align-items: center; gap: 10px; padding: 0 12px 0 14px;
+  border-radius: 30px; box-shadow: 0 2px 15px #0002; font-size: 14px; letter-spacing: -.4px;
+}
+.loop-tag .drink-mark { gap: 2px; }
+.loop-tag .bev-art { width: 23px; height: 32px; }
+.loop-tag .score { color: #182217; font-size: 18px; min-width: 26px; background: none; }
+.loop-post .post-actions { padding: 4px 7px 1px 13px; }
+.loop-post .post-actions .icon { width: 23px; height: 23px; }
+.loop-post .social-action { font-size: 13px; font-weight: 600; margin-right: 9px; }
+.loop-post .social-action[data-action=rank-start] { font-size: 12px; }
+.loop-post [data-action=like].is-on { color: #e3344b; }
+.loop-post .caption { overflow-wrap: anywhere; font-size: 14px; line-height: 1.45; margin: 0 16px; color: var(--text); }
+.loop-post .caption strong { margin-right: 3px; }
+.loop-post .loop-reply { margin-top: 5px; color: var(--muted); }
+.theme-loop .apps-nav button span { display: none; }
+.theme-loop .apps-nav { min-height: 54px; }
+.theme-loop .apps-nav .icon { width: 24px; height: 24px; }
+.theme-loop .apps-nav button { color: var(--text); }
+.theme-loop .apps-nav [aria-current] .icon { fill: currentColor; }
+.theme-loop .apps-nav button.nav-rank .icon { background: none; color: var(--text); margin: 0; border: 2px solid; border-radius: 8px; padding: 1px; width: 25px; height: 25px; }
+.theme-loop .apps-nav .round-portrait { width: 26px; height: 26px; }
+.theme-loop .loop-story-sheet { background: #1b1620; color: white; height: 100%; max-height: 100%; border: 0; border-radius: 0; }
+.loop-story-sheet .sheet-handle, .loop-story-sheet .sheet-top > span { display: none; }
+.loop-story-sheet .sheet-top { position: absolute; right: 11px; top: 39px; padding: 0; z-index: 3; }
+.loop-story-sheet .sheet-top .icon-button { background: #20161980; color: white; }
+.loop-story-sheet .sheet-body { padding: 0; height: 100%; }
+.loop-story { position: relative; isolation: isolate; height: 100%; display: flex; flex-direction: column; justify-content: space-between; }
+.loop-story:after, .loop-story .personal-photo {
+  position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1;
+}
+.loop-story[data-bev=diet] .personal-photo { object-position: 76% center; }
+.loop-story .loop-art { z-index: -1; }
+.loop-story:after { content: ''; background: linear-gradient(#100b15c7,transparent 30%,transparent 48%,#100a15eb 87%); }
+.loop-progress { display: flex; gap: 5px; margin: 24px 13px 11px; }
+.loop-progress i { flex: 1; background: #fff6; height: 3px; border-radius: 2px; }
+.loop-progress i.seen { background: white; }
+.loop-story .loop-byline { margin-left: 16px; }
+.loop-story .loop-byline small { color: #fff; }
+.loop-step { position: absolute; top: 44%; right: 12px; background: #17132775; }
+.loop-step[data-control=back] { right: auto; left: 12px; }
+.loop-note { padding: 18px 18px 28px; max-height: 48%; overflow: auto; }
+.loop-note > div { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.loop-note .drink-mark { background: white; border-radius: 22px; padding: 0 10px 0 4px; gap: 0; }
+.loop-note .score { background: none; color: var(--text); min-width: 29px; }
+.loop-note h2 { font-size: 27px; font-weight: 700; }
+.loop-note p { overflow-wrap: anywhere; margin: 5px 0 14px; }
+.loop-note .is-on { color: #ff8097; }
+.loop-answer { flex: 1; display: flex; gap: 5px; align-items: center; justify-content: space-between; border: 1px solid #ffffffa8; border-radius: 26px; padding: 0 13px; font-size: 12px; }
+.loop-answer .icon { width: 16px; }
+@container handset (max-height: 710px) {
+  .loop-strip { padding-block: 3px 9px; }
+  .loop-ring { height: 52px; width: 52px; }
+  .loop-head { padding-block: 1px; }
+  .loop-post .caption { font-size: 13px; }
+}

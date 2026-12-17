@@ -1,0 +1,56 @@
+/* 43 · Rounds */
+.theme-rounds {
+  --app-font: Inter, sans-serif; --text: #161d30; --muted: #596681; --accent: #1256ca; --line: #e6ebf2;
+  --tint: #eaf2ff; --radius: 17px;
+}
+.theme-rounds:has(.rounds) .status-bar, .rounds-blue { color: white; background: #1256ca; }
+.rounds-blue { border-radius: 0 0 26px 26px; padding: 0 var(--gutter) 2.7cqh; }
+.rounds-blue header { display: flex; align-items: center; margin-right: -9px; }
+.rounds-blue .app-logo { margin-right: auto; font-style: italic; }
+.rounds-blue .app-logo .wordmark { transform: skewX(-10deg); }
+.rounds-blue header .round-portrait { width: 29px; height: 29px; border: 1.5px solid #fff; }
+.rounds-blue h1 { font-size: 31px; line-height: 1.12; letter-spacing: -1.45px; font-weight: 630; padding-block: 2.1cqh 2cqh; }
+.rounds-compose { display: flex; gap: 10px; }
+.rounds-compose button {
+  min-height: 49px; background: #fff; color: #0e4ab3; flex: 1; font-size: 14px; font-weight: 650;
+  display: flex; align-items: center; justify-content: center; gap: 8px; border-radius: 28px;
+}
+.rounds-compose button:last-child { color: white; border: 1px solid #91baff; background: #fff1; }
+.rounds-compose .icon { width: 18px; height: 18px; }
+.rounds-shortcuts { display: flex; gap: 10px; justify-content: space-around; padding: 2.2cqh var(--gutter) 1cqh; }
+.rounds-shortcuts button { flex: 1; display: grid; justify-items: center; gap: 6px; font-weight: 550; font-size: 12px; }
+.rounds-shortcuts button .round-portrait { height: 13cqw; width: 13cqw; }
+.rounds .study-segment { padding: 0 var(--gutter); margin: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: transparent; }
+.rounds .study-segment button { color: var(--muted); font-size: 14px; font-weight: 600; border-radius: 0; border-bottom: 2px solid transparent; }
+.rounds .study-segment button.selected { color: var(--accent); border-color: currentColor; }
+.rounds-messages { padding: 0 var(--gutter); }
+.rounds-entry { border-bottom: 1px solid var(--line); padding: 1.85cqh 0 .7cqh; }
+.rounds-summary, .rounds-summary button { display: flex; align-items: center; gap: 11px; text-align: left; }
+.rounds-summary { justify-content: space-between; }
+.rounds-summary .round-portrait { width: 38px; height: 38px; }
+.rounds-summary strong { font-weight: 650; font-size: 15px; letter-spacing: -.3px; }
+.rounds-summary small { display: block; color: var(--muted); font-size: 11px; margin-top: 5px; }
+.rounds-summary .icon { color: var(--accent); width: 17px; height: 17px; vertical-align: middle; }
+.rounds-summary > .icon { width: 23px; height: 23px; margin-right: 8px; }
+.rounds-summary .score { background: none; min-width: 28px; font-size: 18px; color: #175c43; }
+.rounds-body { margin: 3px -9px 0 49px; font-size: 14px; }
+.rounds-body > .rounds-link { font-size: 14px; font-weight: 660; color: var(--accent); text-align: left; }
+.rounds-body .rounds-link + p { margin-top: -6px; }
+.rounds-body p { margin: 4px 9px 0 0; overflow-wrap: anywhere; line-height: 1.45; }
+.rounds-body .post-actions { margin-left: -7px; color: var(--muted); margin-top: 4px; }
+.rounds-reply { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 650; color: var(--accent); }
+.rounds-reply .icon { width: 16px; height: 16px; }
+.rounds-local { font-size: 12px; color: var(--muted); margin-top: 14px; }
+.rounds-sheet form { display: grid; gap: 13px; margin-top: 18px; }
+.rounds-sheet label { display: grid; gap: 6px; font-size: 13px; font-weight: 600; }
+.rounds-sheet :is(select,textarea) { width: 100%; border: 1px solid #c6d3e7; border-radius: 11px; padding: 11px; color: var(--text); font-size: 16px; font-weight: 400; background: var(--bg); }
+.rounds-sheet blockquote { margin: 10px 0; background: var(--tint); padding: 12px; line-height: 1.4; border-radius: 12px; }
+.theme-rounds .apps-nav .nav-rank .icon { height: 34px; width: 34px; padding: 6px; border-radius: 50%; }
+@container handset (max-height: 716px) {
+  .rounds-blue { padding-bottom: 16px; }
+  .rounds-blue h1 { font-size: 27px; padding-block: 7px 13px; }
+  .rounds-shortcuts { padding-block: 12px 6px; }
+  .rounds-shortcuts button .round-portrait { width: 42px; height: 42px; }
+  .rounds-entry { padding-top: 10px; }
+  .rounds-compose button { font-size: 13px; }
+}

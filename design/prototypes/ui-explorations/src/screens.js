@@ -80,8 +80,11 @@ function profile(d) {
 }
 
 function samplePhotos(d, item) {
-  const options = { coffeePhoto: 'Iced coffee', matchaPhoto: 'Matcha', topoPhoto: 'Topo Chico', orangePhoto: 'Orange juice' };
-  const photos = d.id === 'pour-everyday'
+  const options = { coffeePhoto: 'Iced coffee', matchaPhoto: 'Matcha', topoPhoto: 'Topo Chico', orangePhoto: 'Orange juice',
+    sodaPhoto: 'Diet Coke', bottlePhoto: 'Topo Chico' };
+  const photos = isAppStudy(d)
+    ? [item.photo || appPhotos[item.id]].filter(Boolean)
+    : d.id === 'pour-everyday'
     ? [item.id === 'topo' ? 'topoPhoto' : item.id === 'orange' ? 'orangePhoto' : item.photo].filter(Boolean)
     : ['coffeePhoto', 'matchaPhoto'];
   if (!photos.length) return '';
@@ -94,7 +97,9 @@ function sheet(d) {
   const s = state.sheet;
   if (!s || s.direction !== d.id) return '';
   let body = '', title = '', cls = '';
-  if (s.kind === 'study-menu' || s.kind === 'study-contents') {
+  if (s.kind.startsWith('app-')) {
+    ({ body, title, cls } = appsSheet(d, s));
+  } else if (s.kind === 'study-menu' || s.kind === 'study-contents') {
     ({ body, title, cls } = studySheet(d, s));
   } else if (s.kind === 'detail') {
     const item = bev(s.bev), saved = state.saved.has(item.id);
@@ -111,7 +116,7 @@ function sheet(d) {
     } else if (step === 'select') body = `<p class="eyebrow">MAKE IT A MOMENT</p><h2 id="sheet-title-${d.id}">What did you sip?</h2><p>Choose a Bev to add to your list.</p><div class="rank-choices">${bevs.map(item => action('rank-select', `${art(item)}<span><strong>${item.name}</strong><small>${item.brand}</small></span>${icon('chevron')}`, `Rank ${item.name}`, `data-bev="${item.id}"`, 'rank-choice')).join('')}</div>`;
     else if (step === 'gut') body = `<div class="step-indicator"><i class="active"></i><i></i><i></i></div><div class="rank-hero">${art(item)}</div><p class="eyebrow">${item.name}</p><h2 id="sheet-title-${d.id}">How was it?</h2><p>Start with your first impression.</p><div class="bucket-choices">${[['loved', 'Loved it', 'heart'], ['okay', 'It was okay', 'check'], ['not', 'Not for me', 'close']].map(([id, label, symbol]) => action('rank-bucket', `${icon(symbol)}<strong>${label}</strong>${icon('chevron')}`, label, `data-bucket="${id}"`, 'bucket-choice')).join('')}</div>`;
     else if (step === 'compare') {
-      const other = d.id === 'pour-everyday' ? everydayPeer(item) : bev(item.id === 'matcha' ? 'oat' : 'matcha');
+      const other = d.id === 'pour-everyday' || isAppStudy(d) ? everydayPeer(item) : bev(item.id === 'matcha' ? 'oat' : 'matcha');
       body = `<div class="step-indicator"><i></i><i class="active"></i><i></i></div><p class="eyebrow">A LITTLE PERSPECTIVE</p><h2 id="sheet-title-${d.id}">Which was better?</h2><p>Go with your gut.</p><div class="comparison-pair">${[item, other].map(choice => action('rank-compare', `${art(choice, '', choice === item ? s.servedImage : undefined)}<strong>${choice.name}</strong><small>${choice.brand}</small>`, `Choose ${choice.name}`, `data-choice="${choice.id}"`, 'comparison-choice')).join('')}<span class="versus">or</span></div>${action('rank-compare', 'Too close to call', 'These Bevs are too close to call', 'data-choice="tie"', 'secondary-button wide')}`;
     } else if (step === 'note') body = `<div class="step-indicator"><i></i><i></i><i class="active"></i></div><div class="rank-result-inline">${art(item, '', s.servedImage)}${score(s.score)}</div><p class="eyebrow">${item.name}</p><h2 id="sheet-title-${d.id}">Make it yours.</h2><p>A photo and a few words, if you like.</p><div class="photo-picker">${s.photo ? `<img src="${s.photo}" alt="Your selected post photo">${iconButton('remove-photo', 'close', 'Remove selected photo')}` : `<label class="photo-upload">${icon('camera')}<strong>Add your photo</strong><span>Choose from your device</span><input type="file" data-input="photo" accept="image/jpeg,image/png,image/webp,image/gif,image/avif" aria-label="Choose a photo for your post"></label>`}</div>${samplePhotos(d, item)}<label class="caption-field">A few words<textarea data-input="caption" maxlength="280" placeholder="What made this one memorable?" rows="2">${esc(s.caption || '')}</textarea></label><p class="photo-error" role="alert">${esc(s.error || '')}</p>${action('rank-submit', 'Post your Bev', 'Post this ranking to the sample feed', '', 'primary-button wide')}`;
     else body = `<div class="success-mark">${icon('check')}</div><p class="eyebrow">A GOOD MOMENT, KEPT</p><h2 id="sheet-title-${d.id}">Consider it Bev’d.</h2><div class="rank-result-inline">${art(item, '', s.servedImage)}${score(s.score)}</div><p>${item.name} is on your list.<br>Your moment is in the feed.</p>${action('rank-done', `See your post ${icon('arrow')}`, 'View your new feed post', '', 'primary-button wide')}${action('rank-start', 'Rank another Bev', 'Start another ranking', '', 'text-link wide')}`;
@@ -133,9 +138,9 @@ function sheet(d) {
 }
 function device(d, screen = 'feed', preview = false) {
   const renderers = { feed, lists, discover, map: mapScreen, profile };
-  const content = isStudy(d) ? studyScreen(d, screen) : (renderers[screen] || feed)(d);
-  const navigation = isLatest(d) ? latestNav(d, screen) : isFusion(d) ? fusionNav(d, screen) : isStudy(d) ? studyNav(d, screen) : nav(d, screen);
+  const content = isAppStudy(d) ? appsScreen(d, screen) : isStudy(d) ? studyScreen(d, screen) : (renderers[screen] || feed)(d);
+  const navigation = isAppStudy(d) ? appsNav(d, screen) : isLatest(d) ? latestNav(d, screen) : isFusion(d) ? fusionNav(d, screen) : isStudy(d) ? studyNav(d, screen) : nav(d, screen);
   const theme = (isFusion(d) ? ` theme-${d.mix[0]} fusion-ui` : '') + (isLatest(d) ? ' latest-ui' : '') +
-    (d.variantOf ? ` theme-${d.variantOf}` : '');
+    (isAppStudy(d) ? ' apps-ui' : '') + (d.variantOf ? ` theme-${d.variantOf}` : '');
   return `<div class="device ${preview ? 'preview-device' : 'live-device'}" data-direction="${d.id}"><div class="app theme-${d.id}${theme}${isStudy(d) ? ' study-ui' : ''}"><div class="status-bar" aria-hidden="true"><span>9:41</span><span class="status-symbols"><svg width="16" height="12" viewBox="0 0 16 12"><path d="M1 11V8h2v3zm4 0V6h2v5zm4 0V3h2v8zm4 0V0h2v11z" fill="currentColor"/></svg><svg width="16" height="12" viewBox="0 0 18 14"><path d="M2 4q7-6 14 0M5 7q4-3 8 0" stroke="currentColor" stroke-width="1.8" fill="none"/><circle cx="9" cy="11" r="1.5" fill="currentColor"/></svg><span class="battery"></span></span></div><div class="app-content" tabindex="0" role="region" aria-label="${d.name} ${screen} screen">${content}</div>${navigation}${preview ? '' : sheet(d)}</div></div>`;
 }

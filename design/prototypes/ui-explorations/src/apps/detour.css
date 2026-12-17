@@ -1,0 +1,83 @@
+/* 38 · Detour. Pins and the route share one 390 × 420 coordinate space. */
+.theme-detour {
+  --text: #18171e; --muted: #615e66; --accent: #af1677; --line: #e9e6e9; --tint: #f7edf5;
+  --app-font: Inter, sans-serif; --radius: 22px;
+}
+.apps-ui:has(.detour) .status-bar { background: #eeece7; color: #1c1922; }
+.detour {
+  background: #eeece7; min-height: 100%; display: flex; flex-direction: column;
+  --detour-accent: #b31177;
+}
+.detour-map { position: relative; flex: 1 0 315px; color: #191623; margin-bottom: -20px; font-family: Inter,sans-serif; }
+.detour-drawing { position: absolute; inset: 0; width: 100%; height: 100%; }
+.detour-map header {
+  position: absolute; inset: 10px 13px auto; display: flex; gap: 9px; align-items: center;
+}
+.detour-map header button, .detour-pin {
+  border-radius: 30px; background: #fff; box-shadow: 0 3px 9px #30243123, 0 1px 3px #30243119;
+}
+.detour-map header button:last-child .round-portrait { width: 38px; height: 38px; }
+.detour-find { flex: 1; display: flex; gap: 8px; justify-content: flex-start; padding: 0 14px; align-items: center; min-height: 48px; }
+.detour-find strong { font-size: 14px; font-weight: 640; letter-spacing: -.5px; }
+.detour-find .icon { width: 18px; }
+.detour-find .icon:last-child { margin-left: auto; }
+.detour-pin {
+  display: flex; align-items: center; gap: 2px; position: absolute; transform: translate(-50%,-100%);
+  padding: 1px 11px 1px 4px; letter-spacing: -.4px; white-space: nowrap;
+  font-weight: 700; font-size: 13px; min-height: 45px;
+}
+.detour-pin::after {
+  position: absolute; content: ''; border-top: 9px solid white; border-inline: 7px solid transparent;
+  bottom: -7px; left: calc(50% - 7px);
+}
+.detour-pin .bev-art { width: 27px; height: 36px; }
+.detour-pin[aria-pressed=true] { color: white; background: var(--detour-accent); box-shadow: 0 5px 10px #5f1b4a50; }
+.detour-pin[aria-pressed=true]:after { border-top-color: var(--detour-accent); }
+.detour-disclaimer {
+  position: absolute; bottom: 30px; left: 13px; padding: 3px 6px; border-radius: 5px;
+  background: #ffffffd9; color: #4f4c54; font-size: 10px;
+}
+.detour-panel {
+  background: var(--bg); position: relative; border-radius: 27px 27px 0 0; box-shadow: 0 -3px 14px #23212316;
+  padding: 9px var(--gutter) 17px;
+}
+.detour-top { display: flex; align-items: center; justify-content: space-between; color: var(--muted); font-size: 13px; }
+.detour-top button { color: var(--accent); font-weight: 650; font-size: 13px; display: flex; gap: 6px; align-items: center; }
+.detour-top .icon { width: 17px; }
+.detour-panel h1 { font-size: 28px; font-weight: 720; letter-spacing: -1.2px; line-height: 1.12; }
+.detour-drink { display: flex; align-items: center; margin: 16px -9px 17px 0; gap: 6px; }
+.detour-drink > button:first-child { display: flex; align-items: center; gap: 11px; flex: 1; text-align: left; }
+.detour-drink img:not(.bev-art) { object-fit: cover; width: 52px; height: 52px; border-radius: 13px; object-position: 65% center; }
+.detour-drink strong { font-size: 15px; letter-spacing: -.4px; }
+.detour-drink small { margin-top: 4px; display: block; color: var(--muted); font-size: 12px; }
+.detour-drink .bev-art { width: 26px; height: 35px; }
+.detour-drink .score { background: none; min-width: 28px; color: var(--text); font-size: 19px; }
+.walk-actions { display: flex; align-items: center; gap: 12px; }
+.walk-actions .primary-button { min-height: 51px; flex: 1; border-radius: 30px; font-size: 15px; }
+.walk-actions button:not(.primary-button) { display: flex; align-items: center; gap: 6px; justify-content: center; height: 50px; background: var(--tint); border-radius: 27px; min-width: 57px; font-weight: 650; }
+.walk-actions .icon { width: 19px; height: 19px; }
+.theme-detour .walk-actions .primary-button { background: #191623; color: #fff; }
+.walk-cue { display: flex; align-items: center; gap: 13px; min-height: 99px; padding-block: 12px 18px; }
+.walk-cue > .icon { width: 42px; height: 42px; color: var(--accent); }
+.walk-cue h2 { font-size: 21px; letter-spacing: -.8px; margin-top: 5px; }
+.walk-cue small { color: var(--muted); }
+.detour-option { display: flex; width: 100%; gap: 11px; align-items: center; padding-block: 10px; text-align: left; border-bottom: 1px solid var(--line); }
+.detour-option span { flex: 1; font-size: 15px; font-weight: 650; }
+.detour-option small { display: block; color: var(--muted); margin-top: 4px; font-size: 12px; font-weight: 450; }
+.detour-option strong { font-size: 13px; }
+.detour-option[aria-pressed=true] .icon { color: var(--accent); }
+@container handset (max-height: 725px) {
+  .detour-map header { top: 6px; }
+  .detour-panel { padding-block: 3px 10px; }
+  .detour-panel h1 { font-size: 25px; }
+  .detour-drink { margin-block: 10px; }
+  .detour-drink img:not(.bev-art) { width: 45px; height: 45px; }
+  .walk-cue { min-height: 77px; }
+}
+@container handset (max-width: 355px) {
+  .detour-find { padding-inline: 10px; gap: 5px; }
+  .detour-find strong { font-size: 13px; }
+  .detour-drink > button:first-child { gap: 7px; }
+  .detour-drink { gap: 2px; }
+  .walk-actions .primary-button { padding-inline: 9px; font-size: 14px; }
+}

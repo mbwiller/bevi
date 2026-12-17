@@ -176,6 +176,94 @@ const directions = [
     interaction: 'Tap a friend, reply to their post and try another room. Come back to find your seat and reply. Share a Bev to join the friends’ table.',
     tags: ['Plum & peach'],
   },
+  {
+    id: 'loop', name: 'Loop', number: '37', batch: 5, inspiration: 'Instagram', pair: 'flash',
+    tone: 'light', color: '#f3e3dc', ink: '#191819', accent: '#c02d4c', font: 'Inter + DM Sans', size: '32 / 14',
+    label: 'See what your friends are sipping.',
+    description: 'A roll of friends sits above an edge-to-edge photo feed. The drink and its score travel together, including on posts without a photo.',
+    structure: 'Portraits, tap-through stories and a photo feed',
+    signature: 'One friend’s day in drinks, one photo at a time.',
+    tradeoff: 'Great for catching up with people. Finding a specific drink takes a search.',
+    interaction: 'Open Maya’s circle and step through her drinks. Reply to one, then find the same conversation in the feed.',
+    tags: ['Warm white', 'Stories', 'Photo feed'],
+  },
+  {
+    id: 'detour', name: 'Detour', number: '38', batch: 5, inspiration: 'Lyft / Uber', pair: 'crush',
+    tone: 'light', color: '#e3e7df', ink: '#191820', accent: '#af1677', font: 'Inter', size: '26 / 14',
+    label: 'How far would you walk for a Bev?',
+    description: 'Pick a nearby drink by walking time. The route, storefront and friend’s recommendation change together on an illustrated neighborhood map.',
+    structure: 'Map pins above a route preview',
+    signature: 'Compare destinations without losing sight of the map.',
+    tradeoff: 'This sample neighborhood uses fictional routes and never asks for your location.',
+    interaction: 'Choose a different pin or open the list of stops. Preview a walk and step through the route.',
+    tags: ['Berry pink', 'Walking time', 'Places'],
+  },
+  {
+    id: 'crush', name: 'Crush', number: '39', batch: 5, inspiration: 'Tinder', pair: 'echo',
+    tone: 'light', color: '#ffd8bf', ink: '#33192a', accent: '#c32b52', font: 'DM Sans', size: '36 / 14',
+    label: 'Swipe your way to a shortlist.',
+    description: 'Each card gives one drink the whole stage. Pass left or save right to build a Want to Try list. Only ranking changes your score.',
+    structure: 'Draggable deck with a reversible decision',
+    signature: 'A quick yes or no without pretending you’ve tasted it.',
+    tradeoff: 'One clear decision per drink. Comparing several labels at once is harder.',
+    interaction: 'Drag a drink left or right, or use the buttons below. Try Undo, then check your saved list.',
+    tags: ['Citrus', 'Swipe deck', 'Undo'],
+  },
+  {
+    id: 'echo', name: 'Echo', number: '40', batch: 5, inspiration: 'Shazam', pair: 'crush',
+    tone: 'dark', color: '#142861', ink: '#f7fdff', accent: '#7cfff5', font: 'DM Sans', size: '34 / 15',
+    label: 'One tap, one drink to try.',
+    description: 'Choose what you feel like and tap the glowing drop. A sample pick comes back with a reason, a friend’s score and a way to save it.',
+    structure: 'One central button and a match history',
+    signature: 'A short path from a craving to a specific drink.',
+    tradeoff: 'It suggests one sample at a time. No microphone, label scanning or live model is involved.',
+    interaction: 'Try Fizzy and tap the drop. Choose Another for a second pick. Open History to pull up the first one again.',
+    tags: ['Electric blue', 'One tap', 'Matches'],
+  },
+  {
+    id: 'pulse', name: 'Pulse', number: '41', batch: 5, inspiration: 'Robinhood', pair: 'signal',
+    tone: 'dark', color: '#212722', ink: '#f8fbf6', accent: '#74e39b', font: 'Inter', size: '54 / 14',
+    label: 'Follow a drink’s score over time.',
+    description: 'A line chart puts a community rating in context. Slide across a sample history or select another drink from the list to bring its trend into focus.',
+    structure: 'Interactive chart, time ranges and small trend lines',
+    signature: 'Scrub the line to see when opinion shifted.',
+    tradeoff: 'The chart needs enough ratings to be meaningful. All history here is illustrative.',
+    interaction: 'Change the time range, drag across the chart and switch from Topo Chico to Diet Coke. Arrow keys work too.',
+    tags: ['Mint on black', 'History', 'Trends'],
+  },
+  {
+    id: 'flash', name: 'Flash', number: '42', batch: 5, inspiration: 'Snapchat', pair: 'loop',
+    tone: 'dark', color: '#20221e', ink: '#fcfcfa', accent: '#ffeb51', font: 'Inter + DM Sans', size: '26 / 14',
+    label: 'Take the photo first.',
+    description: 'Start with a sample frame or a picture from your device. Add a sticker, pick a look and use the shutter to take that photo into ranking.',
+    structure: 'Viewfinder, editing tools and a shutter',
+    signature: 'The photo you frame becomes the image on your post.',
+    tradeoff: 'This is a local photo demo. It never opens a live camera or uploads a photo.',
+    interaction: 'Drag the sticker, change the filter and press the shutter. Retake it or rank the drink and see the finished post.',
+    tags: ['Lemon yellow', 'Camera', 'Stickers'],
+  },
+  {
+    id: 'rounds', name: 'Rounds', number: '43', batch: 5, inspiration: 'Venmo', pair: 'loop',
+    tone: 'light', color: '#d7e8ff', ink: '#161d30', accent: '#1256ca', font: 'Inter', size: '29 / 14',
+    label: 'Trade drink tips with friends.',
+    description: 'A recommendation has a sender, a recipient and a reason. See what friends picked for you or ask a particular person what to try.',
+    structure: 'Quick actions and a people-first inbox',
+    signature: 'A drink pick goes to one person, with a note attached.',
+    tradeoff: 'Needs an active circle. Everything stays in this demo, including messages.',
+    interaction: 'Answer a friend’s request, then check Sent. Try asking another friend for a pick.',
+    tags: ['Pool blue', 'Direct picks', 'Requests'],
+  },
+  {
+    id: 'quest', name: 'Quest', number: '44', batch: 5, inspiration: 'Duolingo', pair: 'bloom',
+    tone: 'light', color: '#dbf2c9', ink: '#143e30', accent: '#16754b', font: 'DM Sans', size: '28 / 15',
+    label: 'Learn your way around the shelf.',
+    description: 'Meet Zest, a lemonade cup leading four short flavor challenges. Match a clue with a drink, get a hint when you miss and collect a badge.',
+    structure: 'Illustrated path with short tasting lessons',
+    signature: 'Learning about a Bev never counts as having tried it.',
+    tradeoff: 'A playful first visit. Experienced users may go straight to search.',
+    interaction: 'Open the first bright step. Try a wrong answer, read the hint and work your way to the prize.',
+    tags: ['Leaf green', 'Flavor clues', 'Progress'],
+  },
 ];
 
 // Side-by-side iterations share one gallery entry with their original.
@@ -213,6 +301,21 @@ const venues = [
 ];
 
 const iconPaths = {
+  send: '<path d="m22 2-7 20-4-9-9-4Zm-11 11L22 2"/>',
+  rewind: '<path d="M3 11a9 9 0 1 1 2 7M3 4v7h7"/>',
+  history: '<circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/>',
+  walk: '<circle cx="14" cy="4" r="2"/><path d="m4 13 3-4 5-1 4 5 4 1M12 8l-2 7 5 3 1 4M9 15l-1 4-4 3"/>',
+  locate: '<path d="M12 1v4m0 14v4M1 12h4m14 0h4"/><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/>',
+  route: '<path d="m2 5 7-2 6 2 7-2v16l-7 2-6-2-7 2ZM9 3v16m6-14v16"/>',
+  cards: '<rect x="7" y="5" width="14" height="16" rx="3"/><path d="M16 2H6a3 3 0 0 0-3 3v11"/>',
+  drop: '<path d="M12 2C10 5 4.5 10 4.5 14a7.5 7.5 0 1 0 15 0C19.5 10 14 5 12 2Z"/><path d="M8 14a4 4 0 0 0 4 4"/>',
+  wave: '<path d="M2 7v13h20M3 14l5-5 4 4 8-9m-5 0h5v5"/>',
+  picture: '<rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="9" cy="9" r="2"/><path d="m4 19 5-5 3 3 5-6 4 4"/>',
+  sticker: '<path d="M6 3h12a3 3 0 0 1 3 3v8l-7 7H6a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3ZM14 21v-4a3 3 0 0 1 3-3h4M8 9h.1m5.9 0h.1m-6 3q2 3 5 1"/>',
+  filter: '<circle cx="8" cy="14" r="6"/><circle cx="16" cy="14" r="6"/><circle cx="12" cy="7" r="6"/>',
+  trophy: '<path d="M6 3h12v6a6 6 0 1 1-12 0ZM6 5H2q0 7 5 7m11-7h4q0 7-5 7m-5 3v6m-5 0h10"/>',
+  star: '<path d="m12 2 3.1 6.4 7 1-5 5 1.2 7-6.3-3.3-6.3 3.3 1.2-7-5-5 7-1Z"/>',
+  lock: '<rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 1 1 8 0v3m-4 4v3"/>',
   sliders: '<path d="M4 4v6m0 4v6M12 4v11m0 4v1M20 4v2m0 4v10M2 10h4v4H2zM10 15h4v4h-4zM18 6h4v4h-4z"/>',
   dial: '<path d="M2 17a10 10 0 1 1 20 0M12 4v3M5 7l2 2M19 7l-2 2M12 16l3-6"/><circle cx="12" cy="16" r="2"/>',
   mail: '<rect x="2" y="4" width="20" height="16" rx="3"/><path d="M3 6l9 7 9-7"/>',
@@ -262,9 +365,10 @@ function view(id) {
   return state.views[id] ||= { list: 'bevd', category: 'All', query: '', feed: 'following', focus: 0, venue: 'sunday', profile: 'top', shelf: 'favorites', orbit: 'oat', day: '15', flight: 0, flightPick: null, mood: 'comfort', room: 'coffee', edition: -1, arrangement: 0 };
 }
 function isLatest(d) { return d?.batch === 4; }
+function isAppStudy(d) { return d?.batch === 5; }
 function isFusion(d) { return Boolean(d?.mix); }
 function isStudy(d) { return d?.batch >= 2; }
-function usesDrinkMarks(d) { return isFusion(d) || isLatest(d); }
+function usesDrinkMarks(d) { return isFusion(d) || isLatest(d) || isAppStudy(d); }
 function bev(id) { return bevs.find(item => item.id === id) || bevs[0]; }
 function allPosts() { return [...state.posts, ...seedPosts]; }
 const initiallyRanked = new Set(['oat', 'matcha', 'topo', 'diet', 'orange', 'coldBrew']);
