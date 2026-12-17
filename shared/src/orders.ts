@@ -29,7 +29,7 @@ export function isDrinkOrder(value: unknown): value is DrinkOrder {
       typeof item === 'string' &&
       item.length > 0 &&
       item.trim() === item &&
-      !/[\u0000-\u001f\u007f-\u009f]/.test(item) &&
+      !/[\u0000-\u001f\u007f-\u009f\u2028\u2029\ud800-\udfff]/u.test(item) &&
       Array.from(item).length <= ORDER_TEXT_LIMITS[key as keyof typeof ORDER_TEXT_LIMITS]
     );
   });

@@ -39,6 +39,8 @@ Missing evidence yields no badge.
 
 The nearby saved lookup only needs a rounded center and the signed-in viewer.
 It filters the saved menu before limiting by distance, so unrelated shops
-cannot crowd out a match. Background delivery must still check fresh local
-distance, consent, activity, hours and the device's shared daily cap. No
+cannot crowd out a match. Region setup can pass `forMonitoring: true` so
+a café closed during setup can still trigger a check after it reopens.
+Regular queries exclude known closures. Background delivery must still check
+fresh local distance, consent, activity, hours and the device's shared daily cap. No
 location or saved item needs to be included in a notification payload.
