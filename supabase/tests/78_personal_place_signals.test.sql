@@ -52,6 +52,11 @@ select public.add_want_to_try('00000000-0000-4000-8000-00000000b782');
 select is((select array_agg(venue->>'id' order by distance_m) from public.nearby_saved_venues(40.75,-73.98)),
  array['00000000-0000-4000-8000-00000000c781','00000000-0000-4000-8000-00000000c787'],
  'matches only listed cafes and stores, excluding hidden, far, closed and similarly named branches');
+select is((select array_agg(venue->>'id' order by distance_m) from public.nearby_saved_venues(40.75,-73.98,true)),
+ array['00000000-0000-4000-8000-00000000c785','00000000-0000-4000-8000-00000000c781','00000000-0000-4000-8000-00000000c787'],
+ 'monitoring includes a temporarily closed branch while still applying visibility and distance');
+select is((select count(*)::int from public.nearby_saved_venues(40.75,-73.98,null)),2,
+ 'only explicit registration can include closed venues');
 select ok((select saved_count=2 and jsonb_array_length(saved)=2 and distance_m between 220 and 225
  from public.nearby_saved_venues(40.75,-73.98) limit 1),'nearest result has exact saved drinks and distance');
 select is((select count(*)::int from public.nearby_saved_venues(0,179.999)),1,'the date line does not hide matches');
@@ -107,7 +112,7 @@ select ok((select saved_count=20 and jsonb_array_length(saved)=3 and cardinality
 select ok((select saved_count=20 and jsonb_array_length(saved)=3 from public.nearby_saved_venues(40.75,-73.98) limit 1),
  'nearby count and sample agree with map highlights');
 reset role;
-select ok(not has_function_privilege('anon','public.nearby_saved_venues(double precision,double precision)','EXECUTE')
+select ok(not has_function_privilege('anon','public.nearby_saved_venues(double precision,double precision,boolean)','EXECUTE')
  and not has_function_privilege('anon','public.venue_highlights(uuid[])','EXECUTE')
  and not has_table_privilege('authenticated','private.visible_saved_menu','SELECT'), 'no anonymous or direct menu access');
 select * from finish();

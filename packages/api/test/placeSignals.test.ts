@@ -112,6 +112,16 @@ describe('personal map signals', () => {
     expect(get).not.toHaveBeenCalled();
   });
 
+  it('only requests temporarily closed branches for monitoring and never carries that option into a fresh lookup', async () => {
+    const { api, rpc } = fixture([nearby]);
+    await api.nearbySaved!(here, { forMonitoring: true });
+    await api.nearbySaved!(here);
+    expect(rpc.mock.calls).toEqual([
+      ['nearby_saved_venues', { p_lat: 40.75, p_lng: -73.98, p_for_monitoring: true }],
+      ['nearby_saved_venues', { p_lat: 40.75, p_lng: -73.98 }],
+    ]);
+  });
+
   it('refuses unbounded requests and invalid positions', async () => {
     const { api, rpc } = fixture();
     const ids = Array.from({ length: 101 }, (_, i) => '00000000-0000-4000-8000-' + String(i).padStart(12, '0'));
@@ -128,10 +138,11 @@ describe('personal map signals', () => {
 
   it.each(['PGRST202', '42883'])('gives empty results on older servers (%s)', async (code) => {
     const { api, rpc, get } = fixture();
-    for (const name of ['nearby_saved_venues', 'venue_highlights']) {
+    for (const name of ['nearby_saved_venues', 'nearby_saved_venues', 'venue_highlights']) {
       rpc.mockResolvedValueOnce({ data: null, error: { code, message: 'function ' + name + '() does not exist' } });
     }
     expect(await api.nearbySaved!(here)).toEqual([]);
+    expect(await api.nearbySaved!(here, { forMonitoring: true })).toEqual([]);
     expect(await api.highlights!([venueId])).toEqual([]);
     expect(get).not.toHaveBeenCalled();
   });
