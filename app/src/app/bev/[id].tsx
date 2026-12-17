@@ -22,6 +22,7 @@ import { GeneratedIconPanel, showGeneratedIcon } from '@/features/bev/GeneratedI
 import { openingFrom } from '@/features/bev/imageOrigin';
 import { ReportSheet } from '@/features/bev/ReportSheet';
 import { SimilarBevs } from '@/features/bev/SimilarBevs';
+import { QuickLog, useCanQuickLog } from '@/features/tastings/QuickLog';
 import { categoryById } from '@/lib/categories';
 import { useBack } from '@/lib/useBack';
 import { radius, size, spacing, type, useTheme } from '@/theme';
@@ -52,6 +53,7 @@ export default function BevDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const query = useBev(id);
   const me = useMe();
+  const canLog = useCanQuickLog();
   const stats = useStats();
   const add = useAddWantToTry();
   const remove = useRemoveWantToTry();
@@ -158,14 +160,20 @@ export default function BevDetailScreen() {
         ) : null}
 
         <FriendsRow friends={bev.friends} />
-        {ranked ? <View style={styles.buttons}>
-          <Pill variant="outlined" accessibilityLabel="Log tasting" onPress={()=>router.push({pathname:'/tastings/[bevId]',params:{bevId:bev.id,mode:'log'}})}>Log tasting</Pill>
-          <Pill variant="outlined" accessibilityLabel="Your tastings" onPress={()=>router.push({pathname:'/tastings/[bevId]',params:{bevId:bev.id}})}>Your tastings</Pill>
-        </View> : null}
+        {bev.myRanking && canLog && me.data ? (
+          <View style={styles.log}>
+            <Text style={[type.caption, { color: colors.textSecondary }]}>Add a post with your current score</Text>
+            <QuickLog ownerId={me.data.id} bevId={bev.id} name={bev.name}>
+              <Pill accessibilityLabel="Log tasting" onPress={() => router.push({
+                pathname: '/tastings/[bevId]', params: { bevId: bev.id, mode: 'log' },
+              })}>Add details</Pill>
+            </QuickLog>
+          </View>
+        ) : null}
 
-        <View style={[styles.buttons, bev.friends.length === 0 && styles.buttonsGap]}>
+        <View style={[styles.buttons, !ranked && bev.friends.length === 0 && styles.buttonsGap]}>
           <Pill
-            variant="filled"
+            variant={ranked && canLog ? 'outlined' : 'filled'}
             icon={ranked ? 'arrow-up-down' : 'circle-plus'}
             style={styles.button}
             accessibilityLabel={ranked ? `Bev ${bev.name} again` : `Rank ${bev.name}`}
@@ -176,8 +184,13 @@ export default function BevDetailScreen() {
               })
             }
           >
-            {ranked ? 'Bev it again' : 'Rank it'}
+            {ranked ? (canLog ? 'Re-rank' : 'Bev it again') : 'Rank it'}
           </Pill>
+          {ranked && canLog ? (
+            <Pill style={styles.button} accessibilityLabel="Your tastings" onPress={() => router.push({
+              pathname: '/tastings/[bevId]', params: { bevId: bev.id },
+            })}>Your tastings</Pill>
+          ) : null}
           {ranked ? null : (
             <Pill
               variant="outlined"
@@ -247,6 +260,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.card,
   },
   buttons: { flexDirection: 'row', gap: spacing.md, paddingHorizontal: spacing.gutter },
+  log: { paddingHorizontal: spacing.gutter, paddingTop: spacing.md, paddingBottom: spacing.sm },
   buttonsGap: { marginTop: spacing.xl },
   button: { flex: 1, justifyContent: 'center', minHeight: size.target },
   nutrition: { paddingHorizontal: spacing.gutter, paddingTop: spacing.xl },

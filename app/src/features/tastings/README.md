@@ -1,5 +1,12 @@
 # Separate occasions, one preference ranking
 
+Quick log is available from Add a Bev, a drink's detail and its Bev'd menu.
+Log again posts immediately with the current score. It never copies the last
+caption, photos or location. Add details opens the composer before posting.
+A short receipt lets the user open or undo the new post. While the app is
+running, an uncertain response keeps the original request for a manual retry
+even if the user changes screens. No offline posts are queued.
+
 Log tasting is independent of re-ranking and requires the drink to have been
 ranked once. A log records its own caption, up to three photos, time and optional
 venue, with the score/bucket at that time. It never writes preferences,
