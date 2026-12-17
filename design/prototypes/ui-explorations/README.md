@@ -1,12 +1,27 @@
-# Bevi — thirty UI directions
+# Bevi — 36 UI directions
 
-**[Open Fusion](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#gallery/fusion)** · **[Explore all 30](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html)** · **[Vote for a design](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#vote)** · **[View results](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#results)**
+**[Open the latest six](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#gallery/latest)** · **[Try Commons × Orbit](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#roundtable/feed)** · **[All 36](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html)** · [Vote on 01–30](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#vote) · [Voting results](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#results)
 
-Try [**Halo**](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#halo/feed) first. It pairs Focus’s large type and olive palette with Orbit’s constellation. Tap a drink around the photo to switch posts. Each drink icon stays beside its score.
+The gallery opens in a browser without an account or an install. Each design has five screens and a sample ranking flow with optional photos. All the prototypes live on `prototype/bevi-ui-explorations`, separate from the production app.
 
-The gallery has three collections of ten. [Fusion](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#gallery/fusion) pairs each [visual design](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#gallery/original) with one [interaction study](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#gallery/new). Each direction has five screens and a working sample ranking flow. Open the links in a browser without signing in, installing anything or merging a PR.
+## Collection 04 — Five originals and a fusion
 
-Everything lives on `prototype/bevi-ui-explorations`. These standalone HTML prototypes are separate from the app bundle and production design system.
+[![Pour, Dial, Postcard, Junction, Bloom and Roundtable](previews/overview-latest.png)](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#gallery/latest)
+
+| | Design | What to try | Preview |
+|---|---|---|---|
+| 31 | **[Pour](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#pour/feed)** | Change the size, ice and syrup. Rank this order and edit the note before posting. | [Image](previews/31-pour.png) |
+| 32 | **[Dial](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#dial/feed)** | Drag the orange needle or press the arrow keys to tune five flavor stations. Open a sleeve to see the drink. | [Image](previews/32-dial.png) |
+| 33 | **[Postcard](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#postcard/feed)** | Turn the photo over, reply to the note, then try posting a postcard of your own. | [Image](previews/33-postcard.png) |
+| 34 | **[Junction](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#junction/feed)** | At the oat latte, switch from Rich to Sweet. Move one stop to horchata and follow the line to Poppi. | [Image](previews/34-junction.png) |
+| 35 | **[Bloom](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#bloom/feed)** | Rank a bud to open its flower. Re-rank that drink to change your score without adding a second flower. | [Image](previews/35-bloom.png) |
+| 36 | **[Roundtable](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#roundtable/feed)** | Select a friend in orbit. Switch rooms, leave a reply and return to the same seat. Share a Bev to join the circle. | [Image](previews/36-roundtable.png) |
+
+**[Compare Roundtable with Commons](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#compare/roundtable,commons/feed)** · **[Compare Roundtable with Orbit](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#compare/roundtable,orbit/feed)** · [Phone view](previews/mobile-roundtable.png) · [Side by side](previews/comparison-roundtable.png) · [Back of a postcard](previews/postcard-back.png)
+
+From **Collection** or a drink’s **Discover** details, try **Customize**, **Tune to**, **Read card**, **Show stop**, **View plant** or a friend’s seat. Each shortcut opens that exact drink on the home screen when the sample data has a match.
+
+Roundtable appears under both **Latest** and **Fusion**. The full gallery counts it once. The [Fusion collection](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#gallery/fusion) also includes the ten pairings below. Each one combines a [visual design](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#gallery/original) with an [interaction study](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#gallery/new).
 
 ## Collection 03 — Fusion
 
@@ -29,9 +44,9 @@ Open a direction to try it. Select a source in the pairing column to compare the
 
 [Halo on a phone](previews/mobile-fusion.png) · [Halo with matcha selected](previews/halo-selected.png) · [Halo and Orbit side by side](previews/comparison-fusion.png)
 
-## Vote for your favorite
+## Vote on designs 01–30
 
-Choose **Vote** on a gallery card, in a design, or next to either design in a comparison. You can also [open the ballot](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#vote) directly. Everyone uses the same poll for all 30 designs. No account, name or email is required.
+The existing shared poll covers the first 30 designs. **Designs 31–36 are available to preview and compare only.** Choose **Vote** on any eligible gallery card, in that design or beside it in a comparison. You can also [open the ballot](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#vote) directly. No account, name or email is required.
 
 1. Select your favorite in the ballot. If you opened it from a design, the instructions show its number and name. Opening a design or pressing **Vote** alone never submits a choice.
 2. Scroll to the end of the list and press **Cast my vote**. The poll shows your selection and the shared totals.
@@ -85,11 +100,11 @@ The gallery loads the poll only when you open voting or results. Anyone with the
 
 ## Take a quick tour
 
-1. Open a direction from the gallery. The review toolbar switches between the five core screens. The original collection calls these **Feed, Lists, Discover, Map and Profile**; the other two collections use **Home, Collection, Discover, Places and You**. Each new study also has a header menu with access to all five.
+1. Open a direction from the gallery. The review toolbar switches between the five core screens. The original collection calls these **Feed, Lists, Discover, Map and Profile**. The other three collections use **Home, Collection, Discover, Places and You**. Each new study also has a header menu with access to all five.
 2. Try the direction’s specific interaction, then like a moment and save its Bev. Open **Collection → Want to Try** (or **Lists → Want to Try**) to see the saved item.
-3. Tap the ranking action: **+**, **New Bev**, **Log**, **Record** or the tasting/share button. Choose a Bev, give a gut check, make a comparison and optionally add a caption and photo. Each completed regular ranking creates a separate sample post, including when you rank the same Bev again. **See your post** opens **You → Your moments** in the interaction studies and Fusion, and **Feed** in the original collection.
+3. Tap **Rank**, **+**, **New Bev**, **Log**, **Record** or the tasting or sharing button. Choose a Bev, give a gut check, make a comparison and optionally add a caption and photo. Each completed regular ranking creates a separate sample post, including when you rank the same Bev again. **See your post** opens **You → Your moments** in collections 02–04 and **Feed** in the original collection.
 4. Use **Compare** to inspect two directions on the same screen. Both sides share likes, saved Bevs and new sample posts. On a narrow screen, swipe the comparison horizontally.
-5. Use **Copy link** to share the current direction or comparison. The link shares the view; it does not include local photos or interactions. **Reset demo** clears the sample activity.
+5. Use **Copy link** to share the current direction or comparison. The link only shares the screen. Local photos and interactions stay in the tab. **Reset demo** clears the sample activity.
 
 Every post keeps the Bev icon with its score. When a post has a personal photo, that photo is the main media. The onboarding quiz is not part of these prototypes and does not create posts.
 
@@ -97,7 +112,8 @@ Every post keeps the Bev icon with its score. When a post has a personal photo, 
 
 - People, captions, counts and venues are fictional. Beverage names and artwork illustrate the catalog.
 - Scores, recommendations, constellation positions, moods, pairings and dashboard counts are presentation examples. The ranking flow demonstrates the interaction; it does not implement or evaluate the production recommendation or ranking algorithms. Choosing a drink on Flight’s home bench is a local preference preview; the **Start a tasting** action opens the full sample ranking flow.
-- The map is a clickable illustration, with three sample venues; it does not request location access.
+- The neighborhood map shows three sample venues and never requests location access. Junction shows connections between flavors.
+- Pour stores order options in a sample caption. Dial changes recommendations without playing audio. Bloom tracks eight illustrated samples from the fictional profile. Postcard and Roundtable replies are local to the demo.
 - Sample likes, saves, comments, ranks and selected photos stay in this browser tab. Reloading or resetting clears the samples and leaves design votes in place. Photos never leave your device.
 - Fonts, pictures, icons, scripts and CSS are embedded in `index.html`. Downloaded prototypes work offline. Submitting a vote or checking results needs internet access. The public [GitHub HTMLPreview viewer](https://github.com/htmlpreview/htmlpreview.github.com) hosts the preview independently of Bevi’s deployment.
 
@@ -115,12 +131,13 @@ The build uses Node built-ins only. It embeds the source, local photos/fonts and
 
 | File | Purpose |
 |---|---|
-| `src/data.js` | Thirty design descriptions, fictional content and UI icon paths. |
+| `src/data.js` | 36 design descriptions, fictional content and UI icon paths. |
 | `src/screens.js` | The original ten feed compositions, shared screens and ranking sheets. |
 | `src/styles.css` | Independent prototype tokens, layouts and responsive review workspace. |
 | `src/studies.js` | Ten interaction studies, navigation, collection/discovery/profile screens and interactions. |
 | `src/studies.css` | New theme tokens, layouts and collection navigation. |
 | `src/fusion.js`, `src/fusion.css` | Ten combined designs, tap interactions, paired score icons and phone layouts. |
+| `src/latest.js`, `src/latest.css` | Five original designs and Roundtable, inline illustrations, themed collections and drink shortcuts. |
 | `src/app.js` | Gallery, comparison, deep links, review controls and sample interactions. |
 | `src/ballot.js`, `src/ballot.css` | Shared guest ballot, results, and protection against simultaneous voting in different tabs. |
 | `build.mjs` | Generates the portable `index.html`. |
@@ -129,7 +146,7 @@ The build uses Node built-ins only. It embeds the source, local photos/fonts and
 
 ## Validation
 
-The browser suite checks all 150 screen routes at desktop, 390px and 320px widths. Voting checks cover the preview viewer’s links, all 30 cards, both sides of a comparison, keyboard dismissal, simultaneous tabs and the fallback when browser locks are unavailable. The default run uses an offline frame and never submits a vote. The optional live check reads the public poll and checks the option labels against the gallery. Use a separate disposable poll for tests that submit or change a choice.
+The browser suite checks all 180 screen routes at desktop, 390px and 320px widths. It also exercises the six new designs with touch input at 320px, 390px and 430px. Voting checks cover the preview viewer’s links, all 30 eligible cards and six preview-only cards, both sides of a comparison, keyboard dismissal, simultaneous tabs and the fallback when browser locks are unavailable. The default run uses an offline frame and never submits a vote. The optional live check reads the public poll and checks the option labels against the gallery. Use a separate disposable poll for tests that submit or change a choice.
 
 Run the browser checks with an installed Chrome:
 
@@ -141,14 +158,15 @@ node design/prototypes/ui-explorations/check.mjs --live-ballot
 node design/prototypes/ui-explorations/check.mjs --screenshots --live-ballot
 ```
 
-Set `BEVI_PROTOTYPE_CHROME` to the Chrome executable if it is not in the default macOS location or available as `google-chrome` on Linux. A `chrome-headless-shell` executable is also supported and was used for the completed run. The script uses an isolated temporary browser profile and removes it after the run.
+Set `BEVI_PROTOTYPE_CHROME` to the Chrome executable if it is not in the default macOS location or available as `google-chrome` on Linux. A `chrome-headless-shell` executable is also supported and was used for the completed run. The script uses an isolated temporary browser profile and removes it after the run. Set `BEVI_PROTOTYPE_PREVIEWS` to write the captures to a separate directory.
 
-Coverage includes all thirty directions × five screens, desktop and narrow phone layouts, the ten Fusion interactions and their source comparisons, the ten original interaction studies, collection filters, custom navigation menus, likes, saved lists, rankings with photos, search and category filters, comments, map selection, comparisons within and across collections, keyboard focus and dismissal, and reduced motion. It also checks for runtime errors and unintended network requests.
+Coverage includes all 36 directions × five screens, desktop and narrow phone layouts, order customization, pointer and keyboard tuning, postcard replies, taste line transfers, garden growth, room and seat selection, all eleven fusions and their source comparisons, the ten original interaction studies, collection filters, custom navigation menus, likes, saved lists, rankings with photos, search and category filters, comments, map selection, comparisons within and across collections, keyboard focus and dismissal, and reduced motion. It also checks for runtime errors and unintended network requests.
 
 These checks cover the standalone prototype. They do not validate the production Expo app, native iPhone behavior or backend integration.
 
 ## Credits
 
+- The customizable glass, flowers, orbiting portraits, postage and transit diagram are original inline SVG drawings.
 - Drink artwork: existing [Bevi beverage icon library](../../beverage-icons/), including the coffee and matcha style references. These prototypes do not change or approve catalog icons.
 - Iced-coffee photograph: [Sóc Năng Động on Pexels](https://www.pexels.com/photo/iced-coffee-glass-on-wooden-table-36745917/).
 - Matcha photograph: [Sóc Năng Động on Pexels](https://www.pexels.com/photo/refreshing-iced-matcha-latte-on-glass-table-36517077/).

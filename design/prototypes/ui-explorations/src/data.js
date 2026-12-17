@@ -99,6 +99,72 @@ const directions = [
     tradeoff: 'Easy to finish. Readers who like a continuous feed may want more.',
     interaction: 'Open a headline, then mark it read. Finish the edition or revisit a story.', tags: ['Warm white'],
   },
+  {
+    id: 'pour', name: 'Pour', number: '31', batch: 4, tone: 'light',
+    color: '#fae2ac', ink: '#432617', accent: '#833819', font: 'DM Sans', size: '37 / 14',
+    label: 'Build your usual, down to the ice.',
+    description: 'An illustrated order builder. Change the glass, ice and sweetness, then bring that exact order into your tasting note.',
+    structure: 'A live drink illustration and an order slip',
+    signature: 'The drink changes with every adjustment.',
+    tradeoff: 'Easy to remember an order. This study focuses on three café drinks.',
+    interaction: 'Switch drinks with the arrows. Try less ice and extra syrup, then rank the order and check the editable note.',
+    tags: ['Butter yellow', 'Custom orders', 'Illustration'],
+  },
+  {
+    id: 'dial', name: 'Dial', number: '32', batch: 4, tone: 'dark',
+    color: '#282826', ink: '#fff8ed', accent: '#ff8855', font: 'Inter + mono', size: '55 / 14',
+    label: 'Tune in to a flavor.',
+    description: 'An analog tuner takes you from a dark roast to sparkling water. Each station pairs a friend’s tasting note with a record sleeve.',
+    structure: 'Record sleeve and a draggable tuning scale',
+    signature: 'One sweep of the dial previews five different drinks.',
+    tradeoff: 'Good for browsing a range of flavors. Exact drink names are easier to find in search.',
+    interaction: 'Drag the tuner or use the arrow keys. Open a sleeve, save its Bev or reply to the person who picked it.',
+    tags: ['Carbon & orange', 'Tuning scale', 'Photography'],
+  },
+  {
+    id: 'postcard', name: 'Postcard', number: '33', batch: 4, tone: 'light',
+    color: '#d2e1ef', ink: '#1b3856', accent: '#ad342e', font: 'Georgia + DM Sans', size: '42 / 15',
+    label: 'A note from your favorite people.',
+    description: 'Each photo arrives as a two-sided postcard. The front shows where a friend stopped. The back holds their message and your reply.',
+    structure: 'A stack of reversible photo postcards',
+    signature: 'Flip the photograph to read the story behind it.',
+    tradeoff: 'Feels personal. The note takes one extra tap to read.',
+    interaction: 'Turn a card over, reply, then browse the next card. Post a photo of your own to put it on top of the stack.',
+    tags: ['Air mail', 'Two-sided', 'Photo notes'],
+  },
+  {
+    id: 'junction', name: 'Junction', number: '34', batch: 4, tone: 'light',
+    color: '#e2e4df', ink: '#171d25', accent: '#1252ab', font: 'Inter', size: '41 / 13',
+    label: 'Hop between flavors.',
+    description: 'Explore drink recommendations on a transit diagram. Three lines connect drinks by taste. At a shared stop, switch lines to change where you go next.',
+    structure: 'Three intersecting lines and a stop guide',
+    signature: 'A familiar drink can be a transfer to something different.',
+    tradeoff: 'Useful for finding related drinks. These lines describe flavors, not distances.',
+    interaction: 'Start at the oat latte. Switch from Rich to Sweet, then take the next stop. Tap any station to jump there.',
+    tags: ['Transit colors', 'Taste routes', 'Wayfinding'],
+  },
+  {
+    id: 'bloom', name: 'Bloom', number: '35', batch: 4, tone: 'light',
+    color: '#e7e8d1', ink: '#273d2b', accent: '#355a38', font: 'Georgia + DM Sans', size: '45 / 14',
+    label: 'One flower for every first taste.',
+    description: 'Your tasting collection grows in an illustrated meadow. Each new Bev opens a bud. Select a flower to revisit your own score or see a friend’s pick.',
+    structure: 'A growing garden with eight selectable plants',
+    signature: 'A new ranking opens a flower in the garden.',
+    tradeoff: 'Progress feels tangible. A larger collection would need more garden beds.',
+    interaction: 'Select a closed bud and rank its Bev. Return home to see it bloom. Re-ranking the same Bev keeps one flower.',
+    tags: ['Botanical', 'Growth', 'Personal collection'],
+  },
+  {
+    id: 'roundtable', name: 'Roundtable', number: '36', batch: 4, mix: ['commons', 'orbit'], tone: 'dark',
+    color: '#402e40', ink: '#fff4ef', accent: '#ffc7b5', font: 'DM Sans', size: '35 / 14',
+    label: 'A tasting room in orbit.',
+    description: 'Commons’ plum tasting rooms meet Orbit’s constellation. Friends sit around a shared table. Pick a seat to bring that person’s drink, score and conversation into focus.',
+    structure: 'Topic rooms with orbiting seats',
+    signature: 'The people around the table control the conversation at its center.',
+    tradeoff: 'Easy to follow a few friends. A full room leaves little space for extra seats.',
+    interaction: 'Tap a friend, reply to their post and try another room. Come back to find your seat and reply. Share a Bev to join the friends’ table.',
+    tags: ['Plum & peach'],
+  },
 ];
 
 const bevs = [
@@ -133,6 +199,12 @@ const venues = [
 ];
 
 const iconPaths = {
+  sliders: '<path d="M4 4v6m0 4v6M12 4v11m0 4v1M20 4v2m0 4v10M2 10h4v4H2zM10 15h4v4h-4zM18 6h4v4h-4z"/>',
+  dial: '<path d="M2 17a10 10 0 1 1 20 0M12 4v3M5 7l2 2M19 7l-2 2M12 16l3-6"/><circle cx="12" cy="16" r="2"/>',
+  mail: '<rect x="2" y="4" width="20" height="16" rx="3"/><path d="M3 6l9 7 9-7"/>',
+  flip: '<path d="m8 4-4 4 4 4M4 8h12a5 5 0 0 1 5 5M16 20l4-4-4-4m4 4H8a5 5 0 0 1-5-5"/>',
+  junction: '<circle cx="5" cy="18" r="2.3"/><circle cx="19" cy="6" r="2.3"/><circle cx="19" cy="18" r="2.3"/><path d="M7.5 18H17M9 18l4-9q1-3 4-3"/>',
+  flower: '<path d="M12 5a3 3 0 1 1 5 3 3 3 0 1 1 0 6 3 3 0 1 1-5 4 3 3 0 1 1-5-4 3 3 0 1 1 0-6 3 3 0 1 1 5-3Z"/><circle cx="12" cy="11.5" r="3"/>',
   vote: '<path d="m6 5 4 4 8-7M5 11l-3 5v5h20v-5l-3-5M2 16h20M8 13h8"/>',
   external: '<path d="M14 3h7v7m-1-6L9 15M10 5H4a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-6"/>',
   home: '<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z"/>',
@@ -175,8 +247,10 @@ const state = {
 function view(id) {
   return state.views[id] ||= { list: 'bevd', category: 'All', query: '', feed: 'following', focus: 0, venue: 'sunday', profile: 'top', shelf: 'favorites', orbit: 'oat', day: '15', flight: 0, flightPick: null, mood: 'comfort', room: 'coffee', edition: -1, arrangement: 0 };
 }
-function isFusion(d) { return d?.batch === 3; }
-function isStudy(d) { return d?.batch === 2 || isFusion(d); }
+function isLatest(d) { return d?.batch === 4; }
+function isFusion(d) { return Boolean(d?.mix); }
+function isStudy(d) { return d?.batch >= 2; }
+function usesDrinkMarks(d) { return isFusion(d) || isLatest(d); }
 function bev(id) { return bevs.find(item => item.id === id) || bevs[0]; }
 function allPosts() { return [...state.posts, ...seedPosts]; }
 const initiallyRanked = new Set(['oat', 'matcha', 'topo', 'diet', 'orange', 'coldBrew']);

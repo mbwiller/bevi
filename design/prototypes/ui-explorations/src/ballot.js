@@ -2,13 +2,17 @@
 // voter's browser. Keep the organizer link and individual votes out of this page.
 const ballotPage = 'https://bitibybit.com/s/wily-tally-rzgcfvgv2jj9ww';
 
+// The existing external ballot stops at Brief. Keep its votes and its
+// choice labels intact as later collections are added to the gallery.
+const ballotDesigns = directions.filter(d => Number(d.number) <= 30);
 function voteButton(d, style = 'vote-choice') {
+  if (d && !ballotDesigns.includes(d)) return '';
   return action('vote', `${icon('vote')} Vote`, d ? `Vote for ${d.name}` : 'Vote for a design',
     `aria-haspopup="dialog"${d ? ` data-id="${d.id}"` : ''}`, style);
 }
 
 function openBallot(initialId, resultsOnly = false) {
-  const design = directions.find(d => d.id === initialId);
+  const design = ballotDesigns.find(d => d.id === initialId);
   const title = resultsOnly ? 'Voting results' : design ? `Vote for ${design.name}` : 'Pick one favorite';
   const hint = resultsOnly
     ? 'For totals before you vote, tap <strong>Peek at the results without voting</strong>.'
@@ -20,7 +24,7 @@ function openBallot(initialId, resultsOnly = false) {
   dialog.innerHTML = `
     <header class="ballot-top">
       <div>
-        <span class="overline">Bevi design vote</span>
+        <span class="overline">Bevi design vote · 01–30</span>
         <h2 id="ballot-title" tabindex="-1" autofocus>${title}</h2>
       </div>
       <button class="icon-button" type="button" aria-label="Close voting" data-close>${icon('close')}</button>

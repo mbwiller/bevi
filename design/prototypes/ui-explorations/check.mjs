@@ -11,6 +11,7 @@ const root = path.dirname(fileURLToPath(import.meta.url));
 const chromePath = process.env.BEVI_PROTOTYPE_CHROME || (process.platform === 'darwin'
   ? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' : 'google-chrome');
 const screenshots = process.argv.includes('--screenshots');
+const previewDir = process.env.BEVI_PROTOTYPE_PREVIEWS || path.join(root, 'previews');
 const ballot = 'https://bitibybit.com/s/wily-tally-rzgcfvgv2jj9ww';
 const fusionPairs = [
   ['halo', 'focus', 'orbit'],
@@ -25,6 +26,7 @@ const fusionPairs = [
   ['brief', 'quiet', 'dispatch'],
 ];
 const fusionDirections = fusionPairs.map(([id]) => id);
+const latestDirections = ['pour', 'dial', 'postcard', 'junction', 'bloom', 'roundtable'];
 const profile = await mkdtemp(path.join(tmpdir(), 'bevi-ui-review-'));
 const chrome = spawn(chromePath, [
   '--headless=new', '--disable-gpu', '--no-first-run', '--no-default-browser-check',
@@ -78,19 +80,23 @@ async function check(expression, message) {
 }
 async function checkFusions() {
   await route('#gallery/fusion');
-  await check(`document.querySelectorAll('.direction-card').length === 10 &&
-    [...document.querySelectorAll('.direction-card')].every(c => c.dataset.batch === 'fusion' &&
+  await check(`document.querySelectorAll('.direction-card').length === 11 &&
+    [...document.querySelectorAll('.direction-card')].every(c => (c.dataset.batch === 'fusion' || c.dataset.card === 'roundtable') &&
       c.querySelectorAll('.source-pair i').length === 2 && c.querySelector('.drink-mark .bev-art + .score'))`,
-    'Fusion contains ten interactive previews with paired sources and illustrated scores.');
+    'Fusion contains eleven interactive previews with paired sources and illustrated scores.');
   await click('[data-filter=dark]');
-  await check(`[...document.querySelectorAll('.direction-card')].map(c => c.dataset.card).join() === 'nightcap,frame'`,
-    'The Fusion palette filter should show just Nightcap and Frame.');
+  await check(`[...document.querySelectorAll('.direction-card')].map(c => c.dataset.card).join() === 'roundtable,nightcap,frame'`,
+    'The Fusion palette filter should show Roundtable, Nightcap and Frame.');
   await click('[data-filter=all]');
   await click('.site-header [data-action=compare-open]');
-  await check(`location.hash === '#compare/halo,orbit/feed' &&
-    !!document.querySelector('.halo-node') && !!document.querySelector('.orbit-node')`,
-    'The Fusion compare shortcut should open Halo alongside Orbit.');
-  if (screenshots) await screenShot('comparison-fusion.png');
+  await check(`location.hash === '#compare/roundtable,orbit/feed' &&
+    !!document.querySelector('.round-orbit') && !!document.querySelector('.orbit-node')`,
+    'The Fusion compare shortcut should open Roundtable alongside Orbit.');
+  if (screenshots) {
+    await screenShot('comparison-roundtable.png');
+    await route('#compare/halo,orbit/feed');
+    await screenShot('comparison-fusion.png');
+  }
   await command('Emulation.setDeviceMetricsOverride', { width: 768, height: 1024, deviceScaleFactor: 1, mobile: false });
   await check(`document.querySelector('.compare-scroll').scrollWidth <= document.querySelector('.compare-scroll').clientWidth + 1`,
     'A tablet should fit both comparison columns without clipping the voting controls.');
@@ -264,6 +270,274 @@ async function checkFusions() {
   console.log('PASS ten Fusion interactions, illustrated scores, shared demo state and comparisons with source designs.');
 }
 
+async function finishSampleRanking(id, bucket = 'loved', photo = null) {
+  await click(`[data-action=rank-bucket][data-bucket=${bucket}]`);
+  await click(`[data-action=rank-compare][data-choice=${id}]`);
+  if (photo) await click(`[data-action=sample-photo][data-photo=${photo}]`);
+  await click('[data-action=rank-submit]');
+  await click('[data-action=rank-done]');
+}
+
+async function addSampleReply(text) {
+  await evaluate(`(() => {
+    const message = document.querySelector('[name=comment]');
+    message.value = ${JSON.stringify(text)};
+    message.form.requestSubmit();
+  })()`);
+  await settled();
+  await click('[data-action=close-sheet]');
+}
+
+async function checkLatest() {
+  await route('#gallery/latest');
+  await check(`document.querySelector('.site-actions [data-action=copy-link]') &&
+    [...document.querySelectorAll('.direction-card')].map(c=>c.dataset.card).join() === '${latestDirections.join()}' &&
+    !document.querySelector('[data-action=vote], [data-action=results], iframe') &&
+    [...document.querySelectorAll('.preview-device')].every(c=>c.querySelector('.drink-mark .bev-art + .score'))`,
+    'Latest should show exactly six preview-only studies with illustrated scores.');
+  await click('[data-filter=dark]');
+  await check(`[...document.querySelectorAll('.direction-card')].map(c=>c.dataset.card).join() === 'dial,roundtable'`, 'Latest dark filter.');
+  await click('[data-filter=all]');
+  await click('[data-action=compare-open]');
+  await check(`location.hash === '#compare/pour,dial/feed' && !document.querySelector('[data-action=vote]')`,
+    'Compare the first two new designs without suggesting an unavailable ballot choice.');
+  await click('.pour-stage [data-control=next]');
+  await check(`document.querySelector('.pour-title h1').textContent === 'Iced matcha' &&
+    document.querySelector('.dial-credit strong').textContent === 'Orange juice'`,
+    'Each side of a comparison should keep its own controls.');
+  await route('#pour/feed');
+  await click('.pour-options [data-control=size][data-choice="2"]');
+  await click('.pour-options [data-control=ice][data-choice="0"]');
+  await click('.pour-options [data-control=syrup][data-choice="2"]');
+  await check(`document.querySelector('.pour-glass').style.getPropertyValue('--glass-scale') === '1' &&
+    !document.querySelector('.pour-glass rect') && document.querySelector('.pour .latest-sr').textContent === 'Large, no ice, extra syrup.'`,
+    'Pour should redraw the customized cup and make the order audible.');
+  await click('.pour-stage [data-control=next]');
+  await check(`document.querySelector('.pour-title h1').textContent === 'Black cold brew' &&
+    document.querySelectorAll('.pour-glass rect').length === 7`, 'Each drink gets independent options.');
+  await click('.pour-stage [data-control=previous]');
+  await click('.pour-submit');
+  await click('[data-action=rank-bucket][data-bucket=loved]');
+  await click('[data-action=rank-compare][data-choice=matcha]');
+  await check(`document.querySelector('[data-input=caption]').value === 'Large, no ice, extra syrup.'`,
+    'The selected order must be an editable ranking caption.');
+  await click('[data-action=rank-submit]'); await click('[data-action=rank-done]');
+  await check(`document.querySelector('.study-post .caption').textContent === 'Large, no ice, extra syrup.' &&
+    document.querySelector('.profile-stats strong').textContent === '48'`,
+    'A custom order becomes a post for the existing Bev.');
+  await route('#postcard/feed');
+  await check(`!!document.querySelector('.mail-illustration img[alt^="Iced matcha"]')`,
+    'A photo-free tasting should still produce an illustrated postcard.');
+  await click('[data-action=reset]');
+
+  await route('#dial/feed');
+  const tuning = await evaluate(`(() => {
+    const input = document.querySelector('[data-input=tuner]');
+    input.scrollIntoView({block:'center'}); const r = input.getBoundingClientRect();
+    return { start:r.left+10+(r.width-20)*.75, end:r.left+10, y:r.top+r.height/2 };
+  })()`);
+  await command('Input.dispatchMouseEvent', { type:'mousePressed', button:'left', clickCount:1, x:tuning.start, y:tuning.y });
+  for (let i=1; i<=6; i++) {
+    await command('Input.dispatchMouseEvent', { type:'mouseMoved', button:'left', buttons:1, x:tuning.start+(tuning.end-tuning.start)*i/6, y:tuning.y });
+  }
+  await command('Input.dispatchMouseEvent', { type:'mouseReleased', button:'left', x:tuning.end, y:tuning.y });
+  await settled();
+  await check(`document.querySelector('.dial-credit strong').textContent === 'Black cold brew' &&
+    document.querySelector('.dial-note [data-action=like]').dataset.post === 'eli-cold' &&
+    document.querySelector('.dial input').getAttribute('aria-valuetext').includes('88.3')`,
+    'A real pointer drag should tune the drink, note, actions, and accessible label together.');
+  await evaluate(`document.querySelector('.dial input').focus()`);
+  for (const type of ['keyDown','keyUp']) await command('Input.dispatchKeyEvent', { type, key:'ArrowRight', code:'ArrowRight', windowsVirtualKeyCode:39 });
+  await settled();
+  await check(`document.activeElement.dataset.input === 'tuner' &&
+    document.querySelector('.dial-credit strong').textContent === 'Iced oat latte' &&
+    document.querySelector('.dial-credit .score').textContent === '9.2'`, 'Keyboard tuning retains focus.');
+  await click('.dial-controls [data-control=previous]'); await click('.dial-controls [data-control=previous]');
+  await check(`document.querySelector('.dial input').value === '4' &&
+    document.querySelector('.dial-sleeve').dataset.bev === 'topo'`, 'Wrap around the tuning scale.');
+  await click('.dial-sleeve');
+  await check(`document.querySelector('.detail-score .drink-mark .score').textContent === '8.4'`, 'The sleeve opens the tuned Bev.');
+  await click('[data-action=close-sheet]');
+  await click('[data-action=reset]');
+
+  await route('#postcard/feed');
+  await click('.mail-card');
+  await check(`!!document.querySelector('.mail-back .mail-stamp') &&
+    document.querySelector('.mail-message').textContent.includes('afternoon ritual') &&
+    document.activeElement.matches('.mail-card')`, 'Turn over a postcard without losing focus.');
+  if (screenshots) await screenShot('postcard-back.png', '.live-device');
+  await click('.mail-reply'); await addSampleReply('Meet you there <tomorrow>.');
+  await check(`document.querySelector('.mail-answer').textContent.includes('<tomorrow>') &&
+    !document.querySelector('.mail-answer tomorrow')`, 'A reply appears as plain text on the correct postcard.');
+  await click('.mail-controls [data-control=next]');
+  await check(`document.querySelector('.mail-front').dataset.post === 'nina-topo' &&
+    !document.querySelector('.mail-answer')`, 'The next card starts on its own front.');
+  await click('.mail-controls [data-control=previous]'); await click('.mail-turn');
+  await check(`document.querySelector('.mail-answer').textContent.includes('Meet you there')`, 'The reply stays on the first postcard.');
+  await click('.latest-nav .nav-rank'); await click('[data-action=rank-select][data-bev=oat]');
+  await finishSampleRanking('oat','loved','coffeePhoto'); await route('#postcard/feed');
+  await check(`!!document.querySelector('.mail-front .personal-photo[alt^=Alex]') &&
+    document.querySelector('.mail-head span').textContent === '01 / 05'`, 'A new photo is the top card.');
+  await click('[data-action=reset]');
+
+  await route('#junction/feed');
+  await check(`document.querySelector('.junction-stop[aria-pressed=true]').dataset.bev === 'oat' &&
+    document.querySelector('.junction-next [data-control=next]').dataset.bev === 'matcha'`, 'Start on the Rich line.');
+  await click('.junction-transfer');
+  await check(`document.querySelector('.junction-stop[aria-pressed=true]').dataset.bev === 'oat' &&
+    document.querySelector('.junction-next [data-control=next]').dataset.bev === 'horchata' &&
+    document.activeElement.matches('.junction-lines [data-choice=b]')`,
+    'A transfer keeps the selected drink and changes the route and next station.');
+  for (const id of ['horchata','poppi','orange']) {
+    await click('.junction-next [data-control=next]');
+    await check(`document.querySelector('.junction-stop[aria-pressed=true]').dataset.bev === '${id}' &&
+      document.querySelector('.junction-drink [data-action=detail]').dataset.bev === '${id}'`, `Visit ${id} on the Sweet line.`);
+  }
+  await check(`document.querySelector('.junction-next [data-control=next]').disabled`, 'Stop at the end of a line.');
+  await click('.junction-stop[data-bev=diet]');
+  await check(`document.querySelector('.junction-lines [aria-pressed=true]').dataset.choice === 'c' &&
+    document.querySelector('.junction-next [data-control=previous]').disabled`, 'A direct station jump selects the right line.');
+  await click('[data-action=reset]');
+
+  await route('#bloom/feed');
+  await check(`document.querySelectorAll('.garden-plant').length === 8 && document.querySelectorAll('.bloom-open').length === 6`,
+    'The garden begins with six flowers and two buds.');
+  for (const [id, bucket, count] of [['poppi','okay',7], ['poppi','loved',7], ['horchata','okay',8]]) {
+    await click(`.garden-plant[data-bev=${id}]`); await click('.bloom-plant');
+    await finishSampleRanking(id, bucket); await click('.latest-nav [data-screen=feed]');
+    await check(`document.querySelectorAll('.bloom-open').length === ${count} &&
+      !!document.querySelector('.garden-plant[data-bev=${id}] .bloom-open') &&
+      document.querySelector('.bloom-pick .score').textContent === '${bucket === 'okay' ? '6.4' : '9.2'}' &&
+      document.querySelector('.bloom-pick small').textContent === 'Your rating'`,
+      `Bloom should count each drink once and show its latest rating (${id}, ${count}).`);
+  }
+  await check(`document.querySelector('.bloom-title p').textContent.includes('Every flower is open') &&
+    !document.querySelector('[data-control=next-bud]')`, 'Bloom should have a complete garden state.');
+  await click('[data-action=reset]');
+
+  await route('#roundtable/feed');
+  await check(`document.querySelector('.theme-roundtable').classList.contains('theme-commons') &&
+    [...document.querySelectorAll('.notes-link')].map(a => a.hash).join('|') === '#compare/roundtable,commons/feed|#compare/roundtable,orbit/feed' &&
+    document.querySelectorAll('.round-seat').length === 4 && !document.querySelector('[data-action=vote]')`,
+    'Roundtable must include the Commons theme, orbiting seats and both source links.');
+  await click('.round-seat[data-post=theo-matcha]');
+  await check(`document.querySelector('.round-center .score').textContent === '8.8' &&
+    document.querySelector('.round-center .bev-art').alt.includes('Iced matcha') &&
+    document.querySelector('.round-person .personal-photo').alt.includes('Theo Park') &&
+    document.querySelector('.round-compose').dataset.post === 'theo-matcha'`, 'Seats update the center, photo and reply target in sync.');
+  await click('.round-compose'); await addSampleReply('Same order tomorrow?');
+  await click('[data-room=coffee]');
+  await check(`!document.querySelector('.round-reply') && document.querySelector('.round-center').dataset.bev === 'coldBrew' &&
+    document.querySelectorAll('.round-seat').length === 2`, 'The coffee room has two independent seats.');
+  await click('.round-seat[data-post=maya-oat]'); await click('[data-room=bubbles]');
+  await check(`document.querySelector('.round-center').dataset.bev === 'topo'`, 'Bubbles opens with Topo Chico.');
+  await click('[data-room=coffee]');
+  await check(`document.querySelector('.round-center').dataset.bev === 'oat'`, 'Remember a different seat in each room.');
+  await click('[data-room=friends]');
+  await check(`document.querySelector('.round-reply').textContent.includes('Same order tomorrow?') &&
+    document.querySelector('.round-seat[aria-pressed=true]').dataset.post === 'theo-matcha'`, 'Keep a reply tied to Theo and his post.');
+  await click('.notes-link[href="#compare/roundtable,commons/feed"]');
+  await click('.theme-commons:not(.theme-roundtable) [data-room=tea]');
+  await click('.theme-commons:not(.theme-roundtable) [data-action=comments]');
+  await check(`document.querySelector('.comment-list').textContent.includes('Same order tomorrow?')`,
+    'Roundtable replies must appear on the matching Commons post.');
+  await click('[data-action=close-sheet]');
+  await route('#roundtable/feed'); await click('.latest-nav .nav-rank');
+  await click('[data-action=rank-select][data-bev=orange]'); await finishSampleRanking('orange','okay','coffeePhoto');
+  await click('.latest-nav [data-screen=feed]');
+  await check(`document.querySelectorAll('.round-seat').length === 5 &&
+    document.querySelector('.round-seat[aria-pressed=true]').innerText === 'You' &&
+    document.querySelector('.round-center .score').textContent === '6.4' &&
+    !!document.querySelector('.round-person img[alt^=Alex]')`, 'A personal post adds a seat to Friends.');
+  await click('[data-action=reset]');
+  await check(`document.querySelectorAll('.round-seat').length === 4 &&
+    document.querySelector('.round-center').dataset.bev === 'oat'`, 'Reset restores the default circle.');
+  for (const [id, key, selector] of [
+    ['pour','matcha','.pour .pour-submit[data-bev=matcha]'],
+    ['dial','oat','.dial-credit [data-bev=oat]'],
+    ['postcard','topo','.mail-back[data-post=nina-topo]'],
+    ['junction','diet','.junction-lines [data-choice=c][aria-pressed=true]'],
+    ['bloom','matcha','.garden-plant[data-bev=matcha][aria-pressed=true]'],
+    ['roundtable','coldBrew','.round-seat[data-post=eli-cold][aria-pressed=true]'],
+  ]) {
+    await route(`#${id}/lists`);
+    await click(`.ranked-list [data-action=latest-open][data-bev=${key}]`);
+    await check(`location.hash === '#${id}/feed' && !!document.querySelector('${selector}')`,
+      `${id}: reopen the selected drink from its collection.`);
+    await route(`#${id}/discover`);
+    await click(`.study-find-card [data-bev=${key}]`);
+    await check(`!!document.querySelector('.app-sheet [data-action=latest-open][data-bev=${key}]')`,
+      `${id}: discover details provide the same route.`);
+    await click('.app-sheet [data-action=latest-open]');
+    await check(`!document.querySelector('.app-sheet') && !!document.querySelector('${selector}')`,
+      `${id}: discover opens the selected drink in context.`);
+    await click('[data-action=reset]');
+  }
+  await route('#pour/lists');
+  await check(`document.querySelector('.latest-pick [data-bev=topo][data-action=rank-start]') !== null &&
+    !document.querySelector('.latest-pick [data-bev=topo][data-action=latest-open]')`,
+    'Drinks without a recipe must offer ranking instead of an unavailable shortcut.');
+  await click('[data-action=reset]');
+  console.log('PASS Pour orders, pointer and keyboard tuning, two-sided postcards, taste transfers, unique flowers, Commons × Orbit rooms and collection shortcuts.');
+}
+
+// Mobile emulation exercises the native range input with a finger, including
+// its competition with the surrounding phone's vertical scrolling.
+async function touchStudy(selector, tune = false) {
+  context = `touch ${selector}`;
+  const rect = await evaluate(`(() => {
+    const control = document.querySelector(${JSON.stringify(selector)});
+    control.scrollIntoView({ block: 'center', inline: 'center' });
+    const r = control.getBoundingClientRect();
+    return { left: r.left, y: r.top + r.height / 2, width: r.width };
+  })()`);
+  const distance = tune ? .75 * (rect.width - 20) : 0;
+  const start = rect.left + (tune ? 10 + distance : rect.width / 2);
+  const touch = (type, x) => command('Input.dispatchTouchEvent', {
+    type, touchPoints: type === 'touchEnd' ? [] : [{ x, y: rect.y }],
+  });
+  await touch('touchStart', start);
+  if (tune) for (let i = 1; i <= 8; i++) await touch('touchMove', start - distance * i / 8);
+  await touch('touchEnd');
+  await pause(100);
+  await settled();
+}
+async function checkLatestTouch() {
+  await command('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 1 });
+  for (const width of [320, 390, 430]) {
+    await command('Emulation.setDeviceMetricsOverride', {
+      width, height: width === 320 ? 660 : 844, deviceScaleFactor: 2, mobile: true,
+    });
+    await route('#gallery/latest');
+    await check('document.documentElement.scrollWidth <= innerWidth', 'The touch gallery must fit.');
+    await touchStudy('[data-card=roundtable] .preview-link');
+    await touchStudy('.round-seat[data-post=nina-topo]');
+    await check(`document.querySelector('.round-center').dataset.bev === 'topo'`, 'Tap Nina’s seat.');
+    await touchStudy('[data-room=coffee]');
+    await check(`document.querySelector('.round-center').dataset.bev === 'coldBrew'`, 'Switch rooms by touch.');
+    await route('#dial/feed');
+    await touchStudy('.dial input', true);
+    await check(`document.querySelector('.dial input').value === '0' &&
+      document.querySelector('.dial-sleeve').dataset.bev === 'coldBrew'`, 'Tune the dial with a finger.');
+    await route('#pour/feed');
+    await touchStudy('.pour-options [data-control=ice][data-choice="0"]');
+    await check(`!document.querySelector('.pour-glass rect')`, 'Tap to remove ice.');
+    await route('#junction/feed');
+    await touchStudy('.junction-stop[data-bev=poppi]');
+    await check(`document.querySelector('.junction-drink [data-action=detail]').dataset.bev === 'poppi'`, 'Tap a transfer station.');
+    await route('#bloom/feed');
+    await touchStudy('.garden-plant[data-bev=horchata]');
+    await check(`document.querySelector('.bloom-pick [data-action=detail]').dataset.bev === 'horchata'`, 'Tap a closed bud.');
+    await route('#postcard/feed');
+    await touchStudy('.mail-card');
+    await check(`document.querySelector('.mail-message').textContent.includes('afternoon ritual')`, 'Tap to flip a postcard.');
+    await touchStudy('[data-action=reset]');
+    console.log(`PASS ${width}px: touch controls for all six new designs.`);
+  }
+  await command('Emulation.setTouchEmulationEnabled', { enabled: false });
+  await command('Emulation.setDeviceMetricsOverride', { width: 320, height: 844, deviceScaleFactor: 1, mobile: false });
+}
+
 async function checkVoting() {
   // Replace only the ballot frame in the isolated test profile. Never submit
   // a test vote or load the live poll during an offline gallery run.
@@ -283,11 +557,13 @@ async function checkVoting() {
   await writeFile(wrapped, original.replace('<head>', '<head><base href="https://raw.githubusercontent.com/mbwiller/bevi/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html">'));
   await command('Page.navigate', { url: pathToFileURL(wrapped).href });
   await pause(200); await settled();
-  await check(`document.querySelector('.preview-link').href === location.href + '#halo/feed'`,
+  await check(`document.querySelector('.preview-link').href === location.href + '#pour/feed'`,
     'Thumbnails must stay in the preview when HTMLPreview adds a raw GitHub base.');
-  await check(`[...document.querySelectorAll('.direction-card')].every(card =>
-    card.querySelector('[data-action=vote]')?.dataset.id === card.dataset.card)`,
-    'Every design must have its own vote action.');
+  await check(`document.querySelectorAll('.direction-card [data-action=vote]').length === 30 &&
+    [...document.querySelectorAll('.direction-card')].every(card => card.dataset.batch === 'latest'
+      ? !card.querySelector('[data-action=vote]') : card.querySelector('[data-action=vote]')?.dataset.id === card.dataset.card) &&
+    document.querySelector('.gallery-poll').textContent.includes('01–30')`,
+    'Only choices on the existing ballot should show a vote action.');
   await check(`!document.querySelector('iframe') && document.querySelector('.gallery-poll').textContent.includes('No sign-in')`,
     'Browsing designs must not contact the poll or require a login.');
   await click('.site-actions [data-action=vote]');
@@ -310,7 +586,7 @@ async function checkVoting() {
   await check(`!document.querySelector('dialog, iframe') && document.activeElement.matches('.site-actions [data-action=vote]')`,
     'Escape should remove the frame and restore focus to the vote button.');
 
-  const cards = await evaluate(`[...document.querySelectorAll('[data-card]')].map(card => ({
+  const cards = await evaluate(`[...document.querySelectorAll('[data-card]:has([data-action=vote])')].map(card => ({
     id: card.dataset.card, number: card.dataset.number, name: card.querySelector('h3').textContent,
   }))`);
   for (const { id, number, name } of cards) {
@@ -392,7 +668,7 @@ async function checkLiveBallot(stub) {
   await command('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: false });
   await command('Page.navigate', { url: pathToFileURL(path.join(root, 'index.html')).href });
   await pause(200); await settled();
-  const choices = await evaluate(`[...document.querySelectorAll('[data-card]')].map(card =>
+  const choices = await evaluate(`[...document.querySelectorAll('[data-card]:has([data-action=vote])')].map(card =>
     card.dataset.number + ' · ' + card.querySelector('h3').textContent).sort()`);
   assert.deepEqual([...html.matchAll(/<span class="poll-opt-text">([^<]+)<\/span>/g)].map(m => m[1]), choices);
   await click('[data-card=quiet] [data-action=vote]');
@@ -402,16 +678,16 @@ async function checkLiveBallot(stub) {
   if (screenshots) await screenShot('voting.png', '.ballot');
   await click('[data-close]');
   assert.deepEqual(errors, []);
-  console.log('PASS shared single-choice ballot matches all 30 designs. No votes submitted.');
+  console.log('PASS shared single-choice ballot matches all 30 eligible designs. No votes submitted.');
 }
 async function screenShot(file, selector) {
   await settled();
-  await evaluate(`document.getElementById('toast')?.style.setProperty('visibility','hidden')`);
-  await pause(220);
+  await evaluate(`document.querySelectorAll('#toast,.skip-link').forEach(e => e.style.setProperty('visibility','hidden'))`);
+  await pause(280);
   const rect = selector ? await evaluate(`(() => { const r=document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect(); return {x:r.x+scrollX,y:r.y+scrollY,width:r.width,height:r.height,scale:1}; })()`) : null;
   const result = await command('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true, ...(rect ? { clip: rect } : {}) });
-  await writeFile(path.join(root, 'previews', file), Buffer.from(result.data, 'base64'));
-  await evaluate(`document.getElementById('toast')?.style.removeProperty('visibility')`);
+  await writeFile(path.join(previewDir, file), Buffer.from(result.data, 'base64'));
+  await evaluate(`document.querySelectorAll('#toast,.skip-link').forEach(e => e.style.removeProperty('visibility'))`);
 }
 async function makeOverview(directions, output = 'overview.png', collection = '01') {
   await command('Page.navigate', { url: pathToFileURL(path.join(root, 'index.html')).href });
@@ -423,12 +699,19 @@ async function makeOverview(directions, output = 'overview.png', collection = '0
   for (const id of directions) {
     const d = descriptions[id];
     const file = `${d.number}-${id}.png`;
-    const data = (await readFile(path.join(root, 'previews', file))).toString('base64');
+    const data = (await readFile(path.join(previewDir, file))).toString('base64');
     cards.push(`<article><div class="picture" style="background:${d.color}"><img src="data:image/png;base64,${data}"></div><h2><span>${d.number}</span>${d.name}</h2><p>${d.tagline}</p></article>`);
   }
   const html = `<!doctype html><html><head><meta charset="utf-8"><style>@font-face{font-family:Inter;src:url(data:font/woff2;base64,${font});font-weight:400 800}*{box-sizing:border-box}body{margin:0;background:#f5f4f0;color:#283126;font-family:Inter,sans-serif;padding:48px;width:1800px}header{display:flex;justify-content:space-between;align-items:end;border-bottom:1px solid #ccd5c4;padding-bottom:26px;margin-bottom:30px}header h1{font-size:42px;font-weight:500;letter-spacing:-1.9px;margin:0}header p{font-size:12px;color:#65755a;line-height:1.8;margin:0}header small{font-size:10px;letter-spacing:2px;display:block;margin-bottom:13px}.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:30px 22px}.picture{padding:17px;border-radius:10px;display:flex;justify-content:center}.picture img{width:269px;height:583px;object-fit:contain}h2{font-weight:500;font-size:22px;letter-spacing:-.6px;margin:15px 0 7px;display:flex;align-items:center;gap:12px}h2 span{font-size:11px;letter-spacing:0;color:#7a836f}article p{font-size:10px;color:#626f59;margin:0}footer{font-size:10px;color:#65755a;border-top:1px solid #ccd5c4;margin-top:32px;padding-top:20px;display:flex;justify-content:space-between}</style></head><body><header><div><small>BEVI / UI EXPLORATIONS</small><h1>Ten directions. One good taste.</h1></div><p>10 visual directions · 5 core screens each · Clickable ranking flows<br>Same fictional people and sample content, different ways to feel like Bevi.</p></header><div class="grid">${cards.join('')}</div><footer><span>Open the interactive gallery from the branch README to explore and compare.</span><span>prototype/bevi-ui-explorations · Design studies / 01</span></footer></body></html>`;
   const file = path.join(profile, 'overview.html');
-  const edition = collection === '03'
+  const edition = collection === '04'
+    ? html.replace('Ten directions. One good taste.', 'Five originals and a fusion.')
+      .replace('10 visual directions', '6 new designs')
+      .replace('Same fictional people and sample content, different ways to feel like Bevi.', 'Explore the latest six, including Commons × Orbit at the Roundtable.')
+      .replace('Design studies / 01', 'Design studies / 04')
+      .replace('width:1800px', 'width:1290px').replace('repeat(5,1fr)', 'repeat(3,1fr)')
+      .replace('width:269px;height:583px', 'width:326px;height:707px').replace('font-size:10px;color:#626f59', 'font-size:14px;color:#475440')
+    : collection === '03'
     ? html.replace('Ten directions. One good taste.', 'Fusion. Ten new pairings.')
       .replace('10 visual directions', '10 fusions')
       .replace('Same fictional people and sample content, different ways to feel like Bevi.', 'Each combines a visual style and a home interaction. Compare it with either original.')
@@ -462,16 +745,17 @@ try {
   await command('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1100, deviceScaleFactor: 1, mobile: false });
   await command('Page.navigate', { url: pathToFileURL(path.join(root, 'index.html')).href });
   await pause(200); await settled();
-  await check('document.querySelectorAll(".direction-card").length === 30', 'Gallery must show thirty directions.');
-  await check('document.querySelector(".direction-card").dataset.card === "halo"', 'The new collection must appear first.');
+  await check('document.querySelectorAll(".direction-card").length === 36 && new Set([...document.querySelectorAll("[data-card]")].map(c=>c.dataset.card)).size === 36', 'Gallery must show each of the 36 directions once.');
+  await check('document.querySelector(".direction-card").dataset.card === "pour"', 'The new collection must appear first.');
   await check('[...document.images].every(i => i.complete && i.naturalWidth > 0)', 'Every embedded image should load.');
-  if (screenshots) { await mkdir(path.join(root, 'previews'), { recursive: true }); await screenShot('gallery.png'); }
+  if (screenshots) { await mkdir(previewDir, { recursive: true }); await screenShot('gallery.png'); }
   const ballotStub = await checkVoting();
   await checkFusions();
+  await checkLatest();
 
   const originalDirections = ['quiet', 'field', 'journal', 'index', 'studio', 'afterhours', 'pebble', 'cobalt', 'social', 'focus'];
   const newDirections = ['cabinet', 'orbit', 'daybook', 'flight', 'palette', 'atlas', 'commons', 'dispatch', 'mosaic', 'meter'];
-  const directions = [...originalDirections, ...newDirections, ...fusionDirections];
+  const directions = [...originalDirections, ...newDirections, ...fusionDirections, ...latestDirections];
   const screens = ['feed', 'lists', 'discover', 'map', 'profile'];
   for (const [index, id] of directions.entries()) {
     for (const screen of screens) {
@@ -484,7 +768,7 @@ try {
       if (screenshots && id === 'cabinet' && screen !== 'feed') await screenShot(`cabinet-${screen}.png`, '.live-device');
     }
     await route(`#${id}/feed`);
-    if (newDirections.includes(id) || fusionDirections.includes(id)) {
+    if (!originalDirections.includes(id)) {
       await check('!!document.querySelector(".study-nav") && !document.querySelector(".bottom-nav")', `${id}: new studies must have their own navigation.`);
       await click('.live-device [data-action="study-menu"]');
       await check('document.querySelectorAll(".study-menu-item[data-screen]").length === 5 && !!document.activeElement.closest("[role=dialog]")', `${id}: the menu must expose all five screens and receive focus.`);
@@ -497,6 +781,7 @@ try {
     }
     await click('.live-device [data-action="like"]');
     await check('document.querySelector(".live-device [data-action=like]").getAttribute("aria-pressed") === "true"', `${id}: like must toggle.`);
+    if (id === 'bloom') await click('.garden-plant[data-bev=matcha]');
     const savedBev = await evaluate('document.querySelector(".live-device [data-action=save][aria-pressed=false]").dataset.bev');
     await click(`.live-device [data-action="save"][data-bev="${savedBev}"]`);
     await route(`#${id}/lists`); await click('.live-device [data-action="list-tab"][data-tab="saved"]');
@@ -507,7 +792,7 @@ try {
     await click('[data-action="rank-bucket"][data-bucket="loved"]');
     if (screenshots && id === 'quiet') await screenShot('ranking-comparison.png', '.live-device');
     await click('[data-action="rank-compare"][data-choice="oat"]');
-    if (['quiet', 'cabinet', 'frame'].includes(id)) {
+    if (['quiet', 'cabinet', 'frame', 'postcard'].includes(id)) {
       const doc = await command('DOM.getDocument');
       const input = await command('DOM.querySelector', { nodeId: doc.root.nodeId, selector: '[data-input="photo"]' });
       await command('DOM.setFileInputFiles', { nodeId: input.nodeId, files: [path.join(root, 'assets/iced-coffee.jpg')] });
@@ -523,7 +808,7 @@ try {
     await click('[data-action="rank-done"]');
     await check('document.querySelector(".app-content").textContent.includes("A new little favorite.")', `${id}: ranking must create a post.`);
     await check('!!document.querySelector(".live-device .personal-photo[alt^=Alex]")', `${id}: post must use the selected photo.`);
-    if (fusionDirections.includes(id)) {
+    if (fusionDirections.includes(id) || latestDirections.includes(id)) {
       await check(`!!document.querySelector('.study-post .drink-mark .bev-art + .score')`,
         `${id}: the posted photo should keep its illustrated score.`);
       if (['halo', 'frame', 'brief'].includes(id)) {
@@ -626,7 +911,7 @@ try {
   await check('document.querySelectorAll(".live-device").length === 2 && [...document.querySelectorAll(".app-content")].every(e => e.getAttribute("aria-label").endsWith("lists screen"))', 'Comparison deep link must show matching screens.');
   if (screenshots) { await route('#compare/quiet,journal/feed'); await screenShot('comparison.png'); }
   await route('#gallery'); await click('[data-action="gallery-filter"][data-filter="dark"]');
-  await check('document.querySelectorAll(".direction-card").length === 5 && ["afterhours", "flight", "commons", "nightcap", "frame"].every(id => document.querySelector(`[data-card="${id}"]`))', 'Gallery dark filter must include all three collections.');
+  await check('document.querySelectorAll(".direction-card").length === 7 && ["afterhours", "flight", "commons", "nightcap", "frame", "dial", "roundtable"].every(id => document.querySelector(`[data-card="${id}"]`))', 'Gallery dark filter must include all four collections.');
   await click('[data-action="gallery-filter"][data-filter="all"]');
   await route('#gallery/new');
   await check('document.querySelectorAll(".direction-card").length === 10 && [...document.querySelectorAll(".direction-card")].every(c => c.dataset.batch === "new")', 'New collection links must show only directions 11–20.');
@@ -647,16 +932,41 @@ try {
       for (const screen of screens) {
         await route(`#${id}/${screen}`);
         await check('document.documentElement.scrollWidth <= innerWidth && [...document.querySelectorAll(".app-content")].every(e => e.scrollWidth <= e.clientWidth + 1)', `${width}px ${id}/${screen} must fit horizontally.`);
-        if (screen === 'feed' && fusionDirections.includes(id)) {
-          await check(`[...document.querySelectorAll('.fusion-ui button')].every(b =>
-            b.offsetHeight >= 44 && b.offsetWidth >= 44)`, `${width}px ${id}: home controls must have full tap targets.`);
+        if ((screen === 'feed' && fusionDirections.includes(id)) || latestDirections.includes(id)) {
+          await check(`[...document.querySelectorAll('.fusion-ui button, .latest-ui button')].every(b =>
+            b.offsetHeight >= 44 && b.offsetWidth >= 44 && b.getAttribute('aria-label'))`, `${width}px ${id}/${screen}: controls need full tap targets and labels.`);
         }
       }
     }
+    await route('#gallery/latest');
+    await check(`document.documentElement.scrollWidth <= innerWidth &&
+      document.querySelectorAll('.direction-card').length === 6 &&
+      document.querySelector('[data-card=pour] .preview-stage').getBoundingClientRect().top < innerHeight * .55 &&
+      document.querySelector('.collection-switch').scrollWidth <= document.querySelector('.collection-switch').clientWidth + 1`,
+      `${width}px: Latest should show all five filters and start the first preview above the fold.`);
+    await click('[data-card=roundtable] .preview-link');
+    await click('[data-action=reset]');
+    await check(`document.querySelector('.round-compose').getBoundingClientRect().bottom <=
+      document.querySelector('.latest-nav').getBoundingClientRect().top &&
+      document.querySelectorAll('.round-seat').length === 4`, 'All four seats and reply controls should fit on a phone.');
+    if (screenshots && width === 390) await screenShot('mobile-roundtable.png');
+    await click('.round-compose');
+    const longReply = 'I saved this for next time. '.repeat(8).trim();
+    await addSampleReply(longReply);
+    await check(`document.querySelector('.round-reply').scrollWidth > document.querySelector('.round-reply').clientWidth &&
+      document.querySelector('.round-compose').getBoundingClientRect().bottom <= document.querySelector('.latest-nav').getBoundingClientRect().top`,
+      'A long reply should leave the conversation controls visible.');
+    await click('.round-compose');
+    await check(`document.querySelector('.comment-list').textContent.includes(${JSON.stringify(longReply)})`, 'The thread should show the entire reply.');
+    await click('[data-action=close-sheet]');
+    await click('.round-seat[data-post=theo-matcha]');
+    await check(`document.querySelector('.round-center .score').textContent === '8.8'`,
+      'The selected orbiting seat should work at phone widths.');
+    await click('[data-action=reset]');
     await route('#gallery/fusion');
     await check(`document.documentElement.scrollWidth <= innerWidth &&
-      document.querySelectorAll('.direction-card').length === 10 &&
-      document.querySelector('[data-card=halo] .preview-stage').getBoundingClientRect().top < innerHeight * .65`,
+      document.querySelectorAll('.direction-card').length === 11 &&
+      document.querySelector('[data-card=roundtable] .preview-stage').getBoundingClientRect().top < innerHeight * .65`,
       `${width}px: the Fusion gallery should show its first design without scrolling.`);
     await click('[data-card=halo] .preview-link');
     await check(`document.querySelector('.halo .post-actions').getBoundingClientRect().bottom <=
@@ -675,20 +985,26 @@ try {
       document.querySelector('[data-close]').clientHeight >= 44 && document.querySelector('.ballot iframe').clientHeight >= 300`,
       `${width}px: voting must fit with a full-size action.`);
     await click('[data-close]');
-    console.log(`PASS ${width}px: all 150 screen layouts fit.`);
+    console.log(`PASS ${width}px: all ${directions.length * screens.length} screen layouts fit.`);
     if (screenshots && width === 390) { await route('#mosaic/feed'); await screenShot('mobile-new.png'); }
   }
+  await checkLatestTouch();
   await route('#quiet/feed');
   if (screenshots) await screenShot('mobile.png');
   await command('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
   await click('.nav-rank');
   await check('getComputedStyle(document.querySelector(".app-sheet")).animationName === "none"', 'Reduced-motion preference must disable sheet animation.');
+  await route('#postcard/feed');
+  await click('.mail-turn');
+  await check(`!!document.querySelector('.mail-back') && !document.querySelector('.mail-card').getAnimations().length`,
+    'Reduced motion should turn the card over without animation.');
   assert.deepEqual(errors, [], `No browser exceptions expected: ${errors.join('\n')}`);
   assert.deepEqual(requests.filter(url => /^https?:/i.test(url)), [], 'The standalone artifact must make no network requests.');
   if (screenshots) {
     await makeOverview(originalDirections);
     await makeOverview(newDirections, 'overview-new.png', '02');
     await makeOverview(fusionDirections, 'overview-fusion.png', '03');
+    await makeOverview(latestDirections, 'overview-latest.png', '04');
   }
   console.log(`PASS ${checks} browser assertions; no runtime errors; no network requests.`);
   if (process.argv.includes('--live-ballot')) await checkLiveBallot(ballotStub);
