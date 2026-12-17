@@ -50,8 +50,8 @@ const flow = () => useRankingFlow.getState();
 /**
  * The ranking flow (DEVELOPMENT-MATT §6.9): gut check → comparisons → note → result. Placement runs
  * locally in the `rankingFlow` store (`@bevi/ranking`); the bucket list is fetched once when the
- * bucket is chosen and again only to restart after a `conflict`. When the catalog's leaves load,
- * the search is anchored: like-for-like questions first (M-21, `usePlacementList`).
+ * bucket is chosen and again only to restart after a `conflict`. Re-ranking within a bucket
+ * starts beside the current slot. Other placements prefer like-for-like anchors (M-21).
  */
 export function RankFlow({ bevId, rerank = false, detailIfRanked = false, returnToDetail = false }: RankFlowProps) {
   const back = useBack();

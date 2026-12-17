@@ -43,10 +43,13 @@ it('a stored edge reaches across roots (tier 3) when similarities answer', async
   expect(res.tiers).toEqual([null, null, null, null, null, null, null, E, null]);
 });
 
-it('a re-rank keeps the Bev in the list, with a tier array parallel to it', async () => {
+it('a same-bucket re-rank keeps the Bev in the list and needs neither taxonomy nor edge reads', async () => {
+  const leaves = jest.spyOn(api.bevs, 'leaves');
+  const edges = jest.spyOn(api.bevs, 'similarities');
   const res = await loadPlacementList(api, 'LOVED', { id: 'death-wish-coffee-rtd-black', categoryId: 'coffee' });
-  expect(res.orderedIds).toEqual(LOVED);
-  expect(res.tiers).toHaveLength(LOVED.length);
+  expect(res).toEqual({ orderedIds: LOVED });
+  expect(leaves).not.toHaveBeenCalled();
+  expect(edges).not.toHaveBeenCalled();
 });
 
 it('asks for leaves once, for the new Bev and the bucket together', async () => {

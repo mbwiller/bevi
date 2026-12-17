@@ -493,18 +493,29 @@ describe('anchored placement (M-21): like-for-like questions first', () => {
     expect(screen.getByLabelText(`Comparison 1 of up to ${anchored}`)).toBeTruthy();
   });
 
-  it('a re-rank anchors on the other Bevs of its leaf, never on itself', async () => {
-    const target = 'death-wish-coffee-rtd-black'; // #5 in Loved, a cold brew like #1 and #2
+  it('confirms the existing slot in two questions, preserving the full comparison log', async () => {
+    const target = 'death-wish-coffee-rtd-black'; // #5 in Loved
     const name = await nameOf(target);
     const rerank = jest.spyOn(api.rankings, 'rerankBev');
     await renderRank(target);
     await chooseBucket('Loved it');
-    // Without it the list is 8 long; the other cold brews are #1 and #2, and #2 is asked first.
-    await expectAskedAbout('stok-cold-brew-not-too-sweet', 2);
-    await answerAllNewBetter(name);
+    const below = 'high-brew-mexican-vanilla';
+    const above = 'faygo-rock-and-rye';
+    await expectAskedAbout(below, 6);
+    expect(screen.getByLabelText('Comparison 1 of up to 5')).toBeTruthy();
+    await fireEvent.press(screen.getByLabelText(`${name}, candidate`));
+    await expectAskedAbout(above, 4);
+    await fireEvent.press(screen.getByLabelText(`${await nameOf(above)}, currently #4 in Loved`));
+    await screen.findByLabelText('Skip caption');
     await fireEvent.press(screen.getByLabelText('Skip caption'));
     await screen.findByText('Done');
-    expect(rerank.mock.calls[0]![0]).toMatchObject({ bevId: target, insertIndex: 0, expectedBucketSize: 8 });
+    expect(rerank.mock.calls[0]![0]).toMatchObject({
+      bevId: target, insertIndex: 4, expectedBucketSize: 8,
+      comparisons: [
+        { winnerBevId: target, loserBevId: below, tie: false },
+        { winnerBevId: above, loserBevId: target, tie: false },
+      ],
+    });
   });
 
   it('leaves fail: the plain search, with the same first question as before anchoring', async () => {
