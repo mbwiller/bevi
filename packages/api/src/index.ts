@@ -64,7 +64,7 @@ export function createBeviApi(config: BeviApiConfig): BeviApi {
     analytics: createAnalyticsApi(client),
     lists: createNamedListsApi(client),
     diagnostics: createDiagnosticsApi(client),
-    tastings: createTastingsApi(client),
+    tastings: createTastingsApi(client, snapshots),
     usuals: createUsualsApi(client),
     nutrition: createNutritionApi(),
     profile: {

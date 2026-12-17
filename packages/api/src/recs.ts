@@ -1,6 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { MIN_N_USER, RANKING_VERSION, RECOMMEND_N, localDayKey, parseTimestamp, recommend } from '@bevi/ranking';
-import type { Recommendation, RecommendationsResult, RecsApi } from '@bevi/shared';
+import { ApiError, isTasteFeedback, type Recommendation, type RecommendationsResult, type RecsApi } from '@bevi/shared';
+import { tasteHints } from './taste';
 import { isMissingRpc, mapError, optionalRpcError } from './errors';
 import { requireUserId } from './currentUser';
 import type { SnapshotCache } from './snapshot';
@@ -32,14 +33,32 @@ export function createRecsApi(client: SupabaseClient, snapshots: SnapshotCache):
     await requireUserId(client);
     const { error } = await client.rpc('set_recommendation_hidden', { p_bev_id: bevId, p_hidden: hidden });
     if (error) throw optionalRpcError(error, 'set_recommendation_hidden', 'Recommendation feedback');
+    if (!hidden) snapshots.invalidate();
   }
   return {
+    async setTasteFeedback(input) {
+      await requireUserId(client);
+      if (!isTasteFeedback(input)) throw new ApiError('validation', 'Invalid taste feedback');
+      try {
+        const { error } = await client.rpc('set_taste_feedback', {
+          p_bev_id: input.bevId,
+          p_ranking_id: input.kind === 'ranking' ? input.rankingId : null,
+          p_reason: input.reason,
+          p_order_again: input.kind === 'ranking' ? input.orderAgain : null,
+        });
+        if (error) throw optionalRpcError(error, 'set_taste_feedback', 'Taste feedback');
+        snapshots.invalidate();
+      } catch (error) {
+        throw mapError(error);
+      }
+    },
     dismiss: (bevId) => setHidden(bevId, true),
     restore: (bevId) => setHidden(bevId, false),
     async resetHidden() {
       await requireUserId(client);
       const { error } = await client.rpc('reset_hidden_recommendations');
       if (error) throw optionalRpcError(error, 'reset_hidden_recommendations', 'Recommendation feedback');
+      snapshots.invalidate();
     },
     async recordImpressions(requestId, rows) {
       await requireUserId(client);
@@ -57,15 +76,15 @@ export function createRecsApi(client: SupabaseClient, snapshots: SnapshotCache):
       if (viewer.rankingCount < MIN_N_USER) return { ...base, items: [] };
       const limit = Math.min(50, Math.max(1, Math.floor(params.limit ?? RECOMMEND_N)));
       const seed = `${uid}:${seedDay(generatedAt, viewer.timezone)}`;
-      const items: Recommendation[] = recommend(snapshot, uid, { n: limit, seed, categoryId: params.categoryId, excludeBevIds: hiddenIds }).flatMap((r) => {
+      const items: Recommendation[] = recommend(snapshot, uid, { ordering: 'personal', n: limit, seed, categoryId: params.categoryId, excludeBevIds: hiddenIds }).flatMap((r) => {
         const bev = summaries.get(r.bevId);
         if (!bev) return [];
-        return [{ bev, predictedScore: round2(r.score), confidence: r.confidence, reason: r.reason, isExploration: r.isExploration, generatedAt }];
+        return [{ bev, predictedScore: round2(r.score), confidence: r.confidence, reason: r.reason, isExploration: r.isExploration, generatedAt, ...tasteHints(r) }];
       });
       let requestId: string | undefined;
       try {
         const recorded = await client.rpc('begin_recommendation_request', {
-          p_policy: `ranking-${RANKING_VERSION}/feedback-1`, p_scope: params.categoryId ?? null,
+          p_policy: `ranking-${RANKING_VERSION}/personal-1`, p_scope: params.categoryId ?? null,
           p_snapshot_at: generatedAt, p_items: items.map((r, position) => ({ bevId: r.bev.id, position })),
         });
         if (!recorded.error && typeof recorded.data === 'string') requestId = recorded.data;

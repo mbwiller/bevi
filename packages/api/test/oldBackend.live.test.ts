@@ -25,6 +25,7 @@ describe.skipIf(!enabled)('current client with main-only database', () => {
       expect((await api.meta.getAppConfig()).postPhotoEditingEnabled).toBe(false);
       expect((await api.meta.getAppConfig()).drinkOrdersEnabled).toBe(false);
       expect((await api.meta.getAppConfig()).venueHighlightsEnabled).toBe(false);
+      expect((await api.meta.getAppConfig()).tasteFeedbackEnabled).toBe(false);
       expect(await api.venues.nearbySaved!({ lat: 40.75, lng: -73.98 })).toEqual([]);
       expect(await api.venues.nearbySaved!({ lat: 40.75, lng: -73.98 }, { forMonitoring: true })).toEqual([]);
       expect(await api.venues.highlights!([userId])).toEqual([]);
@@ -55,6 +56,8 @@ describe.skipIf(!enabled)('current client with main-only database', () => {
       expect(await api.lists!.listMine()).toEqual([]);
       await expect(api.recs.recordImpressions!('unused', [])).rejects.toMatchObject({ code: 'unsupported' });
       await expect(api.recs.dismiss!(created.id)).rejects.toMatchObject({ code: 'unsupported' });
+      await expect(api.recs.setTasteFeedback!({ kind: 'hidden', bevId: created.id, reason: 'just_this' }))
+        .rejects.toMatchObject({ code: 'unsupported' });
       await expect(api.stats.compareTastes!(userId)).rejects.toMatchObject({ code: 'unsupported' });
       console.info('MAIN-ONLY CHECK PASS: search; scanned Add a Bev; ranking and reranking without photos; feed; post; profile; personal search');
     } finally {

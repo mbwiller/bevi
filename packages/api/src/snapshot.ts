@@ -19,6 +19,7 @@ import {
 import { ApiError, type BevSummary, type CategoryId, type PhotoStatus, type PriceTier } from '@bevi/shared';
 import { mapError } from './errors';
 import { publicUrl } from './mappers';
+import { attachTaste } from './taste';
 
 const TTL_MS = 5 * 60 * 1000;
 
@@ -27,6 +28,8 @@ type Num = number | string | null;
 type BevTuple = [string, string, string | null, string | null, string, number, boolean, string | null, boolean, number, Num, Num, Num, (string | null)?];
 
 interface SnapshotJson {
+  /** Optional on pre-3.29 backends. Decoded independently of the original Bev tuples. */
+  taste?: unknown;
   generatedAt: string;
   viewer: { id: string; timezone: string | null; canSeeAlcohol: boolean; rankingCount: number; picks?: string[] | null };
   global: { n: number; mean: Num; stddev: Num; byCategoryMean: Record<string, Num> };
@@ -137,6 +140,7 @@ export function toViewerSnapshot(client: SupabaseClient, json: SnapshotJson): Vi
     }
     snapshot.bevGraph = bevGraph;
   }
+  attachTaste(snapshot, json.taste);
   return { snapshot, summaries, viewer };
 }
 

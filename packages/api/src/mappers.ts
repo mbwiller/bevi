@@ -1043,6 +1043,7 @@ export function mapFriendsLeaderboardRow(client: SupabaseClient, row: FriendsLea
  * `updated_at`; the contract exposes none of them, so they are not named here.
  */
 export interface AppConfigRow {
+  taste_feedback_enabled?: boolean;
   ranking_photos_enabled?: boolean;
   post_photo_editing_enabled?: boolean;
   drink_orders_enabled?: boolean;
@@ -1080,6 +1081,7 @@ export function mapAppConfig(row: AppConfigRow | null | undefined): AppConfig {
     postPhotoEditingEnabled: row.post_photo_editing_enabled === true,
     drinkOrdersEnabled: row.drink_orders_enabled === true,
     venueHighlightsEnabled: row.venue_highlights_enabled === true,
+    tasteFeedbackEnabled: row.taste_feedback_enabled === true,
   };
 }
 

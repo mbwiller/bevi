@@ -5,6 +5,7 @@ import { isMissingRpc, optionalRpcError } from './errors';
 import { bucketFromDb, mapVenue, publicUrl, type VenueJsonRow } from './mappers';
 import { clampLimit, decodeCursor, encodeCursor } from './paging';
 import { postOrder } from './orders';
+import type { SnapshotCache } from './snapshot';
 interface TastingRow extends Omit<TastingRecord, 'bucket' | 'photoUrls' | 'venue'> {
   bucket: number;
   photoPaths: string[];
@@ -38,7 +39,7 @@ export async function loadTastingSnapshots(client: SupabaseClient, ids: number[]
     }),
   );
 }
-export function createTastingsApi(client: SupabaseClient): NonNullable<BeviApi['tastings']> {
+export function createTastingsApi(client: SupabaseClient, snapshots?: SnapshotCache): NonNullable<BeviApi['tastings']> {
   return {
     async list(bevId, page) {
       await requireUserId(client);
@@ -104,6 +105,8 @@ export function createTastingsApi(client: SupabaseClient): NonNullable<BeviApi['
       await requireUserId(client);
       const { error } = await client.rpc('edit_tasting', { p_event_id: Number(id), p_delete: true });
       if (error) throw optionalRpcError(error, 'edit_tasting', 'Post history');
+      // A ranking may survive its post. A deleted preparation cannot support an order hint.
+      snapshots?.invalidate();
     },
   };
 }
