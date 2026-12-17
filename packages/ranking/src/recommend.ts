@@ -8,6 +8,7 @@ import { diversifyByCommunity, explorationSlots, gaussian, weightedSample } from
 import { bevSimilarityKind } from './layer1.ts';
 import { userSimilarityKind } from './layer2.ts';
 import { createPrng } from './prng.ts';
+import { personalOrder } from './personal-order.ts';
 import { categoryAffinity, categoryAffinityFromSum, categoryPickPrior } from './stats.ts';
 import type { BevId, CategoryId, DiversityKind, ExplorationKind, Prediction, PredictionSnapshot, Recommendation, RecommendationReason, RecommendOptions, UserId } from './types.ts';
 
@@ -83,7 +84,8 @@ function median(xs: readonly number[]): number {
  * alcoholic unless `users[userId].canSeeAlcohol` (a user missing from the snapshot cannot).
  * `categoryId`, when present, restricts those candidates before scoring and selection.
  *
- * Ordering (§8.11): ẑ + N(0, JITTER_SD) from `createPrng(seed)`, one draw per candidate in bevId
+ * Personal ordering (live clients) uses personalOrder below, with a stable first pair.
+ * Classic ordering (§8.11): ẑ + N(0, JITTER_SD) from `createPrng(seed)`, one draw per candidate in bevId
  * order; ties by bevId. The returned score is the un-jittered prediction.
  *
  * ε-slots: round(ε·n) slots at `explorationSlots(L, slots)` (L = list length) hold exploration
@@ -123,6 +125,9 @@ export function recommend(snapshot: PredictionSnapshot, userId: UserId, opts: Re
   const ctx = snapshotContext(snapshot);
   if (!Number.isInteger(opts.n) || opts.n < 0) throw new RangeError(`n must be a non-negative integer, got ${opts.n}`);
   const epsilon = opts.epsilon ?? EPSILON;
+  if (opts.ordering !== undefined && opts.ordering !== 'classic' && opts.ordering !== 'personal') {
+    throw new RangeError("ordering must be 'classic' or 'personal'");
+  }
   if (!(epsilon >= 0 && epsilon <= 1)) throw new RangeError(`epsilon must be in [0, 1], got ${epsilon}`);
   if (opts.categoryId !== undefined && (typeof opts.categoryId !== 'string' || opts.categoryId.length === 0)) {
     throw new RangeError('categoryId must be a non-empty string when supplied');
@@ -132,7 +137,7 @@ export function recommend(snapshot: PredictionSnapshot, userId: UserId, opts: Re
   const exploration = effectiveExploration(snapshot, opts);
   const graph = diversity === 'community' || exploration === 'community' ? (bevGraphLookup(snapshot) as Map<BevId, BevGraphNode>) : null;
 
-  const ranked = ctx.z.get(userId) ?? new Map<BevId, number>();
+  const ranked = ctx.scores.get(userId) ?? new Map<BevId, number>();
   const excluded = new Set(opts.excludeBevIds ?? []);
   const canSeeAlcohol = snapshot.users[userId]?.canSeeAlcohol ?? false;
   const candidates = Object.keys(snapshot.bevs)
@@ -149,11 +154,10 @@ export function recommend(snapshot: PredictionSnapshot, userId: UserId, opts: Re
   for (const id of candidates) {
     const p = predictScore(snapshot, userId, id, predictOpts);
     preds.set(id, p);
-    jittered.set(id, p.z + gaussian(rand, JITTER_SD));
+    if (opts.ordering !== 'personal') jittered.set(id, p.z + gaussian(rand, JITTER_SD));
   }
 
   const length = Math.min(opts.n, candidates.length);
-  const slots = explorationSlots(length, Math.round(epsilon * opts.n));
 
   // Exploration pool. Community mode: uncharted communities, g_b ≥ 0, weighted up by bridge; if
   // that pool is empty, or in the default mode, the category pool below.
@@ -189,6 +193,18 @@ export function recommend(snapshot: PredictionSnapshot, userId: UserId, opts: Re
     });
     weights = pool.map((id) => Math.exp((preds.get(id) as Prediction).layer1.parts.global));
   }
+  if (opts.ordering === 'personal') {
+    const community = diversity === 'community' ? (id: BevId) => communityKeyOf(graph!, id) : undefined;
+    return personalOrder(snapshot, userId, opts, preds, pool, weights, community).map(({ id, explore }) => {
+      const p = preds.get(id)!;
+      return {
+        bevId: id, score: p.score, confidence: p.confidence, reason: recommendationReason(p), isExploration: explore,
+        ...(p.sweetnessMatch ? { sweetnessMatch: p.sweetnessMatch } : {}),
+        ...(p.suggestedOrder ? { suggestedOrder: p.suggestedOrder } : {}),
+      };
+    });
+  }
+  const slots = explorationSlots(length, Math.round(epsilon * opts.n));
   const explore = weightedSample(pool, weights, slots.length, rand);
 
   const exploreSet = new Set(explore);

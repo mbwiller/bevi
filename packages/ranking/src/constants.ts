@@ -1,7 +1,7 @@
 import type { Bucket, TasteAttributeKind } from './types.ts';
 
 /** Bumped with any formula or constant change; equals the `version` field of every vectors file. */
-export const RANKING_VERSION = '1.10.0';
+export const RANKING_VERSION = '1.11.0';
 
 /**
  * Score band per bucket as integer [lo, hi] edges on the 0–10 scale (Beli-style 7 / 4, decided 2026-10-09).
@@ -80,7 +80,7 @@ export const SIM_WEIGHTS: Readonly<{ category: number; brand: number; flavor: nu
  * stored edge weight w too in `bevSimilarity: 'edges'` mode, where it is a no-op while
  * EDGE_MIN_WEIGHT (0.3) is above it, and a guard if the edge job's floor is ever lowered.
  */
-export const SIM_MIN = 0.1;
+export const SIM_MIN = 0.11; // Equal price alone (0.10) supplies no taste evidence.
 /** Largest |tier − tier'| (tiers 1–4). */
 export const PRICE_TIER_SPAN = 3;
 /** Words removed from flavour tokens ("sizes" are matched by FLAVOR_SIZE_PATTERN). */
@@ -129,6 +129,18 @@ export const EXPLORE_DISLIKE_MIN = 2;
 export const JITTER_SD = 0.15;
 /** Default recommendation list length. */
 export const RECOMMEND_N = 20;
+/** Viewer-only signals and ordering. Offsets are in z units and never add confidence. */
+export const PERSONAL = {
+  minBrands: 2,
+  minOrders: 2,
+  sweetness: 0.20,
+  feedback: 0.25,
+  brandPenalty: 0.08,
+  rotation: 0.04,
+  recentPenalty: 0.12,
+  recentDays: 7,
+  stablePicks: 2,
+} as const;
 /**
  * Community diversity (`diversity: 'community'`, 1.8.0): the penalty, in z-units, that `recommend`
  * subtracts from a normal candidate's jittered ẑ for each normal pick ALREADY chosen from its taste
@@ -306,6 +318,7 @@ export const RANKING_CONSTANTS = {
   lambdaUserN: LAMBDA_USER_N,
   epsilon: EPSILON,
   jitterSd: JITTER_SD,
+  personal: PERSONAL,
   edgeWeights: EDGE_WEIGHTS,
   edgeTopK: EDGE_TOP_K,
   edgeMinWeight: EDGE_MIN_WEIGHT,

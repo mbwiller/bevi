@@ -104,6 +104,7 @@ export function startPlacement(input: {
   bucket: Bucket;
   orderedBevIds: readonly BevId[];
   tiers?: readonly PlacementTier[];
+  nearPrevious?: boolean;
 }): PlacementState {
   const list = input.orderedBevIds.filter((id) => id !== input.bevId);
   if (new Set(list).size !== list.length) throw new RangeError('bucket list contains duplicate Bev ids');
@@ -116,6 +117,10 @@ export function startPlacement(input: {
     history: [],
     status: list.length === 0 ? 'DONE' : 'COMPARING',
   };
+  if (input.nearPrevious && list.length > 0) {
+    const previousIndex = input.orderedBevIds.indexOf(input.bevId);
+    if (previousIndex >= 0) return { ...plain, previousIndex };
+  }
   if (input.tiers === undefined) return plain;
   const positions = anchorPositions(input.orderedBevIds, input.bevId, input.tiers);
   if (positions.length === 0) return plain;
@@ -152,6 +157,13 @@ function inAnchorPhase(s: PlacementState): s is PlacementState & { anchored: Pla
 
 /** The position in `list` of the Bev the current question is about. */
 function comparedPosition(s: PlacementState): number {
+  if (s.previousIndex !== undefined) {
+    // Probe the closer boundary of the old slot. Clamp the pivot so either answer leaves
+    // at most 2^remaining slots, even for a jump all the way across the bucket.
+    const capacity = 2 ** (maxComparisons(s.list.length) - s.history.length);
+    const nearest = s.previousIndex <= (s.lo + s.hi) / 2 ? s.previousIndex : s.previousIndex - 1;
+    return Math.max(s.lo, s.hi - capacity, Math.min(nearest, s.hi - 1, s.lo + capacity - 1));
+  }
   if (inAnchorPhase(s)) return s.anchored.positions[Math.floor((s.anchored.lo + s.anchored.hi) / 2)] as number;
   return Math.floor((s.lo + s.hi) / 2);
 }
@@ -177,7 +189,9 @@ export function currentPrompt(s: PlacementState): PlacementPrompt | null {
   return {
     comparedBevId: s.list[comparedPosition(s)] as BevId,
     step: s.history.length + 1,
-    maxSteps: s.anchored === undefined ? maxComparisons(s.list.length) : maxAnchoredComparisons(s.list.length, s.anchored.positions),
+    maxSteps: s.anchored === undefined
+      ? Math.min(s.list.length, maxComparisons(s.list.length) + Number(s.previousIndex !== undefined))
+      : maxAnchoredComparisons(s.list.length, s.anchored.positions),
   };
 }
 

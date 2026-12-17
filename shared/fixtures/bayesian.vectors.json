@@ -1,7 +1,7 @@
 {
-  "version": "1.10.0",
+  "version": "1.11.0",
   "constants": {
-    "version": "1.10.0",
+    "version": "1.11.0",
     "bands": {
       "DISLIKED": [
         0,
@@ -61,7 +61,7 @@
       "flavor": 0.2,
       "tier": 0.1
     },
-    "simMin": 0.1,
+    "simMin": 0.11,
     "layer1Weights": {
       "affinity": 0.4,
       "content": 0.4,
@@ -76,6 +76,17 @@
     "lambdaUserN": 15,
     "epsilon": 0.15,
     "jitterSd": 0.15,
+    "personal": {
+      "minBrands": 2,
+      "minOrders": 2,
+      "sweetness": 0.2,
+      "feedback": 0.25,
+      "brandPenalty": 0.08,
+      "rotation": 0.04,
+      "recentPenalty": 0.12,
+      "recentDays": 7,
+      "stablePicks": 2
+    },
     "edgeWeights": {
       "tree": 0.25,
       "content": 0.15,

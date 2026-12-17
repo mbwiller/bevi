@@ -30,7 +30,9 @@ export interface SnapshotContext {
   globalEffective: MeanStd;
   userStats: Map<UserId, Stats>;
   userEffective: Map<UserId, MeanStd>;
-  /** z_{u,b} for every ranking, keyed user → Bev. */
+  /** All current ratings, including targeted dislikes that must still count as tried. */
+  scores: Map<UserId, Map<BevId, number>>;
+  /** z_{u,b} for general taste evidence, keyed user → Bev. */
   z: Map<UserId, Map<BevId, number>>;
   /** Users who ranked each Bev, with their z. */
   raters: Map<BevId, Array<{ userId: UserId; z: number }>>;
@@ -104,9 +106,21 @@ export function snapshotContext(snapshot: PredictionSnapshot): SnapshotContext {
   const globalEffective = effectiveGlobalStats(global);
   const userStats = new Map<UserId, Stats>();
   const userEffective = new Map<UserId, MeanStd>();
+  // A targeted dislike (e.g. a poorly prepared latte) isn't a negative vote on every
+  // related drink. Keep it out of the viewer's mean, category, content and neighbour inputs.
+  const viewer = snapshot.viewer;
+  const targeted = new Set<BevId>();
+  if (viewer?.taste?.reasons) {
+    for (const [id, score] of scores.get(viewer.id) ?? []) {
+      if (viewer.taste.reasons[id] && bucketForScore(score) === 'DISLIKED') targeted.add(id);
+    }
+  }
   const ids = new Set<UserId>([...Object.keys(snapshot.users), ...scores.keys()]);
   for (const u of ids) {
-    const s = snapshot.users[u]?.stats ?? (scores.has(u) ? populationStats([...(scores.get(u) as Map<BevId, number>).values()]) : EMPTY_STATS);
+    const ratings = scores.get(u);
+    const s = u === viewer?.id && targeted.size > 0 && ratings
+      ? populationStats([...ratings].filter(([id]) => !targeted.has(id)).map(([, score]) => score))
+      : snapshot.users[u]?.stats ?? (ratings ? populationStats([...ratings.values()]) : EMPTY_STATS);
     userStats.set(u, s);
     userEffective.set(u, effectiveUserStats(s, global));
   }
@@ -118,6 +132,7 @@ export function snapshotContext(snapshot: PredictionSnapshot): SnapshotContext {
     const eff = userEffective.get(u) as MeanStd;
     const zu = new Map<BevId, number>();
     for (const [b, s] of scores.get(u) as Map<BevId, number>) {
+      if (u === viewer?.id && targeted.has(b)) continue;
       const category = snapshot.bevs[b]?.categoryId;
       if (category !== undefined && bucketForScore(s) === 'DISLIKED') {
         let counts = categoryDislikes.get(u);
@@ -134,7 +149,7 @@ export function snapshotContext(snapshot: PredictionSnapshot): SnapshotContext {
   }
 
   const ctx: SnapshotContext = {
-    globalEffective, userStats, userEffective, z, raters,
+    globalEffective, userStats, userEffective, scores, z, raters,
     contentFeatures: new Map(), categoryEvidence: new Map(), categoryDislikes, globalScores: new Map(),
     userSims: new Map(), userSimsPearson: new Map(), userSimsStored: new Map(),
   };

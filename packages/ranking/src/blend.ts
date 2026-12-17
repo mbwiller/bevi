@@ -4,6 +4,7 @@ import { LAMBDA_MAX, LAMBDA_USER_N } from './constants.ts';
 import { effectiveStatsOf, nOf, snapshotContext } from './context.ts';
 import { bevOf, layer1 } from './layer1.ts';
 import { layer2 } from './layer2.ts';
+import { adjustment } from './personal.ts';
 import type { BevId, Prediction, PredictionSnapshot, PredictOptions, UserId } from './types.ts';
 
 /** λ = Λ_MAX · support / (support + 1) · min(1, n_u / 15). */
@@ -21,13 +22,14 @@ export function blendLambda(support: number, nUser: number): number {
  */
 export function predictScore(snapshot: PredictionSnapshot, userId: UserId, bevId: BevId, opts?: PredictOptions): Prediction {
   const ctx = snapshotContext(snapshot);
-  bevOf(snapshot, bevId);
+  const bev = bevOf(snapshot, bevId);
   const l1 = layer1(snapshot, userId, bevId, opts);
   const l2 = layer2(snapshot, userId, bevId, opts);
   const lambda = blendLambda(l2.support, nOf(ctx, userId));
-  const z = (1 - lambda) * l1.z + lambda * l2.z;
+  const { delta, ...hints } = adjustment(snapshot, userId, bev, l2.support);
+  const z = (1 - lambda) * l1.z + lambda * l2.z + delta;
   const eff = effectiveStatsOf(ctx, userId);
   const score = Math.min(10, Math.max(0, eff.mean + eff.stddev * z));
   const confidence = Math.max(l1.confidence, Math.min(1, l2.support));
-  return { bevId, z, score, confidence, lambda, layer1: l1, layer2: l2 };
+  return { bevId, z, score, confidence, lambda, layer1: l1, layer2: l2, ...hints, ...(delta < 0 ? { avoidDiscovery: true } : {}) };
 }
