@@ -93,6 +93,20 @@ describe('private explanations for negative feedback', () => {
 describe('suggest a complete, repeatable preparation', () => {
   const order: Preparation = { milk: 'Oat', sweetness: 0, ice: 'none' };
   const yes = { order, again: true };
+  it.each(['preparation', 'just_this', 'too_bitter', 'too_expensive', 'too_sweet', undefined] as const)(
+    'scopes a customized dislike to its stated reason (%s)', (reason) => {
+      const s = bobaSnapshot({
+        orders: { one: { order }, two: { order }, three: { order } },
+        reasons: reason ? { three: reason } : {},
+      }, 2);
+      s.bevs.three!.priceTier = 4;
+      s.bevs.four!.priceTier = 1;
+      // A bad batch or a price objection to a pricier drink says nothing about the preparation.
+      const hint = predict(s, 'four').suggestedOrder;
+      if (!reason || reason === 'too_sweet') expect(hint).toBeUndefined();
+      else expect(hint).toEqual({ count: 2, order });
+    },
+  );
   it('uses two current drinks, counts explicit repeats on Fine and preserves zero and no ice', () => {
     const s = bobaSnapshot({ orders: { one: { order: { ...order, milk: 'oat' } }, three: yes } });
     const result = predict(s, 'four');

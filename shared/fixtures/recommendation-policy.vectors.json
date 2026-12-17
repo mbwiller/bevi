@@ -2596,6 +2596,173 @@
           }
         }
       ]
+    },
+    {
+      "name": "a bad batch keeps two consistent orders",
+      "fn": "recommend",
+      "input": {
+        "snapshot": {
+          "version": "1.11.0",
+          "generatedAt": "2026-10-11T00:00:00Z",
+          "global": {
+            "mean": 6.166666666666667,
+            "stddev": 3.009245014211298,
+            "byCategoryMean": {}
+          },
+          "bevs": {
+            "one": {
+              "id": "one",
+              "categoryId": "boba",
+              "brandKey": "boba",
+              "flavorTokens": [
+                "boba"
+              ],
+              "priceTier": 2,
+              "ratingCount": 1,
+              "mean": 9,
+              "stddev": 0,
+              "isAlcoholic": false,
+              "customizable": true,
+              "leafCategoryId": "classic_milk_tea"
+            },
+            "two": {
+              "id": "two",
+              "categoryId": "boba",
+              "brandKey": "boba",
+              "flavorTokens": [
+                "boba"
+              ],
+              "priceTier": 2,
+              "ratingCount": 1,
+              "mean": 7.5,
+              "stddev": 0,
+              "isAlcoholic": false,
+              "customizable": true,
+              "leafCategoryId": "classic_milk_tea"
+            },
+            "three": {
+              "id": "three",
+              "categoryId": "boba",
+              "brandKey": "boba",
+              "flavorTokens": [
+                "boba"
+              ],
+              "priceTier": 2,
+              "ratingCount": 1,
+              "mean": 2,
+              "stddev": 0,
+              "isAlcoholic": false,
+              "customizable": true,
+              "leafCategoryId": "classic_milk_tea"
+            },
+            "four": {
+              "id": "four",
+              "categoryId": "boba",
+              "brandKey": "boba",
+              "flavorTokens": [
+                "boba"
+              ],
+              "priceTier": 2,
+              "ratingCount": 0,
+              "mean": 0,
+              "stddev": 0,
+              "isAlcoholic": false,
+              "customizable": true,
+              "leafCategoryId": "classic_milk_tea"
+            }
+          },
+          "users": {
+            "u": {
+              "id": "u",
+              "stats": {
+                "n": 3,
+                "mean": 6.166666666666667,
+                "stddev": 3.009245014211298
+              },
+              "categoryStats": {
+                "boba": {
+                  "n": 3,
+                  "mean": 6.166666666666667,
+                  "stddev": 3.009245014211298
+                }
+              },
+              "canSeeAlcohol": true
+            }
+          },
+          "rankings": [
+            {
+              "userId": "u",
+              "bevId": "one",
+              "score": 9
+            },
+            {
+              "userId": "u",
+              "bevId": "two",
+              "score": 7.5
+            },
+            {
+              "userId": "u",
+              "bevId": "three",
+              "score": 2
+            }
+          ],
+          "viewer": {
+            "id": "u",
+            "picks": [],
+            "taste": {
+              "orders": {
+                "one": {
+                  "order": {
+                    "milk": "Oat milk",
+                    "ice": "none",
+                    "sweetness": 0
+                  }
+                },
+                "two": {
+                  "order": {
+                    "milk": "Oat milk",
+                    "ice": "none",
+                    "sweetness": 0
+                  }
+                },
+                "three": {
+                  "order": {
+                    "milk": "Oat milk",
+                    "ice": "none",
+                    "sweetness": 0
+                  }
+                }
+              },
+              "reasons": {
+                "three": "preparation"
+              }
+            }
+          }
+        },
+        "userId": "u",
+        "opts": {
+          "n": 20,
+          "seed": "personal-vectors",
+          "ordering": "personal"
+        }
+      },
+      "expected": [
+        {
+          "bevId": "four",
+          "score": 7.138888888888889,
+          "confidence": 0.2,
+          "reason": "SIMILAR",
+          "isExploration": false,
+          "suggestedOrder": {
+            "order": {
+              "milk": "Oat milk",
+              "sweetness": 0,
+              "ice": "none"
+            },
+            "count": 2
+          }
+        }
+      ]
     }
   ]
 }

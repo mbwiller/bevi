@@ -736,6 +736,9 @@ the same or higher price tier after price feedback, gets a single −0.25 z adju
 Preparation, bitterness (no measured attribute) and single-drink reasons stay local.
 Adjustments add no confidence. Order hints require two distinct consistent current
 customized rankings of the same kind. A negative repeat answer vetoes the combination.
+A customized Disliked ranking also withholds the combination unless its reason concerns
+the price, preparation, bitterness or just that drink. A sweetness complaint about a
+customized order applies to the combination and leaves the default recipe alone.
 
 The app requests `ordering: 'personal'`. The first two use unjittered predictions. In
 the first four positions a repeated brand pays 0.08 z per previous appearance. The remaining
