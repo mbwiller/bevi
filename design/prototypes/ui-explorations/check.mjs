@@ -27,6 +27,7 @@ const fusionPairs = [
 ];
 const fusionDirections = fusionPairs.map(([id]) => id);
 const latestDirections = ['pour', 'dial', 'postcard', 'junction', 'bloom', 'roundtable'];
+const latestViews = [...latestDirections, 'pour-everyday'];
 const profile = await mkdtemp(path.join(tmpdir(), 'bevi-ui-review-'));
 const chrome = spawn(chromePath, [
   '--headless=new', '--disable-gpu', '--no-first-run', '--no-default-browser-check',
@@ -454,6 +455,7 @@ async function checkLatest() {
     document.querySelector('.round-center').dataset.bev === 'oat'`, 'Reset restores the default circle.');
   for (const [id, key, selector] of [
     ['pour','matcha','.pour .pour-submit[data-bev=matcha]'],
+    ['pour-everyday','diet','.everyday .pour-art[data-bev=diet]'],
     ['dial','oat','.dial-credit [data-bev=oat]'],
     ['postcard','topo','.mail-back[data-post=nina-topo]'],
     ['junction','diet','.junction-lines [data-choice=c][aria-pressed=true]'],
@@ -479,6 +481,144 @@ async function checkLatest() {
     'Drinks without a recipe must offer ranking instead of an unavailable shortcut.');
   await click('[data-action=reset]');
   console.log('PASS Pour orders, pointer and keyboard tuning, two-sided postcards, taste transfers, unique flowers, Commons × Orbit rooms and collection shortcuts.');
+}
+
+async function checkEveryday() {
+  await route('#gallery/latest');
+  await click('[data-card=pour] .iteration-link');
+  await check(`location.hash === '#pour-everyday/feed' && document.querySelector('.pour-art').dataset.bev === 'diet'
+    && !document.querySelector('[data-action=vote], .everyday-custom, .everyday-serving [aria-pressed=true]')`,
+    'The linked Pour iteration opens on Diet Coke with no assumed details or ballot option.');
+  await click('.work-toolbar [data-action=compare-open]');
+  await check(`location.hash === '#compare/pour-everyday,pour/feed' && document.querySelectorAll('.live-device').length === 2`,
+    'Compare Pour Everyday with the original café design.');
+  const pick = id => click(`.everyday-shelf [data-bev=${id}]`);
+  const serve = value => click(`.everyday-serving [data-choice=${value}]`);
+  const submit = async () => {
+    await click('[data-action=rank-submit]');
+    await click('[data-action=rank-done]');
+  };
+  await pick('oat');
+  await click('.everyday-custom > button');
+  await check(`document.activeElement.matches('.everyday [data-control=size]')`, 'Customization focuses the first option.');
+  await click('.everyday [data-control=ice][data-choice="0"]');
+  await check(`!document.querySelector('.everyday .pour-glass rect') &&
+    document.querySelectorAll('[data-direction=pour] .pour-glass rect').length === 7 &&
+    new Set([...document.querySelectorAll('.pour-glass [id]')].map(node => node.id)).size === 6`,
+    'Side-by-side latte art, gradients and controls are independent.');
+  await click('.everyday .pour-submit');
+  await check(`document.querySelector('.everyday-custom span').textContent === 'No ice.'`,
+    'An ice choice does not imply syrup or size.');
+  await route('#pour-everyday/feed');
+  await click('[data-action=reset]');
+
+  // Every product is rankable, including a generic entry with no serving metadata.
+  for (const [id, choices] of [
+    ['diet', 'can,bottle,fountain'], ['oat','customize'], ['topo','bottle,glass,ice'],
+    ['poppi','can,glass,ice'], ['orange','bottle,glass,ice'], ['matcha','customize'],
+    ['horchata',''], ['coldBrew','bottle,glass,ice'],
+  ]) {
+    await check(`document.querySelector('.pour-art').dataset.bev === '${id}' &&
+      document.querySelectorAll('.everyday-reactions button[data-bev="${id}"]').length === 3 &&
+      document.querySelector('.everyday-shelf [aria-pressed=true]').dataset.bev === '${id}' &&
+      (document.querySelector('.everyday-custom') ? 'customize' :
+        [...document.querySelectorAll('.everyday-serving button')].map(el => el.dataset.choice).join()) === '${choices}'
+      && !document.querySelector('.everyday [data-control=syrup]')`, `${id} should only offer the relevant options.`);
+    if (id === 'topo') {
+      await serve('ice');
+      await check(`document.querySelectorAll('.everyday-art rect').length === 5 &&
+        document.querySelector('.everyday .latest-sr').textContent === 'Over ice.'`, 'Glass and ice use Topo Chico, not a café recipe.');
+      if (screenshots) await screenShot('pour-everyday-ice.png', '.live-device');
+      await serve('glass');
+      await check(`!document.querySelector('.everyday-art rect')`, 'Switching to a glass clears ice.');
+    }
+    if (id === 'horchata') {
+      await click('[data-bucket=okay]');
+      await check(`!!document.querySelector('.comparison-choice[data-choice=horchata]')`, 'Drinks with no configuration support quick ranking.');
+      await click('[data-action=close-sheet]');
+    }
+    await click('.pour-stage [data-control=next]');
+  }
+  await check(`document.querySelector('.pour-art').dataset.bev === 'diet'`, 'Shelf navigation wraps.');
+  await click('[data-bucket=loved]');
+  await check(`document.querySelector('.comparison-choice[data-choice=diet]') &&
+    !!document.querySelector('.comparison-choice[data-choice=topo]')`, 'A reaction goes directly to the sample comparison.');
+  await click('.comparison-choice[data-choice=diet]');
+  await check(`document.querySelector('[data-input=caption]').value === ''`, 'No invented serving or café details.');
+  await click('[data-action=close-sheet]');
+  await serve('can');
+  await serve('can');
+  await check(`!document.querySelector('.everyday-serving [aria-pressed=true]')`, 'A second tap removes optional details.');
+  await serve('bottle');
+  await check(`!!document.querySelector('#everyday-cola') && document.querySelector('.everyday .latest-sr').textContent === 'From a bottle.'`,
+    'The illustration and optional note follow the selected bottle.');
+  await serve('fountain');
+  await check(`!!document.querySelector('#everyday-cup') && !document.querySelector('#everyday-cola')`, 'Fountain replaces the bottle.');
+  if (screenshots) await screenShot('pour-everyday-fountain.png', '.live-device');
+  await pick('oat');
+  await click('.everyday-custom > button');
+  await click('.everyday [data-control=ice][data-choice="1"]');
+  if (screenshots) await screenShot('pour-everyday-latte.png', '.live-device');
+  await click('.everyday .pour-submit');
+  await pick('diet');
+  await check(`document.querySelector('.everyday-serving [aria-pressed=true]').dataset.choice === 'fountain'`,
+    'Each drink remembers only its own unfinished choices.');
+  await click('[data-bucket=loved]');
+  await check(`decodeURIComponent(document.querySelector('.comparison-choice[data-choice=diet] img').src).includes('FOUNTAIN')`,
+    'The comparison still shows the fountain cup.');
+  await click('.comparison-choice[data-choice=diet]');
+  await check(`document.querySelector('[data-input=caption]').value === 'From a fountain.'`,
+    'A selected format becomes an editable caption.');
+  await evaluate(`(() => {
+    const input = document.querySelector('[data-input=caption]');
+    input.value += ' At the movies.';
+    input.dispatchEvent(new Event('input',{bubbles:true}));
+  })()`);
+  await submit();
+  await check(`document.querySelector('.study-post .caption').textContent === 'From a fountain. At the movies.' &&
+    decodeURIComponent(document.querySelector('.study-post .no-photo-art img').src).includes('FOUNTAIN') &&
+    document.querySelector('.profile-stats strong').textContent === '48'`,
+    'A photo-free post keeps its edited caption and serving illustration.');
+  await click('.latest-nav [data-screen=feed]');
+  await check(`!document.querySelector('.everyday-serving [aria-pressed=true]')`, 'New tastings start fresh.');
+  await serve('can');
+  await click('[data-bucket=okay]');
+  await click('.comparison-choice[data-choice=diet]');
+  await check(`document.querySelector('[data-input=caption]').value === 'From a can.'`, 'The new can has independent details.');
+  await check(`!document.querySelector('.sample-photo-row')`, 'A soda should not suggest photos of coffee or matcha.');
+  const doc = await command('DOM.getDocument');
+  const photo = await command('DOM.querySelector', { nodeId: doc.root.nodeId, selector: '[data-input=photo]' });
+  await command('DOM.setFileInputFiles', { nodeId: photo.nodeId, files: [path.join(root, 'assets/topo-chico.jpg')] });
+  await settled();
+  await check(`!!document.querySelector('.photo-picker > img')`, 'A packaged drink still accepts a local photo.');
+  await submit();
+  await check(`document.querySelectorAll('.study-post').length === 2 &&
+    document.querySelectorAll('.study-post .drink-mark .bev-art + .score').length === 2 &&
+    !!document.querySelector('.study-post .personal-photo') &&
+    document.querySelector('.profile-stats strong').textContent === '48'`,
+    'A can and a fountain serving produce separate moments with a single ranking and optional photo.');
+  await route('#pour-everyday/lists');
+  await check(`document.querySelectorAll('.ranked-list [data-action=latest-open][data-bev=diet]').length === 1`, 'One Diet Coke list entry.');
+  await click('.ranked-list [data-action=latest-open][data-bev=oat]');
+  await check(`document.querySelector('.everyday-custom span').textContent === 'Light ice.'`, 'The latte draft survives a different drink’s post.');
+  await click('.everyday-search');
+  await check(`document.activeElement.matches('[data-input=everyday-find]')`, 'Type to search as soon as the picker opens.');
+  const search = async text => {
+    await evaluate(`(() => { const q=document.querySelector('[data-input=everyday-find]');
+      q.value=${JSON.stringify(text)}; q.dispatchEvent(new Event('input', {bubbles:true})); })()`);
+  };
+  await search('missing');
+  await check(`!document.querySelector('.everyday-empty').hidden &&
+    !document.querySelector('.rank-choice:not([hidden])')`, 'Empty results can be recovered.');
+  await search(' stok ');
+  await check(`document.querySelector('.everyday-empty').hidden &&
+    document.querySelectorAll('.rank-choice:not([hidden])').length === 1`, 'The search handles accented brand names.');
+  await click('.rank-choice[data-bev=coldBrew]');
+  await check(`document.querySelector('.pour-art').dataset.bev === 'coldBrew' &&
+    !document.querySelector('.everyday-custom') && !!document.querySelector('.everyday-serving [data-choice=bottle]')`,
+    'Bottled coffee uses the package options even though the latte is also coffee.');
+  await click('[data-action=reset]');
+  console.log('PASS Pour Everyday: eight products, optional serving details, quick rankings, search, separate posts and one list entry.');
 }
 
 // Mobile emulation exercises the native range input with a finger, including
@@ -522,6 +662,19 @@ async function checkLatestTouch() {
     await route('#pour/feed');
     await touchStudy('.pour-options [data-control=ice][data-choice="0"]');
     await check(`!document.querySelector('.pour-glass rect')`, 'Tap to remove ice.');
+    await route('#pour-everyday/feed');
+    const fitsPour = `document.querySelector('.app-content').scrollHeight <= document.querySelector('.app-content').clientHeight + 1`;
+    await check(fitsPour, 'The entire quick ranking should fit without scrolling.');
+    await touchStudy('.everyday-serving [data-choice=fountain]');
+    await touchStudy('.everyday-reactions [data-bucket=loved]');
+    await check(`!!document.querySelector('.comparison-choice[data-choice=diet]')`, 'Tap a reaction on a fountain soda.');
+    await touchStudy('[data-action=close-sheet]');
+    await touchStudy('.everyday-shelf [data-bev=oat]');
+    await touchStudy('[data-action=everyday-customize]');
+    await touchStudy('.everyday [data-control=ice][data-choice="0"]');
+    await check(fitsPour + ` && !document.querySelector('.pour-glass rect')`, 'All café controls should fit and work by touch.');
+    await touchStudy('.everyday .pour-submit');
+    await check(fitsPour + ` && document.querySelector('.everyday-custom span').textContent === 'No ice.'`, 'Return to quick ranking.');
     await route('#junction/feed');
     await touchStudy('.junction-stop[data-bev=poppi]');
     await check(`document.querySelector('.junction-drink [data-action=detail]').dataset.bev === 'poppi'`, 'Tap a transfer station.');
@@ -567,6 +720,8 @@ async function checkVoting() {
   await check(`!document.querySelector('iframe') && document.querySelector('.gallery-poll').textContent.includes('No sign-in')`,
     'Browsing designs must not contact the poll or require a login.');
   await click('.site-actions [data-action=vote]');
+  // The first Web Lock is acquired asynchronously, after the gallery images settle.
+  for (let i = 0; i < 40 && !await evaluate("!!document.querySelector('dialog iframe')"); i++) await pause(50);
   await check(`document.querySelector('.ballot:modal #ballot-title').textContent === 'Pick one favorite' &&
     document.activeElement.closest('dialog') !== null && !document.querySelector('dialog form') &&
     document.querySelector('dialog iframe').dataset.requested === '${ballot}'`,
@@ -689,6 +844,22 @@ async function screenShot(file, selector) {
   await writeFile(path.join(previewDir, file), Buffer.from(result.data, 'base64'));
   await evaluate(`document.querySelectorAll('#toast,.skip-link').forEach(e => e.style.removeProperty('visibility'))`);
 }
+async function makeEverydayPreview() {
+  const files = ['31b-pour-everyday.png', 'pour-everyday-ice.png', 'pour-everyday-latte.png'];
+  const shots = await Promise.all(files.map(async name => {
+    const data = await readFile(path.join(previewDir, name));
+    return `<img src="data:image/png;base64,${data.toString('base64')}">`;
+  }));
+  const file = path.join(profile, 'pour-everyday.html');
+  await writeFile(file, `<!doctype html><style>
+    body { margin:0; padding:32px; display:flex; gap:24px; width:max-content; background:#f5f4f0 }
+    img { display:block; width:393px; border-radius:38px }
+  </style><body>${shots.join('')}</body>`);
+  await command('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1100, deviceScaleFactor: 1, mobile: false });
+  await command('Page.navigate', { url: pathToFileURL(file).href });
+  await pause(100);
+  await screenShot('pour-everyday.png', 'body');
+}
 async function makeOverview(directions, output = 'overview.png', collection = '01') {
   await command('Page.navigate', { url: pathToFileURL(path.join(root, 'index.html')).href });
   await pause(100); await settled();
@@ -752,10 +923,11 @@ try {
   const ballotStub = await checkVoting();
   await checkFusions();
   await checkLatest();
+  await checkEveryday();
 
   const originalDirections = ['quiet', 'field', 'journal', 'index', 'studio', 'afterhours', 'pebble', 'cobalt', 'social', 'focus'];
   const newDirections = ['cabinet', 'orbit', 'daybook', 'flight', 'palette', 'atlas', 'commons', 'dispatch', 'mosaic', 'meter'];
-  const directions = [...originalDirections, ...newDirections, ...fusionDirections, ...latestDirections];
+  const directions = [...originalDirections, ...newDirections, ...fusionDirections, ...latestViews];
   const screens = ['feed', 'lists', 'discover', 'map', 'profile'];
   for (const [index, id] of directions.entries()) {
     for (const screen of screens) {
@@ -763,7 +935,7 @@ try {
       await check(`document.querySelector('.live-device')?.dataset.direction === '${id}' && document.querySelector('.app-content').getAttribute('aria-label').endsWith('${screen} screen')`, `${id}/${screen} must render.`);
       await check('document.documentElement.scrollWidth <= innerWidth && [...document.querySelectorAll(".app-content")].every(e => e.scrollWidth <= e.clientWidth + 1)', `${id}/${screen} must fit horizontally.`);
       if (screen === 'lists' || screen === 'discover') await check('[...document.querySelectorAll(".category-chips button")].every(e => e.scrollWidth <= e.clientWidth + 1)', `${id}/${screen}: category labels must not overlap.`);
-      if (screenshots && screen === 'feed') await screenShot(`${String(index + 1).padStart(2, '0')}-${id}.png`, '.live-device');
+      if (screenshots && screen === 'feed') await screenShot(`${id === 'pour-everyday' ? '31b' : String(index + 1).padStart(2, '0')}-${id}.png`, '.live-device');
       if (screenshots && id === 'quiet' && screen !== 'feed') await screenShot(`quiet-${screen}.png`, '.live-device');
       if (screenshots && id === 'cabinet' && screen !== 'feed') await screenShot(`cabinet-${screen}.png`, '.live-device');
     }
@@ -799,7 +971,8 @@ try {
       await settled();
       await check('!!document.querySelector(".photo-picker > img")', `${id}: a local image file must populate the post photo.`);
     }
-    await click('[data-action="sample-photo"][data-photo="matchaPhoto"]');
+    const samplePhoto = id === 'pour-everyday' ? 'coffeePhoto' : 'matchaPhoto';
+    await click(`[data-action="sample-photo"][data-photo="${samplePhoto}"]`);
     if (id === 'quiet') await click('[data-action="sample-photo"][data-photo="coffeePhoto"]');
     await evaluate(`(() => { const e=document.querySelector('[data-input=caption]'); e.value='A new little favorite.'; e.dispatchEvent(new Event('input',{bubbles:true})); })()`);
     if (screenshots && id === 'quiet') await screenShot('ranking-photo.png', '.live-device');
@@ -808,7 +981,7 @@ try {
     await click('[data-action="rank-done"]');
     await check('document.querySelector(".app-content").textContent.includes("A new little favorite.")', `${id}: ranking must create a post.`);
     await check('!!document.querySelector(".live-device .personal-photo[alt^=Alex]")', `${id}: post must use the selected photo.`);
-    if (fusionDirections.includes(id) || latestDirections.includes(id)) {
+    if (fusionDirections.includes(id) || latestViews.includes(id)) {
       await check(`!!document.querySelector('.study-post .drink-mark .bev-art + .score')`,
         `${id}: the posted photo should keep its illustrated score.`);
       if (['halo', 'frame', 'brief'].includes(id)) {
@@ -932,7 +1105,7 @@ try {
       for (const screen of screens) {
         await route(`#${id}/${screen}`);
         await check('document.documentElement.scrollWidth <= innerWidth && [...document.querySelectorAll(".app-content")].every(e => e.scrollWidth <= e.clientWidth + 1)', `${width}px ${id}/${screen} must fit horizontally.`);
-        if ((screen === 'feed' && fusionDirections.includes(id)) || latestDirections.includes(id)) {
+        if ((screen === 'feed' && fusionDirections.includes(id)) || latestViews.includes(id)) {
           await check(`[...document.querySelectorAll('.fusion-ui button, .latest-ui button')].every(b =>
             b.offsetHeight >= 44 && b.offsetWidth >= 44 && b.getAttribute('aria-label'))`, `${width}px ${id}/${screen}: controls need full tap targets and labels.`);
         }
@@ -1001,6 +1174,7 @@ try {
   assert.deepEqual(errors, [], `No browser exceptions expected: ${errors.join('\n')}`);
   assert.deepEqual(requests.filter(url => /^https?:/i.test(url)), [], 'The standalone artifact must make no network requests.');
   if (screenshots) {
+    await makeEverydayPreview();
     await makeOverview(originalDirections);
     await makeOverview(newDirections, 'overview-new.png', '02');
     await makeOverview(fusionDirections, 'overview-fusion.png', '03');

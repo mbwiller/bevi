@@ -6,6 +6,7 @@ import path from 'node:path';
 const root = path.dirname(fileURLToPath(import.meta.url));
 const design = path.resolve(root, '../..');
 const assetFiles = {
+  colaCan: ['assets/cola-can.svg', 'image/svg+xml'],
   topoPhoto: ['assets/topo-chico.jpg', 'image/jpeg'],
   orangePhoto: ['assets/iced-orange.jpg', 'image/jpeg'],
   coffeePhoto: ['assets/iced-coffee.jpg', 'image/jpeg'],
@@ -35,8 +36,8 @@ for (const [family, file, weight] of [
   const data = (await readFile(path.join(root, 'assets', file))).toString('base64');
   fonts += `@font-face{font-family:'${family}';font-style:normal;font-weight:${weight};font-display:swap;src:url(data:font/woff2;base64,${data}) format('woff2')}\n`;
 }
-const css = (await Promise.all(['styles.css', 'studies.css', 'fusion.css', 'ballot.css', 'latest.css'].map(file => readFile(path.join(root, 'src', file), 'utf8')))).join('\n');
-const sources = await Promise.all(['data.js', 'screens.js', 'studies.js', 'fusion.js', 'latest.js', 'ballot.js', 'app.js'].map(file => readFile(path.join(root, 'src', file), 'utf8')));
+const css = (await Promise.all(['styles.css', 'studies.css', 'fusion.css', 'ballot.css', 'latest.css', 'everyday.css'].map(file => readFile(path.join(root, 'src', file), 'utf8')))).join('\n');
+const sources = await Promise.all(['data.js', 'screens.js', 'studies.js', 'fusion.js', 'latest.js', 'everyday.js', 'ballot.js', 'app.js'].map(file => readFile(path.join(root, 'src', file), 'utf8')));
 const script = `(() => {\n'use strict';\nconst assets = ${JSON.stringify(assets)};\n${sources.join('\n')}\n})();`;
 const html = `<!doctype html>
 <html lang="en">

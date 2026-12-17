@@ -111,6 +111,17 @@ const directions = [
     tags: ['Butter yellow', 'Custom orders', 'Illustration'],
   },
   {
+    id: 'pour-everyday', name: 'Pour Everyday', number: '31B', batch: 4, variantOf: 'pour', tone: 'light',
+    color: '#fae2ac', ink: '#432617', accent: '#833819', font: 'DM Sans', size: '37 / 14',
+    label: 'A quick taste, from can to cup.',
+    description: 'Pick a drink and tap how you felt about it. The same shelf holds a can of Diet Coke, bottled cold brew and a made-to-order latte.',
+    structure: 'Drink shelf, optional details and three reactions',
+    signature: 'Start a ranking with one tap. Add serving details only when they matter.',
+    tradeoff: 'Five drinks fit on the shelf at a time. Search finds the rest.',
+    interaction: 'Try Diet Coke from a fountain, then choose the latte and customize it. Tap a reaction to compare and edit your note.',
+    tags: ['Butter yellow', 'Quick ranking', 'Illustration'],
+  },
+  {
     id: 'dial', name: 'Dial', number: '32', batch: 4, tone: 'dark',
     color: '#282826', ink: '#fff8ed', accent: '#ff8855', font: 'Inter + mono', size: '55 / 14',
     label: 'Tune in to a flavor.',
@@ -166,6 +177,9 @@ const directions = [
     tags: ['Plum & peach'],
   },
 ];
+
+// Side-by-side iterations share one gallery entry with their original.
+const galleryDirections = directions.filter(d => !d.variantOf);
 
 const bevs = [
   { id: 'oat', name: 'Iced oat latte', brand: 'Sunday Coffee', category: 'Coffee', icon: 'coffee', photo: 'coffeePhoto', score: '9.2', note: 'A little oat, a little espresso. Exactly right.', reason: 'Because you like smooth, creamy coffee.', color: '#e8ddce' },
@@ -259,7 +273,10 @@ function rankedBevs() { return bevs.filter(item => initiallyRanked.has(item.id) 
 function postTime(post) { return post.time === 'Just now' ? post.time : `${post.time} ago`; }
 function esc(value) { return String(value ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c])); }
 function icon(name, className = '') { return `<svg class="icon ${className}" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">${iconPaths[name] || iconPaths.cup}</svg>`; }
-function art(item, className = '') { return `<img class="bev-art ${className}" src="${assets[item.icon]}" alt="${esc(item.name)} icon" draggable="false">`; }
+function art(item, className = '', src = assets[item.icon]) {
+  if (!src) return icon('cup', 'bev-art ' + className);
+  return `<img class="bev-art ${className}" src="${src}" alt="${esc(item.name)} icon" draggable="false">`;
+}
 function avatar(post, big = false) { return `<span class="avatar ${post.avatar || 'sage'} ${big ? 'avatar-big' : ''}" aria-hidden="true">${esc(post.initials)}</span>`; }
 function score(value, className = '') { return `<span class="score ${className}" aria-label="Score ${esc(value)} out of 10">${esc(value)}</span>`; }
 function action(name, content, label, attrs = '', cls = '') { return `<button type="button" class="${cls}" data-action="${name}" aria-label="${esc(label)}" ${attrs}>${content}</button>`; }

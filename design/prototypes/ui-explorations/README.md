@@ -4,6 +4,16 @@
 
 The gallery opens in a browser without an account or an install. Each design has five screens and a sample ranking flow with optional photos. All the prototypes live on `prototype/bevi-ui-explorations`, separate from the production app.
 
+## 31B — Pour Everyday
+
+[**Try Pour Everyday**](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#pour-everyday/feed) · [Compare with the original Pour](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#compare/pour-everyday,pour/feed) · [See a fountain serving](previews/pour-everyday-fountain.png)
+
+[![The same Pour shelf with a Diet Coke can, Topo Chico over ice and an iced oat latte with the customization panel open](previews/pour-everyday.png)](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#pour-everyday/feed)
+
+Start with **Diet Coke**. Tap how you liked it to go straight to the comparison, or choose **Can**, **Bottle** or **Fountain** first. Tap a selected option again to clear it. Try **Over ice** on Topo Chico or **Customize** on the latte. The magnifying glass searches all eight samples. Horchata shows how ranking works without any serving options.
+
+The choices describe that tasting. You can edit or remove the suggested caption, and your own photo takes priority over the illustration. A can and a fountain serving make two posts and share one Diet Coke ranking. This is a second version of design 31, available under the original gallery card. Both versions are preview-only.
+
 ## Collection 04 — Five originals and a fusion
 
 [![Pour, Dial, Postcard, Junction, Bloom and Roundtable](previews/overview-latest.png)](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#gallery/latest)
@@ -11,6 +21,7 @@ The gallery opens in a browser without an account or an install. Each design has
 | | Design | What to try | Preview |
 |---|---|---|---|
 | 31 | **[Pour](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#pour/feed)** | Change the size, ice and syrup. Rank this order and edit the note before posting. | [Image](previews/31-pour.png) |
+| 31B | **[Pour Everyday](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#pour-everyday/feed)** | Pick a can, bottle or café drink, then tap a reaction. Try a different serving of the same drink. | [Image](previews/31b-pour-everyday.png) |
 | 32 | **[Dial](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#dial/feed)** | Drag the orange needle or press the arrow keys to tune five flavor stations. Open a sleeve to see the drink. | [Image](previews/32-dial.png) |
 | 33 | **[Postcard](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#postcard/feed)** | Turn the photo over, reply to the note, then try posting a postcard of your own. | [Image](previews/33-postcard.png) |
 | 34 | **[Junction](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#junction/feed)** | At the oat latte, switch from Rich to Sweet. Move one stop to horchata and follow the line to Poppi. | [Image](previews/34-junction.png) |
@@ -131,13 +142,14 @@ The build uses Node built-ins only. It embeds the source, local photos/fonts and
 
 | File | Purpose |
 |---|---|
-| `src/data.js` | 36 design descriptions, fictional content and UI icon paths. |
+| `src/data.js` | 36 design descriptions, the Pour variation, fictional content and UI icon paths. |
 | `src/screens.js` | The original ten feed compositions, shared screens and ranking sheets. |
 | `src/styles.css` | Independent prototype tokens, layouts and responsive review workspace. |
 | `src/studies.js` | Ten interaction studies, navigation, collection/discovery/profile screens and interactions. |
 | `src/studies.css` | New theme tokens, layouts and collection navigation. |
 | `src/fusion.js`, `src/fusion.css` | Ten combined designs, tap interactions, paired score icons and phone layouts. |
 | `src/latest.js`, `src/latest.css` | Five original designs and Roundtable, inline illustrations, themed collections and drink shortcuts. |
+| `src/everyday.js`, `src/everyday.css` | Pour Everyday’s drink shelf, search, optional serving details, illustrations and quick ranking. |
 | `src/app.js` | Gallery, comparison, deep links, review controls and sample interactions. |
 | `src/ballot.js`, `src/ballot.css` | Shared guest ballot, results, and protection against simultaneous voting in different tabs. |
 | `build.mjs` | Generates the portable `index.html`. |
@@ -146,7 +158,7 @@ The build uses Node built-ins only. It embeds the source, local photos/fonts and
 
 ## Validation
 
-The browser suite checks all 180 screen routes at desktop, 390px and 320px widths. It also exercises the six new designs with touch input at 320px, 390px and 430px. Voting checks cover the preview viewer’s links, all 30 eligible cards and six preview-only cards, both sides of a comparison, keyboard dismissal, simultaneous tabs and the fallback when browser locks are unavailable. The default run uses an offline frame and never submits a vote. The optional live check reads the public poll and checks the option labels against the gallery. Use a separate disposable poll for tests that submit or change a choice.
+The browser suite checks the 180 original screen routes and five Pour Everyday routes at desktop, 390px and 320px widths. It also exercises Collection 04 and Pour Everyday with touch input at 320px, 390px and 430px. Voting checks cover the preview viewer’s links, all 30 eligible cards and six preview-only cards, both sides of a comparison, keyboard dismissal, simultaneous tabs and the fallback when browser locks are unavailable. The default run uses an offline frame and never submits a vote. The optional live check reads the public poll and checks the option labels against the gallery. Use a separate disposable poll for tests that submit or change a choice.
 
 Run the browser checks with an installed Chrome:
 
@@ -160,13 +172,13 @@ node design/prototypes/ui-explorations/check.mjs --screenshots --live-ballot
 
 Set `BEVI_PROTOTYPE_CHROME` to the Chrome executable if it is not in the default macOS location or available as `google-chrome` on Linux. A `chrome-headless-shell` executable is also supported and was used for the completed run. The script uses an isolated temporary browser profile and removes it after the run. Set `BEVI_PROTOTYPE_PREVIEWS` to write the captures to a separate directory.
 
-Coverage includes all 36 directions × five screens, desktop and narrow phone layouts, order customization, pointer and keyboard tuning, postcard replies, taste line transfers, garden growth, room and seat selection, all eleven fusions and their source comparisons, the ten original interaction studies, collection filters, custom navigation menus, likes, saved lists, rankings with photos, search and category filters, comments, map selection, comparisons within and across collections, keyboard focus and dismissal, and reduced motion. It also checks for runtime errors and unintended network requests.
+Coverage includes the original 36 designs and the Pour variation, desktop and narrow phone layouts, optional serving formats, two posts sharing one ranking, order customization, pointer and keyboard tuning, postcard replies, taste line transfers, garden growth, room and seat selection, all eleven fusions and their source comparisons, the ten original interaction studies, collection filters, custom navigation menus, likes, saved lists, rankings with photos, search and category filters, comments, map selection, comparisons within and across collections, keyboard focus and dismissal, and reduced motion. It also checks for runtime errors and unintended network requests.
 
 These checks cover the standalone prototype. They do not validate the production Expo app, native iPhone behavior or backend integration.
 
 ## Credits
 
-- The customizable glass, flowers, orbiting portraits, postage and transit diagram are original inline SVG drawings.
+- The customizable glass, fountain cup, bottle, reaction faces, flowers, orbiting portraits, postage and transit diagram are original inline SVG drawings. The [silver can](assets/cola-can.svg) is a prototype illustration.
 - Drink artwork: existing [Bevi beverage icon library](../../beverage-icons/), including the coffee and matcha style references. These prototypes do not change or approve catalog icons.
 - Iced-coffee photograph: [Sóc Năng Động on Pexels](https://www.pexels.com/photo/iced-coffee-glass-on-wooden-table-36745917/).
 - Matcha photograph: [Sóc Năng Động on Pexels](https://www.pexels.com/photo/refreshing-iced-matcha-latte-on-glass-table-36517077/).

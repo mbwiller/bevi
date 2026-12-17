@@ -1,12 +1,13 @@
 // Collection 04. All data, including orders and replies, lives in the demo tab.
 function latestHome(d) {
-  const homes = { pour: pourHome, dial: dialHome, postcard: postcardHome, junction: junctionHome, bloom: bloomHome, roundtable: roundtableHome };
+  const homes = { pour: pourHome, 'pour-everyday': everydayHome, dial: dialHome, postcard: postcardHome, junction: junctionHome, bloom: bloomHome, roundtable: roundtableHome };
   return homes[d.id](d);
 }
 
 function latestNav(d, screen) {
   const destinations = {
     pour: [['Order', 'sliders'], 'discover', 'rank', 'lists', 'profile'],
+    'pour-everyday': [['Shelf', 'home'], 'discover', 'rank', 'lists', 'profile'],
     dial: [['Tuner', 'dial'], 'lists', 'rank', 'discover', 'profile'],
     postcard: [['Mail', 'mail'], 'lists', 'rank'],
     junction: [['Lines', 'junction'], 'map', 'rank', 'lists', 'discover'],
@@ -54,10 +55,11 @@ function pourSummary(order) {
   const size = pourOptions[0][2][order.size];
   const ice = ['no ice', 'light ice', 'regular ice'][order.ice];
   const syrup = ['no syrup', 'a little syrup', 'extra syrup'][order.syrup];
-  return `${size}, ${ice}, ${syrup}.`;
+  const summary = [size, ice, syrup].filter(Boolean).join(', ');
+  return summary ? summary[0].toUpperCase() + summary.slice(1) + '.' : '';
 }
 
-function pourGlass(id, order) {
+function pourGlass(id, order, prefix = 'pour') {
   const [dark, mid, light] = {
     oat: ['#5f2b14', '#b45d25', '#ffe9bc'],
     matcha: ['#344b17', '#739438', '#f0f3c5'],
@@ -67,12 +69,12 @@ function pourGlass(id, order) {
   const syrup = [0, 12, 32][order.syrup];
   return `<svg viewBox="0 0 232 268" aria-hidden="true" class="pour-glass" style="--glass-scale:${[.8,.91,1][order.size]}">
     <defs>
-      <clipPath id="pour-rim"><path d="M38 62Q116 42 194 62L178 235Q175 253 116 254T54 235Z"/></clipPath>
-      <linearGradient id="pour-mix" x2="0" y2="1">
+      <clipPath id="${prefix}-rim"><path d="M38 62Q116 42 194 62L178 235Q175 253 116 254T54 235Z"/></clipPath>
+      <linearGradient id="${prefix}-mix" x2="0" y2="1">
         <stop stop-color="${dark}"/><stop offset=".34" stop-color="${mid}"/>
         <stop offset=".76" stop-color="${light}"/><stop offset="1" stop-color="${light}"/>
       </linearGradient>
-      <linearGradient id="pour-light">
+      <linearGradient id="${prefix}-light">
         <stop stop-color="#fff" stop-opacity=".44"/><stop offset=".09" stop-color="#fff" stop-opacity=".06"/>
         <stop offset=".19" stop-color="#fff" stop-opacity=".32"/><stop offset=".27" stop-color="#fff" stop-opacity=".03"/>
         <stop offset=".8" stop-color="#fff" stop-opacity=".05"/><stop offset="1" stop-color="#512301" stop-opacity=".23"/>
@@ -80,8 +82,8 @@ function pourGlass(id, order) {
     </defs>
     <ellipse cx="121" cy="248" rx="87" ry="12" fill="#a65921" opacity=".17"/>
     <path d="M35 59C34 40 195 39 197 59L181 239C178 263 55 262 51 239Z" fill="#fff6df" stroke="#693313" stroke-width="2.5"/>
-    <g clip-path="url(#pour-rim)">
-      <path fill="url(#pour-mix)" d="M28 68Q110 35 205 68V260H32Z"/>
+    <g clip-path="url(#${prefix}-rim)">
+      <path fill="url(#${prefix}-mix)" d="M28 68Q110 35 205 68V260H32Z"/>
       <path fill="${light}" opacity=".58" d="M41 125C61 97 91 125 100 140S142 167 139 123C180 144 143 180 197 144V241H45Z"/>
       <path fill="${mid}" opacity=".62" d="M40 84C141 63 66 164 119 178C152 184 155 138 193 122L196 82Z"/>
       <path fill="${light}" opacity=".7" d="M30 164C109 198 75 145 127 168C176 189 127 192 193 135V254H30Z"/>
@@ -92,7 +94,7 @@ function pourGlass(id, order) {
         <rect width="35" height="31" rx="7" fill="#fffbf0" fill-opacity=".31" stroke="#fff9df" stroke-opacity=".75"/>
         <path d="M5 18V8Q5 5 9 5H24" fill="none" stroke="#fff9eb" stroke-width="3.5" stroke-linecap="round" opacity=".83"/>
       </g>`).join('')}
-      <path fill="url(#pour-light)" d="M28 45h186v215H28z"/>
+      <path fill="url(#${prefix}-light)" d="M28 45h186v215H28z"/>
       <path d="M48 75L61 212M184 78L174 187" stroke="#fff" stroke-opacity=".68" stroke-width="3" stroke-linecap="round"/>
     </g>
     <path d="M143 63L162 5" stroke="#572b13" stroke-width="13" stroke-linecap="round"/>
@@ -108,29 +110,40 @@ function pourGlass(id, order) {
   </svg>`;
 }
 
+function pourStage(id, picture, summary, group) {
+  return `<div class="pour-stage">
+    ${latestStep('previous', 'Previous ' + group)}
+    ${action('detail', picture, `Open ${bev(id).name}. ${summary}`, `data-bev="${id}"`, 'pour-art')}
+    <svg class="pour-strokes" viewBox="0 0 300 220" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
+      <path d="M63 39l13 13M55 62l14 3M79 27l5 14M236 148l11-7M234 160l14 3M227 170l6 9"/>
+      <path d="M241 38q3 15 12 16-11 0-12 15-1-15-12-15 10-1 12-16ZM51 137q1 10 9 11-7 1-9 11-2-10-9-11 8-1 9-11Z" fill="#fff4d5"/>
+    </svg>
+    ${latestStep('next', 'Next ' + group)}
+  </div>`;
+}
+function pourControls(order) {
+  return pourOptions.map(([key, title, choices]) => `<div class="pour-options" role="group" aria-label="${title}">
+      <strong>${title}</strong>${choices.map((label,i) => action('latest-order', label, `${title}, ${label}`,
+        `data-control="${key}" data-choice="${i}" aria-pressed="${order[key] === i}"`)).join('')}</div>`).join('');
+}
+function pourFriend(post) {
+  if (!post) return '';
+  return `<div class="pour-friend">${action('person', `${avatar(post)}${post.user.split(' ')[0]}’s pick`, `Open ${post.user}`, `data-post="${post.id}"`)}
+      ${drinkMark(post)}${postActions(post, true)}</div>`;
+}
+
 function pourHome(d) {
   const v = view(d.id), id = pours[v.focus], order = pourOrder(v);
-  const item = bev(id), post = friendPost(id);
+  const item = bev(id), post = friendPost(id), summary = pourSummary(order);
   return `${studyHeader(d, latestTitles[d.id].brand)}
     <section class="pour" aria-label="Build a drink">
       <div class="pour-title" aria-live="polite"><h1>${item.name}</h1><p>${item.brand}</p></div>
-      <div class="pour-stage">
-        ${latestStep('previous', 'Previous café drink')}
-        ${action('detail', pourGlass(id, order), `Open ${item.name}. ${pourSummary(order)}`, `data-bev="${id}"`, 'pour-art')}
-        <svg class="pour-strokes" viewBox="0 0 300 220" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
-          <path d="M63 39l13 13M55 62l14 3M79 27l5 14M236 148l11-7M234 160l14 3M227 170l6 9"/>
-          <path d="M241 38q3 15 12 16-11 0-12 15-1-15-12-15 10-1 12-16ZM51 137q1 10 9 11-7 1-9 11-2-10-9-11 8-1 9-11Z" fill="#fff4d5"/>
-        </svg>
-        ${latestStep('next', 'Next café drink')}
-      </div>
+      ${pourStage(id, pourGlass(id, order), summary, 'café drink')}
       <div class="pour-slip">
-        ${pourOptions.map(([key, title, choices]) => `<div class="pour-options" role="group" aria-label="${title}">
-          <strong>${title}</strong>${choices.map((label,i) => action('latest-order', label, `${title}, ${label}`,
-            `data-control="${key}" data-choice="${i}" aria-pressed="${order[key] === i}"`)).join('')}</div>`).join('')}
-        <span role="status" class="latest-sr">${pourSummary(order)}</span>
-        ${action('latest-rank-order', `Rank this order ${icon('arrow')}`, `Rank this order. ${item.name}. ${pourSummary(order)}`, `data-bev="${id}"`, 'pour-submit')}
-        <div class="pour-friend">${action('person', `${avatar(post)}${post.user.split(' ')[0]}’s pick`, `Open ${post.user}`, `data-post="${post.id}"`)}
-          ${drinkMark(post)}${postActions(post, true)}</div>
+        ${pourControls(order)}
+        <span role="status" class="latest-sr">${summary}</span>
+        ${action('latest-rank-order', `Rank this order ${icon('arrow')}`, `Rank this order. ${item.name}. ${summary}`, `data-bev="${id}"`, 'pour-submit')}
+        ${pourFriend(post)}
       </div>
     </section>`;
 }
@@ -502,6 +515,7 @@ function roundtableHome(d) {
 }
 
 function latestAction(name, button, dir) {
+  if (dir === 'pour-everyday' && everydayAction(name, button, view(dir))) return true;
   if (!name.startsWith('latest-')) return false;
   const v = view(dir);
   const { control, choice, bev: id, room, post } = button.dataset;
@@ -578,6 +592,7 @@ function animateLatestChange(dir, name) {
 // Only offer the jump when the sample data actually includes that destination.
 const latestTitles = {
   pour: { brand: 'THE ORDER COUNTER', list: 'My orders', saved: 'To order', find: 'What’s your usual?' },
+  'pour-everyday': { brand: 'QUICK RANK', list: 'My Bevs', saved: 'Want to Try', find: 'Find a Bev.' },
   dial: { brand: 'TASTE RADIO', list: 'On repeat', saved: 'Up next', find: 'Find your sound.' },
   postcard: { brand: 'AIR MAIL', list: 'My album', saved: 'Wish list', find: 'Worth writing home about.' },
   junction: { brand: 'BEVI TRANSIT', list: 'My stops', saved: 'Next stops', find: 'Find a stop' },
@@ -585,6 +600,7 @@ const latestTitles = {
   roundtable: { brand: 'COMMONS × ORBIT', list: 'My picks', saved: 'To try', find: 'Bring a Bev to the table.' },
 };
 function latestDestination(dir, id) {
+  if (dir === 'pour-everyday') return { label: 'Quick rank', change: { current: id, customizing: false } };
   if (dir === 'pour') {
     const focus = pours.indexOf(id);
     if (focus >= 0) return { label: 'Customize', change: { focus } };
@@ -623,7 +639,7 @@ function latestCollectionCard(d, item, index, saved) {
   const value = state.ranking[item.id]?.score || item.score;
   const position = saved ? 'TO TRY' : twoDigits(index + 1);
   const scoreMark = saved ? '' : drinkMark({ bev: item.id, score: value });
-  let illustration = art(item);
+  let illustration = d.id === 'pour-everyday' ? everydayProduct(item) : art(item);
   if (d.id === 'bloom' && target) {
     illustration = blossom(garden[target.flower], target.flower, initiallyRanked.has(item.id) || state.ranking[item.id]);
   } else if (d.id === 'postcard' && target?.post.photo) {
