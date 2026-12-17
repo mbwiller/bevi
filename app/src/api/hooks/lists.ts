@@ -145,6 +145,7 @@ function settleSaved(qc: QueryClient, bevId: string, ctx: SavedContext | undefin
   // optimistic bookmark isn't replaced by a partially committed server answer.
   if (qc.isMutating({ mutationKey: SAVED_MUTATION, predicate: m => (m.state.context as SavedContext | undefined)?.accountId === ctx.accountId }) > 1) return;
   void qc.invalidateQueries({ queryKey: keys.wantToTry() });
+  void qc.resetQueries({ queryKey: keys.venues.highlightsAll });
   void qc.invalidateQueries({ queryKey: keys.stats.mine() });
   void qc.invalidateQueries({ queryKey: keys.feed() });
   void qc.invalidateQueries({ queryKey: keys.bevs.searchAll });

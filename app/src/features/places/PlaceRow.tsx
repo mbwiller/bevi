@@ -18,6 +18,7 @@ export interface PlaceRowProps {
   name: string;
   /** "425 Main Street · 150 ft"; an empty string draws one line. */
   subtitle?: string;
+  highlight?: string;
   /** What kind of place it is, for the glyph (`placeIcon`); a plain pin without one. */
   placeType?: PlaceType | null;
   /** A `primary` check: the place this Bev has now. */
@@ -31,7 +32,7 @@ export interface PlaceRowProps {
 }
 
 /** One place in the picker and in the Map tab's list: glyph, name, where it is and how far. */
-export function PlaceRow({ name, subtitle, placeType, selected = false, busy = false, trailing, accessibilityLabel, onPress }: PlaceRowProps) {
+export function PlaceRow({ name, subtitle, highlight, placeType, selected = false, busy = false, trailing, accessibilityLabel, onPress }: PlaceRowProps) {
   const { colors } = useTheme();
   return (
     <Pressable
@@ -58,6 +59,7 @@ export function PlaceRow({ name, subtitle, placeType, selected = false, busy = f
             {subtitle}
           </Text>
         ) : null}
+        {highlight ? <Text style={[type.caption, {color:colors.primary}]}>{highlight}</Text> : null}
       </View>
       {trailing}
       {selected ? <Icon name="check" size={22} strokeWidth={2} color={colors.primary} /> : null}

@@ -1,8 +1,10 @@
-import type { BevdPin, BevdScope, LatLng, Venue, VenueMatch, VenuePin } from '@bevi/shared';
+import type { BevdPin, BevdScope, LatLng, Venue, VenueHighlight, VenueMatch, VenuePin } from '@bevi/shared';
 import type { MapRegion } from './mapCamera';
 
 /** Discovery results and a post-only pin must never masquerade as current rankings. */
-export type MapPlace = BevdPin | VenuePin | VenueMatch | { venue: Venue; source: 'post' };
+export type MapPlace = (BevdPin | VenuePin | VenueMatch | { venue: Venue; source: 'post' }) & {
+  highlight?: VenueHighlight;
+};
 export interface BevdCanvasProps {
   pins: readonly MapPlace[];
   scope: BevdScope;
@@ -14,4 +16,6 @@ export interface BevdCanvasProps {
   location?: LatLng | null;
   onGroup?: (ids: string[]) => void;
   onUnavailable?: () => void;
+  /** Single branches actually rendered at this zoom. Clusters only carry a place count. */
+  onVisible?: (ids: string[]) => void;
 }

@@ -1,3 +1,5 @@
+import { __iconData as bookmark } from 'lucide-react-native/icons/bookmark';
+import { __iconData as heart } from 'lucide-react-native/icons/heart';
 import { __iconData as cafe } from 'lucide-react-native/icons/coffee';
 import { __iconData as shop } from 'lucide-react-native/icons/store';
 import { __iconData as markerIcon } from 'lucide-react-native/icons/map-pin';
@@ -11,7 +13,9 @@ import { iconSvg, locationDotHtml, SELECTED_Z } from '@/features/map/pinContent'
 import { radius, size, spacing, type, useTheme } from '@/theme';
 import type { BevdCanvasProps } from './bevdCanvasTypes';
 import { BevdPlaceList } from './BevdPlaceList';
-import { groupPins, peopleFor, pinLabel, type PinGroup } from './mapPlaces';
+import { badge } from './highlights';
+import { usePinGroups } from './usePinGroups';
+import { peopleFor, pinLabel, type PinGroup } from './mapPlaces';
 import { pinText, pinsKey, regionFor, type MapRegion } from './mapCamera';
 
 export type { BevdCanvasProps } from './bevdCanvasTypes';
@@ -135,10 +139,13 @@ function GooglePlacesMap(props: BevdCanvasProps) {
     if (ids.length > 1) actions.current.onGroup?.(ids);
     else actions.current.onSelect(ids[0]!);
   }, []);
-  const groups =
-    session && region
-      ? groupPins(pins, current ?? region, props.onGroup ? session.map.getDiv().clientWidth : 0, selectedId)
-      : [];
+  const groups = usePinGroups(
+    pins,
+    session ? (current ?? region) : null,
+    session && props.onGroup ? session.map.getDiv().clientWidth : 0,
+    selectedId,
+    props.onVisible,
+  );
   return (
     <View style={styles.fill}>
       <View style={styles.fill} testID="bevd-web-map" ref={host} />
@@ -182,6 +189,10 @@ function GooglePlacePin({
   const person = peopleFor(pin, scope)[0]?.handle;
   const count = 'bevCount' in pin && pin.bevCount > 1 ? pinText(pin) : '';
   const members = ids.join(',');
+  const personal = cluster ? null : badge(pin.highlight);
+  const score = personal?.score,
+    saved = personal?.saved,
+    loved = personal?.loved;
   useEffect(() => {
     const content = document.createElement('div');
     const fg = selected || cluster ? colors.onPrimary : colors.primary;
@@ -204,7 +215,37 @@ function GooglePlacePin({
       cursor: 'pointer',
     });
     if (cluster) content.textContent = String(ids.length);
-    else {
+    else if (score || saved || loved) {
+      Object.assign(content.style, {
+        flexDirection: 'column',
+        height: 'auto',
+        minHeight: size.target + 'px',
+        gap: 0,
+        padding: spacing.xs + 'px ' + spacing.sm + 'px',
+        borderRadius: radius.card + 'px',
+      });
+      if (score) content.append(document.createTextNode(score));
+      if (saved || loved) {
+        const counts = document.createElement('div');
+        Object.assign(counts.style, {
+          display: 'flex',
+          alignItems: 'center',
+          gap: spacing.xs + 'px',
+          fontSize: type.caption.fontSize + 'px',
+        });
+        for (const [n, icon] of [
+          [saved, bookmark],
+          [loved, heart],
+        ] as const) {
+          if (!n) continue;
+          const symbol = document.createElement('span');
+          symbol.style.display = 'flex';
+          symbol.innerHTML = iconSvg(icon, fg, 14, 2);
+          counts.append(symbol, document.createTextNode(n));
+        }
+        content.append(counts);
+      }
+    } else {
       if (person) content.textContent = person.slice(0, 1).toUpperCase();
       else content.innerHTML = iconSvg(placeType === 'cafe' ? cafe : placeType === 'store' ? shop : markerIcon, fg, 20, 2);
       if (count) content.append(document.createTextNode(count));
@@ -224,7 +265,24 @@ function GooglePlacePin({
       marker.map = null;
     };
     // The parent keys the marker by membership, independent of pan events.
-  }, [session, lat, lng, placeType, title, cluster, count, person, colors, elevation, selected, select, members]);
+  }, [
+    session,
+    lat,
+    lng,
+    placeType,
+    title,
+    cluster,
+    count,
+    person,
+    colors,
+    elevation,
+    selected,
+    select,
+    members,
+    score,
+    saved,
+    loved,
+  ]);
   return null;
 }
 const styles = StyleSheet.create({ fill: { flex: 1 } });

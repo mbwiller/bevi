@@ -110,6 +110,8 @@ export function useSetBirthDate() {
       void qc.invalidateQueries({ queryKey: keys.bevOfPeriod() });
       void qc.invalidateQueries({ queryKey: keys.leaderboard.all });
       void qc.invalidateQueries({ queryKey: keys.recommendationsAll });
+      void qc.resetQueries({ queryKey: keys.venues.highlightsAll });
+      void qc.resetQueries({ queryKey: keys.usuals.all });
       // Server-filtered by age too: the feed (and every Activity under it) and Explore.
       void qc.invalidateQueries({ queryKey: keys.feed() });
       void qc.invalidateQueries({ queryKey: keys.explore() });

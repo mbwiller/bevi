@@ -90,6 +90,7 @@ export function invalidateAfterRankingChange(qc: QueryClient): Promise<unknown> 
     qc.invalidateQueries({ queryKey: keys.feed() }),
     qc.invalidateQueries({ queryKey: keys.tastings.all }),
     qc.invalidateQueries({ queryKey: keys.usuals.all }),
+    qc.resetQueries({ queryKey: keys.venues.highlightsAll }),
     // A ranking can change today's and this week's winner.
     qc.invalidateQueries({ queryKey: keys.bevOfPeriod() }),
     qc.invalidateQueries({ queryKey: keys.leaderboard.all }),
@@ -115,6 +116,7 @@ export function invalidateAfterVenueChange(qc: QueryClient): Promise<unknown> {
 /** Drop social place results immediately when the set of visible people changes.
  * A refresh alone leaves the last person's avatar and orders visible while offline. */
 export function resetSocialPlaces(qc: QueryClient) {
+  void qc.resetQueries({ queryKey: keys.venues.highlightsAll });
   void qc.resetQueries({
     queryKey: keys.venues.bevd,
     predicate: ({ queryKey }) => queryKey.at(-1) === 'friends' || queryKey.at(-1) === 'all',

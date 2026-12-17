@@ -67,3 +67,22 @@ it('a persisted old pin with no people falls back to the place glyph', async () 
   expect(screen.queryByLabelText('anna')).toBeNull();
   expect(screen.getByRole('button', { name: new RegExp(`^${pin.venue.name}`) })).toBeTruthy();
 });
+
+it('shows real drink estimates and counts on native pins, updates the marker, and falls back to a named web row', async () => {
+  const drink = {bevId:'dr-1',name:'Iced matcha',brand:'Cup'};
+  const highlight = {venueId:pin.venue.id,prediction:{...drink,score:9.17,confidence:0.8},friendCount:3,friendFavorite:drink,savedCount:2,saved:[drink]};
+  const onSelect=jest.fn();
+  const props={pins:[{...pin,highlight}],scope:'all' as const,selectedId:null,onSelect,onClear:jest.fn()};
+  const view=await render(<BevdCanvas {...props}/>);
+  expect(screen.getByText('~9.2')).toBeTruthy();
+  expect(screen.getByText('2')).toBeTruthy();
+  expect(screen.getByText('3')).toBeTruthy();
+  await fireEvent.press(screen.getByRole('button',{name:/2 saved · 3 friends loved drinks here · You might rate Iced matcha 9.2/}));
+  expect(onSelect).toHaveBeenCalledWith(pin.venue.id);
+  await view.rerender(<BevdCanvas {...props} pins={[{...pin,highlight:{...highlight,prediction:null,savedCount:0,saved:[]}}]}/>);
+  expect(screen.queryByText('~9.2')).toBeNull();
+  expect(screen.queryByText('2')).toBeNull();
+  expect(screen.getByText('3')).toBeTruthy();
+  await view.rerender(<WebCanvas {...props}/>);
+  expect(screen.getByText('2 saved · 3 friends loved drinks here · You might rate Iced matcha 9.2')).toBeTruthy();
+});

@@ -270,6 +270,7 @@ describe('dev controls', () => {
     expect(await api.meta.getAppConfig()).toEqual({
       rankingPhotosEnabled: true,
       drinkOrdersEnabled: true,
+      venueHighlightsEnabled: true,
       postPhotoEditingEnabled: true,
       minAppVersion: '0.1.0',
       minContractVersion: '0.0.0',
@@ -289,6 +290,7 @@ describe('dev controls', () => {
     expect(await api.meta.getAppConfig()).toEqual({
       rankingPhotosEnabled: true,
       drinkOrdersEnabled: true,
+      venueHighlightsEnabled: true,
       postPhotoEditingEnabled: true,
       minAppVersion: '9.0.0',
       minContractVersion: '3.2.0',

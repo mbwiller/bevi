@@ -115,6 +115,7 @@ export function useUnblock() {
     onError: (_e, _userId, ctx) => rollback(qc, ctx?.snap),
     onSettled: (_d, _e, userId) => {
       void qc.invalidateQueries({ queryKey: keys.blocks.all });
+      void qc.resetQueries({ queryKey: keys.venues.highlightsAll });
       for (const queryKey of personKeys(userId)) void qc.invalidateQueries({ queryKey });
       void qc.invalidateQueries({ queryKey: keys.feed() });
       void qc.invalidateQueries({ queryKey: keys.explore(), refetchType: 'none' });

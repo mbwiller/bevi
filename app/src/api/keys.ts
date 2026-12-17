@@ -133,6 +133,8 @@ export const keys = {
 
   venues: {
     all: [...root, 'venues'] as const,
+    highlightsAll: [...root, 'venues', 'highlights'] as const,
+    highlights: (viewer: string, ids: readonly string[]) => [...root, 'venues', 'highlights', viewer, ids] as const,
     /**
      * `venues.inView` for one viewport. Pass `inViewParams` output (rounded bounds, floored zoom,
      * canonical filters), never raw map numbers, so a 1px pan reuses the cached pins.

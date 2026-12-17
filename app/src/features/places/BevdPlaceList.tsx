@@ -7,6 +7,7 @@ import { spacing, type, useTheme } from '@/theme';
 import { AvatarStack } from '@/components/AvatarStack';
 import type { MapPlace } from './bevdCanvasTypes';
 
+import { pinSummary } from './highlights';
 import { distanceLabel } from './copy';
 import { peopleFor, pinLabel, placeLine, metresFrom } from './mapPlaces';
 import { PlaceRow } from './PlaceRow';
@@ -44,6 +45,7 @@ export function BevdPlaceList({ pins, scope, selectedId = null, onSelect, note, 
           <PlaceRow
             name={item.venue.name}
             subtitle={[away, placeLine(item)].filter(Boolean).join(' · ')}
+            highlight={pinSummary(item.highlight)}
             placeType={item.venue.placeType}
             selected={item.venue.id === selectedId}
             onPress={() => onSelect(item.venue.id)}

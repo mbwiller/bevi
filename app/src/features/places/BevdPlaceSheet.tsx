@@ -3,7 +3,7 @@ import { isApiError, type BevdHere, type BevdScope, type BevSummary, type FeedIt
 import { FlashList } from '@shopify/flash-list';
 import { useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSharedValue } from 'react-native-reanimated';
 
 import {
@@ -19,15 +19,19 @@ import { BevRow } from '@/components/BevRow';
 import { Button } from '@/components/Button';
 import { ErrorState } from '@/components/ErrorState';
 import { Sheet, SheetScrollView } from '@/components/Sheet';
+import { PRESSED } from '@/components/HitTarget';
+import { ScoreBubble } from '@/components/ScoreBubble';
 import { Skeleton } from '@/components/Skeleton';
 import { MIN_CONFIDENCE } from '@/features/lists/copy';
 import { OSM_ATTRIBUTION } from '@/features/map/attribution';
 import { visibleCategories } from '@/lib/categories';
+import { formatScore } from '@/lib/format';
 import { formatShortDate } from '@/lib/time';
-import { spacing, type, useTheme } from '@/theme';
+import { size, spacing, type, useTheme } from '@/theme';
 
 import type { MapPlace } from './bevdCanvasTypes';
 import { PLACE_GONE } from './copy';
+import { drinkName, placePicks, type PersonalPick } from './highlights';
 import { PlaceActions } from './PlaceActions';
 
 export interface BevdPlaceSheetProps {
@@ -48,6 +52,7 @@ type Row = { key: string } & (
   | { kind: 'title'; text: string }
   | { kind: 'visit'; item: BevdHere }
   | { kind: 'post'; item: FeedItem }
+  | { kind: 'match'; pick: PersonalPick }
   | { kind: 'catalog'; bev: BevSummary }
 );
 
@@ -67,6 +72,7 @@ export function BevdPlaceSheet({
   const me = useMe().data;
   const at = useBevdAt(venueId, scope);
   const pin = seed?.venue.id === venueId ? seed : null;
+  const highlight = pin?.highlight?.venueId === venueId ? pin.highlight : undefined;
   const venue = pin?.venue ?? at.data?.venue;
   const detail = useVenue(venue?.id ?? null, pin && 'openNow' in pin ? pin : null);
   const [expandedId, setExpandedId] = useState<string | null>(null);
@@ -106,10 +112,34 @@ export function BevdPlaceSheet({
   const [saveError, setSaveError] = useState(false);
   useEffect(() => setSaveError(false), [venueId]);
 
+  // Reuse full catalog rows (including Want to Try actions) when available.
+  // A closed or partial catalog can still name the highlighted drinks.
+  const personal = highlight ? placePicks(highlight) : [];
+  const selected = new Map(personal.map((p) => [p.bevId, p]));
+  const shownIds = new Set(shown.map((b) => b.id));
+  const matches = personal.filter(
+    (p) =>
+      !shownIds.has(p.bevId) &&
+      !(p.loved && !p.saved && p.estimate === undefined && visits.some((v) => v.ranking.bev.id === p.bevId)),
+  );
   const rows: Row[] = [];
   if (showPost) {
     rows.push({ kind: 'title', key: 'original', text: 'From this post' }, { kind: 'post', key: 'post', item: post });
   }
+  if (matches.length) {
+    rows.push({ kind: 'title', key: 'picks', text: 'For you here' });
+    for (const pick of matches) rows.push({ kind: 'match', key: 'match:' + pick.bevId, pick });
+  }
+  function appendMenu() {
+    if (!shown.length) return;
+    rows.push({ kind: 'title', key: 'catalog', text: 'Drinks listed on Bevi' });
+    // Keep the explanation for the pin in view when there are many visits.
+    for (const bev of [...shown.filter((b) => selected.has(b.id)), ...shown.filter((b) => !selected.has(b.id))]) {
+      rows.push({ kind: 'catalog', key: 'catalog:' + bev.id, bev });
+    }
+  }
+  const menuFirst = scope === 'all' && shown.some((b) => selected.has(b.id));
+  if (menuFirst) appendMenu();
   if (visits.length) {
     rows.push({
       kind: 'title',
@@ -118,10 +148,7 @@ export function BevdPlaceSheet({
     });
     for (const item of visits) rows.push({ kind: 'visit', key: item.ranking.id, item });
   }
-  if (shown.length) {
-    rows.push({ kind: 'title', key: 'catalog', text: 'Drinks listed on Bevi' });
-    for (const bev of shown) rows.push({ kind: 'catalog', key: 'catalog:' + bev.id, bev });
-  }
+  if (!menuFirst) appendMenu();
 
   // Wait for UIKit to finish dismissing the modal before pushing a drink.
   const openNext = useRef<string | null>(null);
@@ -173,11 +200,47 @@ export function BevdPlaceSheet({
           {row.text}
         </Text>
       );
+    if (row.kind === 'match') {
+      const { pick } = row;
+      const meta = [
+        pick.saved ? 'Want to Try' : '',
+        pick.loved ? 'Loved by a friend' : '',
+        pick.estimate !== undefined ? 'Predicted ' + formatScore(pick.estimate) : '',
+      ]
+        .filter(Boolean)
+        .join(' · ');
+      return (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={drinkName(pick) + ', ' + meta}
+          onPress={() => openBev(pick.bevId)}
+          style={({ pressed }) => [styles.match, pressed && PRESSED]}
+        >
+          <View style={styles.details}>
+            <Text style={[type.heading, { color: colors.text }]}>{drinkName(pick)}</Text>
+            <Text style={[type.caption, { color: colors.primary }]}>{meta}</Text>
+          </View>
+          {pick.estimate !== undefined ? <ScoreBubble score={pick.estimate} variant="predicted" /> : null}
+        </Pressable>
+      );
+    }
     if (row.kind === 'catalog') {
       const { bev } = row;
       const state = byId.get(bev.id);
-      const prediction = state?.isRanked ? undefined : picks.get(bev.id);
-      const saved = state?.inWantToTry;
+      const match = selected.get(bev.id);
+      const prediction = state?.isRanked ? undefined : (match?.estimate ?? picks.get(bev.id)?.predictedScore);
+      const saved = state?.inWantToTry ?? !!match?.saved;
+      // The bookmark and dotted score are already labelled. Keep this single-line
+      // caption short enough for a small screen when all three overlap.
+      const reason = match?.loved
+        ? saved
+          ? 'Saved · Friend favorite'
+          : 'Loved by a friend'
+        : prediction !== undefined
+          ? "You'd rate it"
+          : saved
+            ? 'Want to Try'
+            : undefined;
       const toggle = () => {
         if (add.isPending || remove.isPending) return;
         setSaveError(false);
@@ -189,9 +252,9 @@ export function BevdPlaceSheet({
         <BevRow
           bev={bev}
           showImage
-          score={prediction?.predictedScore ?? bev.bayesScore}
-          scoreVariant={prediction ? 'predicted' : 'default'}
-          meta={prediction ? "You'd rate it" : saved ? 'Want to Try' : undefined}
+          score={prediction ?? bev.bayesScore}
+          scoreVariant={prediction !== undefined ? 'predicted' : 'default'}
+          meta={reason}
           count={bev.ratingCount}
           saved={saved}
           onSave={state && !state.isRanked ? toggle : undefined}
@@ -209,7 +272,12 @@ export function BevdPlaceSheet({
         showImage
         score={ranking.score}
         bucket={mine ? ranking.bucket : undefined}
-        meta={`${mine ? 'You' : shortName(user)} · ${formatShortDate(date)}`}
+        meta={
+          `${mine ? 'You' : shortName(user)} · ${formatShortDate(date)}` +
+          (row.kind === 'visit' && !mine && ranking.bucket === 'LOVED' && selected.get(ranking.bev.id)?.loved
+            ? ' · Loved'
+            : '')
+        }
         onPress={() => openBev(ranking.bev.id)}
       />
     );
@@ -219,7 +287,7 @@ export function BevdPlaceSheet({
     <Sheet
       open={!!venueId}
       title={venue?.name ?? ''}
-      snap={40}
+      snap={scope === 'all' ? 60 : 40}
       expand
       scroll={false}
       scrollTop={scrollTop}
@@ -248,6 +316,15 @@ export function BevdPlaceSheet({
   );
 }
 const styles = StyleSheet.create({
+  match: {
+    minHeight: size.target,
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: spacing.gutter,
+    paddingVertical: spacing.sm,
+    gap: spacing.sm,
+  },
+  details: { flex: 1, gap: spacing.xs },
   info: { paddingVertical: spacing.md, textAlign: 'center' },
   title: { paddingHorizontal: spacing.gutter, paddingVertical: spacing.sm },
 });

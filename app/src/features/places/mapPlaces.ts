@@ -1,6 +1,7 @@
 import type { BevdScope, FeedItem, LatLng } from '@bevi/shared';
 
 import { bevdPinPeople } from '@/features/map/pinContent';
+import { pinSummary } from './highlights';
 import { bevCount, pinSubtitle, placeDetail } from './copy';
 import type { MapPlace } from './bevdCanvasTypes';
 import type { MapRegion } from './mapCamera';
@@ -15,6 +16,7 @@ export function pinLabel(pin: MapPlace, scope: BevdScope, peopleLimit = 1) {
   return [
     pin.venue.name,
     placeLine(pin),
+    pinSummary(pin.highlight),
     ...peopleFor(pin, scope)
       .slice(0, peopleLimit)
       .map((p) => '@' + p.handle),

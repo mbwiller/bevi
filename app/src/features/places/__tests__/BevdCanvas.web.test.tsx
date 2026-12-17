@@ -70,7 +70,36 @@ it('mounts a clickable branch, reports the settled viewport, and removes the mar
   expect(markers).toHaveLength(1);
   listeners.get('click')!();
   expect(onClear).toHaveBeenCalled();
+  const drink = { bevId: 'coffee', name: '<b>Cold brew</b>', brand: null };
+  const highlight = {
+    venueId: pin.venue.id,
+    prediction: { ...drink, score: 8.15, confidence: 0.7 },
+    savedCount: 3,
+    saved: [drink],
+    friendCount: 2,
+    friendFavorite: drink,
+  };
+  await tree.rerender(
+    <BevdCanvas
+      pins={[{ ...pin, highlight }]}
+      scope="all"
+      selectedId={null}
+      onSelect={onSelect}
+      onMove={onMove}
+      onClear={onClear}
+    />,
+  );
+  await waitFor(() => expect(markers).toHaveLength(2));
+  expect(markers[0]!.map).toBeNull();
+  expect(markers[1]!.options.content.textContent).toBe('~8.232');
+  expect(markers[1]!.options.content.querySelectorAll('svg')).toHaveLength(2);
+  expect(markers[1]!.options.content.querySelector('b')).toBeNull();
+  expect(markers[1]!.options.title).toContain('You might rate <b>Cold brew</b> 8.2');
+  markers[1]!.dispatchEvent(new Event('gmp-click'));
+  expect(onSelect).toHaveBeenCalledTimes(2);
+  expect(map.fitBounds).toHaveBeenCalledTimes(1);
   await tree.unmount();
+  expect(markers[1]!.map).toBeNull();
   expect(markers[0]!.map).toBeNull();
   expect(listeners.size).toBe(0);
 });

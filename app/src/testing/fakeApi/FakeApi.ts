@@ -49,6 +49,11 @@ import {
   ANALYTICS_DEFINITIONS,
   isDrinkOrder,
   MAX_USUALS,
+  MAX_HIGHLIGHT_VENUES,
+  MAP_PREDICTION_MIN_CONFIDENCE,
+  type MenuDrink,
+  type SavedMenu,
+  type VenueHighlight,
   type Usual,
   type DrinkOrder,
   type UsageEvent,
@@ -227,6 +232,7 @@ const SESSION_ONLY_METHODS = new Set(['signIn', 'signOut']);
 const DEFAULT_APP_CONFIG: AppConfig = {
   rankingPhotosEnabled: true,
   drinkOrdersEnabled: true,
+  venueHighlightsEnabled: true,
   postPhotoEditingEnabled: true,
   minAppVersion: '0.1.0',
   minContractVersion: '0.0.0',
@@ -1095,6 +1101,17 @@ export class FakeApi implements BeviApi {
         const b = this.db.bevs.find((x) => x.id === vb.bevId);
         return b && this.visible(b, viewer) ? [b] : [];
       });
+  }
+
+  private menuDrink(b: FakeBev): MenuDrink {
+    return { bevId: b.id, name: b.name, brand: b.brand };
+  }
+
+  private savedMenu(venueId: string, me: FakeUser): SavedMenu {
+    const active = new Set(this.venueAssortment(venueId, me).filter(b => !b.status || b.status === 'active').map(b => b.id));
+    const matches = this.db.wantToTry.filter(w => w.userId === me.id && active.has(w.bevId) && !this.rankingOf(me.id,w.bevId))
+      .sort((a,b)=> b.savedAt.localeCompare(a.savedAt) || compareCodePoints(a.bevId,b.bevId));
+    return {savedCount: matches.length, saved: matches.slice(0,3).map(w => this.menuDrink(this.bev(w.bevId)))};
   }
 
   private toVenue(v: FakeVenue): Venue {
@@ -3299,6 +3316,45 @@ export class FakeApi implements BeviApi {
    * alcoholic has nothing to show a minor and therefore no pin.
    */
   venues: VenuesApi = {
+    highlights: ids => this.call('venues.highlights', (): VenueHighlight[] => {
+      const me = this.requireUser();
+      if (!this.appConfig.venueHighlightsEnabled) return [];
+      const requested = new Set(ids);
+      if (requested.size > MAX_HIGHLIGHT_VENUES) invalid('venueIds', 'Too many venues');
+      const hidden = new Set((this.db.hiddenRecommendations?.[me.id] ?? []).map(id=>this.resolvedBevId(id)));
+      const savedAt = new Map(this.db.wantToTry.filter(w=>w.userId===me.id).map(w=>[w.bevId, w.savedAt]));
+      const loved = this.scopedLocations(me,'friends').filter(l=>l.ranking.bucket==='LOVED');
+      const ratings = (b: FakeBev) => this.aggregates().byBev.get(b.id)?.length ?? 0;
+      const estimates = new Map<string,BevPrediction|null>();
+      const rows: VenueHighlight[] = [];
+      for (const venue of this.venueRows()) {
+        if (venue.hidden || !requested.has(venue.id)) continue;
+        const menu = this.savedMenu(venue.id,me);
+        const friends = new Set<string>();
+        const counts = new Map<string,{n:number;latest:string}>();
+        for (const {ranking: r,venue: spot} of loved) {
+          if (spot.id !== venue.id) continue;
+          friends.add(r.userId);
+          const entry=counts.get(r.bevId);
+          counts.set(r.bevId,{n:(entry?.n ?? 0)+1, latest:entry && entry.latest > r.createdAt ? entry.latest : r.createdAt});
+        }
+        const favorite = [...counts].sort(([a,x],[b,y])=>y.n-x.n || y.latest.localeCompare(x.latest) || compareCodePoints(a,b))[0]?.[0];
+        let prediction: VenueHighlight['prediction'] = null;
+        const menuCandidates = this.venueAssortment(venue.id,me)
+          .filter(b => (!b.status || b.status==='active') && !hidden.has(b.id) && !this.rankingOf(me.id,b.id))
+          .sort((a,b) => (savedAt.get(b.id) ?? '').localeCompare(savedAt.get(a.id) ?? '') ||
+            ratings(b)-ratings(a) || compareCodePoints(a.id,b.id)).slice(0,12);
+        for (const b of menuCandidates) {
+          if (!estimates.has(b.id)) estimates.set(b.id,this.predictionFor(b,me,false));
+          const p=estimates.get(b.id);
+          if (p && p.confidence >= MAP_PREDICTION_MIN_CONFIDENCE && (!prediction || p.score>prediction.score))
+            prediction = {...this.menuDrink(b),score:p.score,confidence:p.confidence};
+        }
+        if (menu.savedCount || friends.size || prediction) rows.push({venueId:venue.id,...menu,prediction,
+          friendCount:friends.size,friendFavorite:favorite ? this.menuDrink(this.bev(favorite)) : null});
+      }
+      return rows;
+    }),
     inView: ({ bounds, zoom, filters }) =>
       this.call('venues.inView', () => {
         const me = this.requireUser();

@@ -5,6 +5,7 @@ import { ActivityIndicator, Keyboard, Pressable, StyleSheet, Text, View } from '
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useBevdMap, useLocationSummary, useMe, usePost } from '@/api/hooks';
+import { useVenueHighlights } from '@/api/hooks/venueHighlights';
 import { Button } from '@/components/Button';
 import { EmptyState } from '@/components/EmptyState';
 import { ErrorState } from '@/components/ErrorState';
@@ -67,6 +68,7 @@ export function BevdMapScreen() {
   const [restricted, setRestricted] = useState(false);
   const [camera, setCamera] = useState<MapRegion>();
   const [viewport, setViewport] = useState<MapRegion>();
+  const [shownIds, setShownIds] = useState<string[]>([]);
   const [group, setGroup] = useState<string[] | null>(null);
   const [locating, setLocating] = useState(false);
   const [location, setLocation] = useState<LatLng | null>(null);
@@ -150,7 +152,23 @@ export function BevdMapScreen() {
   }, [discover, places.data, pins.data, pins.isPlaceholderData, query, location, nearbyOnly]);
   const seed = data.find((p) => p.venue.id === selected);
   const extra: MapPlace | null = original && !seed ? { venue: original.venue, source: 'post' } : null;
-  const visible = extra ? [extra, ...data] : data;
+  const branches = extra ? [extra, ...data] : data;
+  const showList = list || unavailable;
+  const shown = new Set(showList ? (group ?? branches.map((p) => p.venue.id)) : shownIds);
+  if (selected) shown.add(selected);
+  // External links must resolve to a real, visible branch before requesting its details.
+  const requested = branches.filter((p) => shown.has(p.venue.id)).map((p) => p.venue.id);
+  const highlights = useVenueHighlights(me?.id, requested);
+  // The You tab must not show other people's orders.
+  if (scope === 'mine')
+    for (const [id, row] of highlights) {
+      if (!row.prediction && !row.savedCount) highlights.delete(id);
+      else if (row.friendCount) highlights.set(id, { ...row, friendCount: 0, friendFavorite: null });
+    }
+  const visible = branches.map((pin) => {
+    const highlight = highlights.get(pin.venue.id);
+    return highlight ? { ...pin, highlight } : pin;
+  });
   const focus = seed?.venue ?? extra?.venue;
   const fit = useMemo(() => regionFor(data) ?? undefined, [data]);
   const selectionCamera = useMemo(() => (focus ? focusRegion(focus, true) : undefined), [focus]);
@@ -158,7 +176,6 @@ export function BevdMapScreen() {
   const loading = discover ? locating || places.loading : pins.isPending || pins.isPlaceholderData;
   const error = discover ? (waitingForLocation ? null : places.error) : pins.error;
   const retry = discover ? places.retry : () => void pins.refetch();
-  const showList = list || unavailable;
   const showSearch = discover || !!pins.data?.length || !!text;
   const idle = !loading && !error && !data.length && !waitingForLocation;
   const searchHere = discover && !showList && viewport && moved(area, viewport) && !selection;
@@ -269,6 +286,7 @@ export function BevdMapScreen() {
         camera={target}
         location={location}
         onMove={setViewport}
+        onVisible={setShownIds}
         onGroup={zoomGroup}
         onUnavailable={fallback}
       />
@@ -358,6 +376,25 @@ export function BevdMapScreen() {
             : 'No matching places.'}
         </Text>
       ) : null}
+      {!showList && highlights.size > 0 ? (
+        <View style={styles.legend}>
+          {[...highlights.values()].some((h) => h.prediction) ? (
+            <Text style={[type.caption, { color: colors.textSecondary }]}>~ Predicted drink score</Text>
+          ) : null}
+          {[...highlights.values()].some((h) => h.savedCount) ? (
+            <View style={styles.key}>
+              <Icon name="bookmark" size={14} color={colors.primary} />
+              <Text style={[type.caption, { color: colors.textSecondary }]}>Saved</Text>
+            </View>
+          ) : null}
+          {[...highlights.values()].some((h) => h.friendCount) ? (
+            <View style={styles.key}>
+              <Icon name="heart" size={14} color={colors.primary} />
+              <Text style={[type.caption, { color: colors.textSecondary }]}>Friends</Text>
+            </View>
+          ) : null}
+        </View>
+      ) : null}
       <View style={styles.body}>
         {body}
         {searchHere ? (
@@ -389,7 +426,7 @@ export function BevdMapScreen() {
       <BevdPlaceSheet
         venueId={selected}
         scope={scope}
-        seed={seed ?? extra}
+        seed={selected ? visible.find((pin) => pin.venue.id === selected) : null}
         post={original?.post}
         resolvingPost={!!selection?.post && (post.isFetching || !me)}
         postError={post.error}
@@ -404,6 +441,15 @@ export function BevdMapScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   body: { flex: 1 },
+  legend: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: spacing.md,
+    alignItems: 'center',
+    paddingHorizontal: spacing.gutter,
+    paddingVertical: spacing.sm,
+  },
+  key: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
   pad: { padding: spacing.gutter, gap: spacing.lg },
   empty: { flex: 1, justifyContent: 'center', paddingHorizontal: spacing.xxl, paddingBottom: spacing.xxl },
   discover: { alignSelf: 'center', marginTop: spacing.lg },

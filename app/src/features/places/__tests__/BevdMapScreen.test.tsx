@@ -373,3 +373,36 @@ it('drops cached friends and Discover visits on a block, preserving the private 
   expect(client.getQueryData(combined)).toBeUndefined();
   expect(client.getQueryData(mine)).toHaveLength(2);
 });
+
+it('opens the named drink behind a personalized pin, retaining a saved bookmark and the same estimate',async()=>{
+  const venue=await api.venues.get('venue-1');
+  const bev=venue.bevs[0]!;
+  if ((await api.bevs.get(bev.id)).myRanking) await api.rankings.removeRanking(bev.id);
+  await api.wantToTry.add(bev.id);
+  const drink={bevId:bev.id,name:bev.name,brand:bev.brand};
+  jest.spyOn(api.venues,'highlights').mockImplementation(async ids=>ids.includes(venue.venue.id)?[{
+    venueId:venue.venue.id,savedCount:1,saved:[drink],friendCount:1,friendFavorite:drink,prediction:{...drink,score:9.16,confidence:0.7},
+  }]:[]);
+  await renderScreen();
+  await fireEvent.press(screen.getByText('Discover'));
+  await fireEvent.changeText(await screen.findByPlaceholderText('Search shops, cafés or addresses'),'Yorkville Coffee');
+  await fireEvent.press(await screen.findByRole('button',{name:/^Yorkville Coffee Works.*1 saved.*1 friend loved a drink here.*You might rate/}));
+  const sheet=within(await screen.findByTestId('sheet'));
+  await sheet.findByText('Drinks listed on Bevi');
+  expect(await sheet.findByLabelText('Predicted score 9.2')).toBeTruthy();
+  expect(await sheet.findByText('Saved · Friend favorite')).toBeTruthy();
+  expect((await sheet.findAllByLabelText('Saved to Want to Try')).length).toBeGreaterThan(0);
+  expect(sheet.getAllByText(bev.name)).toHaveLength(1);
+  await fireEvent.press(sheet.getByText(bev.name));
+  await waitFor(()=>expect(mockPush).toHaveBeenCalledWith({pathname:'/bev/[id]',params:{id:bev.id}}));
+});
+
+it('an unavailable signal service leaves a working place and directions',async()=>{
+  const read=jest.spyOn(api.venues,'highlights').mockRejectedValue(new Error('Unavailable'));
+  await renderScreen();
+  await fireEvent.press(screen.getByText('Discover'));
+  await fireEvent.press(await screen.findByRole('button',{name:/^Yorkville Coffee Works/}));
+  await waitFor(()=>expect(read).toHaveBeenCalled());
+  await screen.findByLabelText('Directions in Google Maps');
+  expect(screen.queryByText('Predicted drink score')).toBeNull();
+});

@@ -57,6 +57,7 @@ export function RecommendedTab({ categoryId, categories, onCategory, onCategoryP
     onSuccess: (_data, action) => {
       setLastHidden(action.kind === 'hide' ? { id: action.id!, name: action.name! } : null);
       void qc.invalidateQueries({ queryKey: keys.recommendationsAll });
+      void qc.resetQueries({ queryKey: keys.venues.highlightsAll });
     },
   });
   const query = useRecommendations(20, categoryId);
