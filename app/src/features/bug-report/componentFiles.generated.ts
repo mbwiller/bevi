@@ -134,6 +134,7 @@ export const COMPONENT_FILES: Readonly<Record<string, string>> = {
   MoveView: 'app/src/components/MoveScene.tsx',
   NamedListScreen: 'app/src/features/lists/NamedListScreen.tsx',
   NamedListsScreen: 'app/src/features/lists/NamedListsScreen.tsx',
+  NearbySetting: 'app/src/features/notifications/nearby/NearbySetting.web.tsx',
   NewBevScreen: 'app/src/app/add/new.tsx',
   NotFoundScreen: 'app/src/app/+not-found.tsx',
   NoteEditor: 'app/src/features/ranking/NoteEditor.tsx',

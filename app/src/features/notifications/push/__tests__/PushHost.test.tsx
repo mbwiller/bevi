@@ -47,6 +47,7 @@ async function start(url = '/home') {
       'post/[id]': Named('A post'),
       'user/[id]': Named('A person'),
       notifications: Named('The inbox'),
+      map: Named('Discover'),
       'settings/index': SettingsIndexScreen,
       index: Named('Index'),
     },
@@ -145,6 +146,8 @@ it.each([
   ['/post/42', '/post/42'],
   [`/user/${USER}`, `/user/${USER}`],
   ['/notifications', '/notifications'],
+  ['/map?nearby=1', '/map?nearby=1'],
+  ['/map?nearby=1&lat=12', '/notifications'],
   ['https://evil.example/', '/notifications'],
   ['/settings/delete-account', '/notifications'],
 ])('a tapped push for %s opens %s', async (url, where) => {

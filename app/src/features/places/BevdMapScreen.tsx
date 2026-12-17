@@ -17,6 +17,8 @@ import { SegmentedTabs } from '@/components/SegmentedTabs';
 import { Skeleton } from '@/components/Skeleton';
 import { useDebouncedValue } from '@/features/add-bev/useDebouncedValue';
 import { DEFAULT_CENTER } from '@/features/map/mapOptions';
+import { reminderPosition } from '@/features/notifications/nearby/reminders';
+import { isDrinkSpot, NEARBY_METRES } from '@/features/notifications/nearby/rules';
 import { radius, size, spacing, type, useTheme } from '@/theme';
 
 import { BevdCanvas } from './BevdCanvas';
@@ -34,7 +36,7 @@ import {
   backfillLine,
 } from './copy';
 import { focusRegion, moved, regionFor, type MapRegion } from './mapCamera';
-import { filterPlaces, matchingPost } from './mapPlaces';
+import { filterPlaces, matchingPost, metresFrom } from './mapPlaces';
 import { PlaceBevsSheet } from './PlaceBevsSheet';
 import { currentPosition } from './position';
 import { useDiscoverPlaces } from './useDiscoverPlaces';
@@ -49,7 +51,8 @@ const initialArea = focusRegion(DEFAULT_CENTER);
 export function BevdMapScreen() {
   const { colors, elevation } = useTheme();
   const router = useRouter();
-  const params = useLocalSearchParams<{ venue?: string; scope?: string; post?: string }>();
+  const params = useLocalSearchParams<{ venue?: string; scope?: string; post?: string; nearby?: string }>();
+  const [nearbyOnly, setNearbyOnly] = useState(false);
   const [scope, setScope] = useState<BevdScope>('mine');
   const [selection, setSelection] = useState<{ id: string; post?: string } | null>(null);
   const selected = selection?.id ?? null;
@@ -74,15 +77,17 @@ export function BevdMapScreen() {
   const me = useMe().data;
   const post = usePost(selection?.post, { fresh: true });
   const original = matchingPost(post.fetchStatus !== 'idle' || post.error ? null : post.data, selected, scope, me?.id);
-  // Only pressing Search this area (or Locate) changes the area sent to the API.
+  // Locate, a reminder tap or Search this area can change the area sent to the API.
   // A pan updates the camera and local clusters without requesting another page.
-  const places = useDiscoverPlaces(discover, query, area, restricted);
+  const waitingForLocation = nearbyOnly && !location;
+  const places = useDiscoverPlaces(discover && !waitingForLocation, query, area, restricted);
   const nudge = scope === 'mine' ? backfillLine(summary.data) : null;
   const fallback = useCallback(() => setUnavailable(true), []);
   const clear = useCallback(() => setSelection(null), []);
 
   const changeScope = useCallback((next: BevdScope) => {
     fix.current++;
+    setNearbyOnly(false);
     setLocating(false);
     setNotice('');
     setText('');
@@ -110,11 +115,39 @@ export function BevdMapScreen() {
     router.setParams({ venue: undefined, scope: undefined, post: undefined });
   }, [wanted, wantedScope, postId, router, changeScope]);
 
+  useEffect(() => {
+    if (params.nearby !== '1' || wanted) return;
+    router.setParams({ nearby: undefined });
+    changeScope('all');
+    setNearbyOnly(true);
+    setLocation(null);
+    setList(true);
+    setLocating(true);
+    const request = ++fix.current;
+    void reminderPosition().then((here) => {
+      if (request !== fix.current) return;
+      setLocating(false);
+      if (!here) {
+        setNotice('Couldn’t check what’s nearby. Tap Use my location or search for a place.');
+        return;
+      }
+      setLocation(here);
+      setArea(focusRegion(here));
+      setRestricted(true);
+    });
+  }, [params.nearby, wanted, router, changeScope]);
+
   const data = useMemo(() => {
-    if (discover) return places.data;
+    if (discover) {
+      if (nearbyOnly) {
+        if (!location) return [];
+        return places.data.filter((p) => isDrinkSpot(p.venue) && metresFrom(location, p.venue) <= NEARBY_METRES);
+      }
+      return places.data;
+    }
     const rows = pins.isPlaceholderData ? [] : (pins.data ?? []);
     return query ? filterPlaces(rows, query) : rows;
-  }, [discover, places.data, pins.data, pins.isPlaceholderData, query]);
+  }, [discover, places.data, pins.data, pins.isPlaceholderData, query, location, nearbyOnly]);
   const seed = data.find((p) => p.venue.id === selected);
   const extra: MapPlace | null = original && !seed ? { venue: original.venue, source: 'post' } : null;
   const visible = extra ? [extra, ...data] : data;
@@ -122,18 +155,19 @@ export function BevdMapScreen() {
   const fit = useMemo(() => regionFor(data) ?? undefined, [data]);
   const selectionCamera = useMemo(() => (focus ? focusRegion(focus, true) : undefined), [focus]);
   const target = selectionCamera ?? camera ?? (discover && (!query || restricted) ? area : fit) ?? area;
-  const loading = discover ? places.loading : pins.isPending || pins.isPlaceholderData;
-  const error = discover ? places.error : pins.error;
+  const loading = discover ? locating || places.loading : pins.isPending || pins.isPlaceholderData;
+  const error = discover ? (waitingForLocation ? null : places.error) : pins.error;
   const retry = discover ? places.retry : () => void pins.refetch();
   const showList = list || unavailable;
   const showSearch = discover || !!pins.data?.length || !!text;
-  const idle = !loading && !error && !data.length;
+  const idle = !loading && !error && !data.length && !waitingForLocation;
   const searchHere = discover && !showList && viewport && moved(area, viewport) && !selection;
   const addThem = () => {
     clear();
     setAdding(true);
   };
   const locate = async () => {
+    setNearbyOnly(false);
     const request = ++fix.current;
     setLocating(true);
     setNotice('');
@@ -214,7 +248,13 @@ export function BevdMapScreen() {
         scope={scope}
         onSelect={select}
         note={
-          unavailable ? 'Map unavailable. Tap a place for details and directions.' : group ? 'Places at this pin' : undefined
+          nearbyOnly && location
+            ? 'Nearby cafés and shops'
+            : unavailable
+              ? 'Map unavailable. Tap a place for details and directions.'
+              : group
+                ? 'Places at this pin'
+                : undefined
         }
       />
     );
@@ -272,6 +312,7 @@ export function BevdMapScreen() {
             value={text}
             onChange={(value) => {
               fix.current++;
+              setNearbyOnly(false);
               setLocating(false);
               setText(value.slice(0, 80));
               setGroup(null);
@@ -324,6 +365,7 @@ export function BevdMapScreen() {
             style={[styles.here, { boxShadow: elevation.floating }]}
             icon="search"
             onPress={() => {
+              setNearbyOnly(false);
               setArea(viewport);
               setCamera(viewport);
               setRestricted(true);

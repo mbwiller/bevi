@@ -1,3 +1,4 @@
+import '@/features/notifications/nearby/task';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { Stack, usePathname } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
