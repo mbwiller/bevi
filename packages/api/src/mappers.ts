@@ -1045,6 +1045,7 @@ export function mapFriendsLeaderboardRow(client: SupabaseClient, row: FriendsLea
 export interface AppConfigRow {
   ranking_photos_enabled?: boolean;
   post_photo_editing_enabled?: boolean;
+  drink_orders_enabled?: boolean;
   min_app_version: string;
   min_contract_version: string;
   maintenance: boolean;
@@ -1076,6 +1077,7 @@ export function mapAppConfig(row: AppConfigRow | null | undefined): AppConfig {
     maintenanceMessage: row.maintenance_message ?? null,
     rankingPhotosEnabled: row.ranking_photos_enabled === true,
     postPhotoEditingEnabled: row.post_photo_editing_enabled === true,
+    drinkOrdersEnabled: row.drink_orders_enabled === true,
   };
 }
 
