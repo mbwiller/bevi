@@ -10,6 +10,10 @@ select ok(not exists (
     '{"venue":"Private"}','{"sweetness":"0"}','{"sweetness":-1}','{"sweetness":1.5}','{"sweetness":101}']) x
   where private.valid_drink_order(x::jsonb)
 ), 'only known bounded fields are accepted');
+select ok(not private.valid_drink_order(jsonb_build_object('milk',U&'oat\2028milk'))
+      and not private.valid_drink_order(jsonb_build_object('extras',U&'first\2029second'))
+      and private.valid_drink_order(jsonb_build_object('extras','🍵')),
+ 'non-ASCII line separators are rejected without dropping supplementary characters');
 select ok(not exists (
   select 1 from (values ('size',24),('milk',40),('toppings',80),('extras',100)) f(field,n)
   where not private.valid_drink_order(jsonb_build_object(field,repeat('ü',n)))
