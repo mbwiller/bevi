@@ -151,6 +151,7 @@ export function SearchPanel({ q, query, visible = true }: SearchPanelProps) {
       if (idle) await Promise.all([
         popular.query.refetch(), popular.viewerState.refetch(),
         qc.invalidateQueries({ queryKey: keys.rankings.mine(QUICK_RECENT), exact: true }),
+        qc.invalidateQueries({ queryKey: keys.usuals.all }),
       ]);
       else await Promise.all([
         ...(bevQuery ? [restartPagedQuery(qc, keys.bevs.catalog(bevQuery.trim().replace(/\s+/g, ' ').toLowerCase()))] : []),

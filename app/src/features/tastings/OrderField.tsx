@@ -67,9 +67,11 @@ interface OrderSheetProps {
   onApply: (order: DrinkOrder) => void;
   onClose: () => void;
   privateOnly?: boolean;
+  pending?: boolean;
+  error?: string;
 }
 
-export function OrderSheet({ open, value, onApply, onClose, privateOnly = false }: OrderSheetProps) {
+export function OrderSheet({ open, value, onApply, onClose, privateOnly = false, pending = false, error }: OrderSheetProps) {
   const { colors } = useTheme();
   const [fields, setFields] = useState<DrinkOrder>({});
   const [sweet, setSweet] = useState('');
@@ -96,6 +98,7 @@ export function OrderSheet({ open, value, onApply, onClose, privateOnly = false 
     setExact(false);
   }
   function dismiss() {
+    if (pending) return;
     Keyboard.dismiss();
     onClose();
   }
@@ -133,6 +136,11 @@ export function OrderSheet({ open, value, onApply, onClose, privateOnly = false 
       onClose={dismiss}
       footer={
         <View style={[styles.footer, { borderTopColor: colors.border, backgroundColor: colors.surface }]}>
+          {error ? (
+            <Text accessibilityRole="alert" style={[type.caption, { color: colors.scoreLow }]}>
+              {error}
+            </Text>
+          ) : null}
           {!order ? (
             <Text accessibilityRole="alert" style={[type.caption, { color: colors.scoreLow }]}>
               {incomplete
@@ -147,12 +155,14 @@ export function OrderSheet({ open, value, onApply, onClose, privateOnly = false 
             </Text>
           )}
           <View style={styles.buttons}>
-            <Button variant="ghost" onPress={dismiss}>
+            <Button variant="ghost" disabled={pending} onPress={dismiss}>
               Cancel
             </Button>
             <Button
+              variant="primary"
               style={styles.apply}
-              disabled={!order}
+              loading={pending}
+              disabled={!order || pending}
               onPress={() => {
                 if (order) {
                   Keyboard.dismiss();
@@ -166,7 +176,11 @@ export function OrderSheet({ open, value, onApply, onClose, privateOnly = false 
         </View>
       }
     >
-      <SheetScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.body}>
+      <SheetScrollView
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={styles.body}
+        pointerEvents={pending ? 'none' : 'auto'}
+      >
         <Text style={[type.body, { color: colors.textSecondary }]}>
           {privateOnly
             ? 'Only you can see this saved order. Earlier posts stay the same.'

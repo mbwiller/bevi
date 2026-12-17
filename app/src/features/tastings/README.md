@@ -49,3 +49,11 @@ These records are consumption observations, not new rating conversions or eviden
 that recommendation quality improved. Verify repeat logging, a re-rank, caption
 independence, post deletion, blocked/minor views and physical cleanup on native/web
 release builds. Tests and PRs do not establish production deployment or device behavior.
+
+My usuals keeps up to 30 private preparations on the account, including
+as-served drinks. Save from a ranking result, a repeat composer or a past
+tasting. Log again shares that preparation in a new post. Customize opens a
+composer for one post. An opaque preset ID and revision are checked against
+the signed-in account and drink before prefilling. Edit usual and Remove on
+the protected My usuals screen affect only the saved preparation. A drink
+without a current ranking can be ranked again or removed from My usuals.

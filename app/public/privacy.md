@@ -11,6 +11,7 @@ Bevi is a small app for a group of friends to rank drinks. This note says what i
 - Your rankings, notes, Want to Try list, who you follow, and the comparisons you make while ranking.
 - Photos you add of a Bev or a nutrition label.
 - Separate tasting posts with their own captions, photos, dates, optional places and drink options like milk, sweetness or toppings. Anyone who can see the post can see those options. Changing a later order leaves earlier posts and the catalog entry unchanged.
+- My usuals stores the drink and your saved options privately on your account. Logging a usual creates a post with the selected options. Removing the usual leaves your existing posts unchanged.
 - Named drink lists, private until you explicitly enable a share link. Shared links require a Bevi sign-in and respect blocked accounts and age restrictions.
 - Recommendation feedback, which suggestions were served or viewed, and later save/ranking actions, to evaluate suggestions. These observations are retained for up to 90 days; hiding a suggestion stays until you undo or reset it. They are private to you and Bevi administrators.
 - Unfinished creation details, recoverable photos and ranking notes on this device for up to seven days. Drafts clear on sign-out or account deletion.
@@ -39,7 +40,7 @@ People signed in to Bevi can see your display name, username, rankings and notes
 
 Settings › Delete account removes your profile, rankings, comparisons, follows, Want to Try and the places on your rankings. Bevs you added, and their photos, stay in the catalog without your name on them.
 It also removes usage observations, their derived summaries, ranking milestones, automatic error reports and unfinished drafts from your account and this device. Deletion can revise past aggregate reports.
-Named lists, recommendation observations and tasting records are removed too. Unreferenced tasting photos are queued for physical deletion; failed cleanup remains pending for administrators to retry. Photos used by a catalog Bev remain in the catalog.
+Named lists, saved usuals, recommendation observations and tasting records are removed too. Unreferenced tasting photos are queued for physical deletion; failed cleanup remains pending for administrators to retry. Photos used by a catalog Bev remain in the catalog.
 
 ## Questions
 

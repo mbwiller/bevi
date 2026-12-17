@@ -800,3 +800,18 @@ it.each([true, false])('restores draft options and never silently drops them whe
   expect(submit.mock.calls[0]![0].order).toEqual(supported ? order : undefined);
   expect((await api.tastings!.list(bev!.id)).items[0]!.note).toBe('Matcha');
 });
+
+it('saves just the selected order from the result without creating another post', async () => {
+  const bev = await photoRanking();
+  await fireEvent.press(await screen.findByLabelText('Customize drink'));
+  await fireEvent.press(await screen.findByLabelText('Size, Large'));
+  await fireEvent.press(screen.getByLabelText('Apply options'));
+  await fireEvent.changeText(screen.getByLabelText('Note'), 'First impression');
+  await fireEvent.press(screen.getByLabelText('Save'));
+  await screen.findByText('Done');
+  const save = jest.spyOn(api.usuals!, 'save');
+  await fireEvent.press(screen.getByLabelText('Save as usual, Large'));
+  await screen.findByText('Saved in My usuals');
+  expect(save).toHaveBeenCalledWith({bevId:bev.id, order:{size:'Large'}});
+  expect((await api.tastings!.list(bev.id)).items).toHaveLength(1);
+});
