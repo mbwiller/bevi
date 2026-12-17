@@ -26,7 +26,7 @@ it('uses neutral copy for a new reason until its evidence is understood', () => 
 
 it('gives the sweetness direction only when matched, keeping discovery copy neutral', () => {
   const ranked = { bev, reason: 'CATEGORY' as const, isExploration: false };
-  expect(reasonText({ ...ranked, sweetnessMatch: 'less' })).toBe('You tend to like less sweet Bevs');
-  expect(reasonText({ ...ranked, sweetnessMatch: 'more' })).toBe('You tend to like sweeter Bevs');
+  expect(reasonText({ ...ranked, sweetnessMatch: 'less' })).toBe('Less sweet pick');
+  expect(reasonText({ ...ranked, sweetnessMatch: 'more' })).toBe('Sweeter pick');
   expect(reasonText({ ...ranked, sweetnessMatch: 'less', isExploration: true })).toBe('Something different');
 });

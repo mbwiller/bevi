@@ -103,6 +103,23 @@ it('keeps the one-tap hide and Undo when private questions are unavailable', asy
   expect(await screen.findByRole('button', { name: first.name })).toBeTruthy();
 });
 
+it('shows both short sweetness reasons beside the actions in For you', async () => {
+  const base = await api.recs.getRecommendations();
+  const read = jest.spyOn(api.recs, 'getRecommendations').mockResolvedValue({
+    ...base,
+    items: [
+      { ...base.items[0]!, isExploration: false, sweetnessMatch: 'less' },
+      { ...base.items[1]!, isExploration: false, sweetnessMatch: 'more' },
+    ],
+  });
+  try {
+    await start('/lists?tab=recommended');
+    expect(await screen.findByText('Less sweet pick')).toBeTruthy();
+    expect(screen.getByText('Sweeter pick')).toBeTruthy();
+    expect(screen.getAllByLabelText(/^Rank /)).toHaveLength(2);
+  } finally { read.mockRestore(); }
+});
+
 it('shows the optional order in the category list and keeps Rank and Save usable', async () => {
   controls.emptyUser();
   await seedMilkTea(api);
