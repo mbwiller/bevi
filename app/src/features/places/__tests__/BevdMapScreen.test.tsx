@@ -284,7 +284,7 @@ it('Discover finds a branch, fetches its drink states together and saves from th
   const save = jest.spyOn(api.wantToTry, 'add');
   await renderScreen();
   await fireEvent.press(screen.getByText('Discover'));
-  await fireEvent.changeText(await screen.findByPlaceholderText('Search shops, cafés or addresses'), 'Yorkville Coffee');
+  await fireEvent.changeText(await screen.findByPlaceholderText('Search name or address'), 'Yorkville Coffee');
   await waitFor(() => expect(search).toHaveBeenCalledWith(expect.objectContaining({ query: 'Yorkville Coffee' })));
   await waitFor(() => expect(screen.queryByRole('button', { name: /^Lexington Deli/ })).toBeNull());
   await fireEvent.press(await screen.findByRole('button', { name: /^Yorkville Coffee Works/ }));
@@ -390,7 +390,7 @@ it('opens the named drink behind a personalized pin, retaining a saved bookmark 
   }]:[]);
   await renderScreen();
   await fireEvent.press(screen.getByText('Discover'));
-  await fireEvent.changeText(await screen.findByPlaceholderText('Search shops, cafés or addresses'),'Yorkville Coffee');
+  await fireEvent.changeText(await screen.findByPlaceholderText('Search name or address'),'Yorkville Coffee');
   await fireEvent.press(await screen.findByRole('button',{name:/^Yorkville Coffee Works.*1 saved.*1 friend loved a drink here.*You might rate/}));
   const sheet=within(await screen.findByTestId('sheet'));
   await sheet.findByText('Drinks listed on Bevi');
@@ -472,7 +472,7 @@ it('drops stale matches after a bookmark reset, and typing leaves the saved-only
   expect(lookup).toHaveBeenCalledTimes(2);
   expect(screen.queryByText(venue.name)).toBeNull();
   expect(search).not.toHaveBeenCalled();
-  await fireEvent.changeText(screen.getByPlaceholderText('Search shops, cafés or addresses'), 'Lexington Deli');
+  await fireEvent.changeText(screen.getByPlaceholderText('Search name or address'), 'Lexington Deli');
   expect(await screen.findByRole('button', { name: /^Lexington Deli/ })).toBeTruthy();
   expect(lookup).toHaveBeenCalledTimes(2);
 });
@@ -488,6 +488,22 @@ it('a saved link with expired consent never falls through to generic places or a
   expect(locate).not.toHaveBeenCalled();
   expect(generic).not.toHaveBeenCalled();
   expect(search).not.toHaveBeenCalled();
+});
+
+it('lets a delayed location check retry the same saved-only request', async () => {
+  mockParams = { nearby: 'saved' };
+  const lookup = jest
+    .spyOn(reminders, 'savedReminder')
+    .mockResolvedValueOnce(null)
+    .mockResolvedValue({ here: HERE, matches: [] });
+  const search = jest.spyOn(api.venues, 'search');
+  const locate = jest.spyOn(position, 'currentPosition');
+  await renderScreen();
+  await fireEvent.press(await screen.findByRole('button', { name: 'Check again' }));
+  expect(await screen.findByText(/No drinks from your Want to Try list/)).toBeTruthy();
+  expect(lookup).toHaveBeenCalledTimes(2);
+  expect(search).not.toHaveBeenCalled();
+  expect(locate).not.toHaveBeenCalled();
 });
 
 it('retries a failed saved lookup without broadening the search', async () => {

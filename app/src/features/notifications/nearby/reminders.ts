@@ -68,10 +68,14 @@ async function allowed(ask = false) {
   if (!pushAvailable() || (await getPushPermission()) !== 'granted') return false;
   let foreground = await Location.getForegroundPermissionsAsync();
   if (ask && foreground.status === 'undetermined') foreground = await Location.requestForegroundPermissionsAsync();
-  if (!foreground.granted || foreground.ios?.accuracy === 'reduced') return false;
+  if (!foreground.granted || foreground.ios?.accuracy !== 'full') return false;
   let background = await Location.getBackgroundPermissionsAsync();
   if (ask && !background.granted && background.canAskAgain) background = await Location.requestBackgroundPermissionsAsync();
   return background.granted && (await Location.hasServicesEnabledAsync());
+}
+
+function recent(timestamp: number) {
+  return Math.abs(Date.now() - timestamp) <= FIX_MAX_AGE;
 }
 
 /** No prompts here, no old fallback fix, and never a continuous location subscription. */
@@ -84,7 +88,7 @@ async function freshFix() {
         timer = setTimeout(() => resolve(null), 7000);
       }),
     ]);
-    if (!fix || !(Math.abs(Date.now() - fix.timestamp) <= FIX_MAX_AGE)) return null;
+    if (!fix || !recent(fix.timestamp)) return null;
     const { latitude: lat, longitude: lng, accuracy, speed } = fix.coords;
     const here = { lat, lng };
     if (!validPoint(here) || accuracy === null || !Number.isFinite(accuracy) || !(accuracy >= 0 && accuracy <= 100))
@@ -113,6 +117,14 @@ async function directory(
         ? api.venues.nearbySaved!(near, { forMonitoring: true })
         : api.venues.nearbySaved!(near),
   ]);
+  // A slow directory response must not start monitoring after consent changes.
+  // Check outside updateDevice so opting out never waits for a network read.
+  if (!current() || !recent(fix.timestamp)) return null;
+  if (
+    options.forMonitoring &&
+    (!(await sameAccount(pref.owner)) || !(await allowed()) || (await api.notifications.getSettings()).paused || !current())
+  )
+    return null;
   // Give the limited region slots to saved menus first. regions() groups
   // duplicate branches and adjacent places, including across the two lists.
   const preferred = savedSpots(fix.here, saved).map(({ venue, distanceMeters }) => ({
@@ -134,7 +146,7 @@ async function openReminder(mode: NearbyMode, owner?: string) {
   if (!(await stillEnabled(pref, version))) return null;
   const fix = await freshFix();
   if (!fix || !(await sameAccount(pref.owner)) || !(await allowed()) || !(await stillEnabled(pref, version))) return null;
-  return { here: fix.here, pref, version };
+  return recent(fix.timestamp) ? { here: fix.here, timestamp: fix.timestamp, pref, version } : null;
 }
 
 export async function reminderPosition() {
@@ -156,7 +168,8 @@ export async function savedReminder(owner: string) {
     !(await sameAccount(owner)) ||
     !(await allowed()) ||
     (await api.notifications.getSettings()).paused ||
-    !(await stillEnabled(pref, version))
+    !(await stillEnabled(pref, version)) ||
+    !recent(request.timestamp)
   )
     return null;
   const now = new Date();
@@ -169,10 +182,14 @@ async function stopMonitoring() {
 }
 
 async function monitor(result: NonNullable<Awaited<ReturnType<typeof directory>>>, version: number) {
-  if (generation !== version) return;
+  if (generation !== version || !recent(result.timestamp)) return false;
   await Location.startGeofencingAsync(TASK, regions(result.here, result.spots));
-  if (generation !== version) return stopMonitoring();
+  if (generation !== version) {
+    await stopMonitoring();
+    return false;
+  }
   lastRefresh = Date.now();
+  return true;
 }
 
 export async function nearbyState(userId: string, mode: NearbyMode = 'generic'): Promise<NearbyState> {
@@ -204,10 +221,8 @@ export async function enableNearby(userId: string, mode: NearbyMode = 'generic')
     };
     const result = await directory(pref, current, { forMonitoring: true, savedReady: mode === 'saved' });
     if (!result) return current() ? 'unavailable' : 'off';
-    if (!(await sameAccount(userId)) || (await api.notifications.getSettings()).paused || !current()) return 'off';
     return await updateDevice(async (): Promise<NearbyState> => {
-      if (!current()) return 'off';
-      await monitor(result, version);
+      if (!(await monitor(result, version))) return current() ? 'unavailable' : 'off';
       if (!current()) return 'off';
       try {
         await AsyncStorage.setItem(OWNER, JSON.stringify({ v: 1, ...pref }));
@@ -360,7 +375,7 @@ export async function onNearbyRegion(leftArea: boolean) {
     )
       return;
     const end = new Date();
-    if (!current() || !daytime(end) || today(end) !== day || end.getTime() - result.timestamp > FIX_MAX_AGE) return;
+    if (!current() || !daytime(end) || today(end) !== day || !recent(result.timestamp)) return;
     // Reserve before delivery. A failed storage write must never allow repeated alerts.
     await AsyncStorage.setItem(QUIET_DAY, stamp);
     if (current() && AppState.currentState === 'background') await showNearbyReminder(nearby.length > 1, hasSaved);

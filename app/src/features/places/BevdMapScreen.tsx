@@ -383,7 +383,7 @@ export function BevdMapScreen() {
         <View style={styles.search}>
           <SearchBar
             style={styles.field}
-            placeholder={discover ? 'Search shops, cafés or addresses' : 'Search these places'}
+            placeholder={discover ? 'Search name or address' : 'Search these places'}
             value={text}
             onChange={(value) => {
               fix.current++;
@@ -423,6 +423,11 @@ export function BevdMapScreen() {
         <Text accessibilityRole="alert" style={[type.body, styles.notice, { color: colors.text }]}>
           {message}
         </Text>
+      ) : null}
+      {savedOnly && message ? (
+        <Button variant="ghost" onPress={nearby.retry}>
+          Check again
+        </Button>
       ) : null}
       {idle && (discover || query) && !extra ? (
         <Text accessibilityLiveRegion="polite" style={[type.body, styles.notice, { color: colors.textSecondary }]}>

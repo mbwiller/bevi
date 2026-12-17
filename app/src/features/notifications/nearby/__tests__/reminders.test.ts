@@ -484,6 +484,50 @@ it('rechecks account and permission on tap and discards a response after opt-out
   expect(await savedReminder(id)).toBeNull();
 });
 
+it('requires confirmed Precise Location before registering or looking up saved menus', async () => {
+  const lookup = jest.spyOn(api.venues, 'nearbySaved');
+  for (const ios of [undefined, { scope: 'always' as const, accuracy: 'reduced' as const }]) {
+    loc.getForegroundPermissionsAsync.mockResolvedValue({ ...grant, ios });
+    expect(await enableNearby(id, 'saved')).toBe('permission');
+  }
+  expect(loc.getCurrentPositionAsync).not.toHaveBeenCalled();
+  expect(loc.startGeofencingAsync).not.toHaveBeenCalled();
+  expect(lookup).not.toHaveBeenCalled();
+});
+
+it.each(['delay', 'permission change', 'pause'])('does not rearm saved regions after a mid-lookup %s', async (change) => {
+  const row = await nearbyMenu();
+  const lookup = jest.spyOn(api.venues, 'nearbySaved').mockResolvedValue([row]);
+  await enableNearby(id, 'saved');
+  expect(loc.startGeofencingAsync).toHaveBeenCalledTimes(1);
+  lookup.mockImplementationOnce(async () => {
+    if (change === 'delay') jest.setSystemTime(Date.now() + 61_000);
+    if (change === 'permission change') loc.getBackgroundPermissionsAsync.mockResolvedValue(ask);
+    if (change === 'pause')
+      await api.notifications.updateSettings({ ...(await api.notifications.getSettings()), paused: true });
+    return [row];
+  });
+  await event(AREA, 2);
+  expect(lookup).toHaveBeenCalledTimes(2);
+  expect(loc.startGeofencingAsync).toHaveBeenCalledTimes(1);
+  expect(Notifications.scheduleNotificationAsync).not.toHaveBeenCalled();
+});
+
+it('rejects a slow saved menu response on setup and on tap when the fix has expired', async () => {
+  const row = await nearbyMenu();
+  const slow = async () => {
+    jest.setSystemTime(Date.now() + 61_000);
+    return [row];
+  };
+  const lookup = jest.spyOn(api.venues, 'nearbySaved').mockResolvedValue([row]).mockImplementationOnce(slow);
+  expect(await enableNearby(id, 'saved')).toBe('unavailable');
+  expect(loc.startGeofencingAsync).not.toHaveBeenCalled();
+  expect(await nearbyState(id, 'saved')).toBe('off');
+  expect(await enableNearby(id, 'saved')).toBe('on');
+  lookup.mockImplementationOnce(slow);
+  expect(await savedReminder(id)).toBeNull();
+});
+
 it('arms a closed café, checks again on arrival and delivers only when the menu is available', async () => {
   const row = await nearbyMenu();
   const closed = { ...row, venue: { ...row.venue, hoursKnown: true, hoursOsm: 'Mo-Su 00:00-01:00' } };
