@@ -287,10 +287,14 @@ function recommendationPolicyCases(): Case[] {
     const opts = { n: 20, seed: 'policy-scope', categoryId };
     cases.push({ name: `scope ${categoryId} before selection`, fn: 'recommend', input: { snapshot, userId: 'u', opts }, expected: recommend(snapshot, 'u', opts) });
   }
+  const custom = { order: { milk: 'Oat milk', ice: 'none', sweetness: 0 } } as const;
   for (const [name, personal] of [
     ['two agreeing brands and a prior view', teaSnapshot([true, true], { seen: { l2: 1 } })],
     ['conflicting brands and a targeted dislike', teaSnapshot([true, false], { reasons: { 'high-0': 'too_sweet' } })],
     ['repeated preparation', bobaSnapshot()],
+    ['a bad batch keeps two consistent orders', bobaSnapshot({
+      orders: { one: custom, two: custom, three: custom }, reasons: { three: 'preparation' },
+    }, 2)],
   ] as const) {
     const opts = { n: 20, seed: 'personal-vectors', ordering: 'personal' as const };
     cases.push({ name, fn: 'recommend', input: { snapshot: personal, userId: 'u', opts }, expected: recommend(personal, 'u', opts) });

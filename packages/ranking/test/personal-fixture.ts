@@ -23,10 +23,12 @@ export function teaSnapshot(choices = [true, true], taste?: ViewerTaste): Predic
   return s;
 }
 
-export function bobaSnapshot(taste?: ViewerTaste): PredictionSnapshot {
+export function bobaSnapshot(taste?: ViewerTaste, thirdScore = 6): PredictionSnapshot {
   const ids = ['one', 'two', 'three', 'four'];
   const bevs = ids.map((id) => ({ ...policyBev(id, 'boba'), customizable: true, leafCategoryId: 'classic_milk_tea' }));
-  const s = buildSnapshot(ids.slice(0, 3).map((bevId, i) => ({ userId: 'u', bevId, score: 9 - i * 1.5 })), bevs);
+  const s = buildSnapshot(ids.slice(0, 3).map((bevId, i) => ({
+    userId: 'u', bevId, score: i === 2 ? thirdScore : 9 - i * 1.5,
+  })), bevs);
   const order = { milk: 'Oat', ice: 'light', sweetness: 50 } as const;
   s.viewer = { id: 'u', picks: [], taste: taste ?? { orders: { one: { order }, two: { order } } } };
   return s;
