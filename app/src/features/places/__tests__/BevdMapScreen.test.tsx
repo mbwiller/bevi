@@ -1,7 +1,7 @@
 // The Map tab against the FakeApi (BEV-22), drawn as the list of places: You and Friends, the
 // nudge, the sheet a place opens, the empty states and arriving from a post's place line.
 
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { onlineManager, QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, configure, fireEvent, render, screen, waitFor, within } from '@testing-library/react-native';
 
 import { Linking, Share } from 'react-native';
@@ -322,6 +322,10 @@ it('panning does not start a new directory search until Search this area is pres
 it('opens a nearby reminder on the current café list with distances and directions', async () => {
   mockParams = { nearby: '1' };
   const lookup = jest.spyOn(reminders, 'reminderPosition').mockResolvedValue(HERE);
+  const matches = await api.venues.search({ query: '', near: HERE });
+  jest.spyOn(api.venues, 'search').mockResolvedValue(
+    matches.map((row) => ({ ...row, venue: { ...row.venue, hoursKnown: false } })),
+  );
   await renderScreen();
   const cafe = await screen.findByRole('button', { name: /^Yorkville Coffee Works/ });
   expect(lookup).toHaveBeenCalledTimes(1);
@@ -498,4 +502,20 @@ it('retries a failed saved lookup without broadening the search', async () => {
   expect(await screen.findByText(/No drinks from your Want to Try list/)).toBeTruthy();
   expect(lookup).toHaveBeenCalledTimes(2);
   expect(search).not.toHaveBeenCalled();
+});
+
+it('does not queue an offline saved reminder until a later connection', async () => {
+  mockParams = { nearby: 'saved' };
+  const lookup = jest.spyOn(reminders, 'savedReminder').mockRejectedValue(new Error('offline'));
+  client.setQueryData(keys.me(), await api.profile.getMe());
+  onlineManager.setOnline(false);
+  try {
+    await renderScreen();
+    expect(await screen.findByRole('button', { name: /try again|retry/i })).toBeTruthy();
+    expect(lookup).toHaveBeenCalledTimes(1);
+    await fireEvent.press(screen.getByText('You'));
+  } finally {
+    await act(async () => onlineManager.setOnline(true));
+  }
+  expect(lookup).toHaveBeenCalledTimes(1);
 });

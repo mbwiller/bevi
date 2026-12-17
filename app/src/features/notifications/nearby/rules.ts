@@ -1,4 +1,4 @@
-import type { LatLng, NearbySavedVenue, Venue, VenueMatch } from '@bevi/shared';
+import { openAt, type LatLng, type NearbySavedVenue, type Venue, type VenueMatch } from '@bevi/shared';
 import type { LocationRegion } from 'expo-location';
 
 import { metresFrom } from '@/features/places/mapPlaces';
@@ -36,6 +36,11 @@ export function rounded(point: LatLng, precision = 1000) {
 
 export function isDrinkSpot(v: Venue) {
   return (v.placeType === 'cafe' || v.placeType === 'store') && !!v.id && !!v.name.trim() && validPoint(v);
+}
+
+/** A shop can be closed at setup and open on arrival, or vice versa. */
+export function availableForReminder(venue: Venue, at: Date) {
+  return !venue.hoursKnown || openAt(venue.hoursOsm, at) !== false;
 }
 
 /** Only Bevi directory cafés and shops. Check actual distance locally, independent

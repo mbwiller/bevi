@@ -19,7 +19,7 @@ import { Skeleton } from '@/components/Skeleton';
 import { useDebouncedValue } from '@/features/add-bev/useDebouncedValue';
 import { DEFAULT_CENTER } from '@/features/map/mapOptions';
 import { reminderPosition } from '@/features/notifications/nearby/reminders';
-import { isDrinkSpot, NEARBY_METRES, rounded } from '@/features/notifications/nearby/rules';
+import { availableForReminder, isDrinkSpot, NEARBY_METRES, rounded } from '@/features/notifications/nearby/rules';
 import { radius, size, spacing, type, useTheme } from '@/theme';
 
 import { BevdCanvas } from './BevdCanvas';
@@ -156,7 +156,11 @@ export function BevdMapScreen() {
       if (savedOnly) return nearby.result?.matches ?? [];
       if (nearbyOnly) {
         if (!location) return [];
-        return places.data.filter((p) => isDrinkSpot(p.venue) && metresFrom(location, p.venue) <= NEARBY_METRES);
+        const now = new Date();
+        return places.data.filter(
+          (p) =>
+            isDrinkSpot(p.venue) && metresFrom(location, p.venue) <= NEARBY_METRES && availableForReminder(p.venue, now),
+        );
       }
       return places.data;
     }

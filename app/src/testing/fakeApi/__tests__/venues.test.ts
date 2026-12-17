@@ -112,6 +112,8 @@ describe('nearby saved menu matches', () => {
     }
     const list = () => api.venues.nearbySaved!(here);
     expect((await list()).map((row) => row.venue.id)).toEqual(['venue-2']);
+    const watched = await api.venues.nearbySaved!(here, { forMonitoring: true });
+    expect(watched.map((row) => row.venue.id).sort()).toEqual(['venue-1', 'venue-2', 'venue-3']);
     api.setAppConfig({ venueHighlightsEnabled: false });
     expect(await list()).toEqual([]);
   });

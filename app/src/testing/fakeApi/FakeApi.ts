@@ -3316,7 +3316,7 @@ export class FakeApi implements BeviApi {
    * alcoholic has nothing to show a minor and therefore no pin.
    */
   venues: VenuesApi = {
-    nearbySaved: (near) => this.call('venues.nearbySaved', () => {
+    nearbySaved: (near, options) => this.call('venues.nearbySaved', () => {
       const me = this.requireUser();
       if (!this.appConfig.venueHighlightsEnabled) return [];
       if (!(Math.abs(near.lat) <= 90 && Math.abs(near.lng) <= 180)) invalid('position', 'Not a position');
@@ -3325,7 +3325,7 @@ export class FakeApi implements BeviApi {
         .filter((v) => !v.hidden && (v.placeType === 'cafe' || v.placeType === 'store'))
         .flatMap((v) => {
           const distance = distanceMeters(centre, v);
-          if (distance > 2100 || (v.hoursKnown && openAt(v.hoursOsm, this.now()) === false)) return [];
+          if (distance > 2100 || (!options?.forMonitoring && v.hoursKnown && openAt(v.hoursOsm, this.now()) === false)) return [];
           const menu = this.savedMenu(v.id, me);
           return menu.savedCount ? [{ venue: this.toVenue(v), distance, ...menu }] : [];
         })

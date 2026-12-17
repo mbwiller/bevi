@@ -15,6 +15,8 @@ export function useNearbySaved(owner: string | undefined, request: number | null
   const query = useQuery({
     queryKey: keys.venues.nearbySaved(owner ?? '', instance, request),
     enabled: active,
+    // Never leave a location check queued until a later connection.
+    networkMode: 'always',
     gcTime: 0,
     staleTime: 0,
     retry: false,

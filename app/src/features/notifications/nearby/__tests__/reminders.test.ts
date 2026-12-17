@@ -176,7 +176,7 @@ it('delivers once across overlapping entries and toggle cycles, then allows the 
       sound: false,
     },
   });
-  jest.setSystemTime(new Date(2026, 11, 17, 10));
+  jest.setSystemTime(new Date(2026, 11, 17, 12));
   await enter();
   expect(Notifications.scheduleNotificationAsync).toHaveBeenCalledTimes(2);
 });
@@ -310,7 +310,7 @@ it('can use saved menus alone, with a rounded center and a generic lock screen',
   expect(await nearbyState(id)).toBe('off');
   expect(await nearbyState(id, 'saved')).toBe('on');
   expect(await reminderPosition()).toBeNull();
-  expect(lookup).toHaveBeenCalledWith({ lat: 40.776, lng: -73.95 });
+  expect(lookup).toHaveBeenCalledWith({ lat: 40.776, lng: -73.95 }, { forMonitoring: true });
   expect(loc.startGeofencingAsync.mock.calls[0]![1]![1]!.identifier).toBe(SPOT + 'venue-1');
   await Promise.all([enter(), enter()]);
   expect(Notifications.scheduleNotificationAsync).toHaveBeenCalledTimes(1);
@@ -383,7 +383,7 @@ it('gives the saved menu a region and one shared alert ahead of closer generic s
   expect(await savedReminder(id)).toBeNull();
   await enter();
   expect(Notifications.scheduleNotificationAsync).toHaveBeenCalledTimes(1);
-  jest.setSystemTime(new Date(2026, 11, 17, 11));
+  jest.setSystemTime(new Date(2026, 11, 17, 12));
   await enter();
   expect(Notifications.scheduleNotificationAsync).toHaveBeenCalledTimes(2);
   expect(saved).not.toHaveBeenCalled();
@@ -482,4 +482,28 @@ it('rechecks account and permission on tap and discards a response after opt-out
     return [row];
   });
   expect(await savedReminder(id)).toBeNull();
+});
+
+it('arms a closed café, checks again on arrival and delivers only when the menu is available', async () => {
+  const row = await nearbyMenu();
+  const closed = { ...row, venue: { ...row.venue, hoursKnown: true, hoursOsm: 'Mo-Su 00:00-01:00' } };
+  const open = { ...row, venue: { ...row.venue, hoursKnown: true, hoursOsm: 'Mo-Su 00:00-24:00' } };
+  const lookup = jest.spyOn(api.venues, 'nearbySaved').mockResolvedValue([closed]);
+  const near = { lat: 40.776, lng: -73.95 };
+  expect(await enableNearby(id, 'saved')).toBe('on');
+  expect(lookup).toHaveBeenLastCalledWith(near, { forMonitoring: true });
+  expect(loc.startGeofencingAsync.mock.calls.at(-1)![1]![1]!.identifier).toBe(SPOT + row.venue.id);
+  await event(AREA, 2);
+  expect(lookup).toHaveBeenLastCalledWith(near, { forMonitoring: true });
+  expect(Notifications.scheduleNotificationAsync).not.toHaveBeenCalled();
+  await enter();
+  expect(lookup).toHaveBeenLastCalledWith(near);
+  expect(Notifications.scheduleNotificationAsync).not.toHaveBeenCalled();
+  expect((await savedReminder(id))?.matches).toHaveLength(0);
+  lookup.mockResolvedValue([open]);
+  await enter();
+  expect(lookup).toHaveBeenLastCalledWith(near);
+  expect(Notifications.scheduleNotificationAsync).toHaveBeenCalledTimes(1);
+  expect((await savedReminder(id))?.matches).toHaveLength(1);
+  expect(lookup).toHaveBeenLastCalledWith(near);
 });
