@@ -16,6 +16,13 @@ test('unstructured or invalid preparations cannot slip into a post or private us
   ]) assert.equal(isDrinkOrder(order), false);
 });
 
+test('rejects embedded line separators and incomplete surrogate pairs in a single-line field', () => {
+  for (const invalid of ['a\u2028b', 'a\u2029b', 'a\ud800', '\udcff']) {
+    assert.equal(isDrinkOrder({ extras: invalid }), false);
+  }
+  assert.equal(isDrinkOrder({ extras: '🍵' }), true);
+});
+
 test('single-line text bounds count code points', () => {
   for (const [field, max] of Object.entries(ORDER_TEXT_LIMITS)) {
     assert.equal(isDrinkOrder({ [field]: '𐐀'.repeat(max) }), true);

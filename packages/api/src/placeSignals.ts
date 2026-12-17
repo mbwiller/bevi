@@ -133,13 +133,14 @@ export function createPlaceSignals(
       });
     },
 
-    async nearbySaved({ lat, lng }) {
+    async nearbySaved({ lat, lng }, options) {
       await requireUserId(client);
       if (!Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180)
         throw new ApiError('validation', 'Invalid position', { field: 'position' });
       const { data, error } = await client.rpc('nearby_saved_venues', {
         p_lat: Math.round(lat * 1000) / 1000,
         p_lng: Math.round(lng * 1000) / 1000,
+        ...(options?.forMonitoring === true ? { p_for_monitoring: true } : {}),
       });
       if (isMissingRpc(error, 'nearby_saved_venues')) return [];
       if (error) throw mapError(error);
