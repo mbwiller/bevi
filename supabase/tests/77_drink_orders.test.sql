@@ -125,6 +125,9 @@ select ok(not has_table_privilege('authenticated','public.drink_usuals','SELECT'
   and not has_table_privilege('authenticated','public.tasting_orders','SELECT')
   and not has_table_privilege('authenticated','public.tasting_orders','UPDATE')
   and not has_function_privilege('anon','public.list_drink_usuals()','EXECUTE')
+  and not has_function_privilege('authenticated','private.valid_drink_order(jsonb)','EXECUTE')
+  and not has_function_privilege('anon','private.valid_drink_order(jsonb)','EXECUTE')
+  and not has_function_privilege('anon','private.visible_usuals()','EXECUTE')
   and not has_function_privilege('authenticated','private.visible_usuals()','EXECUTE'),
   'only authenticated owner and visibility checked RPCs expose orders');
 select * from finish();
