@@ -96,7 +96,7 @@ export function createBeviApi(config: BeviApiConfig): BeviApi {
     comments: createCommentsApi(client),
     leaderboard: createLeaderboardApi(client),
     recs: createRecsApi(client, snapshots),
-    venues: createVenuesApi(client),
+    venues: createVenuesApi(client, snapshots),
     bugs: createBugsApi(client),
     blocks: createBlocksApi(client),
     reports: createReportsApi(client),
