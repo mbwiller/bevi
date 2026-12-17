@@ -5,7 +5,7 @@ import { useContext, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaInsetsContext, SafeAreaView } from 'react-native-safe-area-context';
 
-import { useAddWantToTry, useBev, useBevIcon, useMe, useRemoveWantToTry, useStats } from '@/api/hooks';
+import { useAddWantToTry, useAppConfig, useBev, useBevIcon, useMe, useRemoveWantToTry, useStats } from '@/api/hooks';
 import { Arrive, useArrival } from '@/components/Arrive';
 import { bevImageProps, brandLine } from '@/components/BevParts';
 import { BevImage } from '@/components/BevImage';
@@ -22,6 +22,7 @@ import { GeneratedIconPanel, showGeneratedIcon } from '@/features/bev/GeneratedI
 import { openingFrom } from '@/features/bev/imageOrigin';
 import { ReportSheet } from '@/features/bev/ReportSheet';
 import { SimilarBevs } from '@/features/bev/SimilarBevs';
+import { OrderSuggestion } from '@/features/recommendations/OrderSuggestion';
 import { QuickLog, useCanQuickLog } from '@/features/tastings/QuickLog';
 import { categoryById } from '@/lib/categories';
 import { useBack } from '@/lib/useBack';
@@ -54,6 +55,7 @@ export default function BevDetailScreen() {
   const query = useBev(id);
   const me = useMe();
   const canLog = useCanQuickLog();
+  const config = useAppConfig().data;
   const stats = useStats();
   const add = useAddWantToTry();
   const remove = useRemoveWantToTry();
@@ -152,6 +154,12 @@ export default function BevDetailScreen() {
           <BevStats bev={bev} myRankingCount={stats.data?.bevdCount} />
         </View>
 
+        {!ranked && config?.tasteFeedbackEnabled && config.drinkOrdersEnabled && bev.prediction?.suggestedOrder ? (
+          <View style={styles.suggestion}>
+            <OrderSuggestion suggestion={bev.prediction.suggestedOrder} />
+          </View>
+        ) : null}
+
         {bev.myRanking?.note ? (
           <View style={[styles.note, { borderColor: colors.border }]}>
             <Text style={[type.sectionCaps, { color: colors.textSecondary }]}>Your note</Text>
@@ -241,6 +249,7 @@ export default function BevDetailScreen() {
 }
 
 const styles = StyleSheet.create({
+  suggestion: { marginHorizontal: spacing.gutter, marginTop: spacing.md },
   screen: { flex: 1 },
   scroll: { paddingBottom: spacing.xxl },
   hero: { alignItems: 'center', gap: spacing.xs, paddingTop: spacing.xs, paddingBottom: spacing.lg, paddingHorizontal: spacing.gutter },

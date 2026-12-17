@@ -48,6 +48,7 @@ import {
   ApiError,
   ANALYTICS_DEFINITIONS,
   isDrinkOrder,
+  isTasteFeedback,
   MAX_USUALS,
   MAX_HIGHLIGHT_VENUES,
   MAP_PREDICTION_MIN_CONFIDENCE,
@@ -163,6 +164,7 @@ import {
   type StorageLike,
 } from './db';
 import { CATALOG_CATEGORY_NODES, type CatalogCategoryNode } from './catalog';
+import { catalogTaste, viewerTaste } from './taste';
 import { ALCOHOLIC, CATEGORIES, buildFixtures, isAdult } from './fixtures';
 import { buildEdgeMirror, type EdgeMirror } from './graph';
 import { FRIEND, ME } from './people';
@@ -233,6 +235,7 @@ const DEFAULT_APP_CONFIG: AppConfig = {
   rankingPhotosEnabled: true,
   drinkOrdersEnabled: true,
   venueHighlightsEnabled: true,
+  tasteFeedbackEnabled: true,
   postPhotoEditingEnabled: true,
   minAppVersion: '0.1.0',
   minContractVersion: '0.0.0',
@@ -620,6 +623,8 @@ export class FakeApi implements BeviApi {
       t!.record.photoUrls=photoUrls;t!.record.photoAssetIds=[...input.photoAssetIds];
     },true),
     remove:id=>this.call('tastings.remove',()=>{const me=this.requireUser(),t=this.db.tastingPosts?.[id];if(!t||t.userId!==me.id)fail('not_found','No such post');
+      if (t!.rankingId) this.db.tasteAnswers = this.db.tasteAnswers?.filter(({ answer }) =>
+        answer.kind !== 'ranking' || answer.rankingId !== t!.rankingId || answer.orderAgain === null);
       delete this.db.tastingPosts![id];this.db.feed=this.db.feed.filter(e=>e.id!==id);this.db.likes=this.db.likes?.filter(e=>e.feedEventId!==id);this.db.comments=this.db.comments?.filter(e=>e.feedEventId!==id);
       this.notificationRows=this.notificationRows.filter(n=>n.feedEventId!==id);this.pushOutbox=this.pushOutbox.filter(p=>p.feedEventId!==id);
     },true),
@@ -928,6 +933,7 @@ export class FakeApi implements BeviApi {
       throw new Error(`setAppConfig: maintenanceMessage must be null or 1 to ${MAINTENANCE_MESSAGE_MAX} characters`);
     }
     this.appConfig = next;
+    this.agg = null;
   }
 
   /** Make (or stop making) the signed-in user an internal bug reporter who is a founder: they report and rank. */
@@ -1239,12 +1245,18 @@ export class FakeApi implements BeviApi {
    */
   private snapshot(): PredictionSnapshot {
     const agg = this.aggregates();
-    if (agg.snapshot) return agg.snapshot;
+    const me = this.requireUser();
+    const now = this.nowIso();
+    if (agg.snapshot?.viewer?.id === me.id && localDayKey(agg.snapshot.generatedAt, me.timezone) === localDayKey(now, me.timezone)) return agg.snapshot;
+    const visible = new Set<string>();
     const catOf = new Map(this.db.bevs.map((b) => [b.id, b.categoryId]));
     const bevs: Record<string, BevFeatures> = {};
     for (const b of this.db.bevs) {
+      if (!this.visible(b, me) || (b.status && b.status !== 'active')) continue;
+      visible.add(b.id);
       const s = populationStats(agg.byBev.get(b.id) ?? []);
       bevs[b.id] = {
+        ...(this.appConfig.tasteFeedbackEnabled ? catalogTaste(b) : {}),
         id: b.id,
         categoryId: b.categoryId,
         brandKey: normaliseBrand(b.brand),
@@ -1269,11 +1281,15 @@ export class FakeApi implements BeviApi {
     for (const [c, scores] of agg.byCategory) byCategoryMean[c] = populationStats(scores).mean;
     agg.snapshot = {
       version: RANKING_VERSION,
-      generatedAt: this.nowIso(),
+      generatedAt: now,
+      viewer: {
+        id: me.id, picks: this.db.categoryPicks?.[me.id] ?? [],
+        taste: this.appConfig.tasteFeedbackEnabled ? viewerTaste(this.db, me, now, visible) : undefined,
+      },
       global: { mean: agg.global.mean, stddev: agg.global.stddev, byCategoryMean },
       bevs,
       users,
-      rankings: this.db.rankings.filter((r) => catOf.has(r.bevId)).map((r) => ({ userId: r.userId, bevId: r.bevId, score: r.score })),
+      rankings: this.db.rankings.filter((r) => visible.has(r.bevId)).map((r) => ({ userId: r.userId, bevId: r.bevId, score: r.score })),
     };
     return agg.snapshot;
   }
@@ -1496,8 +1512,14 @@ export class FakeApi implements BeviApi {
   private predictionFor(b: FakeBev, viewer: FakeUser, rankedByViewer: boolean): BevPrediction | null {
     if (rankedByViewer) return null;
     if (this.db.rankings.filter((r) => r.userId === viewer.id).length < MIN_N_USER) return null;
-    const p = predictScore(this.snapshot(), viewer.id, b.id);
-    return { score: round2(p.score), confidence: p.confidence, generatedAt: this.nowIso(), rankingVersion: RANKING_VERSION };
+    const snapshot = this.snapshot();
+    if (!snapshot.bevs[b.id]) return null;
+    const p = predictScore(snapshot, viewer.id, b.id);
+    return {
+      score: round2(p.score), confidence: p.confidence, generatedAt: this.nowIso(), rankingVersion: RANKING_VERSION,
+      ...(p.suggestedOrder ? { suggestedOrder: p.suggestedOrder } : {}),
+      ...(p.sweetnessMatch ? { sweetnessMatch: p.sweetnessMatch } : {}),
+    };
   }
 
   // -------------------------------------------------------------------------
@@ -1547,6 +1569,8 @@ export class FakeApi implements BeviApi {
 
   private wipeUserData(userId: string): void {
     const db = this.db;
+    db.tasteAnswers = db.tasteAnswers?.filter((a) => a.ownerId !== userId);
+    if (db.hiddenRecommendations) delete db.hiddenRecommendations[userId];
     db.rankings = db.rankings.filter((r) => r.userId !== userId);
     db.bevLocations = (db.bevLocations ?? []).filter((l) => l.userId !== userId);
     db.comparisons = db.comparisons.filter((c) => c.userId !== userId);
@@ -2557,6 +2581,7 @@ export class FakeApi implements BeviApi {
     const id = this.nextId('feed');
     this.db.feed.push({ id, type: 'RANKING', actorId: me.id, bevId, createdAt: at });
     this.snapshotTasting(this.db.feed.at(-1)!);
+    this.db.tastingPosts![id]!.rankingId = rankingId;
     if (order) this.db.tastingPosts![id]!.record.order = order;
     this.db.tastingPosts![id]!.record.photoUrls = photoUrls;
     this.db.tastingPosts![id]!.record.photoAssetIds = [...photoAssetIds];
@@ -2705,9 +2730,9 @@ export class FakeApi implements BeviApi {
           const next = insertIntoBucket(target, row.bevId, input.insertIndex);
           this.writeBucket(me.id, input.bucket, next);
           const at = this.nowIso();
-          // `rerank_bev` deletes the row and re-inserts it, so the server's `ranked_at` -- the contract's
-          // `createdAt` -- becomes the re-rank's time. Mutating in place here is fine, but the date has to
-          // move with it, or the Recent sort and "Ranked Oct 3" behave one way in tests and another on prod.
+          // A re-rank replaces the current identity. A private answer belongs only to the old one.
+          this.db.tasteAnswers = this.db.tasteAnswers?.filter(({ answer }) => answer.kind !== 'ranking' || answer.rankingId !== row.id);
+          row.id = this.nextId('rank');
           row.createdAt = at;
           row.updatedAt = at;
           if (note !== undefined) row.note = note;
@@ -2743,6 +2768,7 @@ export class FakeApi implements BeviApi {
           const me = this.requireUser();
           const row = this.rankingOf(me.id, bevId) ?? fail('not_found', "You haven't ranked this Bev");
           this.db.rankings = this.db.rankings.filter((r) => r !== row);
+          this.db.tasteAnswers = this.db.tasteAnswers?.filter(({ answer }) => answer.kind !== 'ranking' || answer.rankingId !== row.id);
           const removedPosts=new Set(this.db.feed.filter(e=>e.actorId===me.id&&e.bevId===row.bevId&&this.db.tastingPosts?.[e.id]?.record.kind!=='occasion').map(e=>e.id));
           this.db.feed=this.db.feed.filter(e=>!removedPosts.has(e.id));
           for(const id of removedPosts)delete this.db.tastingPosts?.[id];
@@ -3250,6 +3276,34 @@ export class FakeApi implements BeviApi {
   };
 
   recs: RecsApi = {
+    setTasteFeedback: (input) => this.call('recs.setTasteFeedback', () => {
+      const me = this.requireUser();
+      if (!this.appConfig.tasteFeedbackEnabled) fail('unsupported', 'Taste feedback is unavailable');
+      if (!isTasteFeedback(input)) invalid('feedback', 'Invalid taste feedback');
+      const bevId = this.resolvedBevId(input.bevId);
+      const b = this.bev(bevId);
+      if (!this.visible(b, me) || (b.status && b.status !== 'active')) fail('not_found', 'No such Bev');
+      const ranking = this.rankingOf(me.id, bevId);
+      if (input.kind === 'hidden') {
+        const hidden = this.db.hiddenRecommendations?.[me.id] ?? [];
+        if (ranking || !hidden.some((id) => this.resolvedBevId(id) === bevId)) fail('conflict', 'This suggestion changed');
+      } else {
+        if (!ranking || ranking.id !== input.rankingId) fail('conflict', 'This ranking changed');
+        if ((input.reason && ranking.bucket !== 'DISLIKED') || (input.orderAgain !== null && ranking.bucket === 'DISLIKED')) {
+          invalid('feedback', 'This question does not apply to this ranking');
+        }
+        if (input.orderAgain !== null && !Object.values(this.db.tastingPosts ?? {}).some((post) =>
+          post.userId === me.id && post.rankingId === ranking.id && post.record.order)) {
+          fail('conflict', 'The order is no longer available');
+        }
+      }
+      const answers = (this.db.tasteAnswers ?? []).filter(({ ownerId, answer }) =>
+        ownerId !== me.id || answer.kind !== input.kind || this.resolvedBevId(answer.bevId) !== bevId);
+      if (input.reason || (input.kind === 'ranking' && input.orderAgain !== null)) {
+        answers.push({ ownerId: me.id, answer: { ...input, bevId } });
+      }
+      this.db.tasteAnswers = answers;
+    }, true),
     dismiss: (bevId) => this.call('recs.dismiss', () => {
       const me = this.requireUser(); bevId = this.resolvedBevId(bevId); const bev = this.bev(bevId); this.requireVisible(bev, me);
       if (bev.status !== undefined && bev.status !== 'active') fail('not_found', 'No such Bev');
@@ -3259,9 +3313,12 @@ export class FakeApi implements BeviApi {
     restore: (bevId) => this.call('recs.restore', () => {
       const me = this.requireUser(); const hidden = (this.db.hiddenRecommendations ??= {});
       hidden[me.id] = (hidden[me.id] ?? []).filter((id) => this.resolvedBevId(id) !== this.resolvedBevId(bevId));
+      this.db.tasteAnswers = this.db.tasteAnswers?.filter(({ ownerId, answer }) =>
+        ownerId !== me.id || answer.kind !== 'hidden' || this.resolvedBevId(answer.bevId) !== this.resolvedBevId(bevId));
     }, true),
     resetHidden: () => this.call('recs.resetHidden', () => {
       const me = this.requireUser(); (this.db.hiddenRecommendations ??= {})[me.id] = [];
+      this.db.tasteAnswers = this.db.tasteAnswers?.filter(({ ownerId, answer }) => ownerId !== me.id || answer.kind !== 'hidden');
     }, true),
     recordImpressions: (requestId, rows) => this.call('recs.recordImpressions', () => {
       const me = this.requireUser(); const request = this.db.recommendationRequests?.[requestId];
@@ -3288,8 +3345,10 @@ export class FakeApi implements BeviApi {
         if (basedOnCount < MIN_N_USER) return { ...base, items: [] };
         const limit = clamp(Math.floor(params.limit ?? RECOMMEND_N), 1, 50);
         const seed = `${me.id}:${localDayKey(generatedAt, me.timezone)}`;
-        const items: Recommendation[] = recommend(this.snapshot(), me.id, { n: limit, seed, categoryId: params.categoryId, excludeBevIds: [...hiddenIds, ...ineligible] }).map((r) => ({
+        const items: Recommendation[] = recommend(this.snapshot(), me.id, { ordering: 'personal', n: limit, seed, categoryId: params.categoryId, excludeBevIds: [...hiddenIds, ...ineligible] }).map((r) => ({
           bev: this.toSummary(this.bev(r.bevId)),
+          ...(r.suggestedOrder ? { suggestedOrder: r.suggestedOrder } : {}),
+          ...(r.sweetnessMatch ? { sweetnessMatch: r.sweetnessMatch } : {}),
           predictedScore: round2(r.score),
           confidence: r.confidence,
           reason: r.reason,

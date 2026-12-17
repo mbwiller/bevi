@@ -20,8 +20,10 @@ export const RECS_LOCKED_TITLE = `Rank ${MIN_N_USER} Bevs to see recommendations
 export const PREDICTION_LOCKED = `Rank ${MIN_N_USER} Bevs to see your prediction`;
 
 /** The meta line under a recommended Bev. */
-export function reasonText(rec: Pick<Recommendation, 'reason' | 'isExploration' | 'bev'>): string {
+export function reasonText(rec: Pick<Recommendation, 'reason' | 'isExploration' | 'bev' | 'sweetnessMatch'>): string {
   if (rec.isExploration) return 'Something different';
+  if (rec.sweetnessMatch === 'less') return 'You tend to like less sweet Bevs';
+  if (rec.sweetnessMatch === 'more') return 'You tend to like sweeter Bevs';
   switch (rec.reason) {
     case 'CATEGORY': {
       const cat = categoryById(rec.bev.categoryId);

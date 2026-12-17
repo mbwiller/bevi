@@ -4,9 +4,11 @@ import { StyleSheet } from 'react-native';
 import { act, fireEvent, renderRouter, screen, waitFor } from 'expo-router/testing-library';
 
 import { api } from '@/api/client';
+import { keys } from '@/api/keys';
 import { BEV_ROW_FOOT_OVERLAY_BOTTOM } from '@/components/BevRow';
 import { categoryById } from '@/lib/categories';
 import { controls } from '@/testing/fakeApi';
+import { milkTea, seedMilkTea } from '@/testing/fakeApi/milkTea';
 import { grabModalDismiss } from '@/testing/modalDismiss';
 import ListsScreen from '@/app/(tabs)/lists/index';
 
@@ -45,6 +47,79 @@ beforeEach(() => {
 
 afterEach(() => client.clear());
 
+it('offers an optional reason after a single hide, refreshes predictions and keeps Undo available', async () => {
+  const first = (await api.recs.getRecommendations()).items[0]!.bev;
+  const answer = jest.spyOn(api.recs, 'setTasteFeedback');
+  const hide = jest.spyOn(api.recs, 'dismiss');
+  try {
+    await start('/lists?tab=recommended');
+    await fireEvent.press(await screen.findByLabelText('Not interested in ' + first.name));
+    await screen.findByLabelText(first.name + ' hidden.');
+    expect(screen.getByText('Hidden')).toBeTruthy();
+    expect(screen.queryByText('What put you off?')).toBeNull();
+    expect(answer).not.toHaveBeenCalled();
+    await fireEvent.press(await screen.findByLabelText('Why?'));
+    await screen.findByText('What put you off?');
+    const dismiss = grabModalDismiss();
+    const detail = keys.bevs.detail('another-drink');
+    const map = keys.venues.highlights('viewer', ['store']);
+    const search = keys.bevs.search('tea');
+    client.setQueryData(detail, { prediction: {} });
+    client.setQueryData(map, []);
+    client.setQueryData(search, []);
+    for (const option of ['Too sweet', 'Too bitter', 'Too expensive', 'Bad preparation', 'Just this drink']) {
+      expect(screen.getByLabelText(option)).toBeTruthy();
+    }
+    await fireEvent.press(screen.getByLabelText('Too expensive'));
+    await screen.findByText('Answer saved privately.');
+    expect(answer).toHaveBeenCalledWith({ kind: 'hidden', bevId: first.id, reason: 'too_expensive' });
+    expect(client.getQueryState(detail)?.isInvalidated).toBe(true);
+    expect(client.getQueryData(map)).toBeUndefined();
+    expect(client.getQueryState(search)?.isInvalidated).toBe(false);
+    await fireEvent.press(screen.getByLabelText('Done'));
+    await waitFor(() => expect(screen.queryByTestId('sheet')).toBeNull());
+    await act(() => dismiss());
+    expect(screen.getByLabelText('Edit reason')).toBeTruthy();
+    await fireEvent.press(screen.getByLabelText('Undo'));
+    await screen.findByRole('button', { name: first.name });
+    expect(screen.queryByLabelText('Edit reason')).toBeNull();
+    expect(hide).toHaveBeenCalledTimes(1);
+    await expect(api.recs.setTasteFeedback!({ kind: 'hidden', bevId: first.id, reason: 'too_bitter' }))
+      .rejects.toMatchObject({ code: 'conflict' });
+  } finally {
+    answer.mockRestore();
+    hide.mockRestore();
+  }
+});
+
+it('keeps the one-tap hide and Undo when private questions are unavailable', async () => {
+  controls.setAppConfig({ tasteFeedbackEnabled: undefined });
+  const first = (await api.recs.getRecommendations()).items[0]!.bev;
+  await start('/lists?tab=recommended');
+  await fireEvent.press(await screen.findByLabelText('Not interested in ' + first.name));
+  await screen.findByLabelText(first.name + ' hidden.');
+  expect(screen.queryByLabelText('Why?')).toBeNull();
+  await fireEvent.press(screen.getByLabelText('Undo'));
+  expect(await screen.findByRole('button', { name: first.name })).toBeTruthy();
+});
+
+it('shows the optional order in the category list and keeps Rank and Save usable', async () => {
+  controls.emptyUser();
+  await seedMilkTea(api);
+  const r = await start('/lists?tab=recommended');
+  await fireEvent.press(await screen.findByLabelText('All, choose a category'));
+  await fireEvent.press(await screen.findByRole('button', { name: 'Boba' }));
+  expect((await screen.findAllByText('Try Oat milk · 50% sweet · Light ice')).length).toBeGreaterThan(0);
+  const bev = (await api.recs.getRecommendations({ categoryId: 'boba' })).items.find((x) => x.suggestedOrder)!.bev;
+  expect(screen.getByLabelText('Rank ' + bev.name)).toBeEnabled();
+  expect(screen.getAllByLabelText('Save to Want to Try')[0]).toBeEnabled();
+  expect(screen.getByLabelText('Not interested in ' + bev.name)).toBeTruthy();
+  expect(screen.queryByLabelText('Use these options')).toBeNull();
+  await fireEvent.press(screen.getByRole('button', { name: bev.name }));
+  expect(r.path()).toBe('/bev/' + bev.id);
+  expect((await api.bevs.get(milkTea.candidate)).myRanking).toBeNull();
+});
+
 it('hides a recommendation only after success, then offers Undo and reset', async () => {
   const first=(await api.recs.getRecommendations()).items[0]!.bev;
   const dismiss=jest.spyOn(api.recs,'dismiss'); const restore=jest.spyOn(api.recs,'restore');
@@ -52,7 +127,7 @@ it('hides a recommendation only after success, then offers Undo and reset', asyn
   try {
     await start('/lists?tab=recommended'); await screen.findByRole('button',{ name:first.name });
     await fireEvent.press(screen.getByRole('button',{ name:`Not interested in ${first.name}` }));
-    expect(await screen.findByText(`${first.name} hidden.`)).toBeTruthy();
+    expect(await screen.findByLabelText(`${first.name} hidden.`)).toBeTruthy();
     await waitFor(()=>expect(screen.queryByRole('button',{ name:first.name })).toBeNull());
     expect(dismiss).toHaveBeenCalledWith(first.id); expect(screen.getByRole('button',{ name:'Reset hidden suggestions' })).toBeTruthy();
     await fireEvent.press(screen.getByRole('button',{ name:'Undo' }));
@@ -79,7 +154,7 @@ it('keeps the recommendation visible on failed feedback and permits retry', asyn
   expect(await screen.findByRole('button',{ name:'Retry' })).toBeTruthy();
   expect(screen.getByRole('button',{ name:first.name })).toBeTruthy();
   await fireEvent.press(screen.getByRole('button',{ name:'Retry' }));
-  expect(await screen.findByText(`${first.name} hidden.`)).toBeTruthy();
+  expect(await screen.findByLabelText(`${first.name} hidden.`)).toBeTruthy();
 });
 
 it("searches Bev'd through the API, then clears search", async () => {

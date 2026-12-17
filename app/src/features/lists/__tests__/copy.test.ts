@@ -23,3 +23,10 @@ it('uses neutral copy for a new reason until its evidence is understood', () => 
   const future = 'DISCOVER' as Recommendation['reason'];
   expect(reasonText({ bev, reason: future, isExploration: false })).toBe('Something to try');
 });
+
+it('gives the sweetness direction only when matched, keeping discovery copy neutral', () => {
+  const ranked = { bev, reason: 'CATEGORY' as const, isExploration: false };
+  expect(reasonText({ ...ranked, sweetnessMatch: 'less' })).toBe('You tend to like less sweet Bevs');
+  expect(reasonText({ ...ranked, sweetnessMatch: 'more' })).toBe('You tend to like sweeter Bevs');
+  expect(reasonText({ ...ranked, sweetnessMatch: 'less', isExploration: true })).toBe('Something different');
+});
