@@ -27,7 +27,7 @@ begin
         when 'toppings' then 80 when 'extras' then 100 end;
       if max_chars is null or jsonb_typeof(val) <> 'string'
         or char_length(content) not between 1 and max_chars
-        or content ~ U&'[\0001-\001f\007f-\009f]'
+        or content ~ U&'[\0001-\001f\007f-\009f\2028\2029]'
         or content <> btrim(content, U&' \00a0\1680\2000\2001\2002\2003\2004\2005\2006\2007\2008\2009\200a\2028\2029\202f\205f\3000\feff')
       then return false; end if;
     end if;
