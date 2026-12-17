@@ -301,6 +301,9 @@ export function BevdPlaceSheet({
       <FlashList
         key={venueId ?? ''}
         data={rows}
+        // A highlighted drink can move above earlier rows when the menu
+        // arrives. Anchoring the old row scrolls the address out of view.
+        maintainVisibleContentPosition={{ disabled: true }}
         renderItem={renderRow}
         keyExtractor={(r) => r.key}
         getItemType={(r) => r.kind}
