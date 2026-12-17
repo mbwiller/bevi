@@ -762,6 +762,12 @@ export interface LeaderboardApi {
 }
 
 export interface RecsApi {
+  /**
+   * Replace or clear the viewer's private reason on an existing hide or Disliked ranking,
+   * or answer whether to repeat a customized Loved/Fine order. Never changes the ranking or post.
+   * @throws 'unsupported', 'unauthorized', 'not_found', 'conflict', 'validation', 'rate_limited'.
+   */
+  setTasteFeedback?(input: import('./taste').TasteFeedback): Promise<void>;
   /** Hide until Undo/reset; never writes a ranking or a dislike. Optional on older implementations. */
   dismiss?(bevId: string): Promise<void>;
   /** Idempotent, including merged/unavailable own entries. */
