@@ -67,8 +67,12 @@ function signals(snapshot: PredictionSnapshot): Signals {
       if (!variants) ordersByGroup.set(group, (variants = new Map()));
       const key = JSON.stringify([order.milk?.toLowerCase(), order.sweetness, order.ice]);
       const entry = variants.get(key) ?? { order, count: 0 };
-      if (custom.again === false || bucket === 'DISLIKED') entry.count = -1;
-      else if (entry.count >= 0 && (custom.again || bucket === 'LOVED')) entry.count++;
+      // A targeted dislike of the Bev, its price or its preparation isn't a veto
+      // on this combination elsewhere. Sweetness is a property of the order.
+      const reason = reasons?.[id];
+      const veto = bucket === 'DISLIKED' && (!reason || reason === 'too_sweet');
+      if (custom.again === false || veto) entry.count = -1;
+      else if (entry.count >= 0 && (bucket === 'LOVED' || (bucket === 'FINE' && custom.again))) entry.count++;
       variants.set(key, entry);
       continue;
     }
