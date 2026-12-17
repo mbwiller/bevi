@@ -41,10 +41,11 @@ for (const [family, file, weight] of [
   fonts += `@font-face{font-family:'${family}';font-style:normal;font-weight:${weight};font-display:swap;src:url(data:font/woff2;base64,${data}) format('woff2')}\n`;
 }
 const studies = ['common', 'loop', 'detour', 'crush', 'echo', 'pulse', 'flash', 'rounds', 'quest'].map(id => 'apps/' + id);
+const mixes = ['shared', 'games', 'maps', 'cards', 'photos'].map(id => 'apps/fusions/' + id);
 const readSource = file => readFile(path.join(root, 'src', file), 'utf8');
-const css = (await Promise.all(['styles', 'studies', 'fusion', 'ballot', 'latest', 'everyday', ...studies]
+const css = (await Promise.all(['styles', 'studies', 'fusion', 'ballot', 'latest', 'everyday', ...studies, ...mixes]
   .map(name => readSource(name + '.css')))).join('\n');
-const sources = await Promise.all(['data', 'screens', 'studies', 'fusion', 'latest', 'everyday', ...studies, 'ballot', 'app']
+const sources = await Promise.all(['apps/fusions/catalog', 'data', 'screens', 'studies', 'fusion', 'latest', 'everyday', ...studies, ...mixes, 'ballot', 'app']
   .map(name => readSource(name + '.js')));
 const script = `(() => {\n'use strict';\nconst assets = ${JSON.stringify(assets)};\n${sources.join('\n')}\n})();`;
 const html = `<!doctype html>
@@ -53,8 +54,8 @@ const html = `<!doctype html>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f5f4f0">
-  <meta name="description" content="Explore 44 interactive Bevi designs, including eight inspired by familiar apps. Standalone prototypes with sample drinks and fictional activity.">
-  <title>Bevi — 44 UI directions</title>
+  <meta name="description" content="Explore 59 Bevi designs, including 15 fusions inspired by everyday apps. Standalone prototypes with sample drinks and fictional activity.">
+  <title>Bevi — 59 UI directions</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%232d4535'/%3E%3Ctext x='21' y='46' fill='%23fff' font-family='sans-serif' font-weight='700' font-size='44'%3Eb%3C/text%3E%3C/svg%3E">
   <style>${fonts}\n${css}</style>
 </head>
@@ -62,7 +63,7 @@ const html = `<!doctype html>
   <a class="skip-link" href="#main-content">Skip to content</a>
   <div id="root"></div>
   <div id="toast" role="status" aria-live="polite"></div>
-  <noscript><main class="no-script"><h1>Bevi UI explorations</h1><p>Enable JavaScript to explore the 44 interactive prototypes. Static previews are also available in this branch’s README.</p></main></noscript>
+  <noscript><main class="no-script"><h1>Bevi UI explorations</h1><p>Enable JavaScript to explore the 59 interactive prototypes. Static previews are also available in this branch’s README.</p></main></noscript>
   <script>${script.replace(/<\/script/gi, '<\\/script')}</script>
 </body>
 </html>\n`;

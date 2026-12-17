@@ -1,0 +1,167 @@
+/* 46 · Camera map. */
+.mix-ui.theme-roam {
+  --app-font: Inter, sans-serif; --text: #142131; --muted: #526479; --tint: #eaf2fe;
+  --accent: #1554a3; --line: #17233124; --lemon: #ffe954; --bg: #fff;
+}
+.theme-roam:has(.roam-map) .status-bar { background: #eeece7; }
+.roam-map { flex: 1 0 275px; position: relative; }
+.roam-map .mix-head { margin: 1cqh var(--gutter); padding: 0 5px 0 15px; border-radius: 28px; background: white; box-shadow: 0 2px 10px #49483333; }
+.roam .mix-head .app-logo { color: var(--text); }
+.roam .mix-head > div { font-size: 12px; }
+.roam-key { position: absolute; bottom: 8%; left: 4%; border-radius: 6px; color: #354451; background: #ffffffda; padding: 4px 6px; font-size: 10px; font-weight: 600; }
+.roam-pin {
+  position: absolute; transform: translate(-50%,-67%) rotate(-5deg);
+  width: clamp(54px,10cqh,22cqw); height: clamp(64px,11.6cqh,25cqw);
+  border-radius: 20px; border: 4px solid white; background: white; box-shadow: 0 5px 10px #13191b38;
+}
+.roam-pin[data-choice=sunday], .roam-pin[data-choice=deli] { transform: translate(-50%,-65%) rotate(6deg); }
+.roam-pin::after { content: ""; position: absolute; bottom: -9px; left: calc(50% - 6px); width: 13px; height: 13px; transform: rotate(45deg); background: inherit; z-index: -1; }
+.roam-pin[aria-pressed=true] { border-color: var(--lemon); background: var(--lemon); outline: 2px solid #152236; outline-offset: 1px; }
+.roam-pin .mix-image { border-radius: 16px; }
+.roam-pin .round-portrait { position: absolute; left: -12px; bottom: -9px; border: 2px solid white; width: min(8cqw,4.7cqh); height: auto; aspect-ratio: 1; }
+.roam-pin .icon { position: absolute; top: -8px; right: -12px; color: white; background: var(--accent); border-radius: 50%; padding: 3px; }
+.roam-panel { position: relative; padding: 17px var(--gutter) 0; margin-top: -18px; border-radius: 26px 26px 0 0; background: #fff; box-shadow: 0 -3px 24px #13191b19; }
+.roam-open { width: 100%; display: flex; gap: 14px; text-align: left; align-items: center; font-size: 14px; }
+.roam-open small { color: var(--muted); font-size: 12px; }
+.roam-open strong { display: block; font-size: 23px; line-height: 1.15; margin: 4px 0; letter-spacing: -.95px; }
+.roam-thumb { position: relative; align-self: stretch; height: 84px; width: 20cqw; border-radius: 15px; overflow: hidden; }
+.roam-open i { margin-left: auto; }
+.roam-actions { display: flex; gap: 8px; margin-block: 1.9cqh; }
+.roam-actions button { border-radius: 26px; background: var(--lemon); color: var(--text); font-weight: 680; font-size: 13px; flex: 1; display: flex; align-items: center; justify-content: center; min-height: 50px; gap: 5px; }
+.roam-actions button:last-child { background: var(--text); color: white; flex: 1.52; }
+.roam-actions .icon { width: 18px; }
+.roam-panel .mix-social { padding-inline: 0; }
+.roam-frame { flex: 1 0 300px; position: relative; color: white; background: #152236; }
+.roam-frame::after { content: ""; position: absolute; inset: 0; background: linear-gradient(#09111ec4,transparent 28%,transparent 45%,#071329da); }
+.roam-controls, .roam-caption { position: absolute; z-index: 1; inset-inline: var(--gutter); }
+.roam-controls { top: 16px; display: flex; align-items: center; justify-content: space-between; }
+.roam-caption { bottom: 9px; }
+.roam-caption h1 { font-size: 32px; letter-spacing: -1.1px; }
+.roam-caption button { display: inline-flex; align-items: center; gap: 9px; color: var(--lemon); font-weight: 650; }
+
+/* 50 · Pocket guide with a play map and an ink stamp book. */
+.mix-ui.theme-passport { --bg: #fffbed; --accent: #176043; --tint: #e5efd5; --text: #254434; --line: #25443430; --muted: #536451; }
+.passport-heading { margin: .7cqh var(--gutter) 2cqh; display: grid; gap: 4px; }
+.passport-heading small, .passport-clue small { font-size: 11px; font-weight: 700; color: var(--accent); letter-spacing: 1.8px; }
+.passport-heading h1 { font-family: Georgia,serif; font-size: min(10.5cqw,44px); font-weight: 500; letter-spacing: -1.6px; line-height: 1; }
+.passport-land { flex: 1 0 192px; position: relative; overflow: hidden; }
+.passport-district { position: absolute; width: 100%; height: 100%; left: 0; top: 0; }
+.passport-shop { position: absolute; left: 24%; top: 30%; transform: translate(-50%,-50%); display: grid; place-items: center; }
+.passport-shop:is([data-choice=corner],[data-choice=deli]) { left: 76%; }
+.passport-shop:is([data-choice=greenhouse],[data-choice=deli]) { top: 73%; }
+.passport-shop svg:not(.icon) { width: clamp(67px,10.6cqh,25cqw); }
+.passport-shop span { padding: 3px 11px; border-radius: 14px; color: var(--ink); background: white; font-size: 13px; font-weight: 700; box-shadow: 0 2px 5px #42361919; }
+.passport-shop .icon { position: absolute; right: -2px; top: 3px; background: var(--ink); color: white; border-radius: 50%; padding: 4px; width: 25px; height: 25px; }
+.passport-book { margin: 1.9cqh var(--gutter); text-align: center; }
+.passport-clue h2 { font: 500 clamp(20px,6.6cqw,26px)/1.12 Georgia,serif; margin: 5px auto; text-wrap: balance; letter-spacing: -.6px; }
+.passport-clue p { font-size: 13px; }
+.passport-stamps { display: flex; justify-content: space-evenly; padding-top: 1.6cqh; border-top: 1px dashed #9488648c; margin-top: 1.4cqh; }
+.passport-stamps > * {
+  width: clamp(50px,8.3cqh,19cqw); aspect-ratio: 1; border: 1px dashed #716952; color: #776f57; border-radius: 50%;
+  display: grid; place-content: center; justify-items: center; font: 500 17px Georgia,serif;
+}
+.passport-stamps button { color: var(--ink); border: 3px double; transform: rotate(-10deg); font-size: 10px; }
+.passport-stamps button:nth-child(even) { transform: rotate(8deg); }
+.passport-stamps .bev-art { width: 8cqw; height: min(4.2cqh,10cqw); }
+.passport-again { display: inline-flex; gap: 9px; align-items: center; font-weight: 700; margin-top: 4px; }
+.passport-earned, .halfway-note { display: grid; place-items: center; gap: 12px; margin: 15px 0 25px; font-size: 18px; }
+.passport-earned .bev-art, .halfway-note .bev-art { width: 50%; height: 22cqh; }
+.passport-earned ~ .secondary-button { width: 100%; }
+
+/* 52 · A walk-time dial rather than a scale map. */
+.mix-ui.theme-radar { --bg: #041d28; --text: #eefffc; --accent: #62f5d2; --muted: #adcbc8; --tint: #11404c; --app-font: Inter,sans-serif; }
+.radar { background: radial-gradient(ellipse 72% 45% at 50% 47%,#0b4b53,transparent); }
+.radar .mix-head > div { color: var(--muted); font-size: 12px; }
+.radar .mix-title { text-align: center; margin-block: 0 1.4cqh; }
+.radar-filters, .radar-range { display: flex; justify-content: center; gap: 5px; }
+.radar-filters button, .radar-range button { font-size: 13px; font-weight: 600; padding-inline: 5cqw; background: #123b49; color: #d6f7f2; border-radius: 24px; }
+.radar-filters button[aria-pressed=true] { color: var(--accent); box-shadow: inset 0 0 0 1.5px; }
+.radar-stage { display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 1; gap: 1.2cqh; padding-top: 1cqh; }
+.radar-dial { width: clamp(192px,40cqh,83cqw); aspect-ratio: 1; position: relative; }
+.radar-grid, .radar-beam, .radar-center, .radar-dot { position: absolute; }
+.radar-grid { inset: 0; width: 100%; height: 100%; }
+.radar-beam { border-radius: 50%; inset: 2%; background: conic-gradient(from 86deg,transparent 77%,#62fdd363 99.7%,#96fbe9); }
+.radar-center, .radar-dot { left: 50%; top: 50%; transform: translate(-50%,-50%); }
+.radar-center { color: white; }
+.radar-center .icon { width: 19px; height: 19px; }
+.radar-dot { opacity: .52; display: grid; place-items: center; width: 13%; aspect-ratio: 1; background: #305864; border-radius: 50%; }
+.radar-dot.in-range { opacity: 1; background: #dffef1; border: 2px solid var(--accent); box-shadow: 0 0 16px #50fdd4; }
+.radar-dot .bev-art { width: 65%; height: 82%; position: absolute; }
+.radar-range button { color: var(--muted); background: none; padding-inline: 4cqw; }
+.radar-range button[aria-pressed=true] { color: var(--accent); background: var(--tint); }
+.radar-readout { text-align: center; margin-block: .5cqh; }
+.radar-readout > strong { display: block; margin: 7px 0; font-size: 14px; color: #ffecbc; }
+.radar-found, .radar-found button { display: flex; align-items: center; text-align: left; gap: 9px; }
+.radar-found { margin: .4cqh var(--gutter); justify-content: space-between; }
+.radar-found button { color: var(--accent); font-size: 13px; font-weight: 600; }
+.radar-found span { color: var(--muted); font-size: 12px; font-weight: 500; }
+.radar-found strong { display: block; color: var(--text); font-size: 16px; }
+.radar-found .bev-art { width: 35px; height: 42px; }
+.radar-found .icon { width: 16px; }
+.radar:has(.radar-found) .radar-dial { width: clamp(175px,32cqh,72cqw); }
+
+/* 56 · Two starts and a single meeting point. */
+.mix-ui.theme-halfway { --bg: #fff; --text: #112646; --muted: #586375; --tint: #eaf2fe; --accent: #0f57c7; --app-font: Inter,sans-serif; }
+.halfway .mix-head > div button { color: var(--accent); display: flex; align-items: center; gap: 6px; }
+.halfway .mix-title { margin: 0 var(--gutter) 1cqh; }
+.halfway .mix-friends { margin: 0 var(--gutter) 1.4cqh; }
+.halfway .mix-friends button[aria-pressed=true] { border-color: #fff0ed; color: #9a3022; background: #fff0ed; }
+.halfway-map { position: relative; min-height: 198px; flex: 1; }
+.halfway-trails { position: absolute; width: 100%; height: 100%; }
+.halfway-origin, .halfway-pin { position: absolute; transform: translate(-50%,-50%); }
+.halfway-origin { border: 3px solid #e44429; border-radius: 50%; background: white; padding: 1px; }
+.halfway-origin.me { left: 45.385%; top: 58.57%; border-color: #1963c4; }
+.halfway-origin .round-portrait { width: 27px; height: 27px; }
+.halfway-pin { background: white; border-radius: 50%; border: 2px solid #c2c8d8; box-shadow: 0 3px 6px #1724372a; display: grid; place-items: center; }
+.halfway-pin .bev-art { width: 29px; height: 35px; }
+.halfway-pin[aria-pressed=true] { border: 3px solid #142338; background: #fff8c7; outline: 2px solid white; }
+.halfway-map .roam-key { inset: auto auto 5px 5px; font-size: 9px; }
+.halfway-method { display: flex; margin: 1.3cqh var(--gutter) 1.55cqh; background: #f0f3f9; padding: 3px; border-radius: 28px; }
+.halfway-method button { border-radius: 24px; flex: 1; color: var(--muted); font-size: 13px; font-weight: 600; }
+.halfway-method button[aria-pressed=true] { color: var(--accent); background: white; box-shadow: 0 1px 4px #0e25462e; }
+.halfway-info, .halfway-times { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.halfway-info { margin-inline: var(--gutter); }
+.halfway-info h2 { font-size: 21px; letter-spacing: -.75px; }
+.halfway-info p { font-size: 12px; color: var(--muted); }
+.halfway-times { color: var(--accent); font-size: 12px; gap: 0; text-align: center; font-weight: 550; }
+.halfway-times span { min-width: 43px; }
+.halfway-times span:last-child { color: #b03824; border-left: 1px solid var(--line); padding-left: 4px; }
+.halfway-times strong { display: block; font-size: 19px; }
+.halfway-note ~ .mix-pair { margin-inline: 0; }
+.halfway-note ~ .mix-pair button { padding: 0 8px; background: var(--tint); font-size: 13px; }
+@container handset (max-height: 802px) {
+  .roam-panel { padding-top: 12px; }
+  .roam-thumb { height: 68px; }
+  .roam-actions { margin-block: 1.25cqh; }
+  .roam-actions button { min-height: 45px; }
+  .roam-pin { width: 9cqh; height: 10.6cqh; }
+  .passport-heading { margin-block: 0 1cqh; }
+  .passport-heading h1 { font-size: 31px; }
+  .passport-book { margin-block: 1.3cqh; }
+  .passport-clue h2 { font-size: 21px; }
+  .passport-stamps { padding-top: 1.15cqh; margin-top: 1.15cqh; }
+  .radar-dial { width: clamp(184px,35cqh,71cqw); }
+  .radar:has(.radar-found) .radar-dial { width: clamp(168px,27cqh,58cqw); }
+  .radar .mix-title { margin-bottom: .7cqh; }
+  .radar-stage { gap: .3cqh; }
+  .halfway .mix-friends { margin-bottom: 1cqh; }
+  .halfway .mix-friends button { display: flex; font-size: 0; gap: 0; }
+  .halfway .mix-friends [aria-pressed=true] { font-size: 12px; gap: 5px; flex: 2; align-items: center; }
+  .halfway-method { margin-block: 1cqh; }
+  .halfway-info h2 { font-size: 18px; }
+  .halfway-origin .round-portrait { width: 22px; height: 22px; }
+}
+@container handset (max-width: 355px) {
+  .roam-actions button { font-size: 11.5px; gap: 3px; }
+  .roam-actions .icon { width: 15px; }
+  .roam-open { gap: 9px; }
+  .roam-open strong { font-size: 20px; }
+  .halfway-info p { font-size: 11px; }
+  .halfway-info h2 { font-size: 18px; }
+}
+@container handset (max-height: 675px) {
+  .halfway .mix-title { margin-bottom: 2px; }
+  .halfway .mix-friends { margin-bottom: 4px; }
+  .halfway .mix-go { margin-block: 6px; }
+  .halfway-map { min-height: 186px; }
+}

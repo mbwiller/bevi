@@ -16,9 +16,15 @@ function routeFromHash() {
     return { mode: 'compare', ids: [left, right], screen: screens.some(s => s.id === parts[2]) ? parts[2] : 'feed' };
   }
   if (directions.some(d => d.id === parts[0])) return { mode: 'single', ids: [parts[0]], screen: screens.some(s => s.id === parts[1]) ? parts[1] : 'feed' };
+  if (parts[0] === 'gallery' && parts[1] === 'apps') {
+    const section = ['fusions','originals'].includes(parts[2]) ? parts[2] : '';
+    const source = section === 'fusions' && appSources.some(d=>d.id === parts[3]) ? parts[3] : '';
+    return {mode:'gallery', ids:[], screen:'feed', collection:'apps', section, source};
+  }
   return { mode: 'gallery', ids: [], screen: 'feed', collection: collections.some(group => group.id === parts[1]) ? parts[1] : 'all' };
 }
 function routeHash(route) {
+  if (route.collection === 'apps') return ['#gallery/apps',route.section,route.source].filter(Boolean).join('/');
   if (route.mode === 'gallery') return route.collection && route.collection !== 'all' ? `#gallery/${route.collection}` : '#gallery';
   return route.mode === 'compare' ? `#compare/${route.ids.join(',')}/${route.screen}` : `#${route.ids[0]}/${route.screen}`;
 }
@@ -47,8 +53,9 @@ function siteHeader(gallery) {
     </div>
   </header>`;
 }
+const appSources = directions.filter(d => isAppStudy(d) && !isAppFusion(d));
 const collections = [
-  { id: 'apps', number: '05', label: 'Apps', title: 'Inspired by everyday apps', description: 'Catch a friend’s story, find a nearby pick or swipe through drinks. Eight familiar gestures, each with a different job in Bevi.' },
+  { id: 'apps', number: '05', label: 'Apps', title: 'Inspired by everyday apps', description: 'Explore 15 fusions and the eight designs behind them.' },
   { id: 'latest', number: '04', label: 'Originals', title: 'Five originals and a fusion', description: 'Build a drink, tune the dial, flip a postcard, change lines or grow a garden. Then bring Commons and Orbit together at the Roundtable.' },
   { id: 'fusion', number: '03', label: 'Fusion', title: 'Fusion', description: 'Open a pairing to compare it with either original. Roundtable, the newest fusion, is in Collection 04.' },
   { id: 'new', number: '02', label: 'Interaction', title: 'Beyond the feed', description: 'Ten starting points, from a shelf and a constellation to a tasting room and a daily edition.' },
@@ -59,7 +66,9 @@ function collectionId(d) {
 }
 function collectionItems(id) {
   if (id === 'all') return galleryDirections;
-  // A new pairing is listed once in All, and is also easy to find in Fusion.
+  if (id === 'apps') return [...directions.filter(isAppFusion), ...appSources];
+  // Roundtable appears in Originals and Fusion, but only once in All.
+  // The app pairings stay in Everyday Apps with their source designs.
   if (id === 'fusion') return [...directions.filter(d => isLatest(d) && isFusion(d)), ...directions.filter(d => d.batch === 3)];
   return galleryDirections.filter(d => collectionId(d) === id);
 }
@@ -69,12 +78,60 @@ function fusionSources(d) {
 function sourcePair(d) {
   return `<span class="source-pair">${fusionSources(d).map(source => `<span><i style="background:${source.accent}"></i>${source.name}</span>`).join('<b>×</b>')}</span>`;
 }
+function appGalleryIntro(section,source) {
+  const inspiration = appSources.find(d=>d.id===source)?.inspiration;
+  if (section==='originals') return {
+    range:'Collection 05 / Designs 37–44', title:'Eight ways <em>into Bevi.</em>',
+    hint:'Try the eight original studies or explore the <a href="#gallery/apps/fusions">15 new fusions</a>.',
+  };
+  if (section==='fusions') return {
+    range:'Everyday apps / Designs 45–59', title:'App <em>fusions.</em>',
+    hint:inspiration
+      ? `Each pairing includes ${inspiration}. <a href="#gallery/apps/fusions">See all 15 fusions</a>.`
+      : 'Try <a href="#rally/feed">Instagram × Duolingo</a> or pick another pairing. Compare each fusion with either source design.',
+  };
+  return {
+    range:'Collection 05 / Designs 37–59', title:'Everyday <em>apps.</em>',
+    hint:'Explore <a href="#gallery/apps/fusions">15 app fusions</a> and the <a href="#gallery/apps/originals">eight solo studies</a> that inspired them.',
+  };
+}
+function appSectionTabs() {
+  const tabs = [['','All apps',appSources.length+appFusions.length], ['fusions','App fusions',appFusions.length], ['originals','Solo studies',appSources.length]];
+  return `<nav class="mix-tabs" aria-label="Everyday app designs">
+    ${tabs.map(([section,title,count]) => `<a class="control" href="#gallery/apps${section ? '/'+section : ''}"
+      ${state.route.section === section ? 'aria-current="page"' : ''}>${title} <span>${count}</span></a>`).join('')}
+  </nav>`;
+}
+function appGalleryMenu(shown) {
+  if (state.route.section === 'fusions') return `<label class="apps-jump">
+    <select data-select="source" aria-label="Show fusions by inspiration">
+      <option value="">All apps</option>
+      ${appSources.map(d => `<option value="${d.id}" ${state.route.source === d.id ? 'selected' : ''}>${d.inspiration}</option>`).join('')}
+    </select>
+  </label>`;
+  return `<label class="apps-jump"><select data-select="jump" aria-label="Open a design by inspiration">
+    <option value="">Jump to an app</option>${shown.map(d => `<option value="${d.id}">${d.inspiration} · ${d.name}</option>`).join('')}
+  </select></label>`;
+}
+function galleryCards(group) {
+  if (group.id !== 'apps') return `<div class="direction-grid">${group.items.map(directionCard).join('')}</div>`;
+  return ['fusions','originals'].map(section => {
+    const mixes = section === 'fusions', subset = group.items.filter(d => isAppFusion(d) === mixes);
+    if (!subset.length) return '';
+    const heading = mixes ? 'App fusions' : 'Original app studies';
+    return `<div class="mix-section" data-section="${section}">
+      ${state.route.section ? '' : `<div class="mix-section-head"><h3>${heading}</h3>
+        <a class="control" href="#gallery/apps/${section}">View ${mixes ? 'fusions' : 'originals'} ${icon('arrow')}</a></div>`}
+      <div class="direction-grid">${subset.map(directionCard).join('')}</div>
+    </div>`;
+  }).join('');
+}
 function directionCard(d) {
   const selected = state.shortlist.includes(d.id);
   const variant = directions.find(item => item.variantOf === d.id);
-  return `<article class="direction-card" data-card="${d.id}" data-number="${d.number}" data-batch="${collectionId(d)}">
+  return `<article class="direction-card" data-card="${d.id}" data-number="${d.number}" data-batch="${collectionId(d)}"${isAppFusion(d) ? ' data-app-mix' : ''}>
     <div class="card-topline">
-      <span class="card-number">${d.number} / ${galleryDirections.length}${d.batch >= 4 ? `<a href="#${d.id}/feed" class="latest-name">${d.name}${d.inspiration ? ` <small>${d.inspiration}</small>` : ''}</a>` : ''}${isFusion(d) ? '<span class="new-label">FUSION</span>' : ''}</span>
+      <span class="card-number">${d.number} / ${galleryDirections.length}${d.batch >= 4 ? `<a href="#${d.id}/feed" class="latest-name">${d.name}${d.inspiration ? ` <small>${d.inspiration}</small>` : ''}</a>` : ''}${isFusion(d) && !isAppFusion(d) ? '<span class="new-label">FUSION</span>' : ''}</span>
       ${action('shortlist', `<span class="choice-box">${selected ? icon('check') : ''}</span> Compare`, `${selected ? 'Remove' : 'Select'} ${d.name} for comparison`, `data-id="${d.id}" aria-pressed="${selected}"`, 'compare-choice')}
       ${voteButton(d)}
     </div>
@@ -90,7 +147,10 @@ function directionCard(d) {
 function gallery() {
   const collection = state.route.collection || 'all';
   const fusion = collection === 'fusion', latest = collection === 'latest', apps = collection === 'apps';
-  const items = collectionItems(collection);
+  const {section,source} = state.route;
+  const intro = apps && appGalleryIntro(section,source);
+  const items = collectionItems(collection).filter(d => !section ||
+    (section === 'originals' ? !isAppFusion(d) : isAppFusion(d) && (!source || d.mix.includes(source))));
   const shown = items.filter(d => galleryFilter === 'all' || d.tone === galleryFilter);
   const groups = collection === 'all'
     ? collections.map(group => ({ ...group, items: shown.filter(d => collectionId(d) === group.id) }))
@@ -100,11 +160,11 @@ function gallery() {
     <main class="gallery-main${fusion || latest || apps ? ' fusion-gallery' : ''}${latest || apps ? ' latest-gallery' : ''}${apps ? ' apps-gallery' : ''}" id="main-content" tabindex="-1">
       <section class="gallery-hero">
         <div>
-          <p class="overline">${apps ? 'Collection 05 / Designs 37–44' : latest ? 'Collection 04 / Designs 31–36' : fusion ? 'Fusion / ' + items.length + ' pairings' : 'Five collections. One Bevi.'}</p>
-          <h1>${apps ? 'Eight ways <em>into Bevi.</em>' : latest ? 'Six <em>directions.</em>' : fusion ? 'Fusion<em>.</em>' : 'A wider world<br><em>of good taste.</em>'}</h1>
+          <p class="overline">${apps ? intro.range : latest ? 'Collection 04 / Designs 31–36' : fusion ? 'Fusion / ' + items.length + ' pairings' : 'Five collections. One Bevi.'}</p>
+          <h1>${apps ? intro.title : latest ? 'Six <em>directions.</em>' : fusion ? 'Fusion<em>.</em>' : 'A wider world<br><em>of good taste.</em>'}</h1>
         </div>
         <div class="hero-aside">
-          <p>${apps ? 'Tap a story, preview a walk or swipe a drink into your list. Choose any two designs to compare.' : latest ? 'Try five original ways to use Bevi, then take a seat at <a href="#roundtable/feed">Roundtable</a>, a fusion of Commons and Orbit.' : fusion ? 'Try Commons with Orbit’s constellation or Journal with Daybook’s calendar. Compare each mix with its originals.' : 'Explore 44 designs side by side. Try the <a href="#gallery/apps">eight app-inspired designs</a> or jump to <a href="#pour-everyday/feed">Pour Everyday</a>.'}</p>
+          <p>${apps ? intro.hint : latest ? 'Try five original ways to use Bevi, then take a seat at <a href="#roundtable/feed">Roundtable</a>, a fusion of Commons and Orbit.' : fusion ? 'Try Commons with Orbit’s constellation or Journal with Daybook’s calendar. Compare each mix with its originals.' : 'Explore 59 designs side by side. Try the <a href="#gallery/apps/fusions">15 new app fusions</a> or jump to <a href="#pour-everyday/feed">Pour Everyday</a>.'}</p>
           <div class="hero-stats">
             <div><strong>${galleryDirections.length}</strong><span>Distinct directions</span></div>
             <div><strong>${twoDigits(collections.length)}</strong><span>Collections</span></div>
@@ -113,7 +173,7 @@ function gallery() {
         </div>
       </section>
       ${latest || apps ? '' : `<div class="gallery-poll">
-        <div><h2>Vote on designs 01–30</h2><p>One vote per person. No sign-in needed. Designs 31–44 are open for preview only.</p></div>
+        <div><h2>Vote on designs 01–30</h2><p>One vote per person. No sign-in needed. Designs 31–59 are open for preview only.</p></div>
         ${fusion ? '<span class="fusion-poll-line">Vote on designs 01–30</span>' : ''}
         <div class="gallery-poll-actions">
           ${action('results', `${icon('chart')} View results`, 'View voting results', 'aria-haspopup="dialog"', 'site-button subtle')}
@@ -123,20 +183,20 @@ function gallery() {
       <nav class="collection-switch" aria-label="Prototype collections">
         ${tabs.map(({ id, label }) => `<a class="control ${collection === id ? 'selected' : ''}" href="#gallery${id === 'all' ? '' : '/' + id}" ${collection === id ? 'aria-current="page"' : ''}>${label}<span>${collectionItems(id).length}</span></a>`).join('')}
       </nav>
+      ${apps ? appSectionTabs() : ''}
       <div class="gallery-toolbar">
-        ${apps ? `<label class="apps-jump"><select data-select="jump" aria-label="Open a design by inspiration">
-          <option value="">Jump to an app</option>${shown.map(d => `<option value="${d.id}">${d.inspiration} · ${d.name}</option>`).join('')}
-        </select></label>` : `<h2>Find a direction <span>/ ${shown.length}</span></h2>`}
+        ${apps ? appGalleryMenu(shown) : `<h2>Find a direction <span>/ ${shown.length}</span></h2>`}
         <p>Open a design to try it. Choose two to compare.</p>
         <div class="gallery-filters" aria-label="Filter visual directions">${[['all', 'All palettes'], ['light', 'Light'], ['dark', 'Dark']].map(([id, label]) =>
           action('gallery-filter', label, `Show ${label.toLowerCase()} directions`, `data-filter="${id}" aria-pressed="${galleryFilter === id}"`, galleryFilter === id ? 'selected' : '')).join('')}</div>
       </div>
+      ${!shown.length ? `<p class="mix-empty">No fusions in this palette. ${action('gallery-filter','Show all palettes','Show all palettes','data-filter="all"','site-button')}</p>` : ''}
       ${groups.filter(group => group.items.length).map(group => `<section class="gallery-group" aria-labelledby="group-${group.id}">
         <header class="gallery-group-head"><div>
           <span>COLLECTION ${group.number} / ${group.id === 'fusion' ? 'PAIRINGS' : group.id === 'apps' ? 'NEW' : group.label.toUpperCase() + ' STUDIES'}</span>
           <h2 id="group-${group.id}">${group.title}</h2>
         </div><p>${group.description}</p></header>
-        <div class="direction-grid">${group.items.map(directionCard).join('')}</div>
+        ${galleryCards(group)}
       </section>`).join('')}
       <footer class="gallery-footer">
         <div><h2>Explore a different way into Bevi.</h2><p>Each direction has five core screens and a ranking flow with photos. Use the toolbar to compare the same screen side by side.</p></div>
@@ -158,8 +218,9 @@ function directionOptions(selected) {
 }
 function workToolbar() {
   const selected = state.route.ids.map(id => directions.find(d => d.id === id));
+  const mixes = selected.some(isAppFusion);
   const apps = selected.some(isAppStudy), latest = selected.some(isLatest), fusion = selected.some(isFusion);
-  return `<div class="work-toolbar"><div class="work-toolbar-start"><a class="site-button subtle control" href="#gallery${apps ? '/apps' : latest ? '/latest' : fusion ? '/fusion' : ''}">${icon('back')} ${apps ? 'App studies' : latest ? 'Originals' : fusion ? 'All fusions' : 'All directions'}</a>${state.route.mode === 'single' ? `<label class="mobile-variant-select"><select data-select="direction" aria-label="Choose a visual direction">${directionOptions(state.route.ids[0])}</select></label>` : ''}<span class="work-toolbar-label">A LOOK AT THE POSSIBILITIES</span></div>${screenTabs()}${state.route.mode === 'single' ? action('compare-open', `${icon('compare')} Compare`, 'Compare this direction with another', '', 'site-button') : ''}</div>`;
+  return `<div class="work-toolbar"><div class="work-toolbar-start"><a class="site-button subtle control" href="#gallery${mixes ? '/apps/fusions' : apps ? '/apps' : latest ? '/latest' : fusion ? '/fusion' : ''}">${icon('back')} ${mixes ? 'App fusions' : apps ? 'App studies' : latest ? 'Originals' : fusion ? 'All fusions' : 'All directions'}</a>${state.route.mode === 'single' ? `<label class="mobile-variant-select"><select data-select="direction" aria-label="Choose a visual direction">${directionOptions(state.route.ids[0])}</select></label>` : ''}<span class="work-toolbar-label">A LOOK AT THE POSSIBILITIES</span></div>${screenTabs()}${state.route.mode === 'single' ? action('compare-open', `${icon('compare')} Compare`, 'Compare this direction with another', '', 'site-button') : ''}</div>`;
 }
 function pairedDirection(d) {
   return d.pair || d.variantOf || directions.find(other => other.variantOf === d.id)?.id;
@@ -178,7 +239,7 @@ function comparison() {
   const pair = state.route.ids.map(id => directions.find(d => d.id === id));
   const fusion = pair.some(isFusion);
   return `${siteHeader(false)}${workToolbar()}<main class="compare-workspace${fusion ? ' fusion-compare' : ''}" id="main-content" tabindex="-1">
-    <div class="compare-intro"><h1>${fusion ? pair.map(d => d.name).join(' + ') : 'Same Bevi. A different point of view.'}</h1><p>Switch screens above to compare the same content. ${pair.some(d => d.batch >= 4) ? 'Designs 31–44 are open for preview only.' : 'Vote on designs 01–30.'}</p></div>
+    <div class="compare-intro"><h1>${fusion ? pair.map(d => d.name).join(' + ') : 'Same Bevi. A different point of view.'}</h1><p>Switch screens above to compare the same content. ${pair.some(d => d.batch >= 4) ? 'Designs 31–59 are open for preview only.' : 'Vote on designs 01–30.'}</p></div>
     <p class="compare-mobile-hint">Swipe across to see both directions.</p>
     <div class="compare-scroll"><div class="compare-grid">${pair.map((d, i) => `
       <section class="compare-column">
@@ -311,7 +372,11 @@ root.addEventListener('click', event => {
   } else if (name === 'clear-shortlist') { state.shortlist = []; render(); }
   else if (name === 'compare-selected') go(`#compare/${state.shortlist.join(',')}/feed`);
   else if (name === 'compare-open') {
-    const left = state.route.ids[0] || state.shortlist[0] || (state.route.collection === 'apps' ? 'loop' : state.route.collection === 'latest' ? 'pour' : state.route.collection === 'fusion' ? 'roundtable' : 'quiet');
+    const defaults = {
+      apps:root.querySelector('[data-batch=apps]')?.dataset.card || 'rally',
+      latest:'pour', fusion:'roundtable',
+    };
+    const left = state.route.ids[0] || state.shortlist[0] || defaults[state.route.collection] || 'quiet';
     const primary = directions.find(d => d.id === left);
     const right = state.shortlist.find(id => id !== left) || primary.mix?.[1] || primary.pair || (state.route.mode === 'single' && pairedDirection(primary)) || (isLatest(primary) ? (left === 'dial' ? 'pour' : 'dial') : left === 'journal' ? 'quiet' : 'journal');
     go(`#compare/${left},${right}/${state.route.screen}`);
@@ -351,6 +416,7 @@ root.addEventListener('click', event => {
   else if (name === 'rank-submit') {
     const s = state.sheet, item = bev(s.bev);
     state.posts.unshift({ id: `alex-${++postSequence}`, bev: item.id, user: 'Alex Lane', initials: 'AL', time: 'Just now', place: item.brand, score: s.score, caption: (s.caption || '').trim(), photo: s.photo || null, likes: 0, comments: 0, avatar: 'sage' });
+    if (s.stripPhoto && s.stripPhoto === s.photo) state.posts[0].photoStrip = true;
     if (s.servedImage) {
       state.posts[0].servedImage = s.servedImage;
       if (v.servings) delete v.servings[item.id];
@@ -376,7 +442,8 @@ root.addEventListener('input', event => {
 });
 root.addEventListener('change', event => {
   const input = event.target;
-  if (input.dataset.select === 'jump' && input.value) go(`#${input.value}/feed`);
+  if (input.dataset.select === 'source') go('#gallery/apps/fusions' + (input.value ? '/'+input.value : ''));
+  else if (input.dataset.select === 'jump' && input.value) go(`#${input.value}/feed`);
   else if (input.dataset.select === 'direction') go(`#${input.value}/${state.route.screen}`);
   else if (input.dataset.select === 'compare') {
     const side = Number(input.dataset.side), ids = [...state.route.ids], previous = ids[side];
@@ -424,7 +491,9 @@ document.querySelector('.skip-link').addEventListener('click', event => {
 function showRoute() {
   document.querySelector('.ballot[open]')?.close();
   state.sheet = null;
+  const previous = state.route;
   state.route = routeFromHash();
+  if (state.route.collection === 'apps' && previous?.mode === 'gallery') galleryFilter = 'all';
   render({ preserveScroll: false });
   if (location.hash === '#vote' || location.hash === '#results') {
     openBallot(null, location.hash === '#results');

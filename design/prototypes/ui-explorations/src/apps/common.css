@@ -114,17 +114,17 @@
 .lib-info .drink-mark .bev-art { height: 34px; width: 23px; }
 .lib-info .score { font-size: 16px; height: 36px; min-width: 36px; }
 .lib-rank { font-size: 13px; color: var(--accent); font-weight: 700; }
-:is(.theme-loop, .theme-flash, .theme-crush, .theme-quest) .app-library-items {
+:is(.theme-loop, .theme-flash, .theme-crush, .theme-quest, .mix-photo) .app-library-items {
   grid-template-columns: repeat(2,minmax(0,1fr)); gap: 15px 12px; margin-top: 16px;
 }
-:is(.theme-loop, .theme-flash, .theme-crush, .theme-quest) .lib-item { display: block; }
-:is(.theme-loop, .theme-flash, .theme-crush, .theme-quest) .lib-open { display: block; width: 100%; padding: 0; }
-:is(.theme-loop, .theme-flash, .theme-crush, .theme-quest) .lib-art {
+:is(.theme-loop, .theme-flash, .theme-crush, .theme-quest, .mix-photo) .lib-item { display: block; }
+:is(.theme-loop, .theme-flash, .theme-crush, .theme-quest, .mix-photo) .lib-open { display: block; width: 100%; padding: 0; }
+:is(.theme-loop, .theme-flash, .theme-crush, .theme-quest, .mix-photo) .lib-art {
   width: 100%; height: 37cqw; border-radius: var(--radius); overflow: hidden; margin-bottom: 10px;
 }
 .lib-art .app-thumb { width: 100%; height: 37cqw; object-fit: cover; object-position: 65% center; }
-:is(.theme-loop, .theme-flash, .theme-crush, .theme-quest) .lib-art .bev-art { width: 24cqw; height: 32cqw; }
-:is(.theme-loop, .theme-flash, .theme-crush, .theme-quest) .lib-info { justify-content: space-between; }
+:is(.theme-loop, .theme-flash, .theme-crush, .theme-quest, .mix-photo) .lib-art .bev-art { width: 24cqw; height: 32cqw; }
+:is(.theme-loop, .theme-flash, .theme-crush, .theme-quest, .mix-photo) .lib-info { justify-content: space-between; }
 .apps-person {
   display: grid; grid-template-columns: auto 1fr auto; gap: 13px; align-items: center;
   background: var(--tint); margin: 16px var(--gutter) 22px; padding: 18px 15px; border-radius: var(--radius);

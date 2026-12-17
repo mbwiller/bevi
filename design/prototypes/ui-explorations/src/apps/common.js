@@ -45,7 +45,7 @@ function appFooter(post, title = '') {
 }
 function appsNav(d, screen) {
   return `<nav class="study-nav apps-nav" aria-label="Bevi navigation">
-    ${appNavigation[d.id].map(([key, label, symbol]) => {
+    ${(isAppFusion(d) ? mixNavigation(d) : appNavigation[d.id]).map(([key, label, symbol]) => {
       const rank = key === 'rank', saved = label === 'Saved';
       const active = screen === key || (screen === 'map' && d.id === 'detour' && key === 'feed');
       const avatarTab = key === 'profile' && ['loop','rounds'].includes(d.id);
@@ -65,7 +65,7 @@ function appVisual(id, photo) {
 }
 function appLibraryCard(d, item, mode) {
   const { id, name, brand, color } = item;
-  const picture = ['loop', 'flash'].includes(d.id);
+  const picture = ['loop', 'flash'].some(id => d.id === id || d.mix?.includes(id));
   const ranked = mode === 'ranked';
   const value = ranked ? state.ranking[id]?.score || item.score : item.score;
   const main = `<span class="lib-art">${appVisual(id, picture)}</span>
@@ -91,7 +91,7 @@ function appsLibrary(d, search = false) {
   const count = saved ? state.saved.size : rankedCount();
   return `${appSubhead(search ? 'Discover' : 'Collection')}
     <section class="app-library">
-      <h1>${search ? 'Find a Bev' : titles[d.id]}${search ? '' : `<small>${count} ${saved ? 'saved' : 'Bev’d'}</small>`}</h1>
+      <h1>${search ? 'Find a Bev' : titles[d.id] || 'Your shelf'}${search ? '' : `<small>${count} ${saved ? 'saved' : 'Bev’d'}</small>`}</h1>
       ${search ? `<label class="search-field">${icon('search')}
           <input type="search" data-input="search" placeholder="Drink, brand or category" aria-label="Search Bevs" value="${esc(v.query)}" autocomplete="off">
           ${v.query ? iconButton('clear-search', 'close', 'Clear search') : ''}</label>`
@@ -124,6 +124,7 @@ function appsScreen(d, screen) {
   if (screen === 'lists' || screen === 'discover') return appsLibrary(d, screen === 'discover');
   if (screen === 'map') return detourHome(d);
   if (screen === 'profile') return appsProfile(d);
+  if (isAppFusion(d)) return mixHomes[d.id](view(d.id), d);
   return appHomes[d.id](d);
 }
 const appSheets = {
@@ -135,9 +136,17 @@ const appHandlers = {
   flash: flashAction, rounds: roundsAction, quest: questAction,
 };
 function appsSheet(d, s) {
+  if (s.kind === 'app-mix') return mixSheets[d.id](view(d.id), s);
   return appSheets[s.kind](d, s);
 }
 function appsAction(name, button, dir) {
+  if (name==='screen' && button.dataset.screen==='map' && state.route.screen==='feed' && mixHomes[dir]) {
+    selectMixWalk(dir,view(dir));
+  }
+  if (name.startsWith('mix-')) {
+    mixActions[dir](name.slice(4), button, view(dir));
+    return true;
+  }
   if (dir === 'crush' && name === 'save' && button.dataset.control === 'deck') {
     crushDecide(true);
     return true;
@@ -148,6 +157,7 @@ function appsAction(name, button, dir) {
   return true;
 }
 function installAppGestures() {
+  installMixGestures();
   installCrushDrag();
   installFlashDrag();
   root.addEventListener('input', e => {

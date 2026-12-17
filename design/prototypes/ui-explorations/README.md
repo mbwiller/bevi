@@ -1,12 +1,44 @@
-# Bevi — 44 UI directions
+# Bevi — 59 UI directions
 
-**[Open the eight app studies](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#gallery/apps)** · **[Open Collection 04](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#gallery/latest)** · **[Try Commons × Orbit](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#roundtable/feed)** · **[All 44](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html)** · [Vote on 01–30](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#vote) · [Voting results](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#results)
+**[Open the 15 app fusions](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#gallery/apps/fusions)** · **[Try Instagram × Duolingo](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#rally/feed)** · **[Eight solo studies](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#gallery/apps/originals)** · **[Open Collection 04](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#gallery/latest)** · **[Try Commons × Orbit](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#roundtable/feed)** · **[All 59](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html)** · [Vote on 01–30](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#vote) · [Voting results](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#results)
 
 The gallery opens in a browser without an account or an install. Each design has five screens and a sample ranking flow with optional photos. All the prototypes live on `prototype/bevi-ui-explorations`, separate from the production app.
 
-## Collection 05 — Eight ways into Bevi
+## Collection 05 — Everyday apps
 
-[![Loop, Detour, Crush, Echo, Pulse, Flash, Rounds and Quest on eight phone screens](previews/overview-apps.png)](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#gallery/apps)
+### 15 app fusions
+
+[![All 15 app fusions on phone screens, with each pair of inspirations labeled](previews/overview-app-fusions.png)](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#gallery/apps/fusions)
+
+Start with **[Rally](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#rally/feed)** for Instagram × Duolingo. Tap a friend’s story, answer a question and see which rings you’ve filled in. Compare it with the [photo feed](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#compare/rally,loop/feed) or the [lesson path](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#compare/rally,quest/feed).
+
+Open **App fusions** in [Everyday apps](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#gallery/apps) and use the **All apps** menu to filter by either inspiration. You can share filtered views such as [all Instagram pairings](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#gallery/apps/fusions/loop) and [all Duolingo pairings](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#gallery/apps/fusions/quest). Each fusion also has a comparison link for each of its two source designs.
+
+| | Design | Inspiration | What to try | Preview |
+|---|---|---|---|---|
+| 45 | **[Rally](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#rally/feed)** | Instagram × Duolingo | Play the quiz in each friend’s photo story. Solve all four to light the rings and collect a badge. | [Image](previews/45-rally.png) |
+| 46 | **[Roam](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#roam/feed)** | Lyft / Uber × Snapchat | Tap a photo pin, open a story and preview a walk to that spot. | [Image](previews/46-roam.png) |
+| 47 | **[Blend](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#blend/feed)** | Tinder × Shazam | Swipe through three tastes, reveal a suggestion and undo a choice to see what changes. | [Image](previews/47-blend.png) |
+| 48 | **[Ticker](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#ticker/feed)** | Instagram × Robinhood | Follow the community score over a week or a month alongside a friend’s rating. | [Image](previews/48-ticker.png) |
+| 49 | **[Parcel](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#parcel/feed)** | Venmo × Snapchat | Choose a picture, change its sticker, add a note and review it in the demo outbox. | [Image](previews/49-parcel.png) |
+| 50 | **[Passport](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#passport/feed)** | Lyft / Uber × Duolingo | Find the shop that matches each clue. Tap an earned stamp to revisit the stop. | [Image](previews/50-passport.png) |
+| 51 | **[Duet](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#duet/feed)** | Instagram × Tinder | Pick a favorite from each pair of photos, then save the winner of the final. | [Image](previews/51-duet.png) |
+| 52 | **[Radar](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#radar/feed)** | Lyft / Uber × Shazam | Try **Fizzy** within three minutes. Widen the radius and preview a walk. | [Image](previews/52-radar.png) |
+| 53 | **[Bingo](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#bingo/feed)** | Venmo × Duolingo | Match drinks to friends’ requests. Try to complete a diagonal with the free space. | [Image](previews/53-bingo.png) |
+| 54 | **[Booth](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#booth/feed)** | Snapchat × Instagram | Change the crop, photo and paper, then print the three frames into one ranking. | [Image](previews/54-booth.png) |
+| 55 | **[Flip](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#flip/feed)** | Tinder × Robinhood | Guess higher or lower before the next drink’s score and history appear. | [Image](previews/55-flip.png) |
+| 56 | **[Halfway](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#halfway/feed)** | Lyft / Uber × Venmo | Pick a friend and compare the most even walk with the shortest combined time. | [Image](previews/56-halfway.png) |
+| 57 | **[Lens](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#lens/feed)** | Snapchat × Shazam | Move the target from green paint to red lettering. Match both colors and compare swatches. | [Image](previews/57-lens.png) |
+| 58 | **[Climb](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#climb/feed)** | Robinhood × Duolingo | Find the high, low and biggest daily rise on a seven-day mountain trail. | [Image](previews/58-climb.png) |
+| 59 | **[Mutual](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#mutual/feed)** | Tinder × Venmo | Pick a friend and swipe through the menu. Save a drink you would both order. | [Image](previews/59-mutual.png) |
+
+For a photo example, [open Booth alongside Loop](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#compare/booth,loop/feed), select **Print & rank**, complete a sample ranking and go back to **Home**. Loop shows the strip and drink score together. Booth and Lens accept a local image or a sample. Lens suggests a drink by color alone.
+
+The outbox, meetup plans, progress, swatches and shared picks last for this tab only. No one receives a message or invitation. You can use buttons for every swipe choice. With a swipe card focused, the left and right arrow keys also work.
+
+### Eight solo studies
+
+[![Loop, Detour, Crush, Echo, Pulse, Flash, Rounds and Quest on eight phone screens](previews/overview-apps.png)](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#gallery/apps/originals)
 
 Use **Jump to an app** to start with a familiar interaction. Each study explores a different way to find, share or remember drinks, from a can of Diet Coke to a café order.
 
@@ -80,7 +112,7 @@ Open a direction to try it. Select a source in the pairing column to compare the
 
 ## Vote on designs 01–30
 
-The existing shared poll covers the first 30 designs. **Designs 31–44 are available to preview and compare only.** Choose **Vote** on any eligible gallery card, in that design or beside it in a comparison. You can also [open the ballot](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#vote) directly. No account, name or email is required.
+The existing shared poll covers the first 30 designs. **Designs 31–59 are available to preview and compare only.** Choose **Vote** on any eligible gallery card, in that design or beside it in a comparison. You can also [open the ballot](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#vote) directly. No account, name or email is required.
 
 1. Select your favorite in the ballot. If you opened it from a design, the instructions show its number and name. Opening a design or pressing **Vote** alone never submits a choice.
 2. Scroll to the end of the list and press **Cast my vote**. The poll shows your selection and the shared totals.
@@ -165,7 +197,7 @@ The build uses Node built-ins only. It embeds the source, local photos/fonts and
 
 | File | Purpose |
 |---|---|
-| `src/data.js` | 44 design descriptions, the Pour variation, fictional content and UI icon paths. |
+| `src/data.js` | The first 44 design descriptions, the Pour variation, fictional content, UI icons and the combined gallery catalog. |
 | `src/screens.js` | The original ten feed compositions, shared screens and ranking sheets. |
 | `src/styles.css` | Independent prototype tokens, layouts and responsive review workspace. |
 | `src/studies.js` | Ten interaction studies, navigation, collection/discovery/profile screens and interactions. |
@@ -174,6 +206,7 @@ The build uses Node built-ins only. It embeds the source, local photos/fonts and
 | `src/latest.js`, `src/latest.css` | Five original designs and Roundtable, inline illustrations, themed collections and drink shortcuts. |
 | `src/everyday.js`, `src/everyday.css` | Pour Everyday’s drink shelf, search, optional serving details, illustrations and quick ranking. |
 | `src/apps/` | Shared screens and eight pairs of JavaScript and CSS files for the app studies. |
+| `src/apps/fusions/` | The 15 new pairings, shared controls, games, maps, swipe cards and photo interactions. |
 | `src/app.js` | Gallery, comparison, deep links, review controls and sample interactions. |
 | `src/ballot.js`, `src/ballot.css` | Shared guest ballot, results, and protection against simultaneous voting in different tabs. |
 | `build.mjs` | Generates the portable `index.html`. |
@@ -182,7 +215,7 @@ The build uses Node built-ins only. It embeds the source, local photos/fonts and
 
 ## Validation
 
-The browser suite checks all 225 routes, including five Pour Everyday screens, at desktop, 390px and 320px widths. It also exercises collections 04 and 05 and Pour Everyday with touch input at 320px, 390px and 430px. Voting checks cover the preview viewer’s links, all 30 eligible cards and 14 preview-only cards, both sides of a comparison, keyboard dismissal, simultaneous tabs and the fallback when browser locks are unavailable. The default run uses an offline frame and never submits a vote. The optional live check reads the public poll and checks the option labels against the gallery. Use a separate disposable poll for tests that submit or change a choice.
+The browser suite checks all 300 routes, including five Pour Everyday screens, at desktop, 390px and 320px widths. It also exercises collections 04 and 05 and Pour Everyday with touch input at 320px, 390px and 430px. Voting checks cover the preview viewer’s links, all 30 eligible cards and 29 preview-only cards, both sides of a comparison, keyboard dismissal, simultaneous tabs and the fallback when browser locks are unavailable. The default run uses an offline frame and never submits a vote. The optional live check reads the public poll and checks the option labels against the gallery. Use a separate disposable poll for tests that submit or change a choice.
 
 Run the browser checks with an installed Chrome:
 
@@ -196,15 +229,15 @@ node design/prototypes/ui-explorations/check.mjs --screenshots --live-ballot
 
 Set `BEVI_PROTOTYPE_CHROME` to the Chrome executable if it is not in the default macOS location or available as `google-chrome` on Linux. A `chrome-headless-shell` executable is also supported and was used for the completed run. The script uses an isolated temporary browser profile and removes it after the run. Set `BEVI_PROTOTYPE_PREVIEWS` to write the captures to a separate directory.
 
-Collection 05 checks cover story replies, walking steps, swiping and undo, match history, chart scrubbing, photo filters and imports, the local recommendation inbox, hints and rewards.
+Collection 05 checks cover story replies, walking steps, swiping and undo, match history, chart scrubbing, photo filters and imports, the local recommendation inbox, hints and rewards. The 15 app fusions have tests for all 30 source comparisons, filtering, game progress, taste choices, meeting spots, photo strips, pixel sampling, touch gestures and private demo state.
 
-Gallery coverage includes desktop and narrow phone layouts, optional serving formats, two posts sharing one ranking, order customization, pointer and keyboard tuning, postcard replies, taste line transfers, garden growth, room and seat selection, all eleven fusions and their source comparisons, the ten original interaction studies, collection filters, custom navigation menus, likes, saved lists, rankings with photos, search and category filters, comments, map selection, comparisons within and across collections, keyboard focus and dismissal, and reduced motion. It also checks for runtime errors and unintended network requests.
+Gallery coverage includes desktop and narrow phone layouts, optional serving formats, two posts sharing one ranking, order customization, pointer and keyboard tuning, postcard replies, taste line transfers, garden growth, room and seat selection, the eleven designs in the Fusion collection and their source comparisons, the ten original interaction studies, collection filters, custom navigation menus, likes, saved lists, rankings with photos, search and category filters, comments, map selection, comparisons within and across collections, keyboard focus and dismissal, and reduced motion. It also checks for runtime errors and unintended network requests.
 
 These checks cover the standalone prototype. They do not validate the production Expo app, native iPhone behavior or backend integration.
 
 ## Credits
 
-- The illustrated neighborhood, drink posters, drop, stickers, Zest and the lesson trail were drawn for Collection 05.
+- The illustrated neighborhood, drink posters, droplets, stickers, sample shops, Zest, the hiking chart and the lesson trail were drawn for Collection 05.
 - The customizable glass, fountain cup, bottle, reaction faces, flowers, orbiting portraits, postage and transit diagram are original inline SVG drawings. The [silver can](assets/cola-can.svg) is a prototype illustration.
 - Drink artwork: existing [Bevi beverage icon library](../../beverage-icons/), including the coffee and matcha style references. These prototypes do not change or approve catalog icons.
 - Iced-coffee photograph: [Sóc Năng Động on Pexels](https://www.pexels.com/photo/iced-coffee-glass-on-wooden-table-36745917/).

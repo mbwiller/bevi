@@ -75,6 +75,7 @@
   position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1;
 }
 .loop-story[data-bev=diet] .personal-photo { object-position: 76% center; }
+.theme-loop :is(.loop-story,.loop-media) .personal-photo.loop-print { object-fit: contain; object-position: center; background: #241e19; }
 .loop-story .loop-art { z-index: -1; }
 .loop-story:after { content: ''; background: linear-gradient(#100b15c7,transparent 30%,transparent 48%,#100a15eb 87%); }
 .loop-progress { display: flex; gap: 5px; margin: 24px 13px 11px; }

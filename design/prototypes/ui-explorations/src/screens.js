@@ -23,7 +23,7 @@ function drinkMark(post, cls = '') {
 }
 function postPhoto(post, cls = '', withMark = false) {
   const item = bev(post.bev);
-  return action('detail', `${post.photo ? `<img class="personal-photo" src="${post.photo}" alt="${esc(post.user)}’s photo of ${esc(item.name)}">` : `<span class="no-photo-art" style="--bev-bg:${item.color}">${art(item, '', post.servedImage)}</span>`}${withMark ? drinkMark(post, 'on-photo') : ''}`, `View ${item.name}`, `data-bev="${item.id}"`, `post-photo ${cls} ${post.photo ? '' : 'without-photo'}`);
+  return action('detail', `${post.photo ? `<img class="personal-photo${post.photoStrip?' photo-strip':''}" src="${post.photo}" alt="${esc(post.user)}’s photo of ${esc(item.name)}">` : `<span class="no-photo-art" style="--bev-bg:${item.color}">${art(item, '', post.servedImage)}</span>`}${withMark ? drinkMark(post, 'on-photo') : ''}`, `View ${item.name}`, `data-bev="${item.id}"`, `post-photo ${cls} ${post.photo ? '' : 'without-photo'}`);
 }
 function postTitle(post, showMark = true) {
   const item = bev(post.bev);
@@ -140,7 +140,7 @@ function device(d, screen = 'feed', preview = false) {
   const renderers = { feed, lists, discover, map: mapScreen, profile };
   const content = isAppStudy(d) ? appsScreen(d, screen) : isStudy(d) ? studyScreen(d, screen) : (renderers[screen] || feed)(d);
   const navigation = isAppStudy(d) ? appsNav(d, screen) : isLatest(d) ? latestNav(d, screen) : isFusion(d) ? fusionNav(d, screen) : isStudy(d) ? studyNav(d, screen) : nav(d, screen);
-  const theme = (isFusion(d) ? ` theme-${d.mix[0]} fusion-ui` : '') + (isLatest(d) ? ' latest-ui' : '') +
+  const theme = (isAppFusion(d) ? ` mix-ui mix-${d.tone}${d.mix.some(id => ['loop','flash'].includes(id)) ? ' mix-photo' : ''}` : isFusion(d) ? ` theme-${d.mix[0]} fusion-ui` : '') + (isLatest(d) ? ' latest-ui' : '') +
     (isAppStudy(d) ? ' apps-ui' : '') + (d.variantOf ? ` theme-${d.variantOf}` : '');
   return `<div class="device ${preview ? 'preview-device' : 'live-device'}" data-direction="${d.id}"><div class="app theme-${d.id}${theme}${isStudy(d) ? ' study-ui' : ''}"><div class="status-bar" aria-hidden="true"><span>9:41</span><span class="status-symbols"><svg width="16" height="12" viewBox="0 0 16 12"><path d="M1 11V8h2v3zm4 0V6h2v5zm4 0V3h2v8zm4 0V0h2v11z" fill="currentColor"/></svg><svg width="16" height="12" viewBox="0 0 18 14"><path d="M2 4q7-6 14 0M5 7q4-3 8 0" stroke="currentColor" stroke-width="1.8" fill="none"/><circle cx="9" cy="11" r="1.5" fill="currentColor"/></svg><span class="battery"></span></span></div><div class="app-content" tabindex="0" role="region" aria-label="${d.name} ${screen} screen">${content}</div>${navigation}${preview ? '' : sheet(d)}</div></div>`;
 }

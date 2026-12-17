@@ -1,0 +1,168 @@
+/* 47 · A swipe through three flavor cues. */
+.mix-ui.theme-blend {
+  --bg: #18132e; --accent: #ffb8e6; --text: #fff8ff; --muted: #d4c9ed; --tint: #382f53;
+}
+.blend { background: radial-gradient(ellipse 75% 43% at 53% 49%,#6d377e80,transparent),linear-gradient(#18132e,#251c4e 48%,#18132e); }
+.blend .mix-head > div { color: var(--muted); }
+.blend-entry { text-align: center; }
+.blend-entry .mix-steps { width: 34%; margin: 1.8cqh auto 3cqh; }
+.blend .mix-title h1 { font-size: clamp(28px,9cqw,37px); }
+.blend .mix-title p { margin-top: 8px; }
+.blend-surface { position: relative; flex: 1 0 200px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.blend-wave { position: absolute; width: 100%; height: 90%; top: 0; overflow: visible; }
+.blend-pearl { filter: drop-shadow(0 0 22px #d994ffbd); }
+.blend-surface > span { position: absolute; bottom: .7cqh; color: var(--muted); display: flex; align-items: center; gap: 14px; font-size: 13px; }
+.blend-surface > span .icon { width: 18px; }
+.blend-surface > .bev-art { position: absolute; height: 63%; width: 55%; top: 15%; filter: drop-shadow(0 9px 12px #20102fa8); transform: rotate(6deg); }
+.blend:has(.blend-match) .blend-pearl { opacity: .4; }
+.blend .mix-pair { margin-block: 2.5cqh 2cqh; }
+.blend .mix-pair button { color: #1b2247; background: #adbfff; border-radius: 32px; }
+.blend .mix-pair button + button { color: #421d40; background: #ffbbe5; }
+.blend-match p { text-align: center; margin-inline: var(--gutter); font-size: 15px; text-wrap: balance; }
+.blend:has([data-swiping=left]) [data-side=right], .blend:has([data-swiping=right]) [data-side=left] { opacity: .4; }
+
+/* 51 · Edge-to-edge competing portraits. */
+.mix-ui.theme-duet { --bg: #fff8f6; --accent: #b91c4c; --text: #371729; --muted: #705360; --tint: #ffe2e5; }
+.duet .mix-head > div { padding: 6px 14px; border-radius: 22px; background: var(--tint); color: var(--accent); }
+.duet .mix-title { margin-block: 1.7cqh .5cqh; text-align: center; }
+.duet .mix-title h1 { font-size: 8cqw; letter-spacing: -1.35px; }
+.duet-bracket { margin: 1.3cqh auto 2cqh; display: flex; align-items: center; gap: 10px; }
+.duet-bracket span { position: relative; }
+.duet-bracket .round-portrait { width: clamp(26px,4.6cqh,39px); height: auto; aspect-ratio: 1; }
+.duet-bracket .through .round-portrait { outline: 2px solid var(--accent); outline-offset: 1px; }
+.duet-bracket .out { opacity: .36; filter: grayscale(1); }
+.duet-bracket span:nth-child(2) { margin-right: 12px; }
+.duet-bracket .icon { position: absolute; bottom: -2px; right: -4px; background: var(--accent); color: white; border-radius: 50%; padding: 3px; width: 18px; height: 18px; }
+.duet-split, .duet-winner { flex: 1 0 245px; position: relative; display: flex; margin-inline: 8px; gap: 5px; }
+.duet-half, .duet-winner { position: relative; overflow: hidden; border-radius: 21px; color: #fff; }
+.duet-half { flex: 1; text-align: left; }
+.duet-half::after, .duet-winner::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(#21101cd4 0%,transparent 25%,transparent 50%,#20081abf 88%,#20081ade);
+}
+.duet-by, .duet-pick { position: absolute; z-index: 1; inset-inline: 12px; }
+.duet-by { top: 14px; display: flex; align-items: center; gap: 8px; font-weight: 600; text-shadow: 0 1px 5px black; font-size: 14px; }
+.duet-by .round-portrait { border: 2px solid white; }
+.duet-half .mix-image[data-bev=diet] { object-position: 70% 50%; }
+.duet-pick { bottom: 15px; }
+.duet-pick strong { display: block; font-size: 5.9cqw; line-height: 1.06; margin: 0 0 11px; letter-spacing: -.7px; text-shadow: 0 1px 7px #2a0c20; }
+.duet-pick .drink-mark { background: #fff; padding: 2px 8px 2px 2px; border-radius: 20px; gap: 0; }
+.duet-pick .drink-mark .bev-art { height: 34px; }
+.duet-pick .score { color: var(--text); background: none; height: 33px; min-width: 26px; }
+.duet-or {
+  position: absolute; top: 51%; left: 50%; transform: translate(-50%,-50%) rotate(-8deg);
+  border-radius: 50%; background: #fff6ee; color: var(--accent); width: 50px; height: 50px;
+  display: grid; place-content: center; pointer-events: none; font: italic 700 24px Georgia,serif;
+}
+.duet-split[data-swiping=left] [data-side=right], .duet-split[data-swiping=right] [data-side=left] { opacity: .55; }
+.duet-winner > div { position: absolute; bottom: 18px; left: 20px; z-index: 1; }
+.duet-winner strong { display: block; font-size: 29px; letter-spacing: -1px; }
+.duet-winner small { display: block; font-size: 14px; }
+.duet-winner .icon { color: #ffe9a7; width: 32px; height: 32px; }
+.duet .mix-pair button { background: var(--tint); color: var(--accent); }
+.duet .mix-pair button + button { background: var(--accent); color: white; }
+.duet .mix-social .app-friend-row { border-top: 0; }
+
+/* 55 · Challenger and benchmark. */
+.mix-ui.theme-flip { --bg: #17181b; --text: #fdfdff; --muted: #bdc0cc; --accent: #b7fa72; --tint: #2a2b30; --app-font: Inter, sans-serif; --radius: 13px; }
+.flip .mix-head > div { color: var(--accent); }
+.flip .mix-steps { margin: 1.2cqh var(--gutter) 1.8cqh; }
+.flip .mix-title { margin-top: 0; }
+.flip .mix-title h1 { font-weight: 670; font-size: min(9.4cqw,37px); letter-spacing: -1.9px; }
+.flip .mix-title p, .flip-card small { font-size: 11px; letter-spacing: 1.65px; margin: 0 0 .9cqh; font-weight: 600; }
+.flip-base { display: flex; gap: 10px; align-items: center; padding: .9cqh 16px .9cqh 10px; margin: 0 var(--gutter) 1.9cqh; background: var(--tint); border-radius: 17px; }
+.flip-base .bev-art { width: 12cqw; height: clamp(40px,7cqh,63px); }
+.flip-base span { font-size: 12px; color: var(--muted); font-weight: 500; }
+.flip-base strong { font-size: 16px; color: white; display: block; margin-top: 4px; }
+.flip-base b { margin-left: auto; font-size: 39px; font-weight: 600; letter-spacing: -2.4px; }
+.flip-card {
+  margin: 0 var(--gutter); flex: 1 0 191px; position: relative; overflow: hidden; text-align: center;
+  display: flex; flex-direction: column; align-items: center; color: #233309; background: #c7f788;
+  border-radius: 21px; padding: 2.3cqh 10px 1.8cqh; box-shadow: 0 5px #628045;
+}
+.flip-card::before { content: ""; position: absolute; inset: 0; background-image: radial-gradient(#2642103d .85px,transparent 1px); background-size: 16px 16px; mask-image: linear-gradient(transparent,black 27%,black 62%,transparent); }
+.flip-card h2 { font-size: clamp(21px,7cqw,30px); letter-spacing: -1.05px; }
+.flip-card p { font-size: 13px; margin-top: 3px; }
+.flip-hidden { position: relative; flex: 1; width: 100%; display: grid; place-items: center; }
+.flip-hidden .bev-art { position: absolute; width: 61%; height: 96%; transform: rotate(-10deg); filter: drop-shadow(6px 7px 4px #42630635); }
+.flip-hidden b { position: absolute; left: 12%; top: 0; font-size: min(23cqh,52cqw); line-height: 1; color: #edffd9cc; }
+.flip-card.revealed { background: #272b25; color: var(--accent); border: 1px solid #b1fc8166; box-shadow: none; }
+.flip-card.revealed svg { width: 92%; height: 43%; position: absolute; top: 22%; opacity: .48; }
+.flip-reveal { flex: 1; display: flex; align-items: center; gap: 13px; z-index: 1; }
+.flip-reveal .bev-art { width: 16cqw; height: 13cqh; }
+.flip-reveal b { font-size: min(21cqw,11cqh); letter-spacing: -.06em; text-shadow: 0 1px 12px #222; }
+.flip-card.revealed h2 { color: white; font-size: 21px; }
+.flip .mix-pair { margin-block: 2.4cqh 1.7cqh; }
+.flip .mix-pair button { background: var(--tint); color: #ffaca9; border-radius: 14px; }
+.flip .mix-pair button:last-child { color: var(--accent); }
+.flip .mix-pair .icon { transform: rotate(-35deg); }
+.flip-end > .icon { width: 52px; height: 52px; color: var(--accent); }
+.flip-end > div { width: 100%; }
+.flip-end > div button { display: flex; align-items: center; text-align: left; gap: 12px; width: 100%; border-bottom: 1px solid var(--line); padding: 4px 0; }
+.flip-end .drink-mark { margin-left: auto; }
+
+/* 59 · A tasting menu for two. */
+.mix-ui.theme-mutual { --bg: #f9ece5; --text: #49232c; --muted: #785360; --tint: #f5d9da; --accent: #922141; --line: #7d363533; }
+.mutual .mix-head > div button { color: var(--accent); display: flex; gap: 6px; align-items: center; }
+.mutual .mix-title { text-align: center; margin: 0 var(--gutter) 1.3cqh; }
+.mutual .mix-title h1, .mutual-card h2, .mutual-result h2 { font: 500 10.2cqw/1.12 Georgia,serif; letter-spacing: -1.8px; }
+.mutual .mix-friends { margin: 0 var(--gutter); }
+.mutual .mix-friends button { font-weight: 500; border: none; background: none; }
+.mutual .mix-friends [aria-pressed=true] { color: var(--accent); font-weight: 700; }
+.mutual .mix-friends [aria-pressed=true] .round-portrait { outline: 1.5px solid currentColor; outline-offset: 2px; }
+.mutual-status { display: flex; margin-block: 1.3cqh 1.8cqh; justify-content: center; align-items: center; font-size: 14px; text-align: center; gap: 7px; }
+.mutual-status .icon { fill: var(--accent); color: var(--accent); height: 16px; }
+.mutual-card {
+  flex: 1 0 202px; margin: 0 calc(var(--gutter) * 1.48); display: flex; flex-direction: column; align-items: center; padding: 2.8cqh 15px;
+  border-radius: 44% 44% 23px 23px / 25% 25% 23px 23px; border: 1px solid #c38887; background: #fffaf1;
+  box-shadow: 0 0 0 5px #fffaf1, 0 0 0 6px #cf9990, 0 6px 14px #8f453226;
+}
+.mutual-card small { font-size: 12px; letter-spacing: 2px; text-transform: uppercase; font-weight: 600; }
+.mutual-card small i { font-family: Georgia,serif; text-transform: lowercase; }
+.mutual-product { position: relative; flex: 1; display: grid; place-items: center; width: 100%; }
+.mutual-product::before { content: ""; position: absolute; width: 65%; height: 79%; background: #f4e0bd; border-radius: 50%; transform: rotate(-11deg); }
+.mutual-product::after { content: "✧"; color: #b26528; font: 500 40px Georgia,serif; position: absolute; top: 12%; right: 15%; }
+.mutual-product .bev-art { position: absolute; height: 93%; width: 62%; transform: rotate(7deg); filter: drop-shadow(5px 6px 4px #6b35152b); }
+.mutual-card h2, .mutual-result h2 { font-size: 8.1cqw; letter-spacing: -1.05px; }
+.mutual-card p { color: var(--muted); font-size: 13px; margin-top: 3px; }
+.mutual .mix-pair { margin-block: 2.9cqh 1.7cqh; }
+.mutual .mix-pair button { border-radius: 27px; border: 1px solid var(--accent); color: var(--accent); font-weight: 600; }
+.mutual .mix-pair button:last-child { background: var(--accent); color: #fff9f1; flex: 1.3; }
+.mutual-result { display: grid; align-content: center; flex: 1; margin: 15px var(--gutter); gap: 10px; }
+.mutual-result .mix-go { width: 100%; margin-inline: 0; }
+.mutual-row { display: flex; justify-content: space-between; border-bottom: 1px solid var(--line); padding: 6px 0; }
+.mutual-row button:first-child { display: flex; align-items: center; gap: 11px; font-weight: 600; }
+.mutual-row .bev-art { width: 45px; height: 57px; }
+@container handset (max-height: 735px) {
+  .flip-end { padding-block: 9px; gap: 8px; }
+  .flip-end > .icon { width: 40px; height: 40px; }
+  .mutual-result { margin-block: 8px; gap: 5px; }
+  .mutual-result .mutual-row { padding-block: 3px; }
+  .mutual-result .mutual-row .bev-art { height: 46px; }
+  .mutual-result p { font-size: 13px; }
+  .mutual-result .mix-go { margin-block: .8cqh; }
+  .blend-entry .mix-steps { margin-block: .9cqh 2cqh; }
+  .duet .mix-title { margin-block: 0; }
+  .duet-pick strong { font-size: 5.2cqw; }
+  .duet-pick { bottom: 10px; }
+  .duet-bracket { margin-block: 1.3cqh; }
+  .flip .mix-steps { margin-block: .7cqh 1.3cqh; }
+  .flip .mix-title h1 { font-size: 28px; }
+  .flip .mix-title p { margin-bottom: 4px; font-size: 10px; }
+  .flip-base { margin-bottom: 1.3cqh; }
+  .flip-card { padding-block: 1.55cqh 1cqh; }
+  .flip-card h2 { font-size: 21px; }
+  .flip-hidden b { font-size: 16cqh; }
+  .mutual .mix-title h1 { font-size: 28px; }
+  .mutual .mix-title { margin-bottom: .6cqh; }
+  .mutual-status { margin-block: .7cqh 1.9cqh; font-size: 13px; }
+  .mutual-card { padding-block: 1.5cqh; }
+  .mutual-card h2 { font-size: 23px; }
+  .mutual-card p { margin-top: 0; }
+}
+@container handset (max-width: 362px) {
+  .blend .mix-pair button { font-size: 13px; gap: 4px; }
+  .duet-pick, .duet-by { inset-inline: 9px; }
+  .flip-base strong { font-size: 14px; }
+  .flip-base b { font-size: 32px; }
+}

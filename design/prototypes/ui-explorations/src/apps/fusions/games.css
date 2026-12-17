@@ -1,0 +1,134 @@
+/* 45 · Four rings, one story at a time. */
+.mix-ui.theme-rally { --bg: #fff9f1; --text: #1c3427; --accent: #137747; --muted: #576258; --tint: #e6f6dc; }
+:is(.rally,.climb) .mix-head > div {
+  font-weight: 700; padding: 7px 13px 7px 9px; color: #70400c; background: #ffedae; border-radius: 22px;
+}
+:is(.rally,.climb) .mix-head > div .icon { fill: #ffbb1c; stroke: #c97500; }
+.rally-people { display: flex; margin: .5cqh var(--gutter) 1.65cqh; justify-content: space-around; }
+.rally-people button { display: grid; justify-items: center; gap: 5px; font-size: 12px; font-weight: 600; }
+.rally-people button > span {
+  position: relative; display: grid; padding: 3px; border-radius: 50%;
+  background: linear-gradient(35deg,#ffc536,#ff7456 49%,#d654a5);
+}
+.rally-people button[aria-pressed=true] > span { background: #188856; box-shadow: 0 0 0 3px #a6f3b9; }
+.rally-people button[aria-pressed=true] { color: var(--accent); font-weight: 700; }
+.rally-people button.rally-complete > span { background: #9fb9a3; }
+.rally-people .round-portrait { width: clamp(42px,6.6cqh,57px); height: auto; aspect-ratio: 1; border: 2px solid var(--bg); }
+.rally-people .icon { position: absolute; right: -3px; bottom: 0; width: 21px; height: 21px; padding: 3px; border-radius: 50%; color: white; background: var(--accent); stroke-width: 3px; }
+.rally-photo { flex: 1 0 185px; position: relative; margin: 0 13px; }
+.rally-photo .mix-image, .rally-photo::after { border-radius: 26px; }
+.rally-photo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(#17191599,transparent 38%); }
+.rally-overlay { position: absolute; inset: 12px 13px auto 15px; z-index: 1; display: flex; justify-content: space-between; align-items: center; }
+.rally-overlay .mix-byline { color: #fff; text-shadow: 0 1px 4px #131410; }
+.rally-overlay .round-portrait { border: 2px solid white; }
+.rally-overlay .drink-mark { background: #fff; border-radius: 24px; padding: 3px 10px 3px 4px; gap: 0; }
+.rally-overlay .drink-mark .bev-art { height: 35px; }
+.rally-overlay .score { color: var(--text); background: transparent; min-width: 30px; font-size: 18px; height: 32px; }
+.rally-status { position: absolute; left: 15px; bottom: 14px; background: #ffdf70; color: #472600; padding: 6px 12px; border-radius: 13px; font-weight: 700; transform: rotate(-5deg); }
+.rally-status .icon { width: 16px; height: 16px; vertical-align: middle; }
+.rally-photo .quest-buddy { right: 3%; top: auto; bottom: -7%; width: min(28cqw,13cqh); filter: drop-shadow(0 2px 0 white); z-index: 1; }
+.rally-quiz { padding: 2cqh var(--gutter) 0; }
+.rally-kicker { font-size: 11px; font-weight: 700; color: var(--accent); letter-spacing: 1.35px; }
+.rally-quiz h1 { letter-spacing: -.95px; font-size: clamp(21px,6.35cqw,26px); line-height: 1.09; margin: 7px 0; text-wrap: balance; }
+.rally-quiz p { font-size: 14px; }
+.rally-quiz .mix-pair, .rally-quiz .mix-go { margin-inline: 0; }
+.rally-quiz .mix-go { width: 100%; }
+.rally-quiz .mix-pair button { background: #ffe1d0; color: #6d331b; box-shadow: 0 4px #e6ae8a; font-size: 16px; }
+.rally-quiz .mix-pair button:last-child { background: #d4f4c5; color: #164d2b; box-shadow: 0 4px #92c67b; }
+.rally-bottom { padding: 0 calc(var(--gutter) - 9px) 4px var(--gutter); }
+.rally-bottom .post-actions .icon { width: 21px; height: 21px; }
+.rally-bottom .post-actions > div { gap: 12px; }
+.rally-prize { background: radial-gradient(circle at 50% 40%,#ffedb5,transparent 55%); }
+.rally-prize .quest-buddy { position: static; width: 54%; }
+
+/* 53 · A tabletop of friend requests. */
+.mix-ui.theme-bingo { --bg: #f9f3ff; --text: #372150; --accent: #6534ac; --tint: #eee1fe; --muted: #675878; --line: #6837a82a; }
+.bingo { background: radial-gradient(ellipse 80% 50% at 50% 45%,#e7d1ff,transparent); }
+.bingo .mix-head > div button { display: flex; align-items: center; gap: 6px; color: var(--accent); }
+.bingo-title { text-align: center; margin: auto 0; padding-block: .5cqh 2cqh; }
+.bingo-title > span { letter-spacing: 2px; font-size: 10px; font-weight: 700; color: var(--accent); }
+.bingo-title h1 { display: flex; justify-content: center; gap: 3px; margin: 1.6cqh 0 2cqh; font-weight: 700; }
+.bingo-title i { width: 12cqw; transform: translateY(6px) rotate(-10deg); font-style: normal; font-size: min(12.6cqw,5.7cqh); line-height: 1; color: #6832ae; text-shadow: 0 3px 0 #fff, 0 6px 0 #d7b7f3; }
+.bingo-title i:nth-child(2) { transform: rotate(-4deg); color: #a54270; width: 6cqw; }
+.bingo-title i:nth-child(3) { transform: translateY(-2px); color: #285eaa; }
+.bingo-title i:nth-child(4) { transform: rotate(4deg); color: #2a7554; }
+.bingo-title i:nth-child(5) { transform: translateY(6px) rotate(10deg); color: #b14540; }
+.bingo-title p { font-size: 14px; }
+.bingo-board { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px 8px; margin: 0 var(--gutter); }
+.bingo-tile, .bingo-free {
+  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+  background: var(--tile); border-radius: 19px; padding: 4px 0 7px; font-size: 13px;
+  border: 2px solid #fff; box-shadow: 0 3px #cdbce1; height: clamp(86px,12.45cqh,32cqw);
+}
+.bingo-tile .round-portrait { position: absolute; width: min(7cqw,3.8cqh); height: auto; aspect-ratio: 1; border: 2px solid white; left: 5%; top: 6%; }
+.bingo-tile .bev-art { height: 76%; width: 60%; transform: rotate(6deg); }
+.bingo-tile .icon { position: absolute; right: 4px; top: 5px; color: white; background: #238048; border-radius: 50%; padding: 4px; stroke-width: 3; }
+.bingo-tile.answered { border-color: #28945f; }
+.bingo-tile.won { background: #fff4a2; border-color: #e9962c; box-shadow: 0 3px #d4a02b; }
+.bingo-free { color: white; background: #7641be; letter-spacing: 1px; font-weight: 700; }
+.bingo-free .quest-buddy { position: static; height: 80%; width: auto; }
+.bingo-progress { padding: 2.3cqh 0 .5cqh; margin: auto 0 0; }
+.bingo-progress .mix-steps { padding: 0 var(--gutter); }
+.bingo-progress .mix-go { box-shadow: 0 4px #432477; }
+.bingo-ask, .bingo-option, .bingo-review { display: flex; align-items: center; gap: 9px; font-weight: 650; text-align: left; }
+.bingo-ask { color: var(--accent); margin-bottom: 15px; }
+.bingo-option, .bingo-review { width: 100%; padding: 8px; border-radius: 15px; background: var(--tint); margin-top: 7px; }
+.bingo-option .icon, .bingo-review .icon { margin-left: auto; width: 18px; }
+.bingo-option .bev-art { width: 40px; height: 56px; }
+.bingo-answered { display: grid; justify-items: center; gap: 16px; margin: 20px 0; }
+.bingo-answered .bev-art { height: 22cqh; width: 40cqw; }
+.bingo-sheet .wide { width: 100%; text-align: center; }
+.bingo-sheet [role=status] { color: var(--accent); font-weight: 650; }
+
+/* 58 · An alpine chart. Every stop is aligned with a day on the trail. */
+.mix-ui.theme-climb { --bg: #f5fbff; --text: #113d50; --muted: #506273; --tint: #daeefe; --accent: #11659c; }
+.theme-climb:has(.climb) .status-bar { background: #d8f1ff; }
+.climb { background: linear-gradient(#d8f1ff 0%,#c5e8fa 38%,#f5fbff 70%); }
+.climb-heading { margin: .6cqh var(--gutter) 1.3cqh; display: flex; align-items: center; justify-content: space-between; }
+.climb-heading h1 { font-size: min(9.2cqw,36px); letter-spacing: -1.6px; }
+.climb-heading small { font-size: 10px; font-weight: 700; letter-spacing: 1.5px; }
+.climb-heading .quest-buddy { position: static; width: min(21cqw,9.5cqh); }
+.climb .mix-products { padding: 0 var(--gutter); margin-bottom: 5px; }
+.climb .mix-products button { background: #ffffff8c; }
+.climb .mix-products [aria-pressed=true] { background: white; box-shadow: 0 3px var(--accent); }
+.climb-chart { flex: 1 0 218px; position: relative; }
+.climb-map { position: absolute; inset: 0; width: 100%; height: 100%; }
+.climb-point { position: absolute; transform: translate(-50%,-50%); display: grid; place-items: center; font-size: 13px; font-weight: 700; }
+.climb-point i {
+  display: grid; place-items: center; border-radius: 50%; width: 31px; height: 31px;
+  background: white; border: 3px solid #165a67; box-shadow: 0 3px #104e59; font-style: normal;
+}
+.climb-point span { position: absolute; bottom: calc(50% + 18px); text-shadow: 0 1px white; font-size: 15px; }
+.climb-point.claimed i { background: #ffe275; }
+.climb-point i .icon { width: 17px; stroke-width: 3; }
+.climb-point[aria-pressed=true] i { outline: 2px solid var(--text); outline-offset: 4px; }
+.climb-days { position: absolute; bottom: 3%; display: flex; width: 100%; font-size: 12px; color: #fff; font-weight: 650; text-align: center; text-shadow: 0 1px 3px #125552; }
+.climb-days span { flex: 1; }
+.climb-task { padding: 2.3cqh var(--gutter); }
+.climb-task > div { display: flex; align-items: center; gap: 16px; color: var(--accent); font-size: 13px; font-weight: 700; }
+.climb-task .mix-steps { flex: 1; }
+.climb-task .mix-steps i { height: 8px; }
+.climb-task h2 { font-size: 23px; letter-spacing: -.8px; margin: 9px 0 3px; }
+.climb-task p { font-size: 14px; }
+@container handset (max-height: 730px) {
+  .rally-quiz { padding-top: 1.5cqh; }
+  .rally-quiz h1 { font-size: 21px; }
+  .rally-quiz .mix-pair { margin-block: 1cqh; }
+  .bingo-title { padding-block: 0 1cqh; }
+  .bingo-title h1 { margin-block: .85cqh 1.6cqh; }
+  .bingo-title i { font-size: min(10.8cqw,5.45cqh); width: 9cqw; }
+  .bingo-tile, .bingo-free { height: max(74px,12.25cqh); padding-bottom: 4px; }
+  .bingo-progress { padding-block: 1.6cqh 0; }
+  .climb-task { padding-block: 1.3cqh; }
+  .climb-task h2 { font-size: 20px; }
+  .climb-heading .quest-buddy { width: 8cqh; }
+  .climb-heading h1 { font-size: 28px; }
+}
+@container handset (min-height: 731px) and (max-height: 794px) {
+  .bingo-progress { padding-block: 1.6cqh 0; }
+  .bingo-title { padding-block: 0 1cqh; }
+}
+@container handset (max-width: 345px) {
+  .bingo-tile, .bingo-free { font-size: 12px; }
+  .rally-quiz .mix-pair button { font-size: 14px; }
+}

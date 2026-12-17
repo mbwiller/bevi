@@ -11,7 +11,7 @@ function loopPeople() {
 function loopMedia(post) {
   const item = bev(post.bev);
   return post.photo
-    ? `<img src="${post.photo}" class="personal-photo" alt="${esc(post.user)}’s photo of ${item.name}">`
+    ? `<img src="${post.photo}" class="personal-photo${post.photoStrip?' loop-print':''}" alt="${esc(post.user)}’s photo of ${item.name}">`
     : `<span class="loop-art" style="--drink:${item.color}">${art(item, '', post.servedImage)}</span>`;
 }
 function loopByline(post) {

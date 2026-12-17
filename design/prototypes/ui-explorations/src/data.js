@@ -266,6 +266,11 @@ const directions = [
   },
 ];
 
+for (const design of appFusions) {
+  const sources = design.mix.map(id => directions.find(d => d.id === id));
+  directions.push({ ...design, batch:5, inspiration:sources.map(source => source.inspiration).join(' × ') });
+}
+
 // Side-by-side iterations share one gallery entry with their original.
 const galleryDirections = directions.filter(d => !d.variantOf);
 
@@ -367,6 +372,7 @@ function view(id) {
 function isLatest(d) { return d?.batch === 4; }
 function isAppStudy(d) { return d?.batch === 5; }
 function isFusion(d) { return Boolean(d?.mix); }
+function isAppFusion(d) { return isAppStudy(d) && isFusion(d); }
 function isStudy(d) { return d?.batch >= 2; }
 function usesDrinkMarks(d) { return isFusion(d) || isLatest(d) || isAppStudy(d); }
 function bev(id) { return bevs.find(item => item.id === id) || bevs[0]; }
