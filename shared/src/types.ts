@@ -47,6 +47,8 @@ export interface AppErrorReport {
 
 /** An occasion/post snapshot; never a second personal preference ranking. */
 export interface TastingRecord {
+  /** Visible to the same audience as this post. Absent on older or plain posts. */
+  order?: import('./orders').DrinkOrder;
   id: string;
   bevId: string;
   kind: 'ranking' | 'occasion';
@@ -69,6 +71,8 @@ export interface UpdateTastingPhotosInput {
   expectedPhotoAssetIds: string[];
 }
 export interface LogTastingInput {
+  /** Stored on this post only. A nonempty order requires drinkOrdersEnabled. */
+  order?: import('./orders').DrinkOrder;
   bevId: string;
   /** Stable across retries; a log never creates twice after an uncertain response. */
   requestId: string;
@@ -712,6 +716,10 @@ export interface BucketBev {
  * is what both are seeded with.
  */
 export interface AppConfig {
+  /** Post preparations and private usuals. Missing means off. */
+  drinkOrdersEnabled?: boolean;
+  /** Personal venue highlights and nearby saved menu reads. Missing means off. */
+  venueHighlightsEnabled?: boolean;
   /** Backend-confirmed photo support. Missing/false keeps upload controls hidden. */
   rankingPhotosEnabled?: boolean;
   /** Existing-post editing is deployed separately. Missing/false hides its editor. */

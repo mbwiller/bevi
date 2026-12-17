@@ -209,7 +209,9 @@
 // 'unsupported' for optional operations unavailable on a pre-migration backend.
 // 3.27.0: optional post photo editing, stable photo asset identities, stale-edit protection,
 // and backend-confirmed support through the existing AppConfig response.
-export const CONTRACT_VERSION = '3.27.0';
+// 3.28.0: optional post preparations, private usuals and personal venue highlights.
+// Additive. No contract floor change. See shared/DRINK-ORDERS.md.
+export const CONTRACT_VERSION = '3.28.0';
 
 export * from './enums';
 export * from './errors';
@@ -217,3 +219,4 @@ export * from './hours';
 export * from './types';
 export * from './api';
 export * from './analytics';
+export * from './orders';

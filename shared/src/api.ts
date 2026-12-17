@@ -488,6 +488,8 @@ export interface MediaApi {
 
 /** What the placement flow produces (`@bevi/ranking` `PlacementResult`) plus an optional note. */
 export interface SubmitRankingInput {
+  /** Onboarded users only. Stored atomically on this post, never on the catalog Bev. */
+  order?: import('./orders').DrinkOrder;
   bevId: string;
   bucket: Bucket;
   /** 0 = best; `expectedBucketSize` = append at the bottom. */
@@ -783,6 +785,14 @@ export interface RecsApi {
 }
 
 export interface VenuesApi {
+  /** Up to MAX_HIGHLIGHT_VENUES ids. Sparse, viewer-specific. Empty on an older backend. */
+  highlights?(venueIds: string[]): Promise<import('./orders').VenueHighlight[]>;
+  /**
+   * Up to 50 nearby cafes and stores carrying a saved drink within 2.1 km, nearest first.
+   * Omits known closures. The client supplies a rounded position and verifies distance locally.
+   * No prediction snapshot, social data or third-party lookup. Empty on an older backend.
+   */
+  nearbySaved?(near: LatLng): Promise<import('./orders').NearbySavedVenue[]>;
   /**
    * The pins inside a viewport (S-10, trimmed). Venues with no assortment are
    * never returned (D-13), so every pin has at least one Bev behind it.
@@ -1418,6 +1428,8 @@ export interface NamedListsApi {
 }
 
 export interface BeviApi extends AuthApi {
+  /** Private, account-scoped preparations for repeat logging. */
+  usuals?: import('./orders').UsualsApi;
   /** Optional authenticated usage collection and founder-only aggregate reporting (#393). */
   analytics?: import('./analytics').AnalyticsApi;
   /** Log only after ranking once. Logs never change preferences, maps, streaks or points. */
