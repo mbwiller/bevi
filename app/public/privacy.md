@@ -10,7 +10,7 @@ Bevi is a small app for a group of friends to rank drinks. This note says what i
 - Your timezone, to count streak days.
 - Your rankings, notes, Want to Try list, who you follow, and the comparisons you make while ranking.
 - Photos you add of a Bev or a nutrition label.
-- Separate tasting posts, with their own captions, photos, dates and optional places. Your current preference ranking remains separate.
+- Separate tasting posts with their own captions, photos, dates, optional places and drink options like milk, sweetness or toppings. Anyone who can see the post can see those options. Changing a later order leaves earlier posts and the catalog entry unchanged.
 - Named drink lists, private until you explicitly enable a share link. Shared links require a Bevi sign-in and respect blocked accounts and age restrictions.
 - Recommendation feedback, which suggestions were served or viewed, and later save/ranking actions, to evaluate suggestions. These observations are retained for up to 90 days; hiding a suggestion stays until you undo or reset it. They are private to you and Bevi administrators.
 - Unfinished creation details, recoverable photos and ranking notes on this device for up to seven days. Drafts clear on sign-out or account deletion.
@@ -23,7 +23,7 @@ Bevi is a small app for a group of friends to rank drinks. This note says what i
 
 ## Where it lives
 
-Account content is stored in our Supabase database and file storage. Your sign-in session is kept on your device. Unfinished drafts and queued usage/error reports are kept there too. Social notifications are delivered through Expo's push service and Apple's, which receive the push token and the text of each notification. Nearby reminders are created on your iPhone.
+Account content is stored in our Supabase database and file storage. Your sign-in session is kept on your device. Unfinished drafts and queued usage/error reports are kept there too. Ranking drafts can include your drink options. They expire after seven days and are removed when Bevi next checks them. Social notifications are delivered through Expo's push service and Apple's, which receive the push token and the text of each notification. Nearby reminders are created on your iPhone.
 
 ## Who can see it
 

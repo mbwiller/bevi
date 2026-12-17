@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Platform } from 'react-native';
-import type { Bucket, NutritionPreview, Venue } from '@bevi/shared';
+import { isDrinkOrder, type Bucket, type DrinkOrder, type NutritionPreview, type Venue } from '@bevi/shared';
 import type { DetailsForm } from '@/features/create-bev/DetailsStep';
 import type { PreparedPhoto } from '@/features/create-bev/photoCommon';
 
@@ -21,7 +21,7 @@ export interface CreationDraft {
   scanned: NutritionPreview | null;
   createdBevId?: string;
 }
-export interface RankingDraft { note: string; bucket: Bucket | null; venue?: Venue | null; photo?: PreparedPhoto | null; missingPhoto?: boolean }
+export interface RankingDraft { note: string; bucket: Bucket | null; venue?: Venue | null; order?: DrinkOrder; photo?: PreparedPhoto | null; missingPhoto?: boolean }
 interface Envelope<T> { savedAt: number; value: T }
 export function draftEpoch() { return epoch; }
 function key(owner: string, kind: string) { return `${PREFIX}${encodeURIComponent(owner)}.${kind}`; }
@@ -140,6 +140,7 @@ export function loadRankingDraft(owner: string, bevId: string) {
     const value = await read<Omit<RankingDraft, 'photo' | 'missingPhoto'> & { hadPhoto?: boolean }>(draftKey);
     if (!value || typeof value.note !== 'string' || value.note.length > 140 || ![null, 'LOVED', 'FINE', 'DISLIKED'].includes(value.bucket)) return null;
     const { hadPhoto, ...fields } = value;
+    if (!isDrinkOrder(fields.order)) delete fields.order;
     if (hadPhoto === undefined) return fields; // Older caption-only drafts.
     const photo = await readPhoto(`${draftKey}.photo`);
     return { ...fields, photo, missingPhoto: !!hadPhoto && !photo };
@@ -150,7 +151,8 @@ export function saveRankingDraft(owner: string, bevId: string, value: RankingDra
     if (generation !== epoch) return false;
     const draftKey = key(owner, `rank.${encodeURIComponent(bevId)}`);
     const photoSaved = await savePhoto(`${draftKey}.photo`, photo ?? null);
-    const fields = { note: value.note, bucket: value.bucket, ...(value.venue === undefined ? {} : { venue: value.venue }),
+    const fields = { note: value.note, bucket: value.bucket,
+      ...(isDrinkOrder(value.order) && Object.keys(value.order).length ? { order: value.order } : {}), ...(value.venue === undefined ? {} : { venue: value.venue }),
       ...(photo === undefined ? {} : { hadPhoto: !!photo }) };
     await AsyncStorage.setItem(draftKey, JSON.stringify({ savedAt: Date.now(), value: fields }));
     const keys = (await AsyncStorage.getAllKeys()).filter((k) => k.startsWith(key(owner, 'rank.')) && !k.endsWith('.photo') && !k.endsWith('.label'));

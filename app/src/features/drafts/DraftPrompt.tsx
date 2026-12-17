@@ -12,7 +12,7 @@ export function DraftPrompt({ ranking = false, onResume, onDiscard, onClose }: {
     <View style={styles.body}>
       <Text style={[type.screenTitle, { color: colors.text }]}>Resume your draft?</Text>
       <Text style={[type.body, { color: colors.textSecondary }]}>{ranking
-        ? 'Your note and place are saved. Compare again using your current list before saving your ranking.'
+        ? 'Review your saved details and drink options. Compare again using your current list before saving your ranking.'
         : 'Your details and recoverable photos are saved on this device.'}</Text>
       <Text style={[type.caption, { color: colors.textSecondary }]}>Drafts last seven days and are removed on sign-out.</Text>
       <Button block onPress={onResume}>Resume draft</Button>

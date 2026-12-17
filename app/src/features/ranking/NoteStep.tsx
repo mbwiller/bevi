@@ -1,5 +1,5 @@
 import { BANDS } from '@bevi/ranking';
-import { isApiError, type Bucket, type Venue, type VenueMatch } from '@bevi/shared';
+import { isApiError, type Bucket, type DrinkOrder, type Venue, type VenueMatch } from '@bevi/shared';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import Animated, { ZoomIn, useReducedMotion } from 'react-native-reanimated';
 
@@ -10,6 +10,7 @@ import { FORM_SCROLL } from '@/lib/formScroll';
 import { IconButton } from '@/components/IconButton';
 import { ScoreBubble } from '@/components/ScoreBubble';
 import { TextField } from '@/components/TextField';
+import { OrderField } from '@/features/tastings/OrderField';
 import { LocationRow } from '@/features/places/LocationRow';
 import { NOTE_MAX } from '@/state/rankingFlow';
 import { motion, size, spacing, type, useTheme } from '@/theme';
@@ -54,6 +55,9 @@ export interface NoteStepProps {
   photo?: PhotoUpload;
   /** Confirmed by the existing app-config read; absent on an old backend. */
   photosEnabled?: boolean;
+  ordersEnabled?: boolean;
+  order?: DrinkOrder;
+  onOrderChange?: (value: DrinkOrder) => void;
 }
 
 /**
@@ -84,6 +88,9 @@ export function NoteStep({
   onAcceptVenue,
   photo,
   photosEnabled = false,
+  ordersEnabled = false,
+  order,
+  onOrderChange,
 }: NoteStepProps) {
   const { colors } = useTheme();
   const reduced = useReducedMotion();
@@ -111,7 +118,13 @@ export function NoteStep({
       </View>
       <View style={styles.body}>
         <Text style={[type.body, styles.center, { color: colors.textSecondary }]}>
-          {photo && photosEnabled ? 'Add a photo or note for this post. Both are optional.' : firstInBucket ? 'Nothing to compare yet. Add a note if you like.' : 'Optional. Your friends see it with your ranking.'}
+          {ordersEnabled
+            ? 'Customize this drink or add details to your post. Everything here is optional.'
+            : photo && photosEnabled
+              ? 'Add a photo or note for this post. Both are optional.'
+              : firstInBucket
+                ? 'Nothing to compare yet. Add a note if you like.'
+                : 'Optional. Your friends see it with your ranking.'}
         </Text>
         {onPickVenue ? (
           <LocationRow
@@ -121,6 +134,9 @@ export function NoteStep({
             onAccept={onAcceptVenue}
             disabled={saving}
           />
+        ) : null}
+        {onOrderChange ? (
+          <OrderField value={order} enabled={ordersEnabled} onChange={onOrderChange} disabled={saving} />
         ) : null}
         {photo && photosEnabled ? <RankingPhoto slot={photo} disabled={saving} /> : null}
         <TextField
@@ -134,9 +150,22 @@ export function NoteStep({
           error={noteError}
           enterKeyHint="done"
           onSubmit={saving ? undefined : onSave}
-          autoFocus={!(photo && photosEnabled)}
+          autoFocus={!ordersEnabled && !(photo && photosEnabled)}
         />
-        {error ? <ErrorState error={error} message={isApiError(error) && error.code === 'unsupported' ? 'Photos are not available yet. Remove the photo, then save your ranking.' : actionErrorMessage(error)} onRetry={onRetry} style={styles.error} /> : null}
+        {error ? (
+          <ErrorState
+            error={error}
+            message={
+              isApiError(error) && error.code === 'unsupported'
+                ? order
+                  ? 'Drink options are unavailable. Clear the options to post or save a draft for later.'
+                  : 'Photos are not available yet. Remove the photo, then save your ranking.'
+                : actionErrorMessage(error)
+            }
+            onRetry={onRetry}
+            style={styles.error}
+          />
+        ) : null}
         <Button variant="primary" block loading={saving} onPress={onSave}>
           Save
         </Button>
@@ -150,7 +179,13 @@ export function NoteStep({
 
 const styles = StyleSheet.create({
   content: { paddingBottom: spacing.xxl },
-  top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', height: size.header, paddingHorizontal: spacing.sm },
+  top: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    height: size.header,
+    paddingHorizontal: spacing.sm,
+  },
   reveal: { alignItems: 'center', gap: spacing.md, paddingHorizontal: spacing.gutter, paddingTop: spacing.lg },
   center: { textAlign: 'center' },
   body: { gap: spacing.lg, paddingHorizontal: spacing.gutter, paddingTop: spacing.lg },

@@ -18,7 +18,7 @@ export interface MyRankingsParams {
 export const keys = {
   all: root,
   quickLog: (ownerId: string, bevId: string) => [...root, 'quickLog', ownerId, bevId] as const,
-  tastings: { all: [...root, 'tastings'] as const, bev: (id:string)=>[...root,'tastings',id] as const },
+  tastings: { all: [...root, 'tastings'] as const, bev: (id: string, ownerId?: string) => [...root, 'tastings', id, ownerId] as const },
 
   session: () => [...root, 'session'] as const,
   appConfig: () => [...root, 'appConfig'] as const,

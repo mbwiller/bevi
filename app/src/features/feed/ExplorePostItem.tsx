@@ -2,6 +2,7 @@ import type { ExplorePost } from '@bevi/shared';
 import { memo } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { orderLine } from '@/features/tastings/order';
 import { FeedPost } from '@/components/FeedPost';
 import { useTheme } from '@/theme';
 
@@ -34,6 +35,7 @@ export const ExplorePostItem = memo(function ExplorePostItem({ item, following, 
         score={item.score}
         bucket={item.bucket}
         note={item.note}
+        orderLine={orderLine(item.tasting?.order)}
         time={item.tasting?.occurredAt ?? item.createdAt}
         // Text, not a link: the map draws the viewer and the people they follow, and an Explore
         // author is neither, so there would be no pin to open.

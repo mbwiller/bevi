@@ -15,9 +15,9 @@ function refresh(qc: QueryClient) {
     qc.invalidateQueries({ queryKey: keys.explore() }),
   ]);
 }
-export function useTastings(bevId: string) {
+export function useTastings(bevId: string, ownerId?: string) {
   return useInfiniteQuery({
-    queryKey: keys.tastings.bev(bevId),
+    queryKey: keys.tastings.bev(bevId, ownerId),
     queryFn: ({ pageParam }) => capability().list(bevId, { cursor: pageParam, limit: 20 }),
     ...cursorPaging,
   });

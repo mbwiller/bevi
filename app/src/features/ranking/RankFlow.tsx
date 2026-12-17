@@ -1,5 +1,5 @@
 import { storedScore } from '@bevi/ranking';
-import { ApiError, isApiError, type Bucket, type SubmitRankingInput, type SubmitRankingResult, type ValidationErrorDetail } from '@bevi/shared';
+import { ApiError, isApiError, type Bucket, type DrinkOrder, type SubmitRankingInput, type SubmitRankingResult, type ValidationErrorDetail } from '@bevi/shared';
 import { useRouter } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Keyboard, StyleSheet, View } from 'react-native';
@@ -59,6 +59,8 @@ export function RankFlow({ bevId, rerank = false, detailIfRanked = false, return
   const reduced = useReducedMotion();
   const bevQ = useBev(bevId);
   const appConfig = useAppConfig();
+  const ordersEnabled = appConfig.data?.drinkOrdersEnabled === true;
+  const [order, setOrder] = useState<DrinkOrder>();
   const photosEnabled = appConfig.data?.rankingPhotosEnabled === true;
   const me = useMe();
   const submit = useSubmitRanking();
@@ -100,6 +102,7 @@ export function RankFlow({ bevId, rerank = false, detailIfRanked = false, return
   const draftGeneration = useRef(draftEpoch());
   const draftStopped = useRef(false);
   const loadedOwner = useRef<string | undefined>(undefined);
+  const loadedBev = useRef(bevId);
   const usageFlow = useMemo(() => usageId(), [owner, bevId]);
   const usageComparison = useRef({ flow: '', started: false, complete: false });
   const resumedDraft = useRef(false);
@@ -117,8 +120,14 @@ export function RankFlow({ bevId, rerank = false, detailIfRanked = false, return
   useEffect(() => {
     if (!owner) return;
     let active = true;
-    if (loadedOwner.current && loadedOwner.current !== owner) {
-      flow().reset(); setPhase('gut'); setBucket(null); setDraft(null); setDraftReady(false);
+    if (loadedBev.current !== bevId || (loadedOwner.current && loadedOwner.current !== owner)) {
+      // Block the previous render's autosave before reading a different order.
+      loadedOwner.current = undefined;
+      loadedBev.current = bevId;
+      prefilled.current = false;
+      clearTimeout(pour.current);
+      setOutcome(null); setSaveError(null); setDraftError(null); setNotice(null);
+      flow().reset(); setPhase('gut'); setBucket(null); setDraft(null); setDraftReady(false); setOrder(undefined);
       photo.clear();
     }
     draftStopped.current = false;
@@ -131,11 +140,11 @@ export function RankFlow({ bevId, rerank = false, detailIfRanked = false, return
     return () => { active = false; };
   }, [owner, bevId]);
   const prefilled = useRef(false);
-  const changedDraft = !!bucket || (prefilled.current && note !== (bevQ.data?.myRanking?.note ?? '')) || pickedVenue !== undefined || photo.phase !== 'empty';
+  const changedDraft = !!bucket || !!order || (prefilled.current && note !== (bevQ.data?.myRanking?.note ?? '')) || pickedVenue !== undefined || photo.phase !== 'empty';
   const persistDraft = async () => {
     if (!owner || loadedOwner.current !== owner || draftStopped.current || !draftReady || draft || !changedDraft) return false;
     const generation = draftGeneration.current;
-    const saved = await saveRankingDraft(owner, bevId, { note, bucket, ...(pickedVenue === undefined ? {} : { venue: pickedVenue }) }, generation, photo.photo);
+    const saved = await saveRankingDraft(owner, bevId, { note, bucket, order, ...(pickedVenue === undefined ? {} : { venue: pickedVenue }) }, generation, photo.photo);
     if (currentOwner.current !== owner || currentBev.current !== bevId || draftEpoch() !== generation) return false;
     if (!saved) setDraftError('Your caption is saved. The photo is not kept with this draft; choose it again when you resume.');
     return saved;
@@ -143,7 +152,7 @@ export function RankFlow({ bevId, rerank = false, detailIfRanked = false, return
   useEffect(() => {
     if (!draftReady || draft || !owner || draftStopped.current || phase === 'result' || !changedDraft) return;
     void persistDraft().catch(() => setDraftError('Could not save this draft on your device. Try Save for later again.'));
-  }, [owner, bevId, draftReady, draft, phase, note, bucket, pickedVenue, photo.photo, changedDraft]);
+  }, [owner, bevId, draftReady, draft, phase, note, bucket, order, pickedVenue, photo.photo, changedDraft]);
 
   // Where it was had (BEV-22). A re-rank shows the place the Bev already has, which it keeps unless
   // the user changes or removes it here; `pickedVenue` is undefined until they do.
@@ -157,9 +166,10 @@ export function RankFlow({ bevId, rerank = false, detailIfRanked = false, return
     if (toDetail) router.replace({ pathname: '/bev/[id]', params: { id: bevId } });
   }, [toDetail, router, bevId]);
 
-  // Placement always starts fresh; only the caption, personal photo and chosen place may resume.
+  // Placement always starts fresh; a draft may restore post details and drink options.
   useEffect(() => {
     flow().reset();
+    setOrder(undefined);
     photo.clear();
     return () => flow().reset();
   }, [bevId]);
@@ -253,6 +263,7 @@ export function RankFlow({ bevId, rerank = false, detailIfRanked = false, return
         return restart(CONFLICT_NOTICE);
       }
       case 'validation':
+        if ((e.detail as ValidationErrorDetail | undefined)?.field === 'order') return setSaveError(e);
         if ((e.detail as ValidationErrorDetail | undefined)?.field === 'note') return setNoteError(e.message);
         if ((e.detail as ValidationErrorDetail | undefined)?.field === 'photoAssetIds') {
           photo.invalidate();
@@ -275,6 +286,7 @@ export function RankFlow({ bevId, rerank = false, detailIfRanked = false, return
     const emit = beginUsage();
     const r = flow().result();
     if (!r || saving.current) return;
+    if (order && !ordersEnabled) return setSaveError(new ApiError('unsupported', 'Drink options are unavailable'));
     lastSaveWithNote.current = withNote;
     saving.current = true;
     setSavingPhoto(true);
@@ -288,6 +300,7 @@ export function RankFlow({ bevId, rerank = false, detailIfRanked = false, return
       insertIndex: r.insertIndex,
       expectedBucketSize: r.expectedBucketSize,
       comparisons: r.comparisons,
+      ...(order ? { order } : {}),
       // A new ranking sends a note only when there is one; a re-rank sends it to replace (or clear) the old one.
       ...(withNote && (text || m === 'rerank') ? { note: text } : {}),
       // Untouched (undefined), nothing is sent: a new ranking has no place and a re-rank keeps its
@@ -348,10 +361,11 @@ export function RankFlow({ bevId, rerank = false, detailIfRanked = false, return
     resumedDraft.current = true; captureUsage('draft_resume', { kind: 'ranking' }, usageFlow);
     prefilled.current = true;
     flow().setNote(draft.note);
+    setOrder(draft.order && Object.keys(draft.order).length ? draft.order : undefined);
     if (draft.venue !== undefined) flow().setVenue(draft.venue);
     if (photosEnabled && draft.photo) photo.restore(draft.photo);
     if (photosEnabled && draft.missingPhoto) setDraftError('Your caption is restored. Choose your photo again before saving.');
-    setNotice('Your note is restored. Compare again using your current list.');
+    setNotice('Draft restored. Compare again using your current list.');
     setDraft(null);
     // Even the bucket is chosen anew: no stored comparisons or submit payload is replayed.
     setBucket(null); setPhase('gut');
@@ -439,6 +453,12 @@ export function RankFlow({ bevId, rerank = false, detailIfRanked = false, return
           saving={savingPhoto || submit.isPending || rerankBev.isPending}
           photo={photo}
           photosEnabled={photosEnabled}
+          order={order}
+          ordersEnabled={ordersEnabled}
+          onOrderChange={(value) => {
+            setOrder(Object.keys(value).length ? value : undefined);
+            setSaveError(null);
+          }}
           error={saveError}
           noteError={noteError}
           notice={notice}
