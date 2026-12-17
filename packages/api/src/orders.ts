@@ -10,24 +10,33 @@ export function postOrder(order: DrinkOrder | undefined): DrinkOrder | undefined
   return Object.keys(order).length ? order : undefined;
 }
 
-function checkRevision({ id, revision }: Pick<Usual, 'id' | 'revision'>) {
-  if (
-    !/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(id) ||
-    !Number.isInteger(revision) ||
-    revision < 1 ||
-    revision > 2147483647
-  ) {
+function validRevision({ id, revision }: Pick<Usual, 'id' | 'revision'>) {
+  return (
+    typeof id === 'string' &&
+    /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(id) &&
+    Number.isInteger(revision) &&
+    revision >= 1 &&
+    revision <= 2147483647
+  );
+}
+
+function checkRevision(usual: Pick<Usual, 'id' | 'revision'>) {
+  if (!validRevision(usual)) {
     throw new ApiError('validation', 'Invalid usual or revision', { field: 'revision' });
   }
 }
 
 function mapUsual(row: Usual): Usual {
   if (
-    !row?.id ||
+    !row ||
+    !validRevision(row) ||
+    typeof row.bevId !== 'string' ||
     !row.bevId ||
+    typeof row.name !== 'string' ||
+    !row.name.trim() ||
+    (row.brand !== null && typeof row.brand !== 'string') ||
     !isDrinkOrder(row.order) ||
-    !Number.isInteger(row.revision) ||
-    (row.score !== null && !Number.isFinite(row.score))
+    (row.score !== null && (!Number.isFinite(row.score) || row.score < 0 || row.score > 10))
   ) {
     throw new ApiError('unknown', 'Could not read this usual');
   }
@@ -41,7 +50,8 @@ export function createUsualsApi(client: SupabaseClient): UsualsApi {
       const { data, error } = await client.rpc('list_drink_usuals');
       if (isMissingRpc(error, 'list_drink_usuals')) return [];
       if (error) throw optionalRpcError(error, 'list_drink_usuals', 'My usuals');
-      return ((data ?? []) as Usual[]).map(mapUsual);
+      if (!Array.isArray(data)) throw new ApiError('unknown', 'Could not read your usuals');
+      return data.map(mapUsual);
     },
     async save({ bevId, order, replace }) {
       await requireUserId(client);

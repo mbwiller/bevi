@@ -789,10 +789,12 @@ export interface VenuesApi {
   highlights?(venueIds: string[]): Promise<import('./orders').VenueHighlight[]>;
   /**
    * Up to 50 nearby cafes and stores carrying a saved drink within 2.1 km, nearest first.
-   * Omits known closures. The client supplies a rounded position and verifies distance locally.
+   * Omits known closures by default. Only region registration can opt in to watching branches
+   * that will reopen later. Recheck eligibility before delivery and on tap.
+   * The client supplies a rounded position and verifies distance locally.
    * No prediction snapshot, social data or third-party lookup. Empty on an older backend.
    */
-  nearbySaved?(near: LatLng): Promise<import('./orders').NearbySavedVenue[]>;
+  nearbySaved?(near: LatLng, options?: { forMonitoring?: boolean }): Promise<import('./orders').NearbySavedVenue[]>;
   /**
    * The pins inside a viewport (S-10, trimmed). Venues with no assortment are
    * never returned (D-13), so every pin has at least one Bev behind it.

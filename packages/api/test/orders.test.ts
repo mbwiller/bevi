@@ -126,7 +126,7 @@ describe('drink orders', () => {
 
   it('rejects malformed orders and stale input before sending any RPC', async () => {
     const { posts, rankings, usuals, rpc } = setup();
-    for (const bad of [{ sweetness: 101 }, { milk: ' ' }, { extras: 'x'.repeat(101) }]) {
+    for (const bad of [{ sweetness: 101 }, { milk: ' ' }, { extras: 'x'.repeat(101) }, { extras: 'x\u2028y' }]) {
       await expect(posts.log({ ...input, order: bad })).rejects.toMatchObject({ code: 'validation' });
       await expect(rankings.rerankBev({ ...placement, order: bad })).rejects.toMatchObject({ code: 'validation' });
       await expect(usuals.save({ ...input, order: bad })).rejects.toMatchObject({ code: 'validation' });
@@ -154,6 +154,23 @@ describe('drink orders', () => {
       code: 'unauthorized',
     });
     await expect(setup([{ ...usual, order: null }]).usuals.list()).rejects.toMatchObject({ code: 'unknown' });
+  });
+
+  it('never offers an invalid or non-editable usual for one-tap posting', async () => {
+    for (const invalid of [
+      null,
+      {},
+      [null],
+      [{ ...usual, name: ' ' }],
+      [{ ...usual, id: 'invalid' }],
+      [{ ...usual, revision: 0 }],
+      [{ ...usual, score: 11 }],
+      [{ ...usual, score: -1 }],
+      [{ ...usual, brand: {} }],
+    ])
+      await expect(setup(invalid).usuals.list()).rejects.toMatchObject({ code: 'unknown' });
+    const unranked = { ...usual, score: null };
+    expect(await setup([unranked]).usuals.list()).toEqual([unranked]);
   });
 
   it('requires authentication for every usual operation', async () => {
