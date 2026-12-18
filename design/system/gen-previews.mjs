@@ -62,6 +62,21 @@ ${SAMPLES}
 
 const P = {};
 
+const gather = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/gather.json'), 'utf8'));
+P.ScreenGather = [{ group: 'Screens', height: 570, width: 393, isPage: true }, `
+  .ga { padding: 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .ga h2 { grid-column: span 2; margin: 0; }
+  .ga section { padding: 12px; border-radius: 20px; display: grid; gap: 8px; }
+  .ga .bars { height: 72px; display: flex; gap: 4px; align-items: end; }
+  .ga .bars i { flex: 1; border-radius: 8px 8px 0 0; }`, `
+  h('div', { className: 'ga' }, h('h2', { className: 'displayDrop' }, 'Choose a theme'),
+    ${JSON.stringify(gather.palettes)}.map(({ id, name, description, colors: c }) =>
+      h('section', { key: id, style: { background: c.paper, color: c.foreground || c.ink, border: '1px solid ' + c.rim } },
+        h('div', { className: 'bars' }, [100,88,79,69,57,43].map((v,i) =>
+          h('i', { key: v, style: { height: v + '%', background: i ? c.wash : c.pop, borderTop: '3px solid ' + c.pour } }))),
+        h('strong', { className: 'heading' }, name),
+        h('span', { className: 'caption', style: { color: c.secondary } }, description))))`];
+
 // ---------- Brand ----------
 P.Wordmark = [{ group: 'Brand', height: 150 }, `.inv { background: var(--tasteCard); border-radius: 16px; padding: 16px 20px; }`, `
 h('div', { className: 'pv' },

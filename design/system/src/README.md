@@ -113,3 +113,7 @@ The plan's component list (DEVELOPMENT-MATT §4) covers the screens that have a 
 - `ProgressStrip`, `CollectionSheet`: Bev'd's "you've tried this share of a category" (TASKS.md M-08), the collecting half of gamifying the list. The bar is grape because it is a share you earned.
 - `FindBevArt`: the Map tab's picture, a round minimap standing for Bev Maps (Find Bev).
 - `MapCallout`, `MapFilterRow`, `MapControls`, `VenueRow`, `VenueSheet`: the venue map (TASKS.md M-16, §1c), Beli's map chrome plus a sheet listing the Bevs a venue carries. **Parked on 2026-11-11** with the navigation redesign: the map left the Search tab, no screen composes them, and they stay here so it can return.
+
+## Gather appearance
+
+Gather is an alternate presentation of Bevi. Classic retains the specifications above. The [Gather reference](components/ScreenGather/README.md) and [palette tokens](gather.json) describe the variation. Follow the same accessibility, type, ranking and photo rules in both. The five tab IDs remain stable. Gather labels them Feed, Shelves, Rank, Map and You.
