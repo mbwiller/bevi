@@ -1,5 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { MIN_N_USER, RANKING_VERSION, predictScore } from '@bevi/ranking';
+import { scoreOne } from './predictionEngine.ts';
 import {
   ApiError,
   type Bev,
@@ -37,7 +37,6 @@ import {
 } from './mappers';
 import { fetchFollowIds } from './follows';
 import type { SnapshotCache } from './snapshot';
-import { tasteHints } from './taste';
 import { isMissingRpc, mapError } from './errors';
 import { requireUserId } from './currentUser';
 import { clampLimit, decodeCursor, encodeCursor } from './paging';
@@ -208,10 +207,6 @@ export function createBevsApi(client: SupabaseClient, snapshots: SnapshotCache):
     // into another, it returns the surviving Bev. Everything below is about the
     // Bev actually returned, so it keys off `row.id`, not the id asked for.
     const bevId = row.id;
-    // Started now, alongside the reads below; only used if the caller hasn't
-    // ranked this Bev. Never rejects (predictionFor catches).
-    const prediction = predictionFor(uid, bevId);
-
     // Read straight from the table rather than widening get_bev: the profile
     // has a select policy for authenticated, and changing an RPC's `returns
     // table` means dropping and recreating it.
@@ -227,6 +222,7 @@ export function createBevsApi(client: SupabaseClient, snapshots: SnapshotCache):
       readNutrition(client, bevId),
     ]);
     if (rankingRes.error) throw mapError(rankingRes.error);
+    const prediction = rankingRes.data ? null : predictionFor(uid, bevId);
     if (wantRes.error) throw mapError(wantRes.error);
     if (profileRes.error) throw mapError(profileRes.error);
 
@@ -298,7 +294,7 @@ export function createBevsApi(client: SupabaseClient, snapshots: SnapshotCache):
       inWantToTry: wantRes.data !== null,
       friends,
       flavorProfile: profileRes.data as FlavorProfileRow | null,
-      prediction: myRanking ? null : await prediction,
+      prediction: await prediction,
     }), nutrition: mapNutrition(nutritionRaw) };
   }
 
@@ -308,10 +304,9 @@ export function createBevsApi(client: SupabaseClient, snapshots: SnapshotCache):
   // it leaves it null instead of failing the whole Bev.
   async function predictionFor(uid: string, bevId: string): Promise<BevPrediction | null> {
     try {
-      const { snapshot, viewer } = await snapshots.get(uid);
-      if (viewer.rankingCount < MIN_N_USER || !snapshot.bevs[bevId]) return null;
-      const p = predictScore(snapshot, uid, bevId);
-      return { score: Math.round(p.score * 100) / 100, confidence: p.confidence, generatedAt: snapshot.generatedAt, rankingVersion: RANKING_VERSION, ...tasteHints(p) };
+      const scores = await snapshots.remote?.scores(uid, [bevId]);
+      if (scores) return scores.get(bevId)?.prediction ?? null;
+      return scoreOne(await snapshots.get(uid), bevId);
     } catch {
       return null;
     }

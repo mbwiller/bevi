@@ -346,6 +346,10 @@ verify_jwt = true
 # `assert_places_rate()` as the caller, which refuses a token with no user and
 # is the rate limit. Needs the GOOGLE_PLACES_API_KEY secret; without it every
 # call answers 503 and the app's own venue search carries on.
+[functions.serve-predictions]
+enabled = true
+verify_jwt = true
+
 [functions.places]
 enabled = true
 verify_jwt = true
