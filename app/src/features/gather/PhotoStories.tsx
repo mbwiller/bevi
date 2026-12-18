@@ -52,6 +52,7 @@ export function PhotoStories({ posts, position, change, reply }: StoryProps) {
             <Text style={[type.caption, { color: colors.textSecondary }]} accessibilityLiveRegion="polite">
               {index + 1} / {stories.length}
             </Text>
+            <IconButton icon="x" label="Close story" onPress={() => change(null)} />
           </View>
           <Image source={{ uri: story.uri }} recyclingKey={story.uri} cachePolicy="memory-disk" contentFit="contain"
             accessible accessibilityLabel={`Photo ${index + 1} of ${stories.length}, ${story.item.bev.name}`}

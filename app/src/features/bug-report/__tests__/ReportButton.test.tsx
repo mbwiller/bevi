@@ -88,7 +88,7 @@ describe('where the button shows', () => {
   it('not for an ordinary account', async () => {
     controls.setInternalReporter(false);
     await start('ready', '/feed');
-    await screen.findAllByText('Your feed');
+    await screen.findAllByText('Everyone');
     await settled();
     expect(screen.queryByLabelText('Report')).toBeNull();
   });

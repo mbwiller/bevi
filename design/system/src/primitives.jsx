@@ -151,12 +151,13 @@ export function AvatarStack({ people = [], size = 32, max = 4, className }) {
 }
 
 /** Square Bev tile: a transparent cutout centred with 8% padding on a soft tint of `input`. */
-export function BevImage({ src, art, alt = '', size = 56, status = 'ready', className }) {
+export function BevImage({ src, art, alt = '', size = 56, status = 'ready', cutout = false, className }) {
   const r = size <= 40 ? 10 : size <= 56 ? 12 : 14;
   return (
     <span
       className={cx('bv', 'bv-bevimg', status === 'processing' && 'bv-bevimg-processing', status === 'loading' && 'bv-bevimg-loading', className)}
-      style={{ width: size, height: size, borderRadius: r, padding: Math.round(size * 0.08) }}
+      style={{ width: size, height: size, borderRadius: r, padding: cutout ? 0 : Math.round(size * 0.08),
+        background: cutout && status !== 'loading' ? 'transparent' : undefined }}
       role="img"
       aria-label={alt + (status === 'processing' ? ' (photo processing)' : '')}
     >

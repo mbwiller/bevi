@@ -1,4 +1,5 @@
 import path from 'path';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { act, cleanup, fireEvent, renderRouter, screen, waitFor, within } from 'expo-router/testing-library';
 
@@ -8,6 +9,7 @@ import { api } from '@/api/client';
 import * as push from '@/features/notifications/push/push';
 import { useSession, type SessionStatus } from '@/state/session';
 import { controls } from '@/testing/fakeApi';
+import { APPEARANCE_KEY } from '@/theme/Appearance';
 
 // jest can't run a dynamic import(); the root layout's lazy bug reporter gets the module directly.
 jest.mock('@/features/bug-report/loadHost', () => ({
@@ -40,7 +42,7 @@ describe('session gate', () => {
   it.each([
     ['signedOut', '/sign-in', 'Sign in'],
     ['onboarding', '/onboarding/profile', 'Your profile'],
-    ['ready', '/feed', 'Your feed'],
+    ['ready', '/feed', 'Everyone'],
   ] as const)('%s: / redirects to %s', async (status, pathname, title) => {
     const path = await start(status);
     expect((await screen.findAllByText(title)).length).toBeGreaterThan(0);
@@ -50,7 +52,7 @@ describe('session gate', () => {
   it.each([
     ['signedOut', '/recover', 'Recover your account'],
     ['onboarding', '/onboarding/profile', 'Your profile'],
-    ['ready', '/feed', 'Your feed'],
+    ['ready', '/feed', 'Everyone'],
   ] as const)('%s: only signed-out users can open /recover', async (status, pathname, title) => {
     const path = await start(status, '/recover');
     await screen.findByText(title);
@@ -101,11 +103,13 @@ describe('the bug reporter, for an internal reporter', () => {
     await start('ready', '/feed');
     expect(await screen.findByRole('button', { name: 'Report' })).toBeTruthy();
     const header = screen.getByLabelText('Find people').parent!;
-    // The bell, then Find people (T-31). The fixture inbox has three unread rows, so the bell says so.
+    // Gather keeps Search, Notifications, Find people and the theme picker beside the wordmark.
     await waitFor(() =>
       expect(within(header).getAllByRole('button').map((b) => b.props.accessibilityLabel)).toEqual([
+        SEARCH_BAR,
         'Notifications, 3 unread',
         'Find people',
+        'Choose a theme',
       ]),
     );
     expect(screen.queryByLabelText('Report a bug')).toBeNull();
@@ -131,29 +135,43 @@ function signInFake() {
 /** One tab bar on screen: exactly the five tabs (People adds none), with Feed the current one. */
 function expectFeedMarkedOnFiveTabs() {
   const bar = screen.getByLabelText('Main');
-  expect(within(bar).getAllByRole('button').map((b) => b.props.accessibilityLabel)).toEqual(['Feed', 'Lists', 'Add Bev', 'Map', 'Profile']);
+  expect(within(bar).getAllByRole('button').map((b) => b.props.accessibilityLabel)).toEqual(['Feed', 'Shelves', 'Rank', 'Map', 'You']);
   expect(within(bar).getByLabelText('Feed').props.accessibilityState).toEqual({ selected: true });
 }
 
 describe('tab bar', () => {
-  it('/add is the Add Bev tab: "Add a Bev", the bar, no map and no Cancel', async () => {
+  it('restores the Classic navigation and Feed from device settings without changing the route', async () => {
+    await AsyncStorage.setItem(APPEARANCE_KEY, 'classic');
+    try {
+      const path = await start('ready', '/feed');
+      await screen.findByText('Your feed');
+      expect(path()).toBe('/feed');
+      const bar = screen.getByLabelText('Main');
+      expect(within(bar).getAllByRole('button').map((b) => b.props.accessibilityLabel))
+        .toEqual(['Feed', 'Lists', 'Add Bev', 'Map', 'Profile']);
+    } finally {
+      await AsyncStorage.removeItem(APPEARANCE_KEY);
+    }
+  });
+
+  it('/add is the Rank tab: "Add a Bev", the bar, no map and no Cancel', async () => {
     const path = await start('ready', '/add');
     expect(await screen.findByRole('heading', { name: 'Add a Bev' })).toBeTruthy();
     expect(path()).toBe('/add');
     expect(screen.getByLabelText(SEARCH_BAR)).toBeTruthy();
-    expect(screen.getByLabelText('Add Bev').props.accessibilityState).toEqual({ selected: true });
+    expect(screen.getByLabelText('Rank').props.accessibilityState).toEqual({ selected: true });
     expect(screen.queryByText('Map unavailable right now')).toBeNull();
     expect(screen.queryByRole('button', { name: 'Cancel' })).toBeNull();
     expect(screen.queryByLabelText('Close')).toBeNull();
   });
 
-  it('pressing the Add Bev tab while it shows clears the query and hides Cancel', async () => {
+  it('pressing the Rank tab while it shows clears the query and hides Cancel', async () => {
     const path = await start('ready', '/add');
     const bar = await screen.findByLabelText(SEARCH_BAR);
     await fireEvent.changeText(bar, 'coke');
     expect(screen.getByLabelText(SEARCH_BAR).props.value).toBe('coke');
     expect(screen.getByRole('button', { name: 'Cancel' })).toBeTruthy();
-    await fireEvent.press(screen.getByLabelText('Add Bev'));
+    await fireEvent.press(screen.getByLabelText('Rank'));
     await waitFor(() => expect(screen.getByLabelText(SEARCH_BAR).props.value).toBe(''));
     expect(screen.queryByRole('button', { name: 'Cancel' })).toBeNull();
     expect(path()).toBe('/add');
@@ -176,26 +194,26 @@ describe('tab bar', () => {
     expect(path()).toBe('/add');
   });
 
-  it('/search is the Add Bev tab', async () => {
+  it('/search is the Rank tab', async () => {
     const path = await start('ready', '/search');
     expect(await screen.findByRole('heading', { name: 'Add a Bev' })).toBeTruthy();
     expect(path()).toBe('/add');
-    expect(screen.getByLabelText('Add Bev').props.accessibilityState).toEqual({ selected: true });
+    expect(screen.getByLabelText('Rank').props.accessibilityState).toEqual({ selected: true });
     expect(screen.queryByText('Map unavailable right now')).toBeNull();
   });
 
   it('navigates between the five tabs and marks the current one', async () => {
     const path = await start('ready', '/feed');
     for (const [label, pathname] of [
-      ['Lists', '/lists'],
-      ['Add Bev', '/add'],
+      ['Shelves', '/lists'],
+      ['Rank', '/add'],
       ['Map', '/map'],
-      ['Profile', '/profile'],
+      ['You', '/profile'],
       ['Feed', '/feed'],
     ] as const) {
-      await fireEvent.press(screen.getByLabelText(label));
+      await fireEvent.press(within(screen.getByLabelText('Main')).getByLabelText(label));
       expect(path()).toBe(pathname);
-      expect(screen.getByLabelText(label).props.accessibilityState).toEqual({ selected: true });
+      expect(within(screen.getByLabelText('Main')).getByLabelText(label).props.accessibilityState).toEqual({ selected: true });
     }
   });
 
@@ -259,9 +277,9 @@ describe('tab bar', () => {
   it('a tab pressed on People leaves it for that tab', async () => {
     const path = await start('ready', '/people');
     await screen.findByRole('heading', { name: 'People' });
-    await fireEvent.press(screen.getByLabelText('Lists'));
+    await fireEvent.press(screen.getByLabelText('Shelves'));
     expect(path()).toBe('/lists');
-    expect(screen.getByLabelText('Lists').props.accessibilityState).toEqual({ selected: true });
+    expect(screen.getByLabelText('Shelves').props.accessibilityState).toEqual({ selected: true });
     await fireEvent.press(screen.getByLabelText('Feed'));
     expect(path()).toBe('/feed');
   });
@@ -317,10 +335,10 @@ describe('tab bar', () => {
     expect(path()).toBe(pathname);
   });
 
-  it('/leaderboard lands on Lists, Top', async () => {
+  it('/leaderboard opens the Top list on Shelves', async () => {
     const path = await start('ready', '/leaderboard');
     await waitFor(() => expect(path()).toBe('/lists'));
-    expect(screen.getByLabelText('Lists').props.accessibilityState).toEqual({ selected: true });
+    expect(screen.getByLabelText('Shelves').props.accessibilityState).toEqual({ selected: true });
     expect(screen.getByLabelText('Top').props.accessibilityState).toEqual({ selected: true });
   });
 
@@ -331,7 +349,7 @@ describe('tab bar', () => {
     expectFeedMarkedOnFiveTabs();
   });
 
-  it('shows the session profile on the Profile tab', async () => {
+  it('shows the session profile on the You tab', async () => {
     useSession.setState({
       status: 'ready',
       profile: { handle: 'tester', displayName: 'Test User', avatarUrl: null },

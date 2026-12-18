@@ -44,7 +44,7 @@ describe('sign in', () => {
     await fill('Tester ', 'tester-pass-1');
     await fireEvent.press(screen.getByRole('button', { name: 'Sign in' }));
     expect(spy).toHaveBeenCalledWith({ username: 'tester', password: 'tester-pass-1' });
-    await screen.findAllByText('Your feed');
+    await screen.findAllByText('Everyone');
     expect(path()).toBe('/feed');
     expect(useSession.getState()).toMatchObject({ status: 'ready', profile: expect.objectContaining({ handle: 'tester' }) });
   });
@@ -104,7 +104,7 @@ describe('sign in', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Sign in' }));
     expect(await screen.findByText("You're offline. Check your connection and try again.")).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: 'Sign in' }));
-    await screen.findAllByText('Your feed');
+    await screen.findAllByText('Everyone');
   });
 
   it('links to sign up and saved-code recovery', async () => {

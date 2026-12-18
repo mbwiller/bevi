@@ -262,7 +262,7 @@ export function FeedPost({
       style={[styles.tag, { backgroundColor: colors.surface }, media === 'strip' ? styles.tagOver : styles.tagBelow]}
       testID="post-icon">
       <Text style={[type.heading, styles.shrink, textColor]} numberOfLines={2}>{bev.name}</Text>
-      <BevImage {...image} size={gatherMetrics.chartIcon} alt={`${bev.name} icon`} style={styles.cutout} />
+      <BevImage {...image} size={gatherMetrics.chartIcon} alt={`${bev.name} icon`} cutout />
       {score != null ? <Text style={[type.heading, { color: colors[scoreColor(score, bucket ?? undefined)] }]}>
         {formatScore(score)}
       </Text> : null}
@@ -331,14 +331,20 @@ export function FeedPost({
         </Animated.View>
         <View style={styles.headText}>
           {/* A long Bev name wraps to two lines at most, and the bubble keeps its place. */}
-          {conversation ? <Text style={[type.heading, textColor]} numberOfLines={1}>{you ? 'You' : name || who}</Text> : (
-          <Text style={[type.heading, styles.regular, textColor]} numberOfLines={2}>
-            <Text style={styles.bold}>{who}</Text>
-            <Text>{" Bev'd "}</Text>
-            <Text style={styles.bold}>{bev.name}</Text>
-          </Text>
+          {conversation ? (
+            <Text style={[type.heading, textColor]} numberOfLines={1}>{you ? 'You' : name || who}</Text>
+          ) : (
+            <Text style={[type.heading, styles.regular, textColor]} numberOfLines={2}>
+              <Text style={styles.bold}>{who}</Text>
+              <Text>{" Bev'd "}</Text>
+              <Text style={styles.bold}>{bev.name}</Text>
+            </Text>
           )}
-          <View style={styles.meta} testID="post-meta">
+          {conversation ? (
+            <Text style={[type.caption, secondary]} numberOfLines={2} testID="post-meta">
+              {[meta.brand, meta.when].filter(Boolean).join(' · ')}
+            </Text>
+          ) : <View style={styles.meta} testID="post-meta">
             {cat ? <Icon name={cat.icon} size={16} strokeWidth={2} color={colors.textSecondary} /> : null}
             {/* The brand gives way first: it truncates on its own and " · time" always shows in full. */}
             <View style={styles.metaText}>
@@ -355,7 +361,7 @@ export function FeedPost({
                 </Text>
               ) : null}
             </View>
-          </View>
+          </View>}
           {place ? (
             <Pressable
               testID="post-place"
@@ -377,7 +383,6 @@ export function FeedPost({
             {score != null || scoreVariant ? <ScoreBubble score={score} variant={scoreVariant} bucket={bucket ?? undefined} /> : null}
           </View> : null}
         </View>
-        {conversation && onPhoto ? <IconButton icon="image" label={`View story for ${bev.name}`} onPress={() => onPhoto(0)} /> : null}
         {onMore ? <IconButton icon="ellipsis" label={moreLabel} onPress={onMore} style={styles.more} /> : null}
       </View>
 
@@ -402,6 +407,15 @@ export function FeedPost({
           {conversation ? drinkTag : <View testID="post-icon-corner" style={[styles.iconCorner, { backgroundColor: colors.surface, borderColor: colors.border }]}>
             {drinkIcon}
           </View>}
+          {conversation && onPhoto ? (
+            <Pressable accessibilityRole="button" accessibilityLabel={`View story for ${bev.name}`} onPress={() => onPhoto(0)}
+              style={[styles.storyBadge, { backgroundColor: colors.photoScrim }]}>
+              <Icon name="image" size={spacing.lg} color={colors.onDeep} />
+              <Text style={[type.caption, styles.bold, { color: colors.onDeep }]}>
+                {photos!.length > 1 ? `Story · ${photos!.length}` : 'Story'}
+              </Text>
+            </Pressable>
+          ) : null}
           {burst ? <LikeBurst key={burst} /> : null}
         </View>
       ) : null}
@@ -528,7 +542,10 @@ const styles = StyleSheet.create({
   },
   tagOver: { position: 'absolute', bottom: spacing.md, left: spacing.xxl, maxWidth: '80%' },
   tagBelow: { marginTop: spacing.md, maxWidth: '100%' },
-  cutout: { backgroundColor: 'transparent' },
+  storyBadge: {
+    position: 'absolute', top: spacing.sm, right: spacing.xxl, minHeight: size.target, paddingHorizontal: spacing.md,
+    flexDirection: 'row', alignItems: 'center', gap: spacing.xs, borderRadius: radius.pill,
+  },
   // The design system's FeedPost: `lg` above, `sm` below, the gutter at the sides.
   post: {
     paddingTop: spacing.lg,

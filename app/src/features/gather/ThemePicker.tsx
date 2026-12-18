@@ -7,7 +7,7 @@ import { SettingsRow } from '@/features/settings/SettingsRow';
 import { GATHER_PALETTES, MAX_FONT_SCALE_DENSE, radius, size, spacing, type, useAppearance, useTheme } from '@/theme';
 
 const OPTIONS = [
-  { id: 'automatic', name: 'Automatic', detail: 'Chai by day, Midnight in dark mode' },
+  { id: 'automatic', name: 'Automatic', detail: 'Chai in light mode, Midnight in dark mode' },
   { id: 'classic', name: 'Classic Bevi', detail: 'Original tabs and system colors' },
 ];
 
@@ -31,7 +31,13 @@ export function ThemePicker({ open, onClose }: { open: boolean; onClose: () => v
   if (!appearance) return null;
   const { choice, choose, saveFailed } = appearance;
   return (
-    <Sheet title="Choose a theme" open={open} onClose={onClose} snap={90}>
+    <Sheet title="Choose a theme" open={open} onClose={onClose} snap={90}
+      footer={
+        <Pressable accessibilityRole="button" accessibilityLabel="Done" onPress={onClose}
+          style={({ pressed }) => [styles.done, { backgroundColor: colors.primary }, pressed && styles.pressed]}>
+          <Text style={[type.heading, { color: colors.onPrimary }]}>Done</Text>
+        </Pressable>
+      }>
       <View style={styles.body}>
         <Text style={[type.body, { color: colors.textSecondary }]}>One look across Bevi, saved on this device.</Text>
         <View style={styles.grid}>
@@ -95,10 +101,6 @@ export function ThemePicker({ open, onClose }: { open: boolean; onClose: () => v
         {saveFailed ? <Text role="alert" style={[type.body, { color: colors.scoreLow }]}>
           This theme is on for now. Tap it again to retry saving.
         </Text> : null}
-        <Pressable accessibilityRole="button" accessibilityLabel="Done" onPress={onClose}
-          style={({ pressed }) => [styles.done, { backgroundColor: colors.primary }, pressed && styles.pressed]}>
-          <Text style={[type.heading, { color: colors.onPrimary }]}>Done</Text>
-        </Pressable>
       </View>
     </Sheet>
   );
@@ -115,6 +117,6 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
   option: { minHeight: size.target, borderTopWidth: 1, paddingVertical: spacing.sm },
   name: { flex: 1 },
-  done: { minHeight: size.target, alignItems: 'center', justifyContent: 'center', borderRadius: radius.pill },
+  done: { margin: spacing.sm, minHeight: size.target, alignItems: 'center', justifyContent: 'center', borderRadius: radius.pill },
   pressed: { opacity: 0.7 },
 });

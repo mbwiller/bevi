@@ -102,7 +102,7 @@ it('the image viewer gets the modal scene and draws its own entrance', async () 
 
 it('switching tabs makes the new tab the active scene; People and Notifications are the pushed kind', async () => {
   const pathname = await start('/feed');
-  await fireEvent.press(await screen.findByLabelText('Lists'));
+  await fireEvent.press(await screen.findByLabelText('Shelves'));
   expect(pathname()).toBe('/lists');
   expect(mockTabs['lists/index']).toEqual({ variant: 'fade', active: true });
   expect(mockTabs['feed/index']!.active).toBe(false);

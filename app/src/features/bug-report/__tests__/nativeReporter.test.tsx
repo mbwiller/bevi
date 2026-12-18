@@ -158,7 +158,7 @@ describe('who gets the reporter', () => {
     controls.setInternalReporter(false);
     const canReport = jest.spyOn(api.bugs, 'canReport');
     await start('/feed');
-    await screen.findAllByText('Your feed');
+    await screen.findAllByText('Everyone');
     await settled();
     expect(canReport).toHaveBeenCalledTimes(1);
     expect(screen.queryByLabelText('Report')).toBeNull();

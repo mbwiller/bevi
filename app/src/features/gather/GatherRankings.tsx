@@ -18,7 +18,7 @@ import { ScoreChart, ScoreRow } from './ScoreChart';
 import { rankingsOnShelf } from './shelfModel';
 import { useShelves } from './useShelves';
 
-export function Rankings({ filter, refresh }: { filter?: string; refresh: () => unknown }) {
+export function GatherRankings({ filter, refresh }: { filter?: string; refresh: () => unknown }) {
   const router = useRouter();
   const { colors } = useTheme();
   const { canSeeAlcohol, ranked, rankings, shelves, shelf, mine, detail, list, waiting } = useShelves(filter);
