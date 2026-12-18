@@ -15,6 +15,7 @@ import type {
   PhotoStatus,
   PriceTier,
 } from './enums';
+import type { TasteHints } from './taste';
 
 /** The signed-in user as the app sees it. Tokens stay inside `packages/api`. */
 export interface Session {
@@ -445,7 +446,7 @@ export interface MyRanking {
   note: string | null;
 }
 
-export interface BevPrediction {
+export interface BevPrediction extends TasteHints {
   score: number;
   /** 0–1; below 0.25 the UI shows a locked bubble. */
   confidence: number;
@@ -629,7 +630,7 @@ export interface UserLeaderboardRow {
   currentStreak: number;
 }
 
-export interface Recommendation {
+export interface Recommendation extends TasteHints {
   bev: BevSummary;
   predictedScore: number;
   /** Evidence heuristic in [0, 1], not a calibrated probability of liking this Bev. */
@@ -716,6 +717,8 @@ export interface BucketBev {
  * is what both are seeded with.
  */
 export interface AppConfig {
+  /** Private negative feedback and repeat-order questions. Missing means off. */
+  tasteFeedbackEnabled?: boolean;
   /** Post preparations and private usuals. Missing means off. */
   drinkOrdersEnabled?: boolean;
   /** Personal venue highlights and nearby saved menu reads. Missing means off. */
