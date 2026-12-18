@@ -64,3 +64,8 @@ describe('the wordmark set across a generated icon', () => {
     expect(screen.getByLabelText('Mango Sparkler')).toBeTruthy();
   });
 });
+
+it('can sit directly on a shelf without a tile, keeping its accessible drink label', async () => {
+  await render(<BevImage art={{ kind: 'can' }} alt="Sparkling water" size={72} cutout />);
+  expect(screen.getByLabelText('Sparkling water')).toHaveStyle({ backgroundColor: 'transparent', padding: 0 });
+});

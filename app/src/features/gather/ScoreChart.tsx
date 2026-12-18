@@ -48,7 +48,10 @@ export function ScoreChart({ rows, selectedId, select, open }: ChartProps) {
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.bars}>
         {bars.map((row, i) => {
           const active = selected.bev.id === row.bev.id;
-          const foreground = active ? ink : colors.text;
+          const height = gatherMetrics.chartHeight * (row.score / 10);
+          const labelHeight = size.scoreBubbleLg + spacing.sm;
+          const above = height < labelHeight;
+          const foreground = active && !above ? ink : colors.text;
           return (
             <Pressable key={row.bev.id} accessibilityRole="button" accessibilityLabel={rankLabel(row, start + i)}
               accessibilityState={{ selected: active }} onPress={() => select(row.bev.id)}
@@ -56,15 +59,15 @@ export function ScoreChart({ rows, selectedId, select, open }: ChartProps) {
               <View style={styles.plot}>
                 <View style={[styles.fill, {
                   backgroundColor: active ? pop : colors.input,
-                  height: gatherMetrics.chartHeight * (row.score / 10),
+                  height,
+                  borderTopWidth: height > 0 ? 2 : 0,
                   borderTopColor: active ? colors.primary : colors.border,
                 }]} />
                 <View style={[styles.barLabel, {
                   // Keep the label readable for low scores, including zero.
-                  bottom: Math.max(0, gatherMetrics.chartHeight * (row.score / 10) - size.scoreBubbleLg - spacing.sm),
-                  backgroundColor: active ? pop : colors.input,
+                  bottom: above ? Math.min(height, gatherMetrics.chartHeight - labelHeight) : height - labelHeight,
                 }]}>
-                  <BevImage {...bevImageProps(row.bev)} size={gatherMetrics.chartIcon} style={styles.cutout} />
+                  <BevImage {...bevImageProps(row.bev)} size={gatherMetrics.chartIcon} cutout />
                   <Text style={[type.caption, styles.numeric, { color: foreground }]}
                     maxFontSizeMultiplier={MAX_FONT_SCALE_DENSE}>{formatScore(row.score)}</Text>
                 </View>
@@ -81,7 +84,7 @@ export function ScoreChart({ rows, selectedId, select, open }: ChartProps) {
         accessibilityLabel={`Open ${selected.bev.name}, your score ${formatScore(selected.score)}`}
         accessibilityLiveRegion="polite" onPress={() => open(selected.bev.id)}
         style={({ pressed }) => [styles.readout, { backgroundColor: ink, borderColor: pop }, pressed && styles.pressed]}>
-        <BevImage {...bevImageProps(selected.bev)} size={size.scoreBubble} style={styles.cutout} />
+        <BevImage {...bevImageProps(selected.bev)} size={size.scoreBubble} cutout />
         <Text style={[type.screenTitle, styles.numeric, { color: pop }]} maxFontSizeMultiplier={MAX_FONT_SCALE_DENSE}>
           {formatScore(selected.score)}
         </Text>
@@ -108,7 +111,7 @@ export function ScoreRow({ item, index, active, onSelect }: {
       <Text style={[type.caption, styles.numeric, { color: colors.textSecondary }]}>{numberLabel(index + 1)}</Text>
       <Text style={[type.body, styles.flex, active && styles.active, { color: colors.text }]}
         maxFontSizeMultiplier={MAX_FONT_SCALE_DENSE} numberOfLines={2}>{item.bev.name}</Text>
-      <BevImage {...bevImageProps(item.bev)} size={gatherMetrics.chartIcon} style={styles.cutout} />
+      <BevImage {...bevImageProps(item.bev)} size={gatherMetrics.chartIcon} cutout />
       <Text style={[type.heading, styles.numeric, { color: colors[scoreColor(item.score, item.bucket)] }]}>
         {formatScore(item.score)}
       </Text>
@@ -124,11 +127,10 @@ const styles = StyleSheet.create({
   column: { minWidth: gatherMetrics.chartWidth, flex: 1, alignItems: 'center', gap: spacing.xs },
   plot: { height: gatherMetrics.chartHeight, width: '100%', justifyContent: 'flex-end' },
   fill: {
-    width: '100%', borderTopLeftRadius: radius.button, borderTopRightRadius: radius.button, borderTopWidth: 2,
+    width: '100%', borderTopLeftRadius: radius.button, borderTopRightRadius: radius.button,
   },
   barLabel: { position: 'absolute', width: '100%', alignItems: 'center', borderRadius: radius.button, paddingVertical: spacing.xs },
   indicator: { width: spacing.lg, height: spacing.xs, borderRadius: radius.pill },
-  cutout: { backgroundColor: 'transparent' },
   readout: {
     flexDirection: 'row', gap: spacing.sm, padding: spacing.md, alignItems: 'center', borderWidth: 1, borderRadius: radius.card,
   },

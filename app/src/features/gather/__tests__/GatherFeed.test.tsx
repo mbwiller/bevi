@@ -77,6 +77,7 @@ it('keeps two photos of the same Bev separate and replies to the viewed event af
   const post = within(await screen.findByTestId(`feed-post-${a.id}`));
   await fireEvent.press(post.getByRole('button', { name: `View ${a.bev.name}, photo 1` }));
   expect(await screen.findByText('1 / 2')).toBeTruthy();
+  expect(screen.getByRole('button', { name: 'Close story' })).toBeTruthy();
   await fireEvent.press(screen.getByRole('button', { name: 'Next photo' }));
   expect(screen.getByText('2 / 2')).toBeTruthy();
   const dismiss = grabModalDismiss();

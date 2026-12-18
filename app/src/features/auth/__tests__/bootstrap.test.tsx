@@ -41,7 +41,7 @@ describe('session bootstrap (FakeApi)', () => {
   it('an onboarded session: ready, with the profile, on the feed', async () => {
     controls.signInAs('tester');
     const path = await launch();
-    await screen.findAllByText('Your feed');
+    await screen.findAllByText('Everyone');
     expect(path()).toBe('/feed');
     expect(useSession.getState().status).toBe('ready');
     expect(useSession.getState().profile?.handle).toBe('tester');
@@ -68,7 +68,7 @@ describe('session bootstrap (FakeApi)', () => {
     controls.failNext('network', 'profile.getMe');
     const path = await launch();
     await fireEvent.press(await screen.findByText('Retry'));
-    await screen.findAllByText('Your feed');
+    await screen.findAllByText('Everyone');
     expect(path()).toBe('/feed');
   });
 
@@ -83,7 +83,7 @@ describe('session bootstrap (FakeApi)', () => {
     expect(path()).not.toBe('/sign-in');
     expect(useSession.getState().checked).toBe(false);
     await fireEvent.press(retry);
-    await screen.findAllByText('Your feed');
+    await screen.findAllByText('Everyone');
     expect(path()).toBe('/feed');
     expect(useSession.getState().profile?.handle).toBe('tester');
   });
@@ -138,7 +138,7 @@ describe('session bootstrap (FakeApi)', () => {
     expect(result.getPathname()).toBe('/onboarding/profile');
     expect(useSession.getState().status).toBe('onboarding');
     await act(async () => controls.signInAs('tester'));
-    await screen.findAllByText('Your feed');
+    await screen.findAllByText('Everyone');
     expect(result.getPathname()).toBe('/feed');
   });
 });

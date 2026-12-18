@@ -24,6 +24,8 @@ const SHIMMER_MS = 1400;
 const RADIUS_SMALL = 10;
 
 export interface BevImageProps {
+  /** Show the artwork directly on a shelf, chart or label. */
+  cutout?: boolean;
   /** Transparent cutout URL. */
   src?: string;
   /** Placeholder art when there is no photo yet (see `bevArtForCategory`). */
@@ -72,11 +74,11 @@ export function Shimmer() {
 }
 
 /** Square Bev tile: the cutout centred with 8% padding on a soft tint of `input`, rounded by `radius.photo`. */
-export function BevImage({ src, art, alt = '', size = 56, status = 'ready', processingLabel = 'photo processing', labelBand, wordmark, style }: BevImageProps) {
+export function BevImage({ src, art, alt = '', size = 56, status = 'ready', processingLabel = 'photo processing', labelBand, wordmark, cutout = false, style }: BevImageProps) {
   const { colors } = useTheme();
   const glowId = `bevimg-glow-${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
   const r = size <= 40 ? RADIUS_SMALL : size <= 56 ? radius.input : radius.photo;
-  const pad = Math.round(size * 0.08);
+  const pad = cutout ? 0 : Math.round(size * 0.08);
   const loading = status === 'loading';
   const processing = status === 'processing';
   // The band is normalised against the artwork, which sits inside the tile's
@@ -90,7 +92,9 @@ export function BevImage({ src, art, alt = '', size = 56, status = 'ready', proc
   const label = loading ? `${alt ? `${alt}, ` : ''}loading` : alt + (processing ? ` (${processingLabel})` : '');
   return (
     <View
-      style={[styles.tile, { width: size, height: size, borderRadius: r, padding: pad, backgroundColor: colors.input }, style]}
+      style={[styles.tile, {
+        width: size, height: size, borderRadius: r, padding: pad, backgroundColor: cutout && !loading ? 'transparent' : colors.input,
+      }, style]}
       accessible
       accessibilityRole="image"
       accessibilityLabel={label || undefined}
@@ -99,7 +103,7 @@ export function BevImage({ src, art, alt = '', size = 56, status = 'ready', proc
       {loading ? null : (
         <>
           {/* radial-gradient(circle at 50% 40%, surface 60% over input, input 75%) */}
-          <Svg style={StyleSheet.absoluteFill} width="100%" height="100%" pointerEvents="none">
+          {!cutout ? <Svg style={StyleSheet.absoluteFill} width="100%" height="100%" pointerEvents="none">
             <Defs>
               <RadialGradient id={glowId} cx="50%" cy="40%" r="75%" fx="50%" fy="40%">
                 <Stop offset="0" stopColor={colors.surface} stopOpacity={0.6} />
@@ -107,7 +111,7 @@ export function BevImage({ src, art, alt = '', size = 56, status = 'ready', proc
               </RadialGradient>
             </Defs>
             <Rect width="100%" height="100%" fill={`url(#${glowId})`} />
-          </Svg>
+          </Svg> : null}
           <View style={[styles.fill, processing && styles.dim]}>
             {src ? (
               <Image source={{ uri: src }} style={styles.fill} contentFit="contain" recyclingKey={src} accessible={false} />

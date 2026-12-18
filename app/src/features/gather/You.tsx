@@ -10,7 +10,7 @@ import { formatCount } from '@/lib/format';
 import { MAX_FONT_SCALE_DENSE, size, spacing, type, useTheme } from '@/theme';
 
 import { GatherTabs } from './GatherTabs';
-import { Rankings } from './Rankings';
+import { GatherRankings } from './GatherRankings';
 
 interface YouProps {
   profile: Profile;
@@ -51,7 +51,7 @@ export function You({ profile, stats, posts, filter, refresh }: YouProps) {
       {posts ? (
         <ActivityList self profile={profile} header={<View />} hideTabs tab="activity" onTab={fullProfile}
           onEmptyAction={() => router.push({ pathname: '/add', params: { focus: '1' } })} onRefresh={refresh} />
-      ) : <Rankings filter={filter} refresh={refresh} />}
+      ) : <GatherRankings filter={filter} refresh={refresh} />}
     </View>
   );
 }

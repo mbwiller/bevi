@@ -88,7 +88,7 @@ export function Shelves({ filter, clear }: { filter?: string; clear: () => void 
           ListHeaderComponent={
             <View style={styles.detail}>
               {entries.length ? <ShelfCard shelf={shelf} entries={entries} openDrink={open} partial={!shelf.list && partial} /> : null}
-              <Button variant="primary" icon="chart-no-axes-column" onPress={() =>
+              <Button variant="primary" style={styles.seeRankings} icon="chart-no-axes-column" onPress={() =>
                 router.push({ pathname: '/profile', params: { tab: 'rankings', shelf: shelf.id } })}>
                 See rankings in You
               </Button>
@@ -115,5 +115,6 @@ export function Shelves({ filter, clear }: { filter?: string; clear: () => void 
 const styles = StyleSheet.create({
   footer: { paddingHorizontal: spacing.gutter, paddingBottom: spacing.xxl, gap: spacing.md },
   links: { flexDirection: 'row', justifyContent: 'space-around', flexWrap: 'wrap' },
-  detail: { alignItems: 'stretch', paddingTop: spacing.sm, marginBottom: spacing.sm },
+  detail: { paddingTop: spacing.sm, marginBottom: spacing.sm },
+  seeRankings: { alignSelf: 'stretch', marginHorizontal: spacing.gutter },
 });

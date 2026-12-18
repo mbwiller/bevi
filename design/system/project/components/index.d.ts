@@ -44,6 +44,8 @@ export interface BevArtProps {
 export declare function BevArt(props: BevArtProps): React.ReactElement;
 
 export interface BevImageProps {
+  /** Standalone artwork on a shelf, chart or drink label. */
+  cutout?: boolean;
   src?: string; art?: BevArtProps; alt?: string; size?: 40 | 56 | 96 | 155 | number;
   status?: 'ready' | 'processing' | 'loading';
   /** What the `processing` shimmer is waiting for, in the accessible name. Defaults to "photo processing". */

@@ -30,7 +30,7 @@ export function ShelfCard({ shelf, entries, partial, open, openDrink }: {
       <Text style={[type.screenTitle, styles.title, { color: colors.text }]}>{shelf.label}</Text>
       {custom ? <Icon name={shelf.list?.shared ? 'share' : 'lock'} size={spacing.lg} color={colors.textSecondary} /> : (
         <Text style={[type.caption, { color: colors.textSecondary }]}>
-          {partial ? (count ? `${count}+ Bevs` : 'More available') : `${count} ${count === 1 ? 'Bev' : 'Bevs'}`}
+          {partial ? (count ? `${count}+ Bevs` : 'More pages') : `${count} ${count === 1 ? 'Bev' : 'Bevs'}`}
         </Text>
       )}
       {open ? <Icon name="chevron-right" color={colors.text} size={spacing.xl} /> : null}
@@ -49,9 +49,9 @@ export function ShelfCard({ shelf, entries, partial, open, openDrink }: {
             <Pressable key={entry.bev.id} accessibilityRole="button"
               accessibilityLabel={`Open ${entry.bev.name}, ${shelfStatus(entry)}`}
               onPress={() => openDrink(entry.bev.id)} style={({ pressed }) => [styles.drink, pressed && styles.pressed]}>
-              <BevImage {...bevImageProps(entry.bev)} size={gatherMetrics.shelfImage} style={styles.art} />
+              <BevImage {...bevImageProps(entry.bev)} size={gatherMetrics.shelfImage} cutout />
               <Text style={[type.caption, styles.name, { color: colors.text }]}
-                maxFontSizeMultiplier={MAX_FONT_SCALE_DENSE} numberOfLines={1}>{entry.bev.name}</Text>
+                maxFontSizeMultiplier={MAX_FONT_SCALE_DENSE} numberOfLines={2}>{entry.bev.name}</Text>
               {entry.saved && !entry.ranking && !entry.ranked ?
                 <Icon name="bookmark" filled color={colors.primary} size={spacing.lg} /> :
                 <Text style={[type.caption, styles.score, { color: colors.text }]}>{shelfStatus(entry)}</Text>}
@@ -78,8 +78,7 @@ const styles = StyleSheet.create({
     height: spacing.sm, borderBottomWidth: 2, borderRadius: radius.button,
   },
   drink: { flex: 1, minWidth: size.target, alignItems: 'center', paddingHorizontal: spacing.xs },
-  art: { backgroundColor: 'transparent' },
-  name: { fontWeight: '600', width: '100%', textAlign: 'center', marginTop: spacing.sm },
+  name: { flexGrow: 1, fontWeight: '600', width: '100%', textAlign: 'center', marginTop: spacing.sm },
   score: { fontWeight: '700', fontVariant: ['tabular-nums'] },
   empty: { paddingBottom: spacing.sm },
   pressed: { opacity: 0.67 },

@@ -78,11 +78,11 @@ describe('the gate in the root layout', () => {
     controls.setAppConfig({ maintenance: true });
     await launch();
     await screen.findByTestId('maintenance-notice');
-    expect((await screen.findAllByText('Your feed', { includeHiddenElements: true })).length).toBeGreaterThan(0);
+    expect((await screen.findAllByText('Everyone', { includeHiddenElements: true })).length).toBeGreaterThan(0);
     controls.setAppConfig({ maintenance: false });
     await fireEvent.press(screen.getByLabelText('Try again'));
     await waitFor(() => expect(screen.queryByTestId('maintenance-notice')).toBeNull());
-    expect(screen.getAllByText('Your feed').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Everyone').length).toBeGreaterThan(0);
     expect(useSession.getState().status).toBe('ready');
   });
 
@@ -151,7 +151,7 @@ describe('the gate in the root layout', () => {
     controls.setAppConfig({ minAppVersion: '1.1.0' });
     await launch();
     await screen.findByTestId('update-required');
-    expect(screen.queryByText('Your feed')).toBeNull();
+    expect(screen.queryByText('Everyone')).toBeNull();
   });
 
   it('minContractVersion above this bundle: the update screen', async () => {

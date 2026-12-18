@@ -111,6 +111,21 @@ it('lets a new user rank a Bev, while keeping posts, profile actions and setting
   await waitFor(() => expect(path()).toBe('/settings'));
 });
 
+it('marks incomplete shelves and lets the user load another page of drinks', async () => {
+  controls.emptyUser();
+  const first = (await api.bevs.search({ q: 'coke', limit: 1 })).items[0]!;
+  const get = jest.spyOn(api.wantToTry, 'list')
+    .mockResolvedValueOnce({ items: [], nextCursor: 'page-two' })
+    .mockResolvedValueOnce({ items: [{ bev: first, savedAt: '2026-06-01T00:00:00Z', via: null }], nextCursor: null });
+  await start();
+  expect((await screen.findAllByText('More pages')).length).toBeGreaterThan(0);
+  expect(screen.queryByText('Start your shelves')).toBeNull();
+  await fireEvent.press(await button('Load more drinks'));
+  expect(await button(`Open ${first.name}, Saved`)).toBeTruthy();
+  expect(get.mock.calls[1]?.[0]?.cursor).toBe('page-two');
+  expect(screen.queryByText('More pages')).toBeNull();
+});
+
 it('loads past a partial page before declaring a shelf empty and preserves zero as a score', async () => {
   const rows = (await api.rankings.listMine()).items;
   const first = rows[0]!;

@@ -152,7 +152,7 @@ it('ranking 3 turns Done on; finishing marks the profile onboarded and lands on 
   expect(screen.getByText(new RegExp(`^Your top: ${set[0]!.name} \\d+\\.\\d$`))).toBeTruthy();
   await fireEvent.press(screen.getByRole('button', { name: 'Go to your feed' }));
 
-  await screen.findAllByText('Your feed');
+  await screen.findAllByText('Everyone');
   expect(updateMe).toHaveBeenCalledWith({ onboarded: true });
   expect(complete).toHaveBeenCalled();
   expect(useSession.getState().status).toBe('ready');
