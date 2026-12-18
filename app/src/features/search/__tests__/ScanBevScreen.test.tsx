@@ -9,15 +9,30 @@ import { ScanBevScreen } from '../ScanBevScreen';
 jest.mock('@/features/create-bev/BarcodeCamera', () => {
   const React = require('react');
   const { Pressable, Text } = require('react-native');
-  function BarcodeCamera({ onBarcode }: { onBarcode: (s: string) => void }) {
+  function BarcodeCamera({
+    onBarcode,
+    onError,
+  }: {
+    onBarcode: (s: string) => void;
+    onError: (s: string) => void;
+  }) {
     return (
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel="Mock camera scan"
-        onPress={() => onBarcode('0123456789012')}
-      >
-        <Text>Camera</Text>
-      </Pressable>
+      <>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Camera denied"
+          onPress={() => onError('Upload a photo')}
+        >
+          <Text>Denied</Text>
+        </Pressable>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Mock camera scan"
+          onPress={() => onBarcode('0123456789012')}
+        >
+          <Text>Camera</Text>
+        </Pressable>
+      </>
     );
   }
   return { BarcodeCamera };
@@ -26,7 +41,10 @@ const Stub = () => null;
 let client: QueryClient;
 async function start() {
   client = new QueryClient({
-    defaultOptions: { queries: { retry: false, gcTime: Infinity }, mutations: { retry: false, gcTime: Infinity } },
+    defaultOptions: {
+      queries: { retry: false, gcTime: Infinity },
+      mutations: { retry: false, gcTime: Infinity },
+    },
   });
   function Layout() {
     return (
@@ -144,7 +162,10 @@ it('sends a verified package suggestion only after confirmation, then opens the 
   await fireEvent.changeText(screen.getByLabelText('Barcode'), '0036000291452');
   await fireEvent.press(screen.getByText('Find Bev'));
   await fireEvent.press(await screen.findByText('Match an existing drink'));
-  await fireEvent.changeText(await screen.findByPlaceholderText('Search a drink, brand or flavor'), drink.name);
+  await fireEvent.changeText(
+    await screen.findByPlaceholderText('Search a drink, brand or flavor'),
+    drink.name,
+  );
   await fireEvent.press(await screen.findByRole('button', { name: drink.name }));
   await screen.findByText('Barcode 036000291452');
   expect(submit).not.toHaveBeenCalled();
@@ -156,6 +177,22 @@ it('sends a verified package suggestion only after confirmation, then opens the 
   await fireEvent.press(screen.getByText('Open this drink'));
   await waitFor(() => expect(route.params().bevId).toBe(drink.id));
   expect(route.path()).toContain('/rank/');
+});
+
+it('offers only available camera fallbacks and clears the message after manual entry', async () => {
+  jest.spyOn(api.bevs, 'lookupBarcode').mockResolvedValue([]);
+  await start();
+  await fireEvent.press(screen.getByLabelText('Camera denied'));
+  await screen.findByText(/Camera unavailable/);
+  expect(screen.queryByText('Upload a photo')).toBeNull();
+  await fireEvent.changeText(screen.getByLabelText('Barcode'), '036000291452');
+  await fireEvent.press(screen.getByText('Find Bev'));
+  await screen.findByText('Match an existing drink');
+  expect(screen.queryByText(/Camera unavailable/)).toBeNull();
+  expect(screen.queryByText('Find Bev')).toBeNull();
+  await fireEvent.changeText(screen.getByLabelText('Barcode'), '87654321');
+  expect(screen.queryByText('Match an existing drink')).toBeNull();
+  expect(screen.getByText('Find Bev')).toBeTruthy();
 });
 
 it.each([

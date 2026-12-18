@@ -6,7 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { api } from '@/api/client';
 import { BevRow } from '@/components/BevRow';
 import { Button } from '@/components/Button';
-import { EmptyState } from '@/components/EmptyState';
+import { StateMessage } from '@/components/EmptyState';
 import { ErrorState } from '@/components/ErrorState';
 import { Header } from '@/components/Header';
 import { Skeleton } from '@/components/Skeleton';
@@ -25,7 +25,7 @@ export function ScanBevScreen() {
   const { colors } = useTheme();
   const [code, setCode] = useState('');
   const [camera, setCamera] = useState(true);
-  const [cameraError, setCameraError] = useState<string | null>(null);
+  const [cameraError, setCameraError] = useState(false);
   const [error, setError] = useState<unknown>(null);
   const [busy, setBusy] = useState(false);
   const canSuggest = useCanSuggest();
@@ -71,6 +71,7 @@ export function ScanBevScreen() {
   async function lookup(value: string) {
     reset();
     setCamera(false);
+    setCameraError(false);
     setCode(value);
     const normalized = normalizeBarcode(value);
     if (!normalized) {
@@ -154,13 +155,17 @@ export function ScanBevScreen() {
         {camera ? (
           <BarcodeCamera
             onBarcode={(value) => void lookup(value)}
-            onError={(message) => {
+            onError={() => {
               setCamera(false);
-              setCameraError(message);
+              setCameraError(true);
             }}
           />
         ) : null}
-        {cameraError ? <Text style={[type.body, { color: colors.textSecondary }]}>{cameraError}</Text> : null}
+        {cameraError ? (
+          <Text style={[type.body, { color: colors.textSecondary }]} accessibilityLiveRegion="polite">
+            Camera unavailable. Enter the barcode below or tap Scan again.
+          </Text>
+        ) : null}
         <TextField
           label="Barcode"
           type="numeric"
@@ -174,15 +179,17 @@ export function ScanBevScreen() {
           }}
           onSubmit={(value) => void lookup(value)}
         />
-        <Button loading={busy} disabled={busy || !code.trim()} onPress={() => void lookup(code)}>
-          Find Bev
-        </Button>
+        {matches === null ? (
+          <Button loading={busy} disabled={busy || !code.trim()} onPress={() => void lookup(code)}>
+            Find Bev
+          </Button>
+        ) : null}
         {!camera && !busy ? (
           <Button
             variant="outlined"
             onPress={() => {
               reset();
-              setCameraError(null);
+              setCameraError(false);
               setCamera(true);
             }}
           >
@@ -203,23 +210,29 @@ export function ScanBevScreen() {
             }}
           />
         ) : null}
-        {!busy && !error && eligible ? (
-          <Button variant="outlined" block onPress={() => setReview(eligible)}>
-            Match an existing drink
-          </Button>
-        ) : null}
         {!busy && !error && matches?.length === 0 ? (
-          <EmptyState
+          <StateMessage
             icon="scan-barcode"
             title="No Bev found for this barcode"
             body={
               eligible
-                ? 'Already on Bevi? Match the barcode to the existing drink, or add a new one.'
+                ? 'Already on Bevi? Match this package to an existing drink to keep its ratings together.'
                 : 'Add this drink to Bevi. You can enter its details if the product directory has no match.'
             }
-            action="Add a new Bev"
-            onAction={() => router.replace({ pathname: '/add/new', params: { barcode: lastCode.current } })}
-          />
+          >
+            {eligible ? (
+              <Button variant="primary" block onPress={() => setReview(eligible)}>
+                Match an existing drink
+              </Button>
+            ) : null}
+            <Button
+              variant={eligible ? 'ghost' : 'primary'}
+              block
+              onPress={() => router.replace({ pathname: '/add/new', params: { barcode: lastCode.current } })}
+            >
+              Add a new Bev
+            </Button>
+          </StateMessage>
         ) : null}
         {!busy && matches && matches.length > 1 ? (
           <>

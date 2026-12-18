@@ -16,7 +16,7 @@ The base of each PR is the immediately preceding branch. Review each diff agains
 | [#430](https://github.com/mbwiller/bevi/pull/430/files) | `be/gather-nearby` | `be/gather-catalog-quality` | 4, 5 · Local matches, evidence, suggestions client · Arjun |
 | [#431](https://github.com/mbwiller/bevi/pull/431/files) | `ui/gather-first-session` | `be/gather-nearby` | 2 · Starter quiz, summary and first feed · Matt |
 | [#432](https://github.com/mbwiller/bevi/pull/432/files) | `ui/gather-local-picks` | `ui/gather-first-session` | 4 · Protected nearby screen, entry points · Matt |
-| [Final diff](https://github.com/mbwiller/bevi/compare/ui/gather-local-picks...ui/gather-corrections) | `ui/gather-corrections` | `ui/gather-local-picks` | 5 · Scanner and branch corrections, handoff · Matt |
+| [#433](https://github.com/mbwiller/bevi/pull/433/files) | `ui/gather-corrections` | `ui/gather-local-picks` | 5 · Scanner and branch corrections, handoff · Matt |
 
 ## Try the combined code
 
@@ -35,7 +35,7 @@ npm test -w app -- --runInBand --watchman=false 'Starter|FirstPicks|LocalPicks|C
 
 For a walkthrough, start a disposable local Supabase project with the migrations below. Configure the ignored local app environment using [the example](.env.example), then run `npm start -w app -- --web`. Use synthetic test accounts for every write.
 
-1. **New account.** Search during the starter quiz, choose a drink, complete the comparison and return to the original prompts. Verify a second account sees no quiz posts. Finish with several ratings and save one of up to five suggestions. Verify the bookmark in Want to Try. Skip on a fresh account and check that the zero-follow feed still has useful entry points. Popular suggestions should be labeled.
+1. **New account.** Search during the starter quiz, choose a drink, complete the comparison and return to the original prompts. Verify a second account sees no quiz posts. Finish with several ratings and save one of up to five suggestions. Verify the bookmark in Want to Try. Finish onboarding without following anyone and check that the zero-follow feed still has useful entry points. Popular suggestions should be labeled.
 2. **Nearby.** Open **Map → Discover → Find a drink nearby**. Choose a starting place without GPS. Check the displayed branch, distance, menu date, chain label, friends and saved state. Test the same path after denying location. Try the filters and a branch with no known stock information. Directions should pass only the destination. Check that a blocked person's activity never supplies a reason.
 3. **Correction.** In branch details choose **Suggest a correction**. Back out and check the queue is unchanged. Submit on a known branch, verify one pending record, and confirm the public menu remains unchanged. Repeat with an unknown valid retail code and **Match an existing drink**. Existing lookup and creation still work with corrections disabled.
 4. **Predictions.** Compare a fixed viewer, local day and snapshot on both paths. Check ordering, scores, evidence, hidden results, confidence and order hints. Change accounts and edit a rating. Test a missing function before enabling server scoring.
@@ -49,7 +49,7 @@ Release each part only after review on the destination. If the destination is st
 - #426 and #427 can move as an analytics pair independently of the app. They need the existing founders report, usage facts and recommendation outcomes. No new tracking is needed.
 - #428 depends on the matching prediction snapshot, ranking engine and order signals. Keep the local fallback. Retest against the exact engine version being shipped.
 - #429 needs the canonical retail-code helper, catalog seeds and existing scan and creation paths. #430 needs both #425 and #429 for the complete read and write client. It also uses branch menus, the visible locations view, venue hours helpers, catalog flavor profiles and recommendation hides from the base.
-- #431 needs the feature base's onboarding, recommendations, impression logging and feed. Adapt the two feed headers if the target uses only Classic. #432 reuses its rows and view tracking. The final correction flow reuses the picker from #431, the local menu presentation from #432 and the supported backend in #429 and #430.
+- #431 needs the feature base's onboarding, recommendations, impression logging and feed. Adapt the two feed headers if the target uses only Classic. #432 reuses its rows and view tracking. #433 reuses the picker from #431, the local menu presentation from #432 and the supported backend in #429 and #430.
 - Regenerate the component index and privacy mirror from source after resolving UI conflicts. Preserve other routes under `Stack.Protected`, the shared query keys and the existing cache invalidations for saves, ratings, blocking and alcohol eligibility.
 
 For each approved change, make a **new** transfer branch from the appropriate destination or its previous reviewed dependency. Record the reviewed head SHAs before the original PR branches are deleted or retargeted. The example below ports the first change on a compatible base with an unused worktree and branch name.
