@@ -22,7 +22,9 @@ export function measured<T extends object>(target: T,prefix=''): T {
     get(obj,prop,receiver) {
       const value: unknown=Reflect.get(obj,prop,receiver===proxy ? obj : receiver);
       if (typeof prop!=='string' || value===null) return value;
-      if (cache.get(prop)?.from===value) return cache.get(prop)!.to;
+      // Promise resolution probes "then" on a returned service. An absent method is a cache miss.
+      const cached = cache.get(prop);
+      if (cached && cached.from === value) return cached.to;
       let to: unknown=value;
       const method=prefix+prop;
       const eligible=actions[method] || method==='lists.setSharing' || method==='recs.getRecommendations';

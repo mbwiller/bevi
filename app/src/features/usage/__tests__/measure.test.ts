@@ -1,8 +1,24 @@
 import { ApiError } from '@bevi/shared';
+import { observed } from '@/api/observe';
 import { setUsageCapture } from '../events';
 import { measured } from '../measure';
 const bevId='00000000-0000-4000-8000-000000003931';
 afterEach(() => setUsageCapture(null));
+
+it('lets the async account check return the wrapped My usuals service without reading missing properties as cached', async () => {
+  const list = jest.fn(async () => []);
+  const begin = jest.fn(() => jest.fn());
+  setUsageCapture(begin);
+  const api = observed(measured({ usuals: { list } }));
+  // Resolving an async return value probes its optional "then" property.
+  const forOwner = async () => api.usuals;
+  const service = await forOwner();
+  expect(service).toBe(api.usuals);
+  await expect(service.list()).resolves.toEqual([]);
+  expect(list).toHaveBeenCalledTimes(1);
+  expect(Reflect.get(api, 'absentCapability')).toBeUndefined();
+  expect(begin).not.toHaveBeenCalled();
+});
 it('returns the original promise and projects only allowed action fields', async () => {
   const emit=jest.fn(); setUsageCapture(() => emit);
   const promise=Promise.resolve({ caption:'PRIVATE',photo:'PRIVATE' });
