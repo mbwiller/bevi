@@ -103,19 +103,19 @@ async function checkGatherThemes() {
       getComputedStyle(document.querySelector('.gather-friends [aria-pressed=true] .loop-ring')).backgroundColor==='${accent}'`,
       id + ' uses the color shown in the picker.');
     const tint = await evaluate(`getComputedStyle(document.querySelector('.gather-bubble')).backgroundColor`);
-    if (screenshots && ['matcha','chai'].includes(id)) await screenShot(id+'-feed.png', '.live-device');
+    if (screenshots && ['matcha','chai'].includes(id)) await screenShot(id+'-feed.png', '.live-device', profile);
     await click('.apps-nav [data-screen=lists]');
     await check(`${themed(id,'lists')} &&
       getComputedStyle(document.querySelector('.apps-nav [aria-current]')).color==='${accent}' &&
       getComputedStyle(document.querySelector('.study-segment')).backgroundColor==='${tint}'`, id + ' carries into Shelves.');
-    if (screenshots && ['matcha','chai'].includes(id)) await screenShot(id+'-shelves.png', '.live-device');
+    if (screenshots && ['matcha','chai'].includes(id)) await screenShot(id+'-shelves.png', '.live-device', profile);
     await click('.apps-nav [data-screen=profile]');
     await check(`${themed(id,'profile')} &&
       getComputedStyle(document.querySelector('.signal-list [aria-pressed=true]')).backgroundColor==='${tint}' &&
       getComputedStyle(document.querySelector('.signal-list .score')).color==='${accent}' &&
       getComputedStyle(document.querySelector('.signal-chart [aria-pressed=true] .signal-bar')).backgroundColor!=='${tint}'`,
       id + ' uses the same tint and accent on the ranking screen.');
-    if (screenshots && ['matcha','chai'].includes(id)) await screenShot(id+'-you.png', '.live-device');
+    if (screenshots && ['matcha','chai'].includes(id)) await screenShot(id+'-you.png', '.live-device', profile);
     await click('.apps-nav [data-screen=map]');
     await check(`${themed(id,'map')} &&
       getComputedStyle(document.querySelector('.detour-pin[aria-pressed=true]')).backgroundColor==='${accent}'`,
@@ -310,6 +310,11 @@ async function checkGatherTouch() {
   await touchStudy('.gather-option[data-gather-theme=matcha]');
   await touchStudy('.gather-friends [data-choice=EB]');
   await check(`document.querySelector('.gather-tag').dataset.bev==='diet'`, 'Tap a friend on a phone.');
+  await touchStudy('.gather-photo .loop-media');
+  await check(`document.querySelector('.loop-story-sheet').offsetHeight === document.querySelector('.sheet-backdrop').offsetHeight &&
+    document.querySelector('.loop-story').dataset.bev==='diet'`,'The story fills the phone.');
+  await touchStudy('.loop-story-sheet [data-action=close-sheet]');
+  await check(`!document.querySelector('.app-sheet')`, 'Close the full-height story before tapping a tab.');
   await touchStudy('.apps-nav [data-screen=lists]');
   await check(`document.querySelector('.gather-shelf[data-shelf=cafe]').getBoundingClientRect().bottom <=
       document.querySelector('.apps-nav').getBoundingClientRect().top &&
@@ -344,18 +349,18 @@ async function touchStudy(selector, tune = false) {
   await pause(100);
   await settled();
 }
-async function screenShot(file, selector) {
+async function screenShot(file, selector, output = previewDir) {
   await settled();
   await evaluate(`document.querySelectorAll('#toast,.skip-link').forEach(e => e.style.setProperty('visibility','hidden'))`);
   await pause(280);
   const rect = selector ? await evaluate(`(() => { const r=document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect(); return {x:r.x+scrollX,y:r.y+scrollY,width:r.width,height:r.height,scale:1}; })()`) : null;
   const result = await command('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true, ...(rect ? { clip: rect } : {}) });
-  await writeFile(path.join(previewDir, file), Buffer.from(result.data, 'base64'));
+  await writeFile(path.join(output, file), Buffer.from(result.data, 'base64'));
   await evaluate(`document.querySelectorAll('#toast,.skip-link').forEach(e => e.style.removeProperty('visibility'))`);
 }
 async function makeTriptych(name, files) {
   const shots = await Promise.all(files.map(async name => {
-    const data = await readFile(path.join(previewDir, name));
+    const data = await readFile(path.join(profile, name));
     return `<img src="data:image/png;base64,${data.toString('base64')}">`;
   }));
   const file = path.join(profile, name + '.html');
