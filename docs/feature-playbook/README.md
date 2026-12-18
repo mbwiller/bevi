@@ -6,6 +6,20 @@
 
 [![Gather’s real Expo Feed, Shelves and You screens using sample data](https://raw.githubusercontent.com/mbwiller/bevi/ui/gather/design/gather/preview.png)](https://github.com/mbwiller/bevi/blob/ui/gather/app/GATHER.md)
 
+## Implementation guides
+
+| Chapter | What it helps you do |
+|---|---|
+| [1. Gather, shelves, social and the design library](01-design-and-social.md) | Choose among the 61 variations, adopt one screen, protect history, share lists and compare tastes. |
+| [2. Adding, ranking, quick logs, customization and usuals](02-logging-and-orders.md) | Follow one drink through creation, drafts, media, retries, order details and private presets. |
+| [3. Map discovery, personal pins and nearby reminders](03-map-and-reminders.md) | Check branch identity, directions, local notifications, consent and background device behavior. |
+| [4. Ranking, recommendations and evaluation](04-ranking-and-recommendations.md) | Trace scores and predictions. Compare alternatives without claiming accuracy from synthetic data. |
+| [5. Search, catalog, icons, nutrition and the graph](05-catalog-and-media.md) | Handle duplicates, barcodes, image jobs, product coverage and source quality. |
+| [6. Accounts, safety, measurement and release operations](06-accounts-and-operations.md) | Maintain onboarding, recovery, links, privacy, notifications, moderation and dashboard definitions. |
+| [7. Implementation, testing, rollout and maintenance](07-delivery.md) | Start a branch, identify reviewers, test compatibility and record a release or rollback. |
+
+Each guide separates existing behavior from pending PRs and unapproved experiments. Start with the chapter closest to the user’s action and finish with the [delivery checklist](07-delivery.md#checks-to-select-from).
+
 ## Choose the right starting point
 
 | If you want to… | Start here | Current boundary |
