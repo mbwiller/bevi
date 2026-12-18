@@ -272,6 +272,9 @@ export function FeedScreen() {
       ) : null}
       <FlashList
         testID="feed-list"
+        // On the first feed, recommendations can arrive above an existing post.
+        // Keep the introduction in view while preserving normal feed anchoring.
+        maintainVisibleContentPosition={showPicks ? { disabled: true } : undefined}
         data={rows}
         renderItem={renderItem}
         keyExtractor={keyOf}
