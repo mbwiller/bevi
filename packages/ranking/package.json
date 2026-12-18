@@ -11,7 +11,8 @@
     "test": "vitest run",
     "vectors": "node scripts/gen-vectors.ts",
     "bundle:smoke": "node scripts/bundle-smoke.ts",
-    "eval": "node eval/cli.ts"
+    "eval": "node eval/cli.ts",
+    "eval:personas": "node --max-old-space-size=96 --max-semi-space-size=4 --v8-pool-size=1 --experimental-strip-types eval/personas/cli.ts"
   },
   "devDependencies": {
     "@types/node": "^22.20.5",
