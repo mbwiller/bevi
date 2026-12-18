@@ -1044,6 +1044,8 @@ export function mapFriendsLeaderboardRow(client: SupabaseClient, row: FriendsLea
  */
 export interface AppConfigRow {
   taste_feedback_enabled?: boolean;
+  local_picks_enabled?: boolean;
+  catalog_suggestions_enabled?: boolean;
   ranking_photos_enabled?: boolean;
   post_photo_editing_enabled?: boolean;
   drink_orders_enabled?: boolean;
@@ -1082,6 +1084,8 @@ export function mapAppConfig(row: AppConfigRow | null | undefined): AppConfig {
     drinkOrdersEnabled: row.drink_orders_enabled === true,
     venueHighlightsEnabled: row.venue_highlights_enabled === true,
     tasteFeedbackEnabled: row.taste_feedback_enabled === true,
+    localPicksEnabled: row.local_picks_enabled === true,
+    catalogSuggestionsEnabled: row.catalog_suggestions_enabled === true,
   };
 }
 

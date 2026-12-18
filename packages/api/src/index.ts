@@ -32,6 +32,7 @@ import { createDiagnosticsApi } from './diagnostics';
 import { createTastingsApi } from './tastings';
 import { createUsualsApi } from './orders';
 import { createAnalyticsApi } from './analytics';
+import { createDiscoveryApi } from './discovery';
 
 export type { AuthStorageAdapter, BeviApiConfig } from './client';
 
@@ -62,6 +63,7 @@ export function createBeviApi(config: BeviApiConfig): BeviApi {
   return withGeneratedIcons(client, {
     ...auth,
     analytics: createAnalyticsApi(client),
+    discovery: createDiscoveryApi(client),
     lists: createNamedListsApi(client),
     diagnostics: createDiagnosticsApi(client),
     tastings: createTastingsApi(client, snapshots),

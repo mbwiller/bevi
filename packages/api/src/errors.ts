@@ -18,6 +18,7 @@ const BEVI_CODE_MAP: Record<string, ApiErrorCode> = {
   BEVI_STALE_BUCKET: 'conflict',
   BEVI_STALE_TASTE: 'conflict',
   BEVI_TASTE_UNAVAILABLE: 'unsupported',
+  BEVI_UNSUPPORTED: 'unsupported',
   BEVI_BAD_INDEX: 'validation',
   BEVI_VALIDATION: 'validation',
   BEVI_RATE_LIMITED: 'rate_limited',
