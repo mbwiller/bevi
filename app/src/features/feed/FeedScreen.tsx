@@ -2,11 +2,11 @@ import type { ExplorePost, FeedItem } from '@bevi/shared';
 import { FlashList } from '@shopify/flash-list';
 import { useQueryClient } from '@tanstack/react-query';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useCallback, useMemo } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { flattenPages, restartExplore, useFeed, useStats, useUnreadNotificationCount } from '@/api/hooks';
+import { flattenPages, restartExplore, useFeed, useStats, useUnreadNotificationCount, useUserFeed } from '@/api/hooks';
 import { keys } from '@/api/keys';
 import { Announce } from '@/components/Announce';
 import { Arrive, useArrival } from '@/components/Arrive';
@@ -16,6 +16,9 @@ import { Header, type HeaderAction } from '@/components/Header';
 import { SearchBar } from '@/components/SearchBar';
 import { SegmentedTabs } from '@/components/SegmentedTabs';
 import { Skeleton } from '@/components/Skeleton';
+import { FeedPeople, recentPeople } from '@/features/gather/FeedPeople';
+import { PhotoStories, type StoryPosition } from '@/features/gather/PhotoStories';
+import { ThemePicker } from '@/features/gather/ThemePicker';
 import { usePullToRefresh } from '@/lib/usePullToRefresh';
 import { spacing, type, useTheme } from '@/theme';
 
@@ -70,14 +73,22 @@ function PostSkeletons({ count }: { count: number }) {
  * the author's Follow pill (`useExplorePosts`). Pull to refresh starts a fresh sequence.
  */
 export function FeedScreen() {
-  const { colors } = useTheme();
+  const { colors, gather } = useTheme();
   const router = useRouter();
   const params = useLocalSearchParams<{ segment?: string }>();
   const segment = parseFeedSegment(params.segment);
   const exploring = segment === 'explore';
   const stats = useStats();
-  const feed = useFeed();
-  const { renderItem: renderPost, commentsFor, closeComments, postGone, notice, safety: postSafety, ownPost } = useFeedPostActions();
+  const [friendId, setFriendId] = useState<string>();
+  const [themes, setThemes] = useState(false);
+  const [story, setStory] = useState<StoryPosition | null>(null);
+  const everyone = useFeed();
+  const people = useMemo(() => recentPeople(flattenPages(everyone.data)), [everyone.data]);
+  const selected = gather && !exploring && people.some((p) => p.id === friendId) ? friendId : undefined;
+  const personal = useUserFeed(selected);
+  const feed = selected ? personal : everyone;
+  const { renderItem: renderPost, commentsFor, openComments, closeComments, postGone, notice, safety: postSafety, ownPost } =
+    useFeedPostActions({ onStory: gather ? setStory : undefined });
   const explore = useExplorePosts(exploring);
   const { renderItem: renderExplore } = explore;
   const qc = useQueryClient();
@@ -135,7 +146,18 @@ export function FeedScreen() {
     />
   );
 
-  const header = (
+  const header = gather ? (
+    <View>
+      <FeedPeople people={people} selected={selected} exploring={exploring}
+        onFilter={(id) => {
+          setFriendId(id);
+          if (exploring) router.setParams({ segment: 'feed' });
+        }}
+        onExplore={() => router.setParams({ segment: 'explore' })} />
+      {exploring || (!feed.isPending && posts.length === 0) ? <BevOfPeriod /> : null}
+      {!exploring && !selected && followingNobody && posts.length > 0 ? followPrompt : null}
+    </View>
+  ) : (
     <View>
       <Pressable
         onPress={() => router.push({ pathname: '/add', params: { focus: '1' } })}
@@ -197,24 +219,30 @@ export function FeedScreen() {
     )
   ) : feed.isFetchingNextPage ? (
     <PostSkeletons count={1} />
+  ) : feed.isFetchNextPageError ? (
+    <ErrorState error={feed.error} onRetry={() => void feed.fetchNextPage()} />
   ) : (
     <View style={styles.foot} />
   );
   const onEndReached = () => {
     if (exploring) {
       if (xq.hasNextPage && !xq.isFetching && !xq.isFetchNextPageError) void xq.fetchNextPage();
-    } else if (feed.hasNextPage && !feed.isFetchingNextPage) void feed.fetchNextPage();
+    } else if (feed.hasNextPage && !feed.isFetching && !feed.isFetchNextPageError) void feed.fetchNextPage();
   };
   const { refreshing, onRefresh } = usePullToRefresh(() =>
     Promise.all([
-      exploring ? restartExplore(qc) : Promise.all([feed.refetch(), stats.refetch()]),
+      exploring ? restartExplore(qc) : Promise.all([everyone.refetch(), selected && personal.refetch(), stats.refetch()]),
       qc.invalidateQueries({ queryKey: keys.bevOfPeriod() }),
     ]),
   );
 
   return (
     <SafeAreaView edges={['top', 'left', 'right']} style={[styles.screen, { backgroundColor: colors.surface }]}>
-      <Header wordmark actions={actions} />
+      <Header wordmark actions={gather ? [
+        { icon: 'search', label: SEARCH_PLACEHOLDER, onPress: () => router.push({ pathname: '/add', params: { focus: '1' } }) },
+        ...actions,
+        { icon: 'sparkles', label: 'Choose a theme', onPress: () => setThemes(true) },
+      ] : actions} />
       <Announce text={notice} />
       {notice ? (
         <Text style={[type.body, styles.notice, { color: colors.textSecondary }]} role="alert" accessibilityLiveRegion="polite">
@@ -239,6 +267,8 @@ export function FeedScreen() {
       <SafetyFlow {...postSafety} />
       <SafetyFlow {...explore.safety} />
       <OwnPostSheet {...ownPost} />
+      <ThemePicker open={themes} onClose={() => setThemes(false)} />
+      {gather && !exploring ? <PhotoStories posts={posts} position={story} change={setStory} reply={openComments} /> : null}
     </SafeAreaView>
   );
 }

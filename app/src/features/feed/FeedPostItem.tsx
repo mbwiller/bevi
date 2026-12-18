@@ -5,8 +5,9 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Announce } from '@/components/Announce';
 import { orderLine } from '@/features/tastings/order';
 import { FeedPost, POST_AVATAR } from '@/components/FeedPost';
+import { Icon } from '@/components/Icon';
 import { usePressFeedback, type PressFeedback } from '@/components/PressFeedback';
-import { spacing, type, useTheme } from '@/theme';
+import { radius, size, spacing, type, useTheme } from '@/theme';
 
 export interface FeedPostItemProps {
   item: FeedItem;
@@ -22,6 +23,7 @@ export interface FeedPostItemProps {
   /** Opens the post's comments (the comment bubble and "View all N comments"). */
   onComment: () => void;
   onOpenBev: () => void;
+  onPhoto?: (index: number) => void;
   /** Omitted on the actor's own profile, where the avatar has nowhere to go. */
   onOpenActor?: () => void;
   /** Opens the post's More menu: Report post and Block account, or Delete post on the viewer's own post. */
@@ -44,16 +46,20 @@ export const FeedPostItem = memo(function FeedPostItem({
   likeError,
   onComment,
   onOpenBev,
+  onPhoto,
   onOpenActor,
   onMore,
   onOpenPlace,
 }: FeedPostItemProps) {
-  const { colors } = useTheme();
+  const { colors, gather } = useTheme();
   // The actor link is transparent: while it is held, the avatar under it gives way (Press).
   const actorPress = usePressFeedback();
   return (
-    <View testID={`feed-post-${item.id}`} style={[styles.item, { backgroundColor: colors.surface, borderBottomColor: colors.border }]}>
+    <View testID={`feed-post-${item.id}`} style={gather ? styles.conversation : [styles.item, { backgroundColor: colors.surface, borderBottomColor: colors.border }]}>
       <FeedPost
+        key={item.id}
+        conversation={!!gather}
+        onPhoto={onPhoto}
         actor={item.actor}
         you={you}
         bev={item.bev}
@@ -82,6 +88,15 @@ export const FeedPostItem = memo(function FeedPostItem({
         avatarPressStyle={onOpenActor ? actorPress.style : undefined}
         divider={false}
       />
+      {gather ? (
+        <Pressable accessibilityRole="button" accessibilityLabel={`Reply to @${item.actor.handle} about ${item.bev.name}`}
+          onPress={onComment} style={({ pressed }) => [styles.reply, { borderColor: colors.border, backgroundColor: pressed ? colors.input : colors.surface }]}>
+          <Text style={[type.body, styles.replyName, { color: colors.textSecondary }]} numberOfLines={1}>
+            {you ? 'Add a comment…' : `Reply to ${item.actor.displayName.split(' ')[0] || item.actor.handle}…`}
+          </Text>
+          <Icon name="message-circle" color={colors.primary} size={spacing.xl} />
+        </Pressable>
+      ) : null}
       <Announce text={likeError} />
       {likeError ? (
         <Text style={[type.body, styles.error, { color: colors.scoreLow }]} accessibilityLiveRegion="polite" role="alert">
@@ -123,6 +138,12 @@ export function ActorLink({ label, onPress, press }: { label: string; onPress: (
 }
 
 const styles = StyleSheet.create({
+  conversation: { marginHorizontal: spacing.gutter, marginBottom: spacing.xl },
+  reply: {
+    flexDirection: 'row', alignItems: 'center', paddingHorizontal: spacing.lg, minHeight: size.target,
+    marginTop: spacing.sm, borderWidth: 1, borderRadius: radius.pill,
+  },
+  replyName: { flex: 1 },
   item: { borderBottomWidth: 1 },
   error: { paddingHorizontal: spacing.gutter, paddingBottom: spacing.md },
   actor: { position: 'absolute', top: spacing.lg, left: spacing.gutter, width: POST_AVATAR, height: POST_AVATAR, borderRadius: POST_AVATAR / 2 },

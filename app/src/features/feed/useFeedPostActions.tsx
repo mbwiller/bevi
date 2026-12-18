@@ -23,7 +23,10 @@ const NOTICE_MS = 6000;
  * delete on your own), and the "post is gone" notice. Shared by the Feed,
  * Profile › Activity and the Post screen so they agree. `linkActors: false` drops the avatar link (on that person's own profile).
  */
-export function useFeedPostActions({ linkActors = true }: { linkActors?: boolean } = {}) {
+export function useFeedPostActions({ linkActors = true, onStory }: {
+  linkActors?: boolean;
+  onStory?: (position: { eventId: string; photo: number }) => void;
+} = {}) {
   const router = useRouter();
   const me = useMe();
   const add = useAddWantToTry();
@@ -87,6 +90,7 @@ export function useFeedPostActions({ linkActors = true }: { linkActors?: boolean
         <FeedPostItem
           item={item}
           you={you}
+          onPhoto={onStory && item.tasting?.photoUrls.length ? (photo) => onStory({ eventId: item.id, photo }) : undefined}
           onRank={rankable ? () => router.push({ pathname: '/rank/[bevId]', params: { bevId: item.bev.id } }) : undefined}
           onSave={() =>
             item.inMyWantToTry ? remove.mutate(item.bev.id) : add.mutate({ bevId: item.bev.id, viaUserId: you ? undefined : item.actor.id })
@@ -105,7 +109,7 @@ export function useFeedPostActions({ linkActors = true }: { linkActors?: boolean
         />
       );
     },
-    [add, remove, like, likeErrors, openComments, router, meId, canSeeAlcohol, linkActors, openSafety],
+    [add, remove, like, likeErrors, openComments, router, meId, canSeeAlcohol, linkActors, openSafety, onStory],
   );
 
   return {
