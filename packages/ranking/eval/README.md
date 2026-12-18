@@ -4,7 +4,10 @@ Measures the **current** prediction engine and its baselines on held-out data, s
 changes (Pearson, graph neighbours, `docs/graph_db_implementation.md` Stages 3–5) are judged
 against numbers rather than intuition. No formula changes and nothing exported from
 `src/index.ts`: `npm run bundle:smoke` fails if the bundle reaches `eval/`, `test/` or `scripts/`.
-Everything here is pure except `cli.ts`, which reads the export file.
+The export reader lives in `cli.ts`. The separate [catalog-based persona simulation](PERSONAS.md)
+reads only the checked-in catalog. Start with `npm run eval:personas -w packages/ranking` for
+an offline comparison of taste profiles, ranking placement and recommendation policies.
+Use the real-data procedure below for evidence about people using Bevi.
 
 ## Commands (from the repo root)
 
