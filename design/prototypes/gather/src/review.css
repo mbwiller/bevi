@@ -1,0 +1,74 @@
+/* The surrounding viewer is separate from the phone UI. */
+.review {
+  --edge: max(24px, calc((100vw - 1110px) / 2));
+  --review-accent: var(--pour);
+  display: flex; flex-direction: column; min-height: 100svh;
+  background: linear-gradient(116deg, #faf9f6 31%, color-mix(in srgb, var(--wash) 65%, white) 120%);
+}
+.review[data-gather-theme=midnight] { --review-accent: #1e5b55; }
+.site-header, .review footer {
+  display: flex; align-items: center; gap: 16px; padding: 14px var(--edge);
+  font: 500 13px 'DM Sans', sans-serif;
+}
+.site-header { justify-content: space-between; border-bottom: 1px solid #2229201a; }
+.site-header .gather-kicker { font-size: 18px; color: #282e27; }
+.site-header .gather-kicker b { color: var(--review-accent); font-size: 32px; }
+.site-actions { display: flex; align-items: center; gap: 8px; }
+.site-button, .gather-palette-button {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 0 15px; border-radius: 12px; border: 1px solid #1a282021; font-weight: 650;
+  background: #ffffff85;
+}
+.site-button .icon { width: 16px; height: 16px; }
+.site-button.subtle { border-color: transparent; background: transparent; }
+.site-button[data-action=copy-link] { color: white; background: #263029; }
+.review main {
+  flex: 1; display: grid; grid-template-columns: minmax(224px, 296px) 393px; gap: clamp(35px,9vw,152px);
+  align-items: center; justify-content: center; padding: 26px;
+}
+.review-notes { font: 500 16px/1.5 'DM Sans', sans-serif; }
+.review-notes .eyebrow { color: var(--review-accent); letter-spacing: .14em; font: 700 11px/1.4 'DM Sans', sans-serif; text-transform: uppercase; }
+.review-notes h1 { font-size: clamp(55px,6vw,78px); letter-spacing: -.075em; line-height: 1.2; }
+.review-notes p { color: #555c53; margin-top: 5px; text-wrap: pretty; }
+.review-notes nav { display: grid; gap: 2px; padding: 24px 0 28px; }
+.review-tab { display: flex; gap: 13px; align-items: center; border-radius: 14px; padding: 0 16px; min-height: 47px; }
+.review-tab .icon:last-child { margin-left: auto; width: 17px; }
+.review-tab[aria-pressed=true] { background: var(--wash); color: var(--foreground,var(--ink)); font-weight: 700; }
+.review-notes .gather-palette-button { font-size: 15px; margin: 10px 0 24px; }
+.review-notes .review-fine { font-size: 13px; line-height: 1.55; color: #5e645e; }
+.review footer { border-top: 1px solid #2229201a; font-size: 13px; color: #283831; padding-block: 4px; }
+.review footer span { margin-right: auto; }
+.review footer a { min-height: 44px; display: inline-flex; align-items: center; gap: 6px; }
+.review footer .icon { width: 15px; height: 15px; transform: rotate(-45deg); }
+.live-device { height: clamp(650px,calc(100svh - 180px),852px); }
+@media (max-width: 762px) {
+  .review { --edge: 16px; }
+  .site-header { padding-block: 7px; }
+  .site-header .gather-kicker { font-size: 15px; }
+  .site-header .gather-kicker b { font-size: 26px; }
+  .site-actions { gap: 3px; }
+  .site-button { font-size: 12px; padding-inline: 10px; }
+  .review main { display: flex; padding: 20px 0; }
+  .stage { width: min(100%,430px); }
+  .live-device { width: 100%; height: clamp(640px,calc(100svh - 145px),852px); }
+  .review-notes { display: none; }
+}
+@media (max-width: 480px) {
+  .review { --edge: 12px; background: var(--paper); }
+  .review main { padding: 0; }
+  .site-header, .review footer { background: #faf9f6; gap: 8px; }
+  .site-header .gather-kicker { font-size: 0; gap: 0; }
+  .site-header .gather-kicker b::after { display: none; }
+  .site-button { padding-inline: 8px; font-size: 11px; gap: 5px; }
+  .site-button .icon { display: none; }
+  .site-actions .gather-swatches i { width: 14px; height: 14px; }
+  .live-device { border: 0; border-radius: 0; padding: 0; box-shadow: none; height: max(640px,calc(100dvh - 59px)); }
+  .live-device .app { border-radius: 0; }
+  .live-device .status-bar { display: none; }
+  .live-device .app-content { padding-top: 4px; }
+  .review footer { font-size: 11px; }
+  .review footer .icon { width: 12px; }
+}
+@media (max-height: 630px) and (min-width: 520px) {
+  .review main { align-items: start; }
+}

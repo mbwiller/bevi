@@ -1,0 +1,95 @@
+[
+  {
+    "id": "chai",
+    "name": "Chai",
+    "description": "Cream & terracotta",
+    "colors": {
+      "paper": "#fffbf6",
+      "wash": "#f6e8dc",
+      "ink": "#33251f",
+      "secondary": "#705345",
+      "pour": "#a54020",
+      "pop": "#ffb379",
+      "rim": "#e7d4c4",
+      "ring": "#db5d37"
+    }
+  },
+  {
+    "id": "matcha",
+    "name": "Matcha",
+    "description": "Sage & lime",
+    "colors": {
+      "paper": "#fafcf5",
+      "wash": "#e7efd8",
+      "ink": "#21321f",
+      "secondary": "#4c6241",
+      "pour": "#386123",
+      "pop": "#c9df73",
+      "rim": "#d3dfc2",
+      "ring": "#78a03c"
+    }
+  },
+  {
+    "id": "blueberry",
+    "name": "Blueberry",
+    "description": "Sky & cobalt",
+    "colors": {
+      "paper": "#f7faff",
+      "wash": "#e0ecff",
+      "ink": "#172c54",
+      "secondary": "#405a7f",
+      "pour": "#2153b6",
+      "pop": "#90c6ff",
+      "rim": "#c9d9f2",
+      "ring": "#428cef"
+    }
+  },
+  {
+    "id": "hibiscus",
+    "name": "Hibiscus",
+    "description": "Blush & berry",
+    "colors": {
+      "paper": "#fff8f9",
+      "wash": "#fbe1e7",
+      "ink": "#4b1729",
+      "secondary": "#804455",
+      "pour": "#a5234e",
+      "pop": "#ff9fb1",
+      "rim": "#f2cbd6",
+      "ring": "#ee5379"
+    }
+  },
+  {
+    "id": "ube",
+    "name": "Ube",
+    "description": "Lilac & plum",
+    "colors": {
+      "paper": "#fbf9ff",
+      "wash": "#ede4fa",
+      "ink": "#34224d",
+      "secondary": "#614b7c",
+      "pour": "#6f3fa4",
+      "pop": "#c3abff",
+      "rim": "#ded0eb",
+      "ring": "#8e63d4"
+    }
+  },
+  {
+    "id": "midnight",
+    "name": "Midnight",
+    "description": "Ink & mint",
+    "colors": {
+      "paper": "#111923",
+      "wash": "#223140",
+      "ink": "#11202a",
+      "secondary": "#b6c9d4",
+      "pour": "#83e1c3",
+      "pop": "#56cbb4",
+      "rim": "#38495a",
+      "ring": "#54b2d9",
+      "foreground": "#f3f7fc",
+      "panel": "#192430",
+      "on-pour": "#0d231f"
+    }
+  }
+]
