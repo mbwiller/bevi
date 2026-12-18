@@ -1,4 +1,4 @@
-import { isApiError, type LogTastingInput } from '@bevi/shared';
+import { isApiError, type LogTastingInput, type Usual } from '@bevi/shared';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useEffect, type ReactNode } from 'react';
@@ -30,6 +30,7 @@ interface QuickLogProps {
   bevId: string;
   name: string;
   ownerId: string;
+  usual?: Usual;
   children?: ReactNode;
   onOpenPost?: (postId: string) => void;
 }
@@ -39,13 +40,15 @@ interface QuickLogProps {
  * guards two taps in one frame, recycled cells, and another copy of the same
  * action. A lost response retries exactly one request across screen changes.
  */
-export function QuickLog({ bevId, name, ownerId, children, onOpenPost }: QuickLogProps) {
+export function QuickLog({ bevId, name, ownerId, usual, children, onOpenPost }: QuickLogProps) {
   const { colors } = useTheme();
   const router = useRouter();
   const qc = useQueryClient();
   const log = useLogTasting(ownerId);
   const remove = useRemoveTasting();
-  const key = keys.quickLog(ownerId, bevId);
+  // Distinguish saved variations without putting option text into cache keys.
+  const variation = usual ? usual.id + '/' + usual.revision : '';
+  const key = keys.quickLog(ownerId, bevId, variation);
   const current = () => qc.getQueryData<Receipt>(key) ?? null;
   const set = (value: Receipt) => qc.setQueryData<Receipt>(key, value);
   const receipt = useQuery<Receipt>({ queryKey: key, queryFn: () => null, enabled: false, gcTime: 30 * 60_000 }).data;
@@ -55,19 +58,21 @@ export function QuickLog({ bevId, name, ownerId, children, onOpenPost }: QuickLo
     if (receipt?.phase !== 'posted') return;
     const timeout = setTimeout(
       () => {
-        const latest = qc.getQueryData<Receipt>(keys.quickLog(ownerId, bevId));
-        if (latest?.phase === 'posted' && latest.id === receipt.id) qc.setQueryData(keys.quickLog(ownerId, bevId), null);
+        const latest = qc.getQueryData<Receipt>(keys.quickLog(ownerId, bevId, variation));
+        if (latest?.phase === 'posted' && latest.id === receipt.id)
+          qc.setQueryData(keys.quickLog(ownerId, bevId, variation), null);
       },
       Math.max(0, receipt.at + UNDO_MS - Date.now()),
     );
     return () => clearTimeout(timeout);
-  }, [qc, ownerId, bevId, receipt]);
+  }, [qc, ownerId, bevId, variation, receipt]);
 
   async function send() {
     const previous = current();
     if (!active || (previous && previous.phase !== 'retry')) return;
     const input = previous?.input ?? {
       bevId,
+      ...(usual && Object.keys(usual.order).length ? { order: { ...usual.order } } : {}),
       requestId: Date.now().toString(36) + '-' + Math.random().toString(36).slice(2) + '-quick',
     };
     set({ phase: 'sending', input });
@@ -95,7 +100,7 @@ export function QuickLog({ bevId, name, ownerId, children, onOpenPost }: QuickLo
     }
   }
 
-  if (!active) return null;
+  if (!active || (usual && (usual.bevId !== bevId || usual.score === null))) return null;
   if (receipt && 'id' in receipt) {
     const removing = receipt.phase === 'removing';
     const status =

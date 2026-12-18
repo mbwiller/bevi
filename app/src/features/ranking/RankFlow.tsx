@@ -23,6 +23,7 @@ import { DiscardSheet } from './DiscardSheet';
 import { GutCheck } from './GutCheck';
 import { NoteStep } from './NoteStep';
 import { Notice } from './Notice';
+import { SaveUsual } from '@/features/tastings/UsualActions';
 import { RankResult } from './RankResult';
 import { DraftPrompt } from '@/features/drafts/DraftPrompt';
 import { draftEpoch, loadRankingDraft, removeRankingDraft, saveRankingDraft, type RankingDraft } from '@/features/drafts/storage';
@@ -477,7 +478,9 @@ export function RankFlow({ bevId, rerank = false, detailIfRanked = false, return
   } else if (phase === 'result' && outcome) {
     content = (
       <Screen>
-        <RankResult bevName={bev.name} result={outcome} onDone={leave} />
+        <RankResult bevName={bev.name} result={outcome} onDone={leave}>
+          {ordersEnabled && owner === outcome.ranking.userId ? <SaveUsual ownerId={owner} bevId={bevId} order={order} /> : null}
+        </RankResult>
       </Screen>
     );
   }

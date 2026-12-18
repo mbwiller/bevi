@@ -5,6 +5,7 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAppConfig, useBev, useMe } from '@/api/hooks';
 import { useLogTasting, useRemoveTasting, useTastings, useUpdateTastingNote } from '@/api/hooks/tastings';
+import { supportsUsuals, useUsuals } from '@/api/hooks/usuals';
 import { flattenPages } from '@/api/hooks/util';
 import { BevImage } from '@/components/BevImage';
 import { Button } from '@/components/Button';
@@ -22,10 +23,13 @@ import { size, spacing, type, useTheme } from '@/theme';
 
 import { OrderField } from './OrderField';
 import { orderLine } from './order';
+import { SaveUsual } from './UsualActions';
 
 interface TastingProps {
   bevId: string;
   startLogging?: boolean;
+  usualId?: string;
+  revision?: string;
 }
 
 export function TastingScreen(props: TastingProps) {
@@ -42,19 +46,70 @@ export function TastingScreen(props: TastingProps) {
         )}
       </SafeAreaView>
     );
+  if (props.startLogging && (props.usualId !== undefined || props.revision !== undefined))
+    return (
+      <UsualComposer
+        key={JSON.stringify([me.data.id, props.bevId, props.usualId, props.revision])}
+        {...props}
+        ownerId={me.data.id}
+      />
+    );
   // A route/account change must also discard in-flight pickers, retries and edits.
   return (
     <TastingContent key={JSON.stringify([me.data.id, props.bevId, props.startLogging])} {...props} ownerId={me.data.id} />
   );
 }
 
-function TastingContent({ bevId, startLogging = false, ownerId }: TastingProps & { ownerId: string }) {
+/** Look up an opaque preset on this account. Links carry no private preparation and never post. */
+function UsualComposer({ ownerId, bevId, usualId, revision }: TastingProps & { ownerId: string }) {
+  const config = useAppConfig();
+  const enabled = supportsUsuals(config.data?.drinkOrdersEnabled === true);
+  const mine = useUsuals(ownerId, enabled, true);
+  const back = useBack();
+  const [initial, setInitial] = useState<DrinkOrder>();
+  const match = mine.data?.find(
+    (u) => u.id === usualId && u.bevId === bevId && String(u.revision) === revision && u.score !== null,
+  );
+  useEffect(() => {
+    // Once opened, this is an independent draft. Never replace edits on a refetch.
+    if (!initial && enabled && match && mine.isFetchedAfterMount && !mine.isFetching && !mine.isError)
+      setInitial(match.order);
+  }, [initial, enabled, match, mine.isFetchedAfterMount, mine.isFetching, mine.isError]);
+  if (initial) return <TastingContent ownerId={ownerId} bevId={bevId} startLogging initialOrder={initial} />;
+  return (
+    <SafeAreaView style={styles.fill}>
+      <Header title="Log tasting" onBack={back} />
+      {config.isPending || (enabled && !mine.isError && (!mine.isFetchedAfterMount || mine.isFetching || !!match)) ? (
+        <Skeleton variant="text" lines={3} />
+      ) : config.isError && !config.data ? (
+        <ErrorState error={config.error} onRetry={() => void config.refetch()} />
+      ) : enabled && mine.isError ? (
+        <ErrorState error={mine.error} onRetry={() => void mine.refetch()} />
+      ) : (
+        <ErrorState
+          error={new ApiError('not_found', 'Unavailable usual')}
+          title="This usual is unavailable"
+          message="Go back to My usuals to choose a current order."
+        />
+      )}
+    </SafeAreaView>
+  );
+}
+
+function TastingContent({
+  bevId,
+  startLogging = false,
+  ownerId,
+  initialOrder,
+}: TastingProps & { ownerId: string; initialOrder?: DrinkOrder }) {
   const { colors } = useTheme(),
     back = useBack();
   const bev = useBev(bevId),
     history = useTastings(bevId, ownerId);
   const orders = useAppConfig().data?.drinkOrdersEnabled === true;
-  const [order, setOrder] = useState<DrinkOrder>();
+  const [order, setOrder] = useState<DrinkOrder | undefined>(
+    initialOrder && Object.keys(initialOrder).length ? initialOrder : undefined,
+  );
   const log = useLogTasting(ownerId),
     remove = useRemoveTasting(),
     edit = useUpdateTastingNote();
@@ -150,7 +205,7 @@ function TastingContent({ bevId, startLogging = false, ownerId }: TastingProps &
         <ScrollView contentContainerStyle={styles.body} {...FORM_SCROLL}>
           <Text style={[type.screenTitle, { color: colors.text }]}>{bev.data.name}</Text>
           <Text style={[type.body, { color: colors.textSecondary }]}>
-            This adds a post. Your ranking, streak, points and map location stay as they are.
+            Share this order in a new post with your current score. Your ranking stays the same.
           </Text>
           {!bev.data.myRanking ? (
             <ErrorState error={new ApiError('validation', 'Rank this Bev once before logging a tasting')} />
@@ -165,6 +220,9 @@ function TastingContent({ bevId, startLogging = false, ownerId }: TastingProps &
                   setError(null);
                 }}
               />
+              {orders ? (
+                <SaveUsual ownerId={ownerId} bevId={bevId} order={order} disabled={saving || !!pending.current} />
+              ) : null}
               <TextField
                 label="Caption"
                 value={note}
@@ -172,7 +230,13 @@ function TastingContent({ bevId, startLogging = false, ownerId }: TastingProps &
                 maxLength={140}
                 editable={!pending.current && !saving}
               />
-              <Button variant="outlined" disabled={!!pending.current || saving} onPress={() => setPicking(true)}>
+              <Button
+                block
+                icon="map-pin"
+                variant="outlined"
+                disabled={!!pending.current || saving}
+                onPress={() => setPicking(true)}
+              >
                 {venue ? `Place: ${venue.name}` : 'Add place'}
               </Button>
               {venue ? (
@@ -187,12 +251,14 @@ function TastingContent({ bevId, startLogging = false, ownerId }: TastingProps &
                       <BevImage src={photo.photo.uri} alt={`Tasting photo ${index + 1}`} size={size.bevImageStrip} />
                     ) : null}
                     <Button
+                      block
+                      icon="image"
                       variant="outlined"
                       disabled={!!pending.current || saving}
                       accessibilityLabel={`Choose tasting photo ${index + 1}`}
                       onPress={() => void photo.choose('library')}
                     >
-                      {photo.photo ? 'Replace photo' : `Add photo ${index + 1}`}
+                      {photo.photo ? 'Replace photo' : index === 0 ? 'Add a photo' : 'Add another photo'}
                     </Button>
                     {photo.phase !== 'empty' ? (
                       <Button
@@ -222,10 +288,16 @@ function TastingContent({ bevId, startLogging = false, ownerId }: TastingProps &
                   }
                 />
               ) : null}
-              <Button loading={saving} disabled={!!order && !orders && !pending.current} onPress={() => void save()}>
+              <Button
+                block
+                variant="primary"
+                loading={saving}
+                disabled={!!order && !orders && !pending.current}
+                onPress={() => void save()}
+              >
                 {error && pending.current ? 'Retry' : 'Save tasting'}
               </Button>
-              <Button variant="outlined" disabled={saving} onPress={cancel}>
+              <Button block variant="ghost" disabled={saving} onPress={cancel}>
                 Cancel
               </Button>
               {pending.current && error ? (
@@ -252,7 +324,11 @@ function TastingContent({ bevId, startLogging = false, ownerId }: TastingProps &
           ListHeaderComponent={
             <View style={styles.body}>
               <Text style={[type.heading, { color: colors.text }]}>{bev.data.name}</Text>
-              {bev.data.myRanking ? <Button onPress={() => reset(true)}>Log tasting</Button> : null}
+              {bev.data.myRanking ? (
+                <Button block variant="primary" onPress={() => reset(true)}>
+                  Log tasting
+                </Button>
+              ) : null}
               {error ? <ErrorState error={error} /> : null}
             </View>
           }
@@ -282,6 +358,9 @@ function TastingContent({ bevId, startLogging = false, ownerId }: TastingProps &
                 >
                   Use this order
                 </Button>
+              ) : null}
+              {orders && bev.data?.myRanking && !editing && !deleting ? (
+                <SaveUsual key={item.id} ownerId={ownerId} bevId={bevId} order={item.order} />
               ) : null}
               {editing?.id === item.id ? (
                 <>

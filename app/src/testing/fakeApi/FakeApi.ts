@@ -48,6 +48,8 @@ import {
   ApiError,
   ANALYTICS_DEFINITIONS,
   isDrinkOrder,
+  MAX_USUALS,
+  type Usual,
   type DrinkOrder,
   type UsageEvent,
   NYC_BOUNDS,
@@ -515,6 +517,57 @@ export class FakeApi implements BeviApi {
       this.db.sessionUserId=null;this.emit();
     },true),
   };
+
+  private myUsuals(me: FakeUser): Usual[] {
+    return (this.db.usuals ?? []).flatMap(row => {
+      if (row.ownerId !== me.id) return [];
+      const bevId = this.resolvedBevId(row.bevId);
+      const bev = this.db.bevs.find(b => b.id === bevId);
+      if (!bev || !this.visible(bev, me) || (bev.status && bev.status !== 'active' && bev.createdById !== me.id)) return [];
+      return [{id: row.id, revision: row.revision, bevId, name: bev.name, brand: bev.brand,
+        order: {...row.order}, score: this.rankingOf(me.id, bevId)?.score ?? null}];
+    });
+  }
+
+  usuals: NonNullable<BeviApi['usuals']> = {
+    list: () => this.call('usuals.list', () => {
+      const me = this.requireUser();
+      return this.appConfig.drinkOrdersEnabled ? this.myUsuals(me) : [];
+    }),
+    save: ({bevId, order, replace}) => this.call('usuals.save', () => {
+      const me = this.requireUser();
+      if (!this.appConfig.drinkOrdersEnabled) fail('unsupported', 'My usuals is unavailable');
+      if (!isDrinkOrder(order)) invalid('order', 'Invalid drink options');
+      const id = this.resolvedBevId(bevId);
+      const bev = this.bev(id);
+      if (!this.rankingOf(me.id, id) || !this.visible(bev, me) ||
+          (bev.status && bev.status !== 'active' && bev.createdById !== me.id)) fail('not_found', 'Rank this drink first');
+      const mine = this.myUsuals(me);
+      const existing = mine.find(u => u.bevId === id && sameOrder(order, u.order));
+      const rows = this.db.usuals ??= [];
+      if (replace) {
+        const prev = mine.find(u => u.id === replace.id && u.bevId === id) ?? fail('not_found', 'No such usual');
+        if (existing?.id === prev.id) return prev;
+        if (existing || replace.revision !== prev.revision) fail('conflict', 'Check your saved orders');
+        rows.splice(rows.findIndex(row => row.id === prev.id), 1);
+      } else {
+        if (existing) return existing;
+        if (mine.length >= MAX_USUALS) invalid('usuals', 'Your usuals are full', 'full');
+      }
+      rows.unshift({ id: replace?.id ?? this.nextId('usual'), ownerId: me.id, bevId: id,
+        revision: (replace?.revision ?? 0) + 1, order: {...order} });
+      return this.myUsuals(me)[0]!;
+    }, true),
+    remove: ({id, revision}) => this.call('usuals.remove', () => {
+      const me = this.requireUser();
+      if (!this.appConfig.drinkOrdersEnabled) fail('unsupported', 'My usuals is unavailable');
+      const rows = this.db.usuals ?? [];
+      const row = rows.find(r => r.id === id && r.ownerId === me.id) ?? fail('not_found', 'No such usual');
+      if (row.revision !== revision) fail('conflict', 'Check the latest usual');
+      rows.splice(rows.indexOf(row), 1);
+    }, true),
+  };
+
   tastings: NonNullable<BeviApi['tastings']> = {
     list:(bevId,page)=>this.call('tastings.list',()=>{const me=this.requireUser();this.requireVisible(this.bev(bevId),me);
       const rows=Object.values(this.db.tastingPosts??{}).filter(t=>t.userId===me.id&&t.record.bevId===bevId)
@@ -1493,6 +1546,7 @@ export class FakeApi implements BeviApi {
       .filter((w) => w.userId !== userId)
       .map((w) => (w.viaUserId === userId ? { ...w, viaUserId: null } : w));
     db.feed = db.feed.filter((e) => e.actorId !== userId);
+    if (db.usuals) db.usuals = db.usuals.filter(row => row.ownerId !== userId);
     for(const [id,t] of Object.entries(db.tastingPosts??{}))if(t.userId===userId)delete db.tastingPosts![id];
     db.unpostedRankings = (db.unpostedRankings ?? []).filter((e) => e.userId !== userId);
     const events = new Set(db.feed.map((e) => e.id));
