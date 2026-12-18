@@ -2,6 +2,12 @@
 
 **[Review the combined app](https://github.com/mbwiller/bevi/tree/ui/gather-corrections)** on `ui/gather-corrections`. The nine changes build on [Gather at 7c35bdd5](https://github.com/mbwiller/bevi/commit/7c35bdd5377be21fe6b1cce6545f78883f5300b9), which includes the feature stack through #424, contract 3.29 and ranking 1.11. This checkout defaults to Gather. Switch to Classic Bevi in **Settings → Appearance** to check both layouts. No new native dependencies in these nine changes. The [underlying app](GATHER.md#check-out-the-implementation) still needs a compatible binary.
 
+[![Taste summary, first feed and nearby drinks in the exported Gather app](../design/gather/discovery.png)](../design/gather/discovery.png)
+
+[![Barcode miss, matching the product to an existing drink, and confirming a menu correction](../design/gather/corrections.png)](../design/gather/corrections.png)
+
+These are screenshots of the exported Bevi app at 393 × 852. Accounts, scores, locations, package matches and menus are synthetic. Use them to check layout and copy. They provide no evidence for approving a real correction.
+
 ## Review order
 
 The base of each PR is the immediately preceding branch. Review each diff against that base. None targets production. The table orders Git history. See [selective adoption](#selective-adoption) for runtime dependencies.
@@ -69,6 +75,16 @@ git diff --cached --stat
 ```
 
 Repeat with the actual reviewed parent and child for each row. When refs have moved, use the saved commit IDs. Resolve conflicts in the destination worktree, inspect the staged diff, and keep each lane in its own PR. Check for migration timestamp collisions and verify all prerequisites before the first application. Never renumber an applied migration. Recheck the full suite and rehearse a clean database reset before a production decision.
+
+### Rehearsal on Classic
+
+The rehearsal used the feature base [3c469b3c](https://github.com/mbwiller/bevi/commit/3c469b3c1951438e5f4542655cb7bbbf9419b2fd), before the Gather interface. This is a compatibility check for a destination with the dependencies through #424. The original December 18 main baseline, 0b01fa37, lacks those dependencies.
+
+1. #425–430 applied as six parent-relative changes without UI edits. The engagement pair and scoring also applied independently with #425. Taking only #425, #429 and #430 required resolving one inventory edit in `supabase/tests/41_blocks_and_reports.test.sql`. Keep the destination helper list and add `retail_code` and `review_catalog_suggestion`. Include `gather_engagement_period` only when taking #426 too. Never disable the inventory assertion.
+2. Apply each UI change in order. On Classic, exclude `app/GATHER*.md`, `design/gather/*`, `app/src/features/bug-report/componentFiles.generated.ts` and `app/src/features/feed/FeedScreen.tsx` from the automatic patch. Add a `--exclude='<path>'` argument for each pattern to `git apply`. Keep the destination's own handoff and theme settings.
+3. Port [the feed logic](src/features/feed/FeedScreen.tsx) by hand. Preserve Classic’s `useFeed()`, `useFeedPostActions()`, `Header`, segmented control and post handling. Take the pick row type, callbacks, `useFirstPicks`, actual-view handling, list anchoring and follow prompt from #431. On Classic, `showPicks` requires the Feed segment, zero follows and a completed, successful feed read. Drop the Gather-only person selection check. On refresh include `feed.refetch()`, `stats.refetch()` and the conditional picks refresh. Keep the first-session introduction and add the #432 nearby button above it in Classic’s header. Skip the story, people strip and theme controls.
+4. Regenerate the index with `npm run gen:components -w app` and check the privacy mirror. Retest starter, first feed, Explore, nearby, scanner and branch review. The two list-order tests cover both an asynchronous summary and an established user's feed. Verify the actual screen in the web export too. When recommendations arrive, the heading and first pick must stay on-screen.
+5. Nearby allows 750 ms for the first prediction before loading listings independently. A slower answer can add scores to the same results without another location query. Pull to refresh to re-evaluate menu order. A new area, background transition or account change must not inherit the previous location.
 
 ## Database and function order
 
