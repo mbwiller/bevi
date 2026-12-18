@@ -7,6 +7,7 @@ import { Avatar } from '@/components/Avatar';
 import { Button } from '@/components/Button';
 import { IconButton } from '@/components/IconButton';
 import { Sheet } from '@/components/Sheet';
+import { orderLine } from '@/features/tastings/order';
 import { formatScore } from '@/lib/format';
 import { radius, spacing, type, useTheme } from '@/theme';
 
@@ -28,6 +29,7 @@ export function PhotoStories({ posts, position, change, reply }: StoryProps) {
     (item.tasting?.photoUrls ?? []).map((uri, photo) => ({ item, photo, uri }))), [posts, position]);
   const index = stories.findIndex(({ item, photo }) => item.id === position?.eventId && photo === position.photo);
   const story = stories[index];
+  const preparation = orderLine(story?.item.tasting?.order);
   const jump = (step: number) => {
     const next = stories[index + step];
     if (next) change({ eventId: next.item.id, photo: next.photo });
@@ -65,6 +67,7 @@ export function PhotoStories({ posts, position, change, reply }: StoryProps) {
             <IconButton icon="chevron-right" label="Next photo" disabled={index === stories.length - 1} onPress={() => jump(1)} />
           </View>
           {story.item.note ? <Text style={[type.bodyLarge, { color: colors.text }]}>{story.item.note}</Text> : null}
+          {preparation ? <Text style={[type.body, { color: colors.textSecondary }]}>{preparation}</Text> : null}
         </View>
       ) : null}
     </Sheet>

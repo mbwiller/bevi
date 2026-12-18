@@ -4,7 +4,8 @@ import { useCallback, useMemo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { api } from '@/api/client';
-import { flattenPages, useWantToTry } from '@/api/hooks';
+import { flattenPages, useAppConfig, useWantToTry } from '@/api/hooks';
+import { supportsUsuals } from '@/api/hooks/usuals';
 import { BevRow } from '@/components/BevRow';
 import { Button } from '@/components/Button';
 import { EmptyState } from '@/components/EmptyState';
@@ -21,6 +22,7 @@ import { useShelves } from './useShelves';
 export function Shelves({ filter, clear }: { filter?: string; clear: () => void }) {
   const router = useRouter();
   const { colors } = useTheme();
+  const showUsuals = supportsUsuals(useAppConfig().data?.drinkOrdersEnabled === true);
   const { canSeeAlcohol, ranked, rankings, shelves, shelf, mine, detail, list, waiting } = useShelves(filter);
   const saved = useWantToTry();
   const bookmarks = useMemo(() => flattenPages(saved.data), [saved.data]);
@@ -64,7 +66,6 @@ export function Shelves({ filter, clear }: { filter?: string; clear: () => void 
       {!filter ? (
         <View style={styles.links}>
           <Button variant="ghost" onPress={() => router.setParams({ tab: 'bevd' })}>Bev'd</Button>
-          <Button variant="ghost" onPress={() => router.setParams({ tab: 'recommended' })}>For you</Button>
           <Button variant="ghost" onPress={() => router.setParams({ tab: 'top' })}>Top</Button>
         </View>
       ) : null}
@@ -105,9 +106,23 @@ export function Shelves({ filter, clear }: { filter?: string; clear: () => void 
   return (
     <FlashList key="overview" data={shelves} keyExtractor={(item) => item.id} renderItem={renderShelf}
       refreshing={refreshing} onRefresh={onRefresh}
-      ListHeaderComponent={!ranked.length && !bookmarks.length && !partial && !rankings.isError && !saved.isError ?
-        <EmptyState title="Start your shelves" body="Rank or save a Bev and it will appear here."
-          action="Find a Bev" onAction={() => router.push('/add')} /> : null}
+      ListHeaderComponent={
+        <>
+          <View style={[styles.links, styles.shortcuts]}>
+            <Button variant="ghost" icon="heart" onPress={() => router.setParams({ tab: 'recommended' })}>
+              For you
+            </Button>
+            {showUsuals ? (
+              <Button variant="ghost" icon="lock" onPress={() => router.push('/lists/usuals')}>
+                My usuals
+              </Button>
+            ) : null}
+          </View>
+          {!ranked.length && !bookmarks.length && !partial && !rankings.isError && !saved.isError ?
+            <EmptyState title="Start your shelves" body="Rank or save a Bev and it will appear here."
+              action="Find a Bev" onAction={() => router.push('/add')} /> : null}
+        </>
+      }
       ListFooterComponent={footer} />
   );
 }
@@ -115,6 +130,7 @@ export function Shelves({ filter, clear }: { filter?: string; clear: () => void 
 const styles = StyleSheet.create({
   footer: { paddingHorizontal: spacing.gutter, paddingBottom: spacing.xxl, gap: spacing.md },
   links: { flexDirection: 'row', justifyContent: 'space-around', flexWrap: 'wrap' },
+  shortcuts: { marginHorizontal: spacing.gutter, paddingTop: spacing.xs, paddingBottom: spacing.md, rowGap: spacing.sm },
   detail: { paddingTop: spacing.sm, marginBottom: spacing.sm },
   seeRankings: { alignSelf: 'stretch', marginHorizontal: spacing.gutter },
 });

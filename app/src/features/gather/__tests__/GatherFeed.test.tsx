@@ -5,6 +5,7 @@ import { act, fireEvent, renderRouter, screen, waitFor, within } from 'expo-rout
 
 import { api } from '@/api/client';
 import Feed from '@/app/(tabs)/feed/index';
+import MapScreen from '@/app/(tabs)/map/index';
 import { formatScore } from '@/lib/format';
 import { controls, FRIEND, userIdFor } from '@/testing/fakeApi';
 import { grabModalDismiss } from '@/testing/modalDismiss';
@@ -22,7 +23,7 @@ function Stub() { return null; }
 async function start() {
   const result = renderRouter({
     _layout: Layout, 'feed/index': Feed, 'add/index': Stub, 'bev/[id]': Stub, 'rank/[bevId]': Stub,
-    'user/[id]/index': Stub, 'profile/index': Stub, people: Stub, notifications: Stub,
+    'user/[id]/index': Stub, 'profile/index': Stub, 'map/index': MapScreen, people: Stub, notifications: Stub,
   }, { initialUrl: '/feed' });
   await result;
   return () => result.getPathnameWithParams();
@@ -70,19 +71,46 @@ it('keeps two photos of the same Bev separate and replies to the viewed event af
   const first = (await api.feed.getFeed({ limit: 20 })).items[0]!;
   const a = withPhoto(first, 'a');
   const b = withPhoto(first, 'b');
+  a.tasting!.order = { milk: 'Oat milk', sweetness: 0, ice: 'none' };
+  b.tasting!.order = { milk: 'Whole milk', sweetness: 50 };
   expect(recentPeople([a, b])).toEqual([first.actor]);
   jest.spyOn(api.feed, 'getFeed').mockResolvedValue({ items: [a, b], nextCursor: null });
   const comments = jest.spyOn(api.comments, 'list').mockResolvedValue({ items: [], nextCursor: null });
   await start();
   const post = within(await screen.findByTestId(`feed-post-${a.id}`));
+  expect(post.getByTestId('post-order')).toHaveTextContent('Oat milk · 0% sweet · No ice');
   await fireEvent.press(post.getByRole('button', { name: `View ${a.bev.name}, photo 1` }));
   expect(await screen.findByText('1 / 2')).toBeTruthy();
+  const story = within(screen.getByTestId('sheet'));
+  expect(story.getByText('Oat milk · 0% sweet · No ice')).toBeTruthy();
   expect(screen.getByRole('button', { name: 'Close story' })).toBeTruthy();
   await fireEvent.press(screen.getByRole('button', { name: 'Next photo' }));
   expect(screen.getByText('2 / 2')).toBeTruthy();
+  expect(story.queryByText('Oat milk · 0% sweet · No ice')).toBeNull();
+  expect(story.getByText('Whole milk · 50% sweet')).toBeTruthy();
   const dismiss = grabModalDismiss();
   await fireEvent.press(screen.getByRole('button', { name: 'Reply to post' }));
   expect(comments).not.toHaveBeenCalled();
   await act(async () => dismiss());
   await waitFor(() => expect(comments).toHaveBeenCalledWith(b.id, expect.anything()));
+});
+
+it('opens the branch from a logged post even when the ranking has no map pin', async () => {
+  const [ranked] = (await api.rankings.listMine()).items;
+  const venue = (await api.venues.search({ query: 'Lexington Deli' }))[0]!.venue;
+  const record = await api.tastings!.log({
+    bevId: ranked!.bevId, venueId: venue.id, requestId: 'gather-at-deli',
+    order: { size: 'Small', ice: 'light' }, note: 'After the walk',
+  });
+  const path = await start();
+  const post = within(await screen.findByTestId(`feed-post-${record.id}`));
+  expect(post.getAllByText('After the walk')).toHaveLength(1);
+  expect(post.getByText('Small · Light ice')).toBeTruthy();
+  await fireEvent.press(post.getByLabelText(`At ${venue.name}. Show on the map`));
+  await waitFor(() => expect(path()).toMatch(/^\/map/));
+  const sheet = within(await screen.findByTestId('sheet'));
+  expect(await sheet.findByText('From this post')).toBeTruthy();
+  expect(sheet.getByText(venue.name)).toBeTruthy();
+  expect(sheet.getByLabelText('Directions in Google Maps')).toBeTruthy();
+  expect(await api.venues.bevdMap()).toHaveLength(0);
 });

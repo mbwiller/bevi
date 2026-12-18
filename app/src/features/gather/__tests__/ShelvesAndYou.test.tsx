@@ -6,6 +6,7 @@ import { api } from '@/api/client';
 import Lists from '@/app/(tabs)/lists/index';
 import Profile from '@/app/(tabs)/profile/index';
 import { NamedListsScreen } from '@/features/lists/NamedListsScreen';
+import { UsualsScreen } from '@/features/tastings/UsualsScreen';
 import { formatScore } from '@/lib/format';
 import { controls, MINOR } from '@/testing/fakeApi';
 import { AppearanceProvider } from '@/theme';
@@ -21,6 +22,7 @@ function Stub() { return null; }
 async function start(initialUrl = '/lists') {
   const result = renderRouter({
     _layout: Layout, 'lists/index': Lists, 'profile/index': Profile, 'lists/named': NamedListsScreen,
+    'lists/usuals': UsualsScreen,
     'list/[id]': Stub, 'bev/[id]': Stub, 'rank/[bevId]': Stub, 'add/index': Stub, settings: Stub,
   }, { initialUrl });
   await result;
@@ -40,6 +42,40 @@ afterEach(() => {
 });
 
 const button = (name: string | RegExp) => screen.findByRole('button', { name }, { timeout: 8000 });
+
+it('opens private usuals only on request and quick logs the chosen order without changing a ranking', async () => {
+  const [ranked] = (await api.rankings.listMine()).items;
+  const order = { sweetness: 0, ice: 'none' as const };
+  await api.usuals!.save({ bevId: ranked!.bevId, order });
+  const fetch = jest.spyOn(api.usuals!, 'list');
+  const log = jest.spyOn(api.tastings!, 'log');
+  const path = await start();
+  const usuals = await button('My usuals');
+  expect(fetch).not.toHaveBeenCalled();
+  expect(screen.queryByText(/0% sweet/)).toBeNull();
+  await fireEvent.press(usuals);
+  await waitFor(() => expect(path()).toBe('/lists/usuals'));
+  const label = ranked!.bev.name + ', 0% sweet · No ice';
+  await fireEvent.press(await screen.findByLabelText('Log again, ' + label + ', post with your current score'));
+  await screen.findByText('Logged with your current score');
+  expect(log).toHaveBeenCalledTimes(1);
+  expect(log).toHaveBeenCalledWith({ bevId: ranked!.bevId, order, requestId: expect.any(String) });
+  expect((await api.rankings.listMine()).items[0]).toEqual(ranked);
+  await fireEvent.press(await screen.findByLabelText('Undo log for ' + label));
+  await screen.findByLabelText('Log again, ' + label + ', post with your current score');
+  expect((await api.tastings!.list(ranked!.bevId)).items.some((p) => p.kind === 'occasion')).toBe(false);
+});
+
+it('retains discovery without requesting private orders on a backend without drink customization', async () => {
+  controls.setAppConfig({ drinkOrdersEnabled: false, tasteFeedbackEnabled: false });
+  const fetch = jest.spyOn(api.usuals!, 'list');
+  const path = await start();
+  await button('Open Soda shelf');
+  expect(screen.queryByLabelText('My usuals')).toBeNull();
+  await fireEvent.press(await button('For you'));
+  await waitFor(() => expect(path()).toContain('tab=recommended'));
+  expect(fetch).not.toHaveBeenCalled();
+});
 
 it('opens a category shelf and carries the same real scores to You and Bev detail', async () => {
   const soda = (await api.rankings.listMine()).items.filter((r) => shelfCategory(r.bev.categoryId, true) === 'soda');
