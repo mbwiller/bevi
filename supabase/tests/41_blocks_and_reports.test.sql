@@ -153,6 +153,8 @@ select is(
       and p.proname not in ('is_blocked', 'distance_m', 'venue_json', 'put_bev_location', 'scrub_app_error_text',
         'snapshot_tasting_post','finish_tasting_venue','tasting_json','queue_tasting_media_cleanup','drain_tasting_media_cleanup',
         'bump_recovery_attempt', 'analytics_milestone', 'analytics_reaction', 'analytics_row', 'analytics_period',
+        -- Admin report aggregate only. No block reads or client execution (test 80).
+        'gather_engagement_period',
         -- Order validation is pure. The preset reader filters to auth.uid()
         -- and respects the age gate. Neither is client-executable (test 77).
         'valid_drink_order', 'visible_usuals',
