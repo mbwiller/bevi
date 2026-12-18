@@ -5,6 +5,7 @@ import { fireEvent, renderRouter, screen, waitFor } from 'expo-router/testing-li
 
 import { api } from '@/api/client';
 import { controls } from '@/testing/fakeApi';
+import { milkTea, seedMilkTea } from '@/testing/fakeApi/milkTea';
 import BevDetailScreen from '@/app/bev/[id]';
 
 import { ICON_JOB_STATE_VISIBLE } from '../GeneratedIconPanel';
@@ -58,6 +59,26 @@ beforeEach(() => {
 });
 
 afterEach(() => client.clear());
+
+it('shows the order suggestion on unranked detail without claiming the shop offers it', async () => {
+  controls.emptyUser();
+  await seedMilkTea(api);
+  await open(milkTea.candidate);
+  expect(await screen.findByText('Try it this way, if available')).toBeTruthy();
+  expect(screen.getByText('Oat milk · 50% sweet · Light ice')).toBeTruthy();
+  expect(screen.getByText('Based on your orders for 2 similar Bevs.')).toBeTruthy();
+  expect(screen.queryByLabelText('Use these options')).toBeNull();
+  expect((await api.bevs.get(milkTea.candidate)).myRanking).toBeNull();
+});
+
+it('withholds the order suggestion when option posting is turned off', async () => {
+  controls.emptyUser();
+  await seedMilkTea(api);
+  controls.setAppConfig({ drinkOrdersEnabled: false });
+  await open(milkTea.candidate);
+  await screen.findByText("You'd rate it");
+  expect(screen.queryByText('Try it this way, if available')).toBeNull();
+});
 
 it('a ranked Bev shows your score, its place in the bucket, and Bev it again', async () => {
   const ranked = (await api.rankings.listMine()).items[0]!;

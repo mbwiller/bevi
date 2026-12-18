@@ -1,5 +1,5 @@
 import { BANDS } from '@bevi/ranking';
-import { isApiError, type Bucket, type DrinkOrder, type Venue, type VenueMatch } from '@bevi/shared';
+import { isApiError, type Bucket, type DrinkOrder, type TasteHints, type Venue, type VenueMatch } from '@bevi/shared';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import Animated, { ZoomIn, useReducedMotion } from 'react-native-reanimated';
 
@@ -11,6 +11,7 @@ import { IconButton } from '@/components/IconButton';
 import { ScoreBubble } from '@/components/ScoreBubble';
 import { TextField } from '@/components/TextField';
 import { OrderField } from '@/features/tastings/OrderField';
+import { OrderSuggestion } from '@/features/recommendations/OrderSuggestion';
 import { LocationRow } from '@/features/places/LocationRow';
 import { NOTE_MAX } from '@/state/rankingFlow';
 import { motion, size, spacing, type, useTheme } from '@/theme';
@@ -56,6 +57,7 @@ export interface NoteStepProps {
   /** Confirmed by the existing app-config read; absent on an old backend. */
   photosEnabled?: boolean;
   ordersEnabled?: boolean;
+  suggestedOrder?: TasteHints['suggestedOrder'];
   order?: DrinkOrder;
   onOrderChange?: (value: DrinkOrder) => void;
 }
@@ -89,6 +91,7 @@ export function NoteStep({
   photo,
   photosEnabled = false,
   ordersEnabled = false,
+  suggestedOrder,
   order,
   onOrderChange,
 }: NoteStepProps) {
@@ -134,6 +137,9 @@ export function NoteStep({
             onAccept={onAcceptVenue}
             disabled={saving}
           />
+        ) : null}
+        {ordersEnabled && !order && onOrderChange && suggestedOrder ? (
+          <OrderSuggestion suggestion={suggestedOrder} onApply={onOrderChange} disabled={saving} />
         ) : null}
         {onOrderChange ? (
           <OrderField value={order} enabled={ordersEnabled} onChange={onOrderChange} disabled={saving} />
