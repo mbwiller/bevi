@@ -24,6 +24,10 @@ describe.skipIf(!enabled)('current client with main-only database', () => {
       expect((await api.meta.getAppConfig()).rankingPhotosEnabled).toBe(false);
       expect((await api.meta.getAppConfig()).postPhotoEditingEnabled).toBe(false);
       expect((await api.meta.getAppConfig()).drinkOrdersEnabled).toBe(false);
+      expect((await api.meta.getAppConfig()).venueHighlightsEnabled).toBe(false);
+      expect(await api.venues.nearbySaved!({ lat: 40.75, lng: -73.98 })).toEqual([]);
+      expect(await api.venues.nearbySaved!({ lat: 40.75, lng: -73.98 }, { forMonitoring: true })).toEqual([]);
+      expect(await api.venues.highlights!([userId])).toEqual([]);
       expect(await api.usuals!.list()).toEqual([]);
       const search = await api.bevs.search({ q: 'tea', limit: 10 });
       expect(search.items.length).toBeGreaterThan(0);

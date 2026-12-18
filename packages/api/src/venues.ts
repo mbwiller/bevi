@@ -16,6 +16,8 @@ import {
 } from '@bevi/shared';
 import { mapError } from './errors';
 import { requireUserId } from './currentUser';
+import { createPlaceSignals } from './placeSignals';
+import { createSnapshotCache } from './snapshot';
 import { mapPinPeople, type PinPersonRow } from './places';
 import {
   mapProfile,
@@ -119,8 +121,9 @@ interface BevdAtVenueRow {
  * direct read of a venue from a client, by design, so these RPCs are the whole
  * surface and the age gate lives in them.
  */
-export function createVenuesApi(client: SupabaseClient): VenuesApi {
+export function createVenuesApi(client: SupabaseClient, snapshots = createSnapshotCache(client)): VenuesApi {
   return {
+    ...createPlaceSignals(client, snapshots),
     async inView({ bounds, zoom, filters }): Promise<VenuePin[]> {
       await requireUserId(client);
 
