@@ -32,7 +32,7 @@ export function onPushOpened(_cb: (message: PushMessage) => void): Unsubscribe {
 
 export function openSystemSettings(): void {}
 
-export async function showNearbyReminder(_multiple: boolean): Promise<boolean> {
+export async function showNearbyReminder(_multiple: boolean, _saved = false): Promise<boolean> {
   return false;
 }
 

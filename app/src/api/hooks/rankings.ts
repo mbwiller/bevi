@@ -1,6 +1,6 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { Bev, Bucket, SubmitRankingInput } from '@bevi/shared';
-import { quietNearbyToday } from '@/features/notifications/nearby/reminders';
+import { quietNearbyToday, refreshSavedNearby } from '@/features/notifications/nearby/reminders';
 
 import { api } from '../client';
 import { loadPlacementList } from '../placementList';
@@ -62,7 +62,10 @@ export function useSubmitRanking() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (input: SubmitRankingInput) => api.rankings.submitRanking(input),
-    onSuccess: () => void quietNearbyToday(),
+    onSuccess: () => {
+      void quietNearbyToday();
+      void refreshSavedNearby();
+    },
     onSettled: () => invalidateAfterRankingChange(qc),
   });
 }
@@ -71,7 +74,10 @@ export function useRerankBev() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (input: SubmitRankingInput) => api.rankings.rerankBev(input),
-    onSuccess: () => void quietNearbyToday(),
+    onSuccess: () => {
+      void quietNearbyToday();
+      void refreshSavedNearby();
+    },
     onSettled: () => invalidateAfterRankingChange(qc),
   });
 }
@@ -80,6 +86,7 @@ export function useRemoveRanking() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (bevId: string) => api.rankings.removeRanking(bevId),
+    onSuccess: () => void refreshSavedNearby(),
     onSettled: () => invalidateAfterRankingChange(qc),
   });
 }

@@ -1,4 +1,4 @@
-import type { LatLng, Venue, VenueMatch } from '@bevi/shared';
+import { openAt, type LatLng, type NearbySavedVenue, type Venue, type VenueMatch } from '@bevi/shared';
 import type { LocationRegion } from 'expo-location';
 
 import { metresFrom } from '@/features/places/mapPlaces';
@@ -26,7 +26,7 @@ export function inactiveSinceMidnight(latest: { createdAt: string } | undefined,
 }
 
 export function validPoint({ lat, lng }: LatLng) {
-  return Math.abs(lat) <= 90 && Math.abs(lng) <= 180;
+  return Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180;
 }
 
 export function rounded(point: LatLng, precision = 1000) {
@@ -38,6 +38,11 @@ export function isDrinkSpot(v: Venue) {
   return (v.placeType === 'cafe' || v.placeType === 'store') && !!v.id && !!v.name.trim() && validPoint(v);
 }
 
+/** A shop can be closed at setup and open on arrival, or vice versa. */
+export function availableForReminder(venue: Venue, at: Date) {
+  return !venue.hoursKnown || openAt(venue.hoursOsm, at) !== false;
+}
+
 /** Only Bevi directory cafés and shops. Check actual distance locally, independent
  * of the order and distance returned for the rounded search centre. */
 export function drinkSpots(here: LatLng, matches: VenueMatch[]) {
@@ -47,6 +52,19 @@ export function drinkSpots(here: LatLng, matches: VenueMatch[]) {
     .map((venue) => ({ venue, metres: metresFrom(here, venue) }))
     .filter((s) => s.metres <= 2000)
     .sort((a, b) => a.metres - b.metres);
+}
+
+/** The RPC searches a little beyond the rounded centre. Apply the exact
+ * radius on the phone and require a real matching drink, even for a deep link. */
+export function savedSpots(here: LatLng, rows: NearbySavedVenue[], radius = 2000) {
+  return rows
+    .filter(
+      ({ venue, savedCount, saved }) =>
+        isDrinkSpot(venue) && savedCount > 0 && saved.length > 0 && saved.some((drink) => drink.bevId && drink.name.trim()),
+    )
+    .map((row) => ({ ...row, distanceMeters: metresFrom(here, row.venue) }))
+    .filter((row) => row.distanceMeters <= radius)
+    .sort((a, b) => a.distanceMeters - b.distanceMeters);
 }
 
 /** iOS allows 20 regions. Keep one for refreshing the selection when leaving
