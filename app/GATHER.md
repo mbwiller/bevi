@@ -1,6 +1,6 @@
 # Gather with Bevi’s feature PRs
 
-**[Discovery and engagement follow-up](GATHER-DISCOVERY.md)** · The [combined evaluation branch](https://github.com/mbwiller/bevi/tree/ui/gather-corrections) includes the later onboarding, serving, nearby, catalog and dashboard PRs. For those changes, use its checkout and transfer instructions. The walkthrough below describes the underlying Gather integration.
+**[Discovery and engagement follow-up](GATHER-DISCOVERY.md)** · The [combined evaluation branch](https://github.com/mbwiller/bevi/tree/ui/gather-usage-choice) includes the later onboarding, serving, nearby, catalog, dashboard and optional usage sharing PRs. For those changes, use its checkout and transfer instructions. The walkthrough below describes the underlying Gather integration.
 
 [Review branch](https://github.com/mbwiller/bevi/tree/integration/gather) · [Gather changes only](https://github.com/mbwiller/bevi/compare/3c469b3c1951438e5f4542655cb7bbbf9419b2fd...integration/gather) · [Transfer instructions](#adoption-and-rollback) · [Verification](#verification-record) · [Theme picker](../design/gather/appearance.png)
 

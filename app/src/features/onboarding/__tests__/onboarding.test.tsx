@@ -1,10 +1,13 @@
 import path from 'path';
 
+import AsyncStorage from '@react-native-async-storage/async-storage';
+
 import { fireEvent, renderRouter, screen, waitFor } from 'expo-router/testing-library';
 
 import { api } from '@/api/client';
 import { controls } from '@/testing/fakeApi';
 import { useSession } from '@/state/session';
+import { USAGE_ENABLED_KEY, USAGE_QUEUE_KEY } from '@/features/usage/queue';
 import { pickImage, preparePhoto } from '@/features/create-bev/photo';
 
 // The picker and the manipulator are native modules (the photo test below sets what they return).
@@ -28,13 +31,42 @@ async function open(url: string) {
 
 const continueButton = () => screen.getByRole('button', { name: 'Continue' });
 
-beforeEach(() => {
+beforeEach(async () => {
+  await AsyncStorage.removeItem(USAGE_ENABLED_KEY);
+  await AsyncStorage.removeItem(USAGE_QUEUE_KEY);
   controls.setLatency(0);
   controls.resetToFixtures();
   jest.restoreAllMocks();
 });
 
 describe('onboarding: profile', () => {
+  it('offers the device setting below Continue without treating expansion as consent', async () => {
+    await open('/onboarding/profile');
+    const details = await screen.findByRole('button', { name: 'Optional usage sharing, Off' });
+    expect(screen.queryByLabelText('Share app usage')).toBeNull();
+    await fireEvent.press(details);
+    const toggle = screen.getByLabelText('Share app usage');
+    expect(toggle.props.accessibilityState.checked).toBe(false);
+    expect(screen.getByText(/all accounts on this device/)).toBeTruthy();
+    expect(screen.getByText(/210 days/)).toBeTruthy();
+    expect(await AsyncStorage.getItem(USAGE_ENABLED_KEY)).toBeNull();
+    await fireEvent(toggle, 'valueChange', true);
+    await screen.findByRole('button', { name: 'Optional usage sharing, On' });
+    expect(await AsyncStorage.getItem(USAGE_ENABLED_KEY)).toBe('true');
+    await fireEvent(screen.getByLabelText('Share app usage'), 'valueChange', false);
+    await screen.findByRole('button', { name: 'Optional usage sharing, Off' });
+    expect(await AsyncStorage.getItem(USAGE_ENABLED_KEY)).toBe('false');
+    expect(await AsyncStorage.getItem(USAGE_QUEUE_KEY)).toBeNull();
+  });
+
+  it('displays an existing device preference without resetting it on a new profile', async () => {
+    await AsyncStorage.setItem(USAGE_ENABLED_KEY, 'true');
+    await open('/onboarding/profile');
+    await fireEvent.press(await screen.findByRole('button', { name: 'Optional usage sharing, On' }));
+    expect(screen.getByLabelText('Share app usage').props.accessibilityState.checked).toBe(true);
+    expect(await AsyncStorage.getItem(USAGE_ENABLED_KEY)).toBe('true');
+  });
+
   it('frames a picked photo in the Move and scale step; Cancel leaves it unchanged', async () => {
     (pickImage as jest.Mock).mockResolvedValue({ uri: 'file:///picked.jpg', width: 3000, height: 4000, mimeType: 'image/jpeg' });
     (preparePhoto as jest.Mock).mockResolvedValue({
@@ -102,6 +134,8 @@ describe('onboarding: profile', () => {
     await fireEvent.changeText(screen.getByLabelText('Birthdate'), '19900512');
     await fireEvent.press(continueButton());
     await waitFor(() => expect(path()).toBe('/onboarding/picks'));
+    expect(await AsyncStorage.getItem(USAGE_ENABLED_KEY)).toBeNull();
+    expect(await AsyncStorage.getItem(USAGE_QUEUE_KEY)).toBeNull();
     expect(await screen.findByRole('header', { name: 'What are your go-tos?' })).toBeTruthy();
     // The birthdate set a moment ago already decides the tiles: 21+, so the alcoholic three are there.
     expect(await screen.findByRole('button', { name: 'Wine' })).toBeTruthy();

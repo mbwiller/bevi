@@ -327,6 +327,7 @@ export const COMPONENT_FILES: Readonly<Record<string, string>> = {
   TypeTrigger: 'app/src/features/bug-report/ReportNote.tsx',
   UpdateRequired: 'app/src/features/app-gate/UpdateRequired.tsx',
   UsageActivity: 'app/src/app/_layout.tsx',
+  UsageSharingControl: 'app/src/features/usage/UsageSharingControl.tsx',
   UsageSharingScreen: 'app/src/app/settings/usage-sharing.tsx',
   UserProfileScreen: 'app/src/app/user/[id]/index.tsx',
   UserRow: 'app/src/components/UserRow.tsx',

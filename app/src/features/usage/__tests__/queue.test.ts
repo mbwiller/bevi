@@ -124,6 +124,117 @@ it('a delayed startup preference read cannot override an opt-out', async () => {
   expect(await q.loadEnabled()).toBe(false); expect(send).not.toHaveBeenCalled();
   expect(store.has(USAGE_QUEUE_KEY)).toBe(false); q.dispose();
 });
+it('keeps a failed opt-in off and never replays activity from before a successful retry', async () => {
+  const send = jest.fn(receipt);
+  const unreliable = { ...storage, setItem: jest.fn(storage.setItem).mockRejectedValueOnce(new Error('unavailable')) };
+  const q = createUsageQueue({ storage: unreliable, send, context, now: () => t, uuid });
+  q.setVisible(true);
+  await q.setOwner(owner);
+  const before = q.begin();
+  await expect(q.setEnabled(true)).rejects.toThrow('unavailable');
+  expect(await q.loadEnabled()).toBe(false);
+  q.begin()('onboarding', { step: 'profile' });
+  await q.flush();
+  expect(send).not.toHaveBeenCalled();
+  expect(store.has(USAGE_QUEUE_KEY)).toBe(false);
+  await q.setEnabled(true);
+  expect(await q.loadEnabled()).toBe(true);
+  before('onboarding', { step: 'picks' });
+  q.begin()('onboarding', { step: 'complete' });
+  await q.flush();
+  expect(send.mock.calls[0]![0].map(e => [e.name, e.properties])).toEqual([
+    ['foreground', {}], ['onboarding', { step: 'complete' }],
+  ]);
+  q.dispose();
+});
+
+it('does not collect during a pending write or let a late opt-in replace an opt-out', async () => {
+  const send = jest.fn(receipt);
+  let release!: () => void;
+  let signalStart!: () => void;
+  const started = new Promise<void>(resolve => { signalStart = resolve; });
+  const delayed = {
+    ...storage,
+    async setItem(key: string, value: string) {
+      if (key === USAGE_ENABLED_KEY && value === 'true') {
+        signalStart();
+        await new Promise<void>(resolve => { release = resolve; });
+      }
+      await storage.setItem(key, value);
+    },
+  };
+  const q = createUsageQueue({ storage: delayed, send, context, now: () => t, uuid });
+  q.setVisible(true);
+  await q.setOwner(owner);
+  await q.drainWrites();
+  const optingIn = q.setEnabled(true);
+  await started;
+  q.begin()('onboarding', { step: 'profile' });
+  await q.flush();
+  const optingOut = q.setEnabled(false);
+  release();
+  await Promise.all([optingIn, optingOut]);
+  await q.flush();
+  await q.drainWrites();
+  expect(await q.loadEnabled()).toBe(false);
+  expect(store.get(USAGE_ENABLED_KEY)).toBe('false');
+  expect(store.has(USAGE_QUEUE_KEY)).toBe(false);
+  expect(send).not.toHaveBeenCalled();
+  q.dispose();
+});
+
+it('removes a stale opt-in if storage rejects the off value', async () => {
+  store.set(USAGE_ENABLED_KEY, 'true');
+  const send = jest.fn(receipt);
+  const full = {
+    ...storage,
+    async setItem(key: string, value: string) {
+      if (key === USAGE_ENABLED_KEY) throw new Error('storage full');
+      await storage.setItem(key, value);
+    },
+  };
+  const q = createUsageQueue({ storage: full, send, context, now: () => t, uuid });
+  q.setVisible(true);
+  await q.setOwner(owner);
+  await q.setEnabled(false);
+  await q.flush();
+  expect(store.has(USAGE_ENABLED_KEY)).toBe(false);
+  expect(store.has(USAGE_QUEUE_KEY)).toBe(false);
+  expect(send).not.toHaveBeenCalled();
+  q.dispose();
+  const reopened = createUsageQueue({ storage, send, context, now: () => t, uuid });
+  expect(await reopened.loadEnabled()).toBe(false);
+  reopened.dispose();
+});
+
+it('stops in memory and reports a failed opt-out if even deletion is unavailable', async () => {
+  store.set(USAGE_ENABLED_KEY, 'true');
+  const send = jest.fn(receipt);
+  const offline = {
+    ...storage,
+    async setItem(key: string, value: string) {
+      if (key === USAGE_ENABLED_KEY) throw new Error('cannot write');
+      await storage.setItem(key, value);
+    },
+    async removeItem(key: string) {
+      if (key === USAGE_ENABLED_KEY) throw new Error('cannot remove');
+      await storage.removeItem(key);
+    },
+  };
+  const q = createUsageQueue({ storage: offline, send, context, now: () => t, uuid });
+  q.setVisible(true);
+  await q.setOwner(owner);
+  const saved = q.begin();
+  await expect(q.setEnabled(false)).rejects.toThrow('cannot remove');
+  saved('onboarding', { step: 'complete' });
+  q.begin()('foreground');
+  await q.flush();
+  expect(await q.loadEnabled()).toBe(false);
+  expect(store.has(USAGE_QUEUE_KEY)).toBe(false);
+  expect(send).not.toHaveBeenCalled();
+  q.dispose();
+});
+
 it('rejects raw fields before persistence', async () => {
   const { q,send }=await fixture();
   q.begin()('search',{ source:'catalog',resultCount:0,query:'PRIVATE',caption:'PRIVATE' } as never);

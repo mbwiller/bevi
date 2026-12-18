@@ -30,8 +30,14 @@ reconnection; an offline device that never returns cannot report its loss.
 Storage or collection failure never blocks a product mutation.
 
 Usage sharing is device-local and off unless the saved preference is exactly
-`'true'`. A missing or failed preference read fails closed. Changes are disclosed
-in Settings and `public/privacy.md`. Server account
+`'true'`. The optional disclosure under Continue in profile setup uses the same
+control as Settings. Expanding it, leaving it untouched or continuing never
+changes the preference. A failed or pending opt-in cannot start collection.
+Disabling stops capture immediately and clears queued events. If the setting
+cannot be written, the queue tries deleting the old opt-in before warning the
+person to retry. No earlier steps are reconstructed. The voluntary ranking
+metric needs an observed completion, so people who enable sharing later will
+be missing from that cohort. See `public/privacy.md`. Server account
 and ranking milestones use existing product records regardless of this switch.
 See `shared/ANALYTICS.md` for reporting definitions and deletion/retention rules.
 
