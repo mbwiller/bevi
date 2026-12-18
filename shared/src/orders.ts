@@ -1,4 +1,4 @@
-import type { VenueMatch } from './types';
+import type { VenueMatch } from './types.ts';
 
 /** A preparation, never part of catalog identity or ranking. An empty order means as served. */
 export interface DrinkOrder {

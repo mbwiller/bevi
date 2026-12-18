@@ -14,8 +14,8 @@ import type {
   NotificationKind,
   PhotoStatus,
   PriceTier,
-} from './enums';
-import type { TasteHints } from './taste';
+} from './enums.ts';
+import type { TasteHints } from './taste.ts';
 
 /** The signed-in user as the app sees it. Tokens stay inside `packages/api`. */
 export interface Session {
@@ -49,7 +49,7 @@ export interface AppErrorReport {
 /** An occasion/post snapshot; never a second personal preference ranking. */
 export interface TastingRecord {
   /** Visible to the same audience as this post. Absent on older or plain posts. */
-  order?: import('./orders').DrinkOrder;
+  order?: import('./orders.ts').DrinkOrder;
   id: string;
   bevId: string;
   kind: 'ranking' | 'occasion';
@@ -73,7 +73,7 @@ export interface UpdateTastingPhotosInput {
 }
 export interface LogTastingInput {
   /** Stored on this post only. A nonempty order requires drinkOrdersEnabled. */
-  order?: import('./orders').DrinkOrder;
+  order?: import('./orders.ts').DrinkOrder;
   bevId: string;
   /** Stable across retries; a log never creates twice after an uncertain response. */
   requestId: string;
@@ -717,6 +717,10 @@ export interface BucketBev {
  * is what both are seeded with.
  */
 export interface AppConfig {
+  /** Foreground menu suggestions and dated menu reads. Absent means off. */
+  localPicksEnabled?: boolean;
+  /** Moderated corrections. Only an affirmative capability enables writes. */
+  catalogSuggestionsEnabled?: boolean;
   /** Private negative feedback and repeat-order questions. Missing means off. */
   tasteFeedbackEnabled?: boolean;
   /** Post preparations and private usuals. Missing means off. */
