@@ -1,5 +1,7 @@
 # Gather for Bevi
 
+**[Detailed agent handoff](HANDOFF.md)** · [Real Expo branch](https://github.com/mbwiller/bevi/tree/ui/gather) · [Expo integration guide](https://github.com/mbwiller/bevi/blob/ui/gather/app/GATHER.md)
+
 **[Open Gather and choose a theme](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/gather/design/prototypes/gather/index.html)** · [Agent handoff](#agent-handoff) · [All 60 directions](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#gallery) · [Gallery source](https://github.com/mbwiller/bevi/tree/prototype/bevi-ui-explorations/design/prototypes/ui-explorations)
 
 Gather pairs Loop’s photos with Club’s conversations, puts drink collections on illustrated shelves and brings Signal’s ranking chart into You. This branch adds only `design/prototypes/gather/`. Opening the HTML requires no account, server, install or API keys. You can also download [index.html](index.html) and open it offline.
@@ -29,6 +31,8 @@ This is an interactive design reference. The drinks, people, scores, walks and a
 [![Gather in Chai with warm feed, shelves and rankings](previews/chai.png)](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/gather/design/prototypes/gather/index.html#gather/profile/chai)
 
 ## Agent handoff
+
+Read [HANDOFF.md](HANDOFF.md) for the screen-by-screen mapping, data rules, git steps and acceptance cases. The app changes live independently on [ui/gather](https://github.com/mbwiller/bevi/tree/ui/gather).
 
 **Start from the latest Bevi main.** Use this branch as a design reference. Copying the folder into another branch adds the demo and leaves the running app unchanged. To bring the design to users, implement the chosen screens in Bevi’s existing Expo components with real data and tests.
 
