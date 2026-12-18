@@ -1231,6 +1231,116 @@ async function checkMixPhotos() {
   await mixClick('again');
 }
 
+async function checkGatherThemes() {
+  const palettes = ['matcha', 'blueberry', 'hibiscus', 'ube', 'midnight', 'chai'];
+  const option = id => '.gather-option[data-gather-theme=' + id + ']';
+  const themed = (id, screen) => `location.hash==='#gather/${screen}/${id}' &&
+    document.querySelector('.live-device .theme-gather').dataset.gatherTheme==='${id}' &&
+    document.querySelector('.site-actions .gather-themes').dataset.gatherTheme==='${id}' &&
+    !document.querySelector('.gather-theme-dialog')`;
+  await route('#gather/feed');
+  await check(`document.querySelector('.gather-theme-dialog:modal')?.contains(document.activeElement) &&
+    [...document.querySelectorAll('.gather-option strong')].map(e=>e.textContent).join()==='Chai,Matcha,Blueberry,Hibiscus,Ube,Midnight' &&
+    !document.querySelector('.gather-option[aria-pressed=true]')`, 'The original Gather link starts with six choices.');
+  if (screenshots) await screenShot('gather-themes.png', '.gather-theme-dialog');
+  const accents = new Set();
+  for (const id of palettes) {
+    if (id !== palettes[0]) await click('.site-actions .gather-themes');
+    const accent = await evaluate(`getComputedStyle(document.querySelector('${option(id)} .gather-choose-icon')).backgroundColor`);
+    accents.add(accent);
+    await click(option(id));
+    await check(`${themed(id,'feed')} &&
+      getComputedStyle(document.querySelector('.gather-friends [aria-pressed=true] .loop-ring')).backgroundColor==='${accent}'`,
+      id + ' uses the color shown in the picker.');
+    const tint = await evaluate(`getComputedStyle(document.querySelector('.gather-bubble')).backgroundColor`);
+    if (screenshots && id==='matcha') await screenShot('gather-matcha-feed.png', '.live-device');
+    await click('.apps-nav [data-screen=lists]');
+    await check(`${themed(id,'lists')} &&
+      getComputedStyle(document.querySelector('.apps-nav [aria-current]')).color==='${accent}' &&
+      getComputedStyle(document.querySelector('.study-segment')).backgroundColor==='${tint}'`, id + ' carries into Shelves.');
+    if (screenshots && id==='matcha') await screenShot('gather-matcha-shelves.png', '.live-device');
+    await click('.apps-nav [data-screen=profile]');
+    await check(`${themed(id,'profile')} &&
+      getComputedStyle(document.querySelector('.signal-list [aria-pressed=true]')).backgroundColor==='${tint}' &&
+      getComputedStyle(document.querySelector('.signal-list .score')).color==='${accent}' &&
+      getComputedStyle(document.querySelector('.signal-chart [aria-pressed=true] .signal-bar')).backgroundColor!=='${tint}'`,
+      id + ' uses the same tint and accent on the ranking screen.');
+    if (screenshots && id==='matcha') await screenShot('gather-matcha-you.png', '.live-device');
+    await click('.apps-nav [data-screen=map]');
+    await check(`${themed(id,'map')} &&
+      getComputedStyle(document.querySelector('.detour-pin[aria-pressed=true]')).backgroundColor==='${accent}'`,
+      id + ' highlights the selected place.');
+    await click('.apps-nav [data-screen=feed]');
+    await click('.gather-header [data-screen=discover]');
+    await check(themed(id,'discover'), id + ' opens search in the same palette.');
+    await click('.lib-open');
+    await check(`!!document.querySelector('.theme-gather[data-gather-theme=${id}] .detail-hero .bev-art')`,
+      id + ' includes drink details.');
+    await click('[data-action=close-sheet]');
+    await click('.apps-nav [data-screen=feed]');
+  }
+  assert.equal(accents.size, palettes.length);
+  await click('.gather-post [data-action=like]');
+  await click('.apps-nav [data-screen=profile]');
+  await click('.signal-chart [data-bev=margarita]');
+  await evaluate("document.querySelector('.app-content').scrollTop=80");
+  await click('.gather-palette-button');
+  await check(`document.activeElement.matches('${option('chai')}[aria-pressed=true]')`,'The picker focuses the active theme.');
+  await click(option('midnight'));
+  await check(`${themed('midnight','profile')} &&
+    document.querySelector('.signal-list [aria-pressed=true]').dataset.bev==='margarita' &&
+    document.querySelector('.app-content').scrollTop===80 &&
+    document.activeElement.matches('.gather-palette-button')`,'Changing theme keeps selection, scroll and keyboard focus.');
+  await evaluate(`Object.defineProperty(navigator,'clipboard',{configurable:true,value:{
+    writeText: async text => { window.testThemeLink = text; }
+  }}) && true`);
+  await click('[data-action=copy-link]');
+  await check(`window.testThemeLink === 'https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#gather/profile/midnight'`,
+    'Copy link shares the chosen screen and palette without sample activity.');
+  await evaluate('delete navigator.clipboard; delete window.testThemeLink');
+  await click('.apps-nav [data-screen=feed]');
+  await check(`document.querySelector('.gather-post [data-action=like]').ariaPressed==='true'`, 'Changing theme keeps sample likes.');
+  await click('[data-action=reset]');
+  await check(themed('midnight','feed'),'Reset only clears demo activity.');
+  await route('#gallery');
+  await click('.gallery-hero a[href="#gather/themes"]');
+  await check(`location.hash==='#gather/themes' && !!document.querySelector('.gather-theme-dialog:modal')`,
+    'The gallery picker link always opens the choices.');
+  for (const type of ['keyDown','keyUp']) await command('Input.dispatchKeyEvent',{type,key:'Escape',code:'Escape',windowsVirtualKeyCode:27});
+  await settled();
+  await check(`${themed('midnight','feed')} && document.activeElement.matches('.gather-themes')`, 'Escape keeps the color and restores focus.');
+  await route('#gather/lists/unknown');
+  await click('.gather-theme-dialog [data-dismiss]');
+  await check(themed('midnight','lists'),'An unknown theme offers a choice and preserves the requested screen.');
+  await route('#compare/gather,signal/profile/ube');
+  const signalColor = await evaluate("getComputedStyle(document.querySelector('.theme-signal .signal-bar')).backgroundColor");
+  await click('.site-actions .gather-themes');
+  await click(option('matcha'));
+  await check(`location.hash==='#compare/gather,signal/profile/matcha' &&
+    !!document.querySelector('.theme-gather[data-gather-theme=matcha]') &&
+    getComputedStyle(document.querySelector('.theme-signal .signal-bar')).backgroundColor==='${signalColor}'`,
+    'The theme applies only to Gather in a comparison.');
+  await route('#signal/feed');
+  await check(`!document.querySelector('[data-gather-theme]')`,'Other prototypes keep their own colors and controls.');
+  await route('#gather/feed/chai');
+  await check(themed('chai','feed'),'A shared theme opens directly and overrides an earlier choice.');
+  await command('Emulation.setDeviceMetricsOverride',{width:568,height:320,deviceScaleFactor:1,mobile:true});
+  await click('.site-actions .gather-themes');
+  await check(`document.querySelector('.gather-theme-dialog').scrollHeight <=
+    document.querySelector('.gather-theme-dialog').clientHeight + 1`,'All six choices fit in landscape.');
+  for (const [key, windowsVirtualKeyCode] of [['Tab',9],['Enter',13]]) {
+    const params = {key,code:key,windowsVirtualKeyCode};
+    await command('Input.dispatchKeyEvent',{type:'keyDown',...params,...(key==='Enter'?{text:'\r'}:{})});
+    await command('Input.dispatchKeyEvent',{type:'keyUp',...params});
+  }
+  await settled();
+  await check(themed('matcha','feed'), 'Use Tab and Enter to switch from Chai to Matcha.');
+  await command('Emulation.setDeviceMetricsOverride',{width:1440,height:1100,deviceScaleFactor:1,mobile:false});
+  await route('#gather/feed/chai');
+  await click('[data-action=reset]');
+  console.log('PASS Gather themes: six palettes on five screens, state, links, keyboard and comparisons.');
+}
+
 async function checkGather() {
   await route('#gather/feed');
   await click('[data-action=reset]');
@@ -1238,7 +1348,7 @@ async function checkGather() {
     document.querySelectorAll('.gather-post').length === 8 && !document.querySelector('[data-action=vote]')`,
     'Gather opens a full stream with a dedicated Shelves tab.');
   for (const [id, screen] of [['loop','feed'], ['club','feed'], ['signal','profile']]) {
-    await click(`.notes-link[href="#compare/gather,${id}/${screen}"]`);
+    await click(`.notes-link[href="#compare/gather,${id}/${screen}/chai"]`);
     await check(`document.querySelectorAll('.live-device').length === 2 &&
       document.querySelectorAll('${id==='signal'?'.signal-chart':'.gather-stream'}').length === ${id==='signal'?2:1}`,
       'Gather compares the relevant view with ' + id);
@@ -1282,7 +1392,7 @@ async function checkGather() {
   await click('.apps-nav [data-screen=lists]');
   await click('.gather-shelf-label[data-shelf=cafe]');
   await click('.gather-see-ranks');
-  await check(`location.hash==='#gather/profile' && document.querySelector('[data-select=gather-group]').value==='cafe' &&
+  await check(`location.hash==='#gather/profile/chai' && document.querySelector('[data-select=gather-group]').value==='cafe' &&
     [...document.querySelectorAll('.signal-chart button')].map(e=>e.dataset.bev).join()==='oat,matcha,coldBrew'`,
     'The Café shelf opens just its own rankings in You.');
   const filter = async key => {
@@ -1364,6 +1474,12 @@ async function checkGather() {
 
 async function checkGatherTouch() {
   await touchStudy('[data-card=gather] .preview-link');
+  if (!await evaluate("!!document.querySelector('.gather-theme-dialog[open]')")) await touchStudy('.site-actions .gather-themes');
+  await check(`[...document.querySelectorAll('.gather-option')].every(e=>{
+    const rect=e.getBoundingClientRect();
+    return rect.left>=0 && rect.right<=innerWidth && rect.top>=0 && rect.bottom<=innerHeight;
+  }) && document.documentElement.scrollWidth<=innerWidth`,'Every theme fits on the phone.');
+  await touchStudy('.gather-option[data-gather-theme=matcha]');
   await touchStudy('.gather-friends [data-choice=EB]');
   await check(`document.querySelector('.gather-tag').dataset.bev==='diet'`, 'Tap a friend on a phone.');
   await touchStudy('.apps-nav [data-screen=lists]');
@@ -1374,7 +1490,8 @@ async function checkGatherTouch() {
   await touchStudy('.gather-shelf-label[data-shelf=alcohol]');
   await touchStudy('.gather-see-ranks');
   await touchStudy('.signal-chart [data-bev=guinness]');
-  await check(hasText('.signal-readout','Guinness'), 'Touch a Signal bar from the Alcohol shelf.');
+  await check(`location.hash==='#gather/profile/matcha' && ${hasText('.signal-readout','Guinness')}`,
+    'Touch a Signal bar from the Alcohol shelf in the selected theme.');
   await touchStudy('.signal-readout button');
   await check(`!!document.querySelector('.detail-hero .bev-art')`, 'The selected bar opens drink details.');
   await touchStudy('[data-action=close-sheet]');
@@ -1829,6 +1946,7 @@ try {
   await checkEveryday();
   await checkApps();
   await checkAppFusions();
+  await checkGatherThemes();
   await checkGather();
 
   const originalDirections = ['quiet', 'field', 'journal', 'index', 'studio', 'afterhours', 'pebble', 'cobalt', 'social', 'focus'];
@@ -1855,7 +1973,7 @@ try {
       await command('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Tab', code: 'Tab' });
       await check('!!document.activeElement.closest("[role=dialog]") && document.querySelector(".app-content").inert', `${id}: focus must remain in the menu while the background is inert.`);
       await click('.study-menu-item[data-screen="discover"]');
-      await check(`location.hash === '#${id}/discover' && !document.querySelector('[role=dialog]')`, `${id}: menu navigation must open the selected route.`);
+      await check(`location.hash === '#${id}/discover${id === 'gather' ? '/chai' : ''}' && !document.querySelector('[role=dialog]')`, `${id}: menu navigation must open the selected route.`);
       await route(`#${id}/feed`);
     }
     await click('.live-device [data-action="like"]');
@@ -1888,6 +2006,12 @@ try {
     await click('[data-action="rank-done"]');
     await check('document.querySelector(".app-content").textContent.includes("A new little favorite.")', `${id}: ranking must create a post.`);
     await check('!!document.querySelector(".live-device .personal-photo[alt^=Alex]")', `${id}: post must use the selected photo.`);
+    if (id === 'gather') {
+      await click('.site-actions .gather-themes');
+      await click('.gather-option[data-gather-theme=midnight]');
+      await check(`location.hash==='#gather/profile/midnight' && !!document.querySelector('.personal-photo[alt^=Alex]') &&
+        ${hasText('.app-content','A new little favorite.')}`,'Changing theme keeps the new post, caption and photo.');
+    }
     if (fusionDirections.includes(id) || latestViews.includes(id) || appViews.includes(id)) {
       await check(`!!document.querySelector('.study-post .drink-mark .bev-art + .score')`,
         `${id}: the posted photo should keep its illustrated score.`);
@@ -2083,6 +2207,7 @@ try {
   if (screenshots) {
     await makeTriptych('pour-everyday', ['31b-pour-everyday.png', 'pour-everyday-ice.png', 'pour-everyday-latte.png']);
     await makeTriptych('gather', ['60-gather.png', 'gather-shelves.png', 'gather-you.png']);
+    await makeTriptych('gather-matcha', ['gather-matcha-feed.png', 'gather-matcha-shelves.png', 'gather-matcha-you.png']);
     await makeOverview(originalDirections);
     await makeOverview(newDirections, 'overview-new.png', '02');
     await makeOverview(fusionDirections, 'overview-fusion.png', '03');

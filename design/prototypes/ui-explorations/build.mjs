@@ -45,7 +45,7 @@ for (const [family, file, weight] of [
   fonts += `@font-face{font-family:'${family}';font-style:normal;font-weight:${weight};font-display:swap;src:url(data:font/woff2;base64,${data}) format('woff2')}\n`;
 }
 const studies = ['common', 'loop', 'detour', 'crush', 'echo', 'pulse', 'flash', 'rounds', 'quest'].map(id => 'apps/' + id);
-const mixes = ['shared', 'games', 'maps', 'cards', 'photos', 'gather'].map(id => 'apps/fusions/' + id);
+const mixes = ['shared', 'games', 'maps', 'cards', 'photos', 'gather', 'themes'].map(id => 'apps/fusions/' + id);
 const readSource = file => readFile(path.join(root, 'src', file), 'utf8');
 const css = (await Promise.all(['styles', 'studies', 'fusion', 'ballot', 'latest', 'everyday', ...studies, ...mixes]
   .map(name => readSource(name + '.css')))).join('\n');

@@ -26,7 +26,8 @@ function routeFromHash() {
 function routeHash(route) {
   if (route.collection === 'apps') return ['#gallery/apps',route.section,route.source].filter(Boolean).join('/');
   if (route.mode === 'gallery') return route.collection && route.collection !== 'all' ? `#gallery/${route.collection}` : '#gallery';
-  return route.mode === 'compare' ? `#compare/${route.ids.join(',')}/${route.screen}` : `#${route.ids[0]}/${route.screen}`;
+  const hash = route.mode === 'compare' ? `#compare/${route.ids.join(',')}/${route.screen}` : `#${route.ids[0]}/${route.screen}`;
+  return withGatherTheme(hash, route.ids);
 }
 function go(hash) {
   state.sheet = null;
@@ -43,11 +44,12 @@ function siteHeader(gallery) {
   return `<header class="site-header">
     <a href="#gallery" class="site-brand control" aria-label="Bevi design studies home"><span class="site-wordmark">bevi</span><span class="site-brand-divider"></span><small>Design studies / 01 – 05</small></a>
     <div class="site-actions">
+      ${state.route.ids.includes('gather') ? gatherThemeButton() : ''}
       <a class="site-button source-link control" href="${repository}" target="_blank" rel="noopener noreferrer">View branch ${icon('arrow')}</a>
       ${gallery && previewOnly ? action('copy-link', `${icon('copy')} Copy link`, 'Copy a link to this collection', '', 'site-button') : ''}
       ${gallery
         ? action('compare-open', `${icon('compare')} Compare two`, 'Compare two directions', '', 'site-button')
-        : action('reset', 'Reset demo', 'Reset sample likes, saved Bevs, comments and rankings', '', 'site-button subtle') +
+        : action('reset', state.route.ids.includes('gather') ? 'Reset' : 'Reset demo', 'Reset sample likes, saved Bevs, comments and rankings', '', 'site-button subtle') +
           action('copy-link', `${icon('copy')} Copy link`, 'Copy a shareable link to this view', '', 'site-button')}
       ${previewOnly ? '' : voteButton(current, 'site-button solid')}
     </div>
@@ -88,11 +90,11 @@ function appGalleryIntro(section,source) {
     range:'Everyday apps / Designs 45–60', title:'App <em>fusions.</em>',
     hint:inspiration
       ? `Each fusion includes ${inspiration}. <a href="#gallery/apps/fusions">See all 16 fusions</a>.`
-      : 'Open <a href="#gather/feed">Gather</a> to try Loop × Club, then visit <a href="#gather/lists">Shelves</a> and <a href="#gather/profile">You</a>.',
+      : 'Pick one of <a href="#gather/themes">six themes for Gather</a>, then try <a href="#gather/lists">Shelves</a> and <a href="#gather/profile">You</a>.',
   };
   return {
     range:'Collection 05 / Designs 37–60', title:'Everyday <em>apps.</em>',
-    hint:'Start with <a href="#gather/feed">Gather</a>, or explore all <a href="#gallery/apps/fusions">16 fusions</a> and <a href="#gallery/apps/originals">eight solo studies</a>.',
+    hint:'Try <a href="#gather/themes">Gather in six themes</a>, or explore all <a href="#gallery/apps/fusions">16 fusions</a> and <a href="#gallery/apps/originals">eight solo studies</a>.',
   };
 }
 function appSectionTabs() {
@@ -166,7 +168,7 @@ function gallery() {
           <h1>${apps ? intro.title : latest ? 'Six <em>directions.</em>' : fusion ? 'Fusion<em>.</em>' : 'A wider world<br><em>of good taste.</em>'}</h1>
         </div>
         <div class="hero-aside">
-          <p>${apps ? intro.hint : latest ? 'Try five original ways to use Bevi, then take a seat at <a href="#roundtable/feed">Roundtable</a>, a fusion of Commons and Orbit.' : fusion ? 'Try Commons with Orbit’s constellation or Journal with Daybook’s calendar. Compare each mix with its originals.' : 'Explore 60 designs side by side. Start with <a href="#gather/feed">Gather</a> or try the other <a href="#gallery/apps/fusions">app fusions</a>.'}</p>
+          <p>${apps ? intro.hint : latest ? 'Try five original ways to use Bevi, then take a seat at <a href="#roundtable/feed">Roundtable</a>, a fusion of Commons and Orbit.' : fusion ? 'Try Commons with Orbit’s constellation or Journal with Daybook’s calendar. Compare each mix with its originals.' : 'Try <a href="#gather/themes">Gather in six themes</a> or explore all <a href="#gallery/apps/fusions">16 app fusions</a>. Compare any two of the 60 designs.'}</p>
           <div class="hero-stats">
             <div><strong>${galleryDirections.length}</strong><span>Distinct directions</span></div>
             <div><strong>${twoDigits(collections.length)}</strong><span>Collections</span></div>
@@ -231,8 +233,14 @@ function pairedDirection(d) {
 function directionNotes(d) {
   const alternative = pairedDirection(d) || (isLatest(d) ? (d.id === 'dial' ? 'pour' : 'dial') : (d.id === 'quiet' ? 'journal' : 'quiet'));
   const originals = isFusion(d) ? fusionSources(d) : [directions.find(o => o.id === alternative)];
-  const compare = originals.map(o => `<a class="site-button notes-link control" href="#compare/${d.id},${o.id}/${d.id === 'gather' ? o.id === 'signal' ? 'profile' : 'feed' : state.route.screen}">${icon('compare')} Compare with ${o.name}</a>`).join('');
-  return `<aside class="direction-notes"><span class="direction-id">DIRECTION ${d.number} / ${galleryDirections.length}</span><h1>${d.name}</h1>${d.inspiration && d.id !== 'gather' ? `<p class="inspired-by">Inspired by ${d.inspiration}</p>` : ''}${isFusion(d) ? sourcePair(d) : ''}<p class="direction-tagline">${d.label}</p><p class="description">${d.description}</p><dl class="design-specs"><div class="spec"><dt>Palette</dt><dd><span class="color-swatches"><span style="background:${d.color}"></span><span style="background:${d.ink}"></span><span style="background:${d.accent}"></span></span>${d.tags[0]}</dd></div><div class="spec"><dt>Typography</dt><dd>${d.font}<br>${d.size} px · headline / body direction</dd></div><div class="spec"><dt>Layout</dt><dd>${d.structure}</dd></div><div class="spec"><dt>What to weigh</dt><dd>${d.tradeoff}</dd></div></dl><div class="review-prompt"><strong>${isStudy(d) ? 'Try this interaction.' : 'Take it for a small spin.'}</strong><p>${d.interaction || 'Save a Bev. Open your lists. Tap + and rank something. Try a photo. Then compare the same screen in a second direction.'}</p></div>${compare}</aside>`;
+  const compare = originals.map(o => {
+    const screen = d.id === 'gather' ? (o.id === 'signal' ? 'profile' : 'feed') : state.route.screen;
+    const hash = routeHash({mode: 'compare', ids: [d.id, o.id], screen});
+    return `<a class="site-button notes-link control" href="${hash}">${icon('compare')} Compare with ${o.name}</a>`;
+  }).join('');
+  const palette = d.id === 'gather' ? gatherThemeButton(true) :
+    `<span class="color-swatches"><span style="background:${d.color}"></span><span style="background:${d.ink}"></span><span style="background:${d.accent}"></span></span>${d.tags[0]}`;
+  return `<aside class="direction-notes"><span class="direction-id">DIRECTION ${d.number} / ${galleryDirections.length}</span><h1>${d.name}</h1>${d.inspiration && d.id !== 'gather' ? `<p class="inspired-by">Inspired by ${d.inspiration}</p>` : ''}${isFusion(d) ? sourcePair(d) : ''}<p class="direction-tagline">${d.label}</p><p class="description">${d.description}</p><dl class="design-specs"><div class="spec"><dt>Palette</dt><dd>${palette}</dd></div><div class="spec"><dt>Typography</dt><dd>${d.font}<br>${d.size} px · headline / body direction</dd></div><div class="spec"><dt>Layout</dt><dd>${d.structure}</dd></div><div class="spec"><dt>What to weigh</dt><dd>${d.tradeoff}</dd></div></dl><div class="review-prompt"><strong>${isStudy(d) ? 'Try this interaction.' : 'Take it for a small spin.'}</strong><p>${d.interaction || 'Save a Bev. Open your lists. Tap + and rank something. Try a photo. Then compare the same screen in a second direction.'}</p></div>${compare}</aside>`;
 }
 function workbench() {
   const d = directions.find(d => d.id === state.route.ids[0]);
@@ -363,6 +371,7 @@ root.addEventListener('click', event => {
   if (button.dataset.action === 'sheet-background' && event.target !== button) return;
   const dir = button.closest('[data-direction]')?.dataset.direction || state.route.ids[0];
   const { action: name, bev: bevId, post: postId, screen, tab, category } = button.dataset;
+  if (name === 'gather-themes') return openGatherThemes(button);
   if (name === 'vote') return openBallot(button.dataset.id);
   if (name === 'results') return openBallot(null, true);
   const v = dir ? view(dir) : null;
@@ -375,7 +384,7 @@ root.addEventListener('click', event => {
     else { toast('Two selected. Deselect one to choose another.'); return; }
     render();
   } else if (name === 'clear-shortlist') { state.shortlist = []; render(); }
-  else if (name === 'compare-selected') go(`#compare/${state.shortlist.join(',')}/feed`);
+  else if (name === 'compare-selected') go(routeHash({mode:'compare', ids:state.shortlist, screen:'feed'}));
   else if (name === 'compare-open') {
     const defaults = {
       apps:root.querySelector('[data-batch=apps]')?.dataset.card || 'rally',
@@ -384,7 +393,7 @@ root.addEventListener('click', event => {
     const left = state.route.ids[0] || state.shortlist[0] || defaults[state.route.collection] || 'quiet';
     const primary = directions.find(d => d.id === left);
     const right = state.shortlist.find(id => id !== left) || (left === 'gather' && state.route.screen === 'profile' ? 'signal' : primary.mix?.[1]) || primary.pair || (state.route.mode === 'single' && pairedDirection(primary)) || (isLatest(primary) ? (left === 'dial' ? 'pour' : 'dial') : left === 'journal' ? 'quiet' : 'journal');
-    go(`#compare/${left},${right}/${state.route.screen}`);
+    go(routeHash({mode:'compare', ids:[left, right], screen:state.route.screen}));
   } else if (name === 'copy-link') void copyViewLink();
   else if (name === 'reset') resetDemo();
   else if (name === 'screen') setScreen(screen);
@@ -497,12 +506,15 @@ document.querySelector('.skip-link').addEventListener('click', event => {
   event.preventDefault(); root.querySelector('#main-content')?.focus();
 });
 function showRoute() {
+  document.querySelector('.gather-theme-dialog')?.remove();
   document.querySelector('.ballot[open]')?.close();
   state.sheet = null;
   const previous = state.route;
   state.route = routeFromHash();
+  const pickTheme = readGatherTheme();
   if (state.route.collection === 'apps' && previous?.mode === 'gallery') galleryFilter = 'all';
   render({ preserveScroll: false });
+  if (pickTheme) openGatherThemes();
   if (location.hash === '#vote' || location.hash === '#results') {
     openBallot(null, location.hash === '#results');
   }

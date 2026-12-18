@@ -4461,19 +4461,14 @@ p.mail-message {
   .lens-toolbar .mix-file, .lens-toolbar > button { width: 48px; }
 }
 
-/* 60 · Gather. Club’s warm paper, Loop’s photographs and a lime highlight
-   reserved for the drink selected in Signal. */
-.theme-gather.mix-ui {
-  --bg: #fffbf6; --surface: #fff; --text: #33251f; --muted: #776053;
-  --accent: #aa4325; --accent-text: white; --line: #e8dbd0; --tint: #f6e8dc;
-  --leaf: #c9dc70; --radius: 17px; --app-font: 'DM Sans', sans-serif;
-}
+/* 60 · Gather. The theme choices and palette tokens live in themes.css. */
+.theme-gather.mix-ui { --radius: 17px; --app-font: 'DM Sans', sans-serif; }
 .theme-gather .app-content { --gutter: clamp(14px,4.6cqw,21px); }
 .theme-gather .apps-nav { padding: 5px 8px 2px; min-height: 61px; }
 .theme-gather .apps-nav button { font-size: 11px; gap: 4px; }
 .theme-gather .apps-nav .icon { width: 22px; height: 22px; }
 .theme-gather .apps-nav .nav-rank .icon { width: 35px; height: 35px; margin-top: -10px; padding: 7px; }
-.theme-gather .apps-nav [aria-current] .icon { fill: #aa43251c; }
+.theme-gather .apps-nav [aria-current] .icon { fill: color-mix(in srgb,var(--accent) 11%,transparent); }
 .theme-gather .app-logo, .theme-gather .app-subhead .wordmark { color: var(--accent); }
 .gather-header, .gather-you {
   display: flex; align-items: center; padding: 5px calc(var(--gutter) - 10px) 5px var(--gutter);
@@ -4487,9 +4482,9 @@ p.mail-message {
   top: 8px; right: 9px; background: var(--accent);
 }
 .theme-gather .study-segment {
-  margin-block: 1cqh 1.8cqh; background: #f3e9df; border-radius: 30px;
+  margin-block: 1cqh 1.8cqh; background: var(--tint); border-radius: 30px;
 }
-.theme-gather .study-segment button { border-radius: 30px; color: #694f41; }
+.theme-gather .study-segment button { border-radius: 30px; color: var(--muted); }
 .theme-gather .study-segment button.selected { background: var(--text); color: var(--bg); }
 
 /* Feed */
@@ -4497,11 +4492,11 @@ p.mail-message {
 .gather-friends { display: grid; grid-template-columns: repeat(5,1fr); padding-block: 8px 20px; }
 .gather-friends button {
   display: grid; justify-items: center; gap: 6px; font-size: 12px; font-weight: 550;
-  position: relative; color: #6a5042;
+  position: relative; color: var(--muted);
 }
 .gather-friends .loop-ring {
   width: clamp(47px,14.85cqw,63px); height: clamp(47px,14.85cqw,63px);
-  padding: 2px; background: linear-gradient(145deg,#c5434a,#f18852 62%,#febc62);
+  padding: 2px; background: linear-gradient(145deg,var(--accent),var(--ring) 62%,var(--pop));
   display: grid; place-items: center;
 }
 .gather-friends .loop-ring .round-portrait { border: 3px solid var(--bg); }
@@ -4513,7 +4508,7 @@ p.mail-message {
 }
 .gather-friends [aria-pressed=true] { color: var(--accent); font-weight: 700; }
 .gather-friends button[aria-pressed=true] .loop-ring { background: var(--accent); }
-.gather-friends [aria-pressed=true] .icon { color: white; }
+.gather-friends [aria-pressed=true] .icon { color: var(--accent-text); }
 .gather-friends [aria-pressed=true]::after {
   content: ''; position: absolute; bottom: -21px; width: 24px; height: 13px; background: var(--tint);
   clip-path: polygon(50% 0,100% 100%,0 100%);
@@ -4522,7 +4517,7 @@ p.mail-message {
 .gather-bubble { background: var(--tint); border-radius: 23px; padding: 7px 11px 2px; }
 .gather-byline { display: flex; align-items: center; justify-content: space-between; margin: 0 3px 8px; }
 .gather-byline [data-action=loop-story] {
-  display: flex; align-items: center; gap: 5px; color: #834128; font-size: 12px; font-weight: 650;
+  display: flex; align-items: center; gap: 5px; color: var(--accent); font-size: 12px; font-weight: 650;
 }
 .gather-byline .icon { width: 16px; }
 .gather-bubble .caption {
@@ -4534,7 +4529,7 @@ p.mail-message {
 .gather-photo [data-bev=diet] .personal-photo { object-position: 75% center; }
 .gather-photo .loop-art .bev-art { height: 72%; width: 66%; }
 .gather-tag {
-  display: inline-flex; align-items: center; gap: 6px; background: #fffefa; position: absolute;
+  display: inline-flex; align-items: center; gap: 6px; background: var(--surface); position: absolute;
   bottom: 11px; left: 11px; border-radius: 26px; padding: 0 12px 0 14px;
   box-shadow: 0 3px 14px #251c1126; letter-spacing: -.35px; font-size: 14px;
 }
@@ -4548,16 +4543,16 @@ p.mail-message {
 .gather-bubble .post-actions [data-action=rank-start] { color: var(--accent); gap: 3px; }
 .gather-bubble .post-actions [data-action=rank-start] .icon { width: 17px; stroke-width: 2.2; }
 .gather-reply {
-  background: #f5e9db; padding: 10px 14px; margin: 10px 0 0 auto; overflow-wrap: anywhere;
+  background: var(--tint); padding: 10px 14px; margin: 10px 0 0 auto; overflow-wrap: anywhere;
   width: fit-content; max-width: 84%; border-radius: 16px 16px 4px 16px;
 }
 .gather-reply strong { font-size: 12px; color: var(--accent); margin-right: 5px; }
 .gather-compose {
   display: flex; align-items: center; justify-content: space-between; width: 100%; margin-top: 9px;
   padding: 6px 7px 6px 17px; border-radius: 27px; border: 1px solid var(--line);
-  font-size: 14px; color: var(--muted); background: #fffdfb;
+  font-size: 14px; color: var(--muted); background: var(--surface);
 }
-.gather-compose .icon { color: white; background: var(--accent); border-radius: 50%; width: 31px; height: 31px; padding: 8px; }
+.gather-compose .icon { color: var(--accent-text); background: var(--accent); border-radius: 50%; width: 31px; height: 31px; padding: 8px; }
 .gather-all { align-self: center; color: var(--accent); font-weight: 650; margin-bottom: 20px; }
 
 /* Shelves */
@@ -4566,7 +4561,8 @@ p.mail-message {
 .gather-shelves { display: grid; gap: 1.65cqh; padding: 0 var(--gutter) 24px; }
 .gather-shelf {
   --wall: #f6e2d7; --edge: #be8266; --ledge: #e4b39a;
-  border-radius: 19px; background: linear-gradient(110deg, #ffffff52, transparent 57%),var(--wall);
+  border-radius: 19px; background: linear-gradient(110deg, color-mix(in srgb,var(--bg) 44%,transparent),transparent 58%),
+    color-mix(in srgb,var(--wash) var(--wall-mix,69%),var(--wall));
   box-shadow: inset 0 0 0 1px #5031230b; overflow: hidden;
 }
 .gather-shelf[data-shelf=alcohol] { --wall: #f7e4bd; --edge: #ae7846; --ledge: #eac396; }
@@ -4579,7 +4575,7 @@ p.mail-message {
   text-align: left; font-size: 21px; line-height: 1.2; letter-spacing: -.8px;
   overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
 }
-.gather-shelf-label small { color: #67574e; font-weight: 550; font-size: 12px; white-space: nowrap; }
+.gather-shelf-label small { color: var(--muted); font-weight: 550; font-size: 12px; white-space: nowrap; }
 .gather-shelf-label .icon { margin-left: auto; width: 18px; flex-shrink: 0; }
 .gather-display {
   display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); position: relative; isolation: isolate;
@@ -4587,7 +4583,8 @@ p.mail-message {
 }
 .gather-display::before {
   position: absolute; content: ''; top: calc(var(--art) - 8px); height: 15px; left: 3.5%; right: 3.5%;
-  background: linear-gradient(to bottom, #ffffff64 0 70%,#0001 72% 82%,var(--edge) 84%),var(--ledge);
+  background: linear-gradient(to bottom,var(--shelf-shine,#ffffff5c) 0 70%,#0001 72% 82%,color-mix(in srgb,var(--pour),var(--edge)) 84%),
+    color-mix(in srgb,var(--pop) 42%,var(--ledge));
   clip-path: polygon(4% 0,96% 0,100% 75%,100% 100%,0 100%,0 75%); border-radius: 3px; z-index: -1;
 }
 .gather-display::after {
@@ -4617,10 +4614,10 @@ p.mail-message {
 .gather-shelf-head button { color: var(--accent); font-weight: 650; min-width: 44px; }
 .gather-see-ranks {
   display: flex; align-items: center; gap: 10px; font-weight: 650; padding: 12px 15px;
-  width: 100%; margin: 18px 0 6px; color: var(--bg); background: var(--text); border-radius: 16px;
+  width: 100%; margin: 18px 0 6px; color: var(--rank-label); background: var(--rank-panel); border-radius: 16px;
 }
-.gather-see-ranks .icon { color: var(--leaf); width: 19px; }
-.gather-see-ranks .icon:last-child { margin-left: auto; color: white; }
+.gather-see-ranks .icon { color: var(--rank-highlight); width: 19px; }
+.gather-see-ranks .icon:last-child { margin-left: auto; color: var(--rank-label); }
 .gather-item { display: flex; align-items: center; gap: 8px; margin-right: -8px; border-bottom: 1px solid var(--line); }
 .gather-item [data-action=detail] {
   display: flex; align-items: center; gap: 6px; padding: 9px 0; text-align: left; flex: 1; min-width: 0;
@@ -4633,7 +4630,7 @@ p.mail-message {
 .gather-editor label, .gather-editor legend { font-size: 14px; font-weight: 650; }
 .gather-editor [name=title] {
   display: block; width: 100%; padding: 12px; font: inherit; font-size: 16px; margin: 8px 0 20px;
-  color: inherit; background: white; border: 1px solid var(--line); border-radius: 12px;
+  color: inherit; background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
 }
 .gather-editor fieldset { border: 0; padding: 0; margin: 0; }
 .gather-editor fieldset label {
@@ -4671,14 +4668,15 @@ p.mail-message {
   grid-template-columns: repeat(var(--bars),minmax(44px,1fr)); background: repeating-linear-gradient(to top,transparent 0 35px,var(--line) 35px 36px);
 }
 .gather-scores .signal-chart button { height: clamp(127px,19.4cqh,178px); padding-inline: 2px; }
-.gather-scores .signal-bar { border-radius: 6px 6px 0 0; max-width: 80px; background: #e9ebdc; }
-.gather-scores [aria-pressed=true] .signal-bar { background: var(--leaf); }
-.gather-scores .signal-readout button { border-radius: 13px; padding: 10px 13px; gap: 10px; background: #2d3026; }
-.gather-scores .signal-readout .score { color: #e4efa0; margin-right: 1px; }
-.gather-scores .signal-readout small { font-size: 11px; }
+.gather-scores .signal-bar { border-radius: 6px 6px 0 0; max-width: 80px; background: var(--tint); }
+.gather-scores .signal-chart [aria-pressed=true] .signal-bar { background: var(--pop); box-shadow: inset 0 2px var(--accent); }
+.gather-scores .signal-readout button { border-radius: 13px; padding: 10px 13px; gap: 10px; background: var(--rank-panel); color: var(--rank-label); }
+.gather-scores .signal-readout .score { color: var(--rank-highlight); margin-right: 1px; }
+.gather-scores .signal-readout small { font-size: 11px; color: var(--rank-muted); }
 .gather-scores .signal-list button { border-radius: 7px; padding: 5px 10px; }
+.gather-scores .signal-list button[aria-pressed=true] { background: var(--tint); }
 .gather-scores .signal-list strong { font-size: 14px; }
-.gather-scores .signal-list .score { color: #354122; font-weight: 650; }
+.gather-scores .signal-list .score { color: var(--accent); font-weight: 650; }
 .gather-scores .signal-list .bev-art { width: 26px; }
 @container handset (max-width: 349px) {
   .gather-you { gap: 6px; }
@@ -4706,6 +4704,208 @@ p.mail-message {
   .gather-you { padding-block: 6px; }
   .theme-gather .signal-lead { padding: 4px 0 9px; }
   .theme-gather .signal-lead h2 { font-size: 34px; }
+}
+
+/* The app, theme cards and swatches share a palette. Only the app maps these
+   tokens to controls, leaving the gallery and other designs unchanged. */
+[data-gather-theme="chai"] {
+  --paper: #fffbf6; --wash: #f6e8dc; --ink: #33251f; --secondary: #705345;
+  --pour: #a54020; --pop: #ffb379; --rim: #e7d4c4; --ring: #db5d37;
+}
+[data-gather-theme="matcha"] {
+  --paper: #fafcf5; --wash: #e7efd8; --ink: #21321f; --secondary: #4c6241;
+  --pour: #386123; --pop: #c9df73; --rim: #d3dfc2; --ring: #78a03c;
+}
+[data-gather-theme="blueberry"] {
+  --paper: #f7faff; --wash: #e0ecff; --ink: #172c54; --secondary: #405a7f;
+  --pour: #2153b6; --pop: #90c6ff; --rim: #c9d9f2; --ring: #428cef;
+}
+[data-gather-theme="hibiscus"] {
+  --paper: #fff8f9; --wash: #fbe1e7; --ink: #4b1729; --secondary: #804455;
+  --pour: #a5234e; --pop: #ff9fb1; --rim: #f2cbd6; --ring: #ee5379;
+}
+[data-gather-theme="ube"] {
+  --paper: #fbf9ff; --wash: #ede4fa; --ink: #34224d; --secondary: #614b7c;
+  --pour: #6f3fa4; --pop: #c3abff; --rim: #ded0eb; --ring: #8e63d4;
+}
+[data-gather-theme="midnight"] {
+  --paper: #111923; --wash: #223140; --ink: #11202a; --secondary: #b6c9d4;
+  --pour: #83e1c3; --pop: #56cbb4; --rim: #38495a; --ring: #54b2d9;
+  --foreground: #f3f7fc; --panel: #192430; --on-pour: #0d231f;
+}
+.theme-gather.mix-ui {
+  --bg: var(--paper); --surface: var(--panel, #fff); --text: var(--foreground, var(--ink));
+  --muted: var(--secondary); --accent: var(--pour); --accent-text: var(--on-pour, #fff);
+  --line: var(--rim); --tint: var(--wash); --rank-panel: var(--ink);
+  --rank-label: #fff; --rank-highlight: color-mix(in srgb, var(--pop) 72%, white);
+  --rank-muted: color-mix(in srgb, var(--pop) 38%, #fff);
+}
+.theme-gather[data-gather-theme=midnight] {
+  color-scheme: dark; --rank-panel: #203e44; --rank-highlight: var(--pour); --wall-mix: 90%; --shelf-shine: #ffffff14;
+}
+.theme-gather[data-gather-theme=midnight] .study-segment button.selected {
+  color: var(--accent-text); background: var(--accent);
+}
+.theme-gather .app-content select option { background: var(--bg); color: var(--text); }
+.theme-gather .gather-editor input::placeholder { color: var(--muted); opacity: 1; }
+.theme-gather .sheet-backdrop { background: #0d13194f; }
+.theme-gather .on-photo, .theme-gather .loop-note .drink-mark { background: var(--surface); }
+.theme-gather .on-photo .score { color: var(--accent); }
+.theme-gather .loop-story .is-on { color: var(--pop); }
+.theme-gather .detour { --detour-accent: var(--accent); }
+.theme-gather .detour-pin[aria-pressed=true] { color: var(--accent-text); box-shadow: 0 5px 10px #16202e36; }
+.theme-gather .detour-drawing polyline:nth-of-type(2) { stroke: var(--ink); }
+.theme-gather .detour-map header button, .theme-gather .detour-pin:not([aria-pressed=true]) {
+  color: var(--text); background: var(--surface);
+}
+.theme-gather .detour-pin:not([aria-pressed=true])::after { border-top-color: var(--surface); }
+.theme-gather[data-gather-theme=midnight] .detour-map { background: #182637; }
+.theme-gather[data-gather-theme=midnight] .detour-drawing { filter: invert(.90) hue-rotate(178deg) brightness(1.3); }
+.theme-gather[data-gather-theme=midnight]:has(.detour) .status-bar { background: #14191e; color: var(--text); }
+.theme-gather[data-gather-theme=midnight] .detour-disclaimer { background: var(--surface); color: var(--muted); }
+.theme-gather[data-gather-theme=midnight] .signal-bar .score { color: var(--text); }
+.theme-gather[data-gather-theme=midnight] .signal-chart [aria-pressed=true] .score {
+  color: var(--ink); background: var(--pop); border-radius: 4px;
+}
+
+/* Theme shortcuts in the preview header and the design notes. */
+.gather-swatches { display: inline-flex; isolation: isolate; align-items: center; }
+.gather-swatches i {
+  width: 16px; height: 16px; border-radius: 50%; border: 1.5px solid #f5f4f0;
+  box-shadow: inset 0 0 0 1px #080c1712; background: var(--ink);
+}
+.gather-swatches i + i { margin-left: -5px; background: var(--pour); }
+.gather-swatches i:last-child { background: var(--pop); }
+.gather-palette-button {
+  display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 550; width: 100%;
+  padding: 0 10px; border-radius: 9px; border: 1px solid #c9cfc3;
+}
+.gather-palette-button .icon { margin-left: auto; width: 14px; }
+.gather-palette-button .gather-swatches i { width: 22px; height: 22px; }
+@media (max-width: 950px) {
+  .site-header:has(.gather-themes) .site-brand small,
+  .site-header:has(.gather-themes) .site-brand-divider { display: none; }
+}
+@media (max-width: 420px) {
+  .site-header:has(.gather-themes) { gap: 6px; padding-inline: 12px; }
+  .site-actions:has(.gather-themes) { gap: 3px; }
+  .site-actions:has(.gather-themes) .site-button { padding-inline: 7px; }
+  .site-actions:has(.gather-themes) .site-button .icon { display: none; }
+  .gather-themes .gather-swatches i { width: 14px; height: 14px; }
+}
+
+/* Theme picker */
+html:has(.gather-theme-dialog[open]) { overflow: hidden; }
+.gather-theme-dialog {
+  background: #fffdfa; color: #262823; width: min(772px, calc(100vw - 32px)); max-width: none;
+  border: 0; border-radius: 26px; padding: 0; margin: auto; max-height: calc(100dvh - 36px);
+  box-shadow: 0 30px 120px #1b1c183d; overflow-y: auto; overscroll-behavior: contain;
+  font: 500 15px/1.4 'DM Sans', sans-serif;
+}
+.gather-theme-dialog::backdrop { background: #1b201b75; backdrop-filter: blur(6px); }
+.gather-picker { padding: 30px 34px 25px; }
+.gather-picker header { display: flex; justify-content: space-between; align-items: flex-start; }
+.gather-picker [data-dismiss] {
+  position: absolute; right: 22px; top: 22px; border: 1px solid #e3e4de; color: #464c42; background: white;
+}
+.gather-picker [data-dismiss] .icon { width: 18px; }
+.gather-kicker {
+  display: inline-flex; align-items: center; gap: 10px; color: #5e675c;
+  letter-spacing: .02em; font-size: 14px; font-weight: 600;
+}
+.gather-kicker b { font-size: 25px; line-height: 1; letter-spacing: -1.6px; color: #2b4633; }
+.gather-kicker b::after { content: ''; display: inline-block; height: 15px; width: 1px; background: #d4d7ce; margin-left: 11px; }
+.gather-picker h2 { font-weight: 650; font-size: 40px; line-height: 1.08; margin: 19px 0 7px; letter-spacing: -1.9px; }
+.gather-picker h2:focus { outline: 0; }
+.gather-picker p { color: #62675e; }
+.gather-options { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 13px; margin-block: 24px 21px; }
+.gather-option {
+  display: block; background: var(--paper); color: var(--foreground, var(--ink)); border-radius: 18px;
+  border: 1px solid var(--rim); overflow: hidden; text-align: left; position: relative;
+}
+.gather-option[aria-pressed=true] { box-shadow: 0 0 0 2px var(--rim),0 0 0 4px var(--ink); }
+.gather-option:focus-visible { outline-color: var(--ink); outline-offset: 3px; }
+.gather-option:not(:disabled):hover { opacity: 1; }
+@media (hover:hover) {
+  .gather-option[aria-pressed=false]:hover { box-shadow: 0 0 0 2px var(--pour); }
+}
+.gather-sample {
+  display: flex; align-items: end; justify-content: center; gap: 8%;
+  height: clamp(84px,14dvh,130px); padding: 10px 7% 13px;
+  background: linear-gradient(130deg, var(--wash), color-mix(in srgb, var(--wash) 76%,var(--pop)));
+}
+.gather-sample svg { width: 42%; height: 100%; transform: rotate(-7deg); filter: drop-shadow(0 5px 4px #1d1a2614); }
+.gather-sample-chart { width: 41%; height: 64%; display: flex; align-items: end; gap: 5%; margin-bottom: 4%; }
+.gather-sample-chart i {
+  border-radius: 4px 4px 0 0; flex: 1; height: 100%; background: var(--pour);
+  box-shadow: 0 -2px var(--ink);
+}
+.gather-sample-chart i + i { background: var(--pour); opacity: .36; height: 85%; box-shadow: none; }
+.gather-sample-chart i:nth-child(3) { height: 74%; }
+.gather-sample-chart i:nth-child(4) { height: 60%; }
+.gather-sample-chart i:nth-child(5) { height: 42%; }
+.gather-option-info { display: block; position: relative; padding: 12px 48px 14px 16px; }
+.gather-option-info strong { display: block; font-weight: 700; font-size: 19px; letter-spacing: -.65px; }
+.gather-option-info small { display: block; font-size: 13px; color: var(--secondary); margin-top: 2px; }
+.gather-choose-icon {
+  position: absolute; top: 50%; right: 14px; transform: translateY(-50%);
+  display: grid; place-items: center; width: 29px; height: 29px; border-radius: 50%;
+  color: var(--on-pour,white); background: var(--pour);
+}
+.gather-choose-icon .icon { width: 16px; height: 16px; stroke-width: 2; }
+.gather-picker-foot { text-align: center; font-size: 13px; }
+@media (max-width: 680px) {
+  .gather-theme-dialog { width: min(464px,calc(100vw - 24px)); border-radius: 21px; max-height: calc(100dvh - 24px); }
+  .gather-picker { padding: 22px 20px 18px; }
+  .gather-picker [data-dismiss] { right: 13px; top: 12px; }
+  .gather-picker h2 { font-size: 31px; margin-top: 15px; letter-spacing: -1.4px; }
+  .gather-picker #theme-hint { font-size: 14px; }
+  .gather-options { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 11px; margin-block: 19px 16px; }
+  .gather-sample { height: clamp(65px,12dvh,104px); padding: 7px 5% 9px; gap: 6%; }
+  .gather-option { border-radius: 14px; }
+  .gather-option-info { padding: 9px 7px 10px 12px; }
+  .gather-option-info strong { font-size: 17px; }
+  .gather-option-info small { font-size: 12px; letter-spacing: -.2px; margin-top: 1px; }
+  .gather-choose-icon { width: 22px; height: 22px; right: 9px; top: 20px; }
+  .gather-choose-icon .icon { width: 14px; }
+  .gather-picker-foot { font-size: 12px; }
+}
+@media (max-width: 364px), (max-height: 700px) and (max-width: 680px) {
+  .gather-picker { padding: 17px 14px 14px; }
+  .gather-picker [data-dismiss] { right: 7px; top: 6px; }
+  .gather-picker h2 { font-size: 27px; margin: 10px 0 4px; }
+  .gather-picker #theme-hint { font-size: 13px; }
+  .gather-options { gap: 9px; margin-block: 13px 11px; }
+  .gather-sample { height: clamp(54px,10dvh,72px); padding-block: 4px; }
+  .gather-option-info { padding: 6px 4px 7px 8px; }
+  .gather-option-info strong { font-size: 15px; }
+  .gather-option-info small { font-size: 11px; }
+  .gather-choose-icon { width: 20px; height: 20px; top: 16px; right: 7px; }
+}
+/* Keep every choice in view on a phone turned sideways. */
+@media (min-width: 520px) and (max-height: 600px) {
+  .gather-theme-dialog {
+    width: min(772px,calc(100vw - 24px - env(safe-area-inset-left) - env(safe-area-inset-right)));
+    max-height: calc(100dvh - 20px); border-radius: 20px;
+  }
+  .gather-picker { padding: 8px 15px 10px; }
+  .gather-picker [data-dismiss] { top: 5px; right: 7px; }
+  .gather-picker header > div { display: flex; align-items: center; gap: 18px; min-height: 38px; }
+  .gather-picker h2 { font-size: 24px; margin: 0; letter-spacing: -1px; }
+  .gather-picker #theme-hint { display: none; }
+  .gather-options { grid-template-columns: repeat(3,minmax(0,1fr)); margin-block: 8px 9px; gap: 10px; }
+  .gather-sample { height: clamp(40px,calc(42dvh - 94px),124px); padding-block: 5px; }
+  .gather-option { border-radius: 12px; }
+  .gather-option-info { padding: 5px 5px 6px 10px; }
+  .gather-option-info strong { font-size: 16px; }
+  .gather-option-info small { font-size: 12px; margin-top: 0; }
+  .gather-choose-icon { width: 21px; height: 21px; top: 16px; right: 8px; }
+  .gather-choose-icon .icon { width: 14px; }
+  .gather-picker-foot { font-size: 12px; }
+}
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  .gather-option { transition: transform .16s ease,box-shadow .16s ease; }
+  .gather-option[aria-pressed=false]:hover { transform: translateY(-2px); }
 }
 </style>
 </head>
@@ -4893,7 +5093,7 @@ const appFusions = [
     signature: 'A drink can appear in many posts and on several shelves, with one current score in You.',
     tradeoff: 'A tap on a friend filters the feed. Tap a photo to open the full story.',
     interaction: 'Pick a friend, then visit Shelves. Open Café and see its rankings in You. Tap a bar to inspect the drink.',
-    tags: ['Peach & clay'], home: ['Feed', 'home'],
+    tags: ['Six themes'], home: ['Feed', 'home'],
   },
 ];
 
@@ -5454,7 +5654,7 @@ function device(d, screen = 'feed', preview = false) {
   const navigation = isAppStudy(d) ? appsNav(d, screen) : isLatest(d) ? latestNav(d, screen) : isFusion(d) ? fusionNav(d, screen) : isStudy(d) ? studyNav(d, screen) : nav(d, screen);
   const theme = (isAppFusion(d) ? ` mix-ui mix-${d.tone}${d.mix.some(id => ['loop','flash'].includes(id)) ? ' mix-photo' : ''}` : isFusion(d) ? ` theme-${d.mix[0]} fusion-ui` : '') + (isLatest(d) ? ' latest-ui' : '') +
     (isAppStudy(d) ? ' apps-ui' : '') + (d.variantOf ? ` theme-${d.variantOf}` : '');
-  return `<div class="device ${preview ? 'preview-device' : 'live-device'}" data-direction="${d.id}"><div class="app theme-${d.id}${theme}${isStudy(d) ? ' study-ui' : ''}"><div class="status-bar" aria-hidden="true"><span>9:41</span><span class="status-symbols"><svg width="16" height="12" viewBox="0 0 16 12"><path d="M1 11V8h2v3zm4 0V6h2v5zm4 0V3h2v8zm4 0V0h2v11z" fill="currentColor"/></svg><svg width="16" height="12" viewBox="0 0 18 14"><path d="M2 4q7-6 14 0M5 7q4-3 8 0" stroke="currentColor" stroke-width="1.8" fill="none"/><circle cx="9" cy="11" r="1.5" fill="currentColor"/></svg><span class="battery"></span></span></div><div class="app-content" tabindex="0" role="region" aria-label="${d.name} ${screen} screen">${content}</div>${navigation}${preview ? '' : sheet(d)}</div></div>`;
+  return `<div class="device ${preview ? 'preview-device' : 'live-device'}" data-direction="${d.id}"><div class="app theme-${d.id}${theme}${isStudy(d) ? ' study-ui' : ''}"${d.id === 'gather' ? ` data-gather-theme="${preview ? 'chai' : gatherPalette().id}"` : ''}><div class="status-bar" aria-hidden="true"><span>9:41</span><span class="status-symbols"><svg width="16" height="12" viewBox="0 0 16 12"><path d="M1 11V8h2v3zm4 0V6h2v5zm4 0V3h2v8zm4 0V0h2v11z" fill="currentColor"/></svg><svg width="16" height="12" viewBox="0 0 18 14"><path d="M2 4q7-6 14 0M5 7q4-3 8 0" stroke="currentColor" stroke-width="1.8" fill="none"/><circle cx="9" cy="11" r="1.5" fill="currentColor"/></svg><span class="battery"></span></span></div><div class="app-content" tabindex="0" role="region" aria-label="${d.name} ${screen} screen">${content}</div>${navigation}${preview ? '' : sheet(d)}</div></div>`;
 }
 
 // Collection 02 explores different information architectures. These are local
@@ -9829,6 +10029,115 @@ mixActions.gather = (name, button, v) => {
   }
 };
 
+// Only Gather uses this palette. No posts or other sample data go in the URL.
+const gatherThemes = [
+  { id: 'chai', name: 'Chai', description: 'Cream & terracotta' },
+  { id: 'matcha', name: 'Matcha', description: 'Sage & lime' },
+  { id: 'blueberry', name: 'Blueberry', description: 'Sky & cobalt' },
+  { id: 'hibiscus', name: 'Hibiscus', description: 'Blush & berry' },
+  { id: 'ube', name: 'Ube', description: 'Lilac & plum' },
+  { id: 'midnight', name: 'Midnight', description: 'Ink & mint' },
+];
+let chosenGatherTheme = null;
+function gatherPalette() { return chosenGatherTheme || gatherThemes[0]; }
+function withGatherTheme(hash, ids) {
+  return ids.includes('gather') && chosenGatherTheme ? hash + '/' + chosenGatherTheme.id : hash;
+}
+function syncGatherLink() {
+  // Use the preview's location even when a hosting page provides a different base URL.
+  const url = new URL(location.href);
+  url.hash = routeHash(state.route);
+  if (url.hash === location.hash) return;
+  try { history.replaceState(history.state, '', url); }
+  catch { location.hash = url.hash; }
+}
+function readGatherTheme() {
+  const { ids, mode } = state.route;
+  if (!ids.includes('gather')) return false;
+  const parts = location.hash.slice(1).split('/');
+  const id = parts[mode === 'compare' ? 3 : 2];
+  const theme = gatherThemes.find(option => option.id === id);
+  if (theme) chosenGatherTheme = theme;
+  // A plain Gather link asks once per tab. The explicit picker link always
+  // shows all six choices, and a themed link opens the requested screen.
+  if (mode === 'single' && (parts[1] === 'themes' || !chosenGatherTheme || (id && !theme))) return true;
+  if (chosenGatherTheme) syncGatherLink();
+  return false;
+}
+function gatherSwatches() {
+  return '<span class="gather-swatches" aria-hidden="true"><i></i><i></i><i></i></span>';
+}
+function gatherThemeButton(notes = false) {
+  const { id, name } = gatherPalette();
+  const label = notes ? name + ' ' + icon('down') : 'Themes';
+  return action('gather-themes', gatherSwatches() + label, 'Change Gather theme, currently ' + name,
+    `aria-haspopup="dialog" data-gather-theme="${id}" data-control="${notes ? 'palette' : 'themes'}"`,
+    notes ? 'gather-palette-button' : 'site-button gather-themes');
+}
+
+// A drink illustration and score bars use the same colors as the live UI.
+function gatherThemeSample() {
+  return `<span class="gather-sample" aria-hidden="true">
+    <svg viewBox="0 0 85 94" fill="none" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M50 40 68 6" stroke="var(--ink)" stroke-width="8"/>
+      <path d="M50 40 68 6" stroke="var(--pop)" stroke-width="4"/>
+      <path d="M12 28h61l-6 52q-1 6-24 6t-25-6Z" fill="var(--pour)" stroke="var(--ink)" stroke-width="2"/>
+      <path d="M16 52q10-12 24 0 13 12 29-3l-3 30q-1 5-23 5t-24-5Z" fill="var(--pop)"/>
+      <path d="m23 37 13-2 2 10-12 2zm23 6 13-7 5 9-13 7z" fill="white" opacity=".55"/>
+      <path d="M23 50 26 73" stroke="white" stroke-width="3" opacity=".56"/>
+      <path d="M10 23q0-3 4-3h57q4 0 4 3l2 7H8Z" fill="var(--paper)" stroke="var(--ink)" stroke-width="2"/>
+      <text x="43" y="71" fill="var(--ink)" font-size="16" text-anchor="middle" letter-spacing="-1" font-weight="700">bevi</text>
+    </svg>
+    <span class="gather-sample-chart"><i></i><i></i><i></i><i></i><i></i></span>
+  </span>`;
+}
+
+function openGatherThemes(trigger) {
+  if (document.querySelector('.gather-theme-dialog[open]')) return;
+  const dialog = document.createElement('dialog');
+  dialog.className = 'gather-theme-dialog';
+  dialog.setAttribute('aria-labelledby', 'theme-title');
+  dialog.setAttribute('aria-describedby', 'theme-hint');
+  dialog.innerHTML = `<div class="gather-picker">
+    <header>
+      <div><span class="gather-kicker"><b>bevi</b> Gather</span>
+        <h2 id="theme-title" tabindex="-1" ${chosenGatherTheme ? '' : 'autofocus'}>Choose a theme</h2></div>
+    </header>
+    <p id="theme-hint">One palette for Feed, Shelves, and You.</p>
+    <div class="gather-options">
+      ${gatherThemes.map(theme => {
+        const current = theme === chosenGatherTheme;
+        return `<button type="button" class="gather-option" data-gather-theme="${theme.id}" aria-pressed="${current}"
+          aria-label="${theme.name}, ${theme.description}" ${current ? 'autofocus' : ''}>
+          ${gatherThemeSample()}
+          <span class="gather-option-info">
+            <strong>${theme.name}</strong><small>${theme.description}</small>
+            <span class="gather-choose-icon">${icon(current ? 'check' : 'arrow')}</span>
+          </span>
+        </button>`;
+      }).join('')}
+    </div>
+    <p class="gather-picker-foot">Use <strong>Themes</strong> to switch or <strong>Copy link</strong> to share.</p>
+    <button class="icon-button" type="button" aria-label="Close theme picker" data-dismiss>${icon('close')}</button>
+  </div>`;
+  document.body.append(dialog);
+  function finish(theme) {
+    dialog.close();
+    dialog.remove();
+    chosenGatherTheme = theme;
+    syncGatherLink();
+    render({ focus: focusDescriptor(trigger || null) || { selector: '.site-actions .gather-themes' } });
+  }
+  dialog.addEventListener('click', event => {
+    const id = event.target.closest('.gather-option')?.dataset.gatherTheme;
+    const selection = gatherThemes.find(theme => theme.id === id);
+    if (selection) finish(selection);
+    else if (event.target === dialog || event.target.closest('[data-dismiss]')) finish(gatherPalette());
+  });
+  dialog.addEventListener('cancel', event => { event.preventDefault(); finish(gatherPalette()); });
+  dialog.showModal();
+}
+
 // The shared poll handles single-choice votes and remembers changes in the
 // voter's browser. Keep the organizer link and individual votes out of this page.
 const ballotPage = 'https://bitibybit.com/s/wily-tally-rzgcfvgv2jj9ww';
@@ -9941,7 +10250,8 @@ function routeFromHash() {
 function routeHash(route) {
   if (route.collection === 'apps') return ['#gallery/apps',route.section,route.source].filter(Boolean).join('/');
   if (route.mode === 'gallery') return route.collection && route.collection !== 'all' ? `#gallery/${route.collection}` : '#gallery';
-  return route.mode === 'compare' ? `#compare/${route.ids.join(',')}/${route.screen}` : `#${route.ids[0]}/${route.screen}`;
+  const hash = route.mode === 'compare' ? `#compare/${route.ids.join(',')}/${route.screen}` : `#${route.ids[0]}/${route.screen}`;
+  return withGatherTheme(hash, route.ids);
 }
 function go(hash) {
   state.sheet = null;
@@ -9958,11 +10268,12 @@ function siteHeader(gallery) {
   return `<header class="site-header">
     <a href="#gallery" class="site-brand control" aria-label="Bevi design studies home"><span class="site-wordmark">bevi</span><span class="site-brand-divider"></span><small>Design studies / 01 – 05</small></a>
     <div class="site-actions">
+      ${state.route.ids.includes('gather') ? gatherThemeButton() : ''}
       <a class="site-button source-link control" href="${repository}" target="_blank" rel="noopener noreferrer">View branch ${icon('arrow')}</a>
       ${gallery && previewOnly ? action('copy-link', `${icon('copy')} Copy link`, 'Copy a link to this collection', '', 'site-button') : ''}
       ${gallery
         ? action('compare-open', `${icon('compare')} Compare two`, 'Compare two directions', '', 'site-button')
-        : action('reset', 'Reset demo', 'Reset sample likes, saved Bevs, comments and rankings', '', 'site-button subtle') +
+        : action('reset', state.route.ids.includes('gather') ? 'Reset' : 'Reset demo', 'Reset sample likes, saved Bevs, comments and rankings', '', 'site-button subtle') +
           action('copy-link', `${icon('copy')} Copy link`, 'Copy a shareable link to this view', '', 'site-button')}
       ${previewOnly ? '' : voteButton(current, 'site-button solid')}
     </div>
@@ -10003,11 +10314,11 @@ function appGalleryIntro(section,source) {
     range:'Everyday apps / Designs 45–60', title:'App <em>fusions.</em>',
     hint:inspiration
       ? `Each fusion includes ${inspiration}. <a href="#gallery/apps/fusions">See all 16 fusions</a>.`
-      : 'Open <a href="#gather/feed">Gather</a> to try Loop × Club, then visit <a href="#gather/lists">Shelves</a> and <a href="#gather/profile">You</a>.',
+      : 'Pick one of <a href="#gather/themes">six themes for Gather</a>, then try <a href="#gather/lists">Shelves</a> and <a href="#gather/profile">You</a>.',
   };
   return {
     range:'Collection 05 / Designs 37–60', title:'Everyday <em>apps.</em>',
-    hint:'Start with <a href="#gather/feed">Gather</a>, or explore all <a href="#gallery/apps/fusions">16 fusions</a> and <a href="#gallery/apps/originals">eight solo studies</a>.',
+    hint:'Try <a href="#gather/themes">Gather in six themes</a>, or explore all <a href="#gallery/apps/fusions">16 fusions</a> and <a href="#gallery/apps/originals">eight solo studies</a>.',
   };
 }
 function appSectionTabs() {
@@ -10081,7 +10392,7 @@ function gallery() {
           <h1>${apps ? intro.title : latest ? 'Six <em>directions.</em>' : fusion ? 'Fusion<em>.</em>' : 'A wider world<br><em>of good taste.</em>'}</h1>
         </div>
         <div class="hero-aside">
-          <p>${apps ? intro.hint : latest ? 'Try five original ways to use Bevi, then take a seat at <a href="#roundtable/feed">Roundtable</a>, a fusion of Commons and Orbit.' : fusion ? 'Try Commons with Orbit’s constellation or Journal with Daybook’s calendar. Compare each mix with its originals.' : 'Explore 60 designs side by side. Start with <a href="#gather/feed">Gather</a> or try the other <a href="#gallery/apps/fusions">app fusions</a>.'}</p>
+          <p>${apps ? intro.hint : latest ? 'Try five original ways to use Bevi, then take a seat at <a href="#roundtable/feed">Roundtable</a>, a fusion of Commons and Orbit.' : fusion ? 'Try Commons with Orbit’s constellation or Journal with Daybook’s calendar. Compare each mix with its originals.' : 'Try <a href="#gather/themes">Gather in six themes</a> or explore all <a href="#gallery/apps/fusions">16 app fusions</a>. Compare any two of the 60 designs.'}</p>
           <div class="hero-stats">
             <div><strong>${galleryDirections.length}</strong><span>Distinct directions</span></div>
             <div><strong>${twoDigits(collections.length)}</strong><span>Collections</span></div>
@@ -10146,8 +10457,14 @@ function pairedDirection(d) {
 function directionNotes(d) {
   const alternative = pairedDirection(d) || (isLatest(d) ? (d.id === 'dial' ? 'pour' : 'dial') : (d.id === 'quiet' ? 'journal' : 'quiet'));
   const originals = isFusion(d) ? fusionSources(d) : [directions.find(o => o.id === alternative)];
-  const compare = originals.map(o => `<a class="site-button notes-link control" href="#compare/${d.id},${o.id}/${d.id === 'gather' ? o.id === 'signal' ? 'profile' : 'feed' : state.route.screen}">${icon('compare')} Compare with ${o.name}</a>`).join('');
-  return `<aside class="direction-notes"><span class="direction-id">DIRECTION ${d.number} / ${galleryDirections.length}</span><h1>${d.name}</h1>${d.inspiration && d.id !== 'gather' ? `<p class="inspired-by">Inspired by ${d.inspiration}</p>` : ''}${isFusion(d) ? sourcePair(d) : ''}<p class="direction-tagline">${d.label}</p><p class="description">${d.description}</p><dl class="design-specs"><div class="spec"><dt>Palette</dt><dd><span class="color-swatches"><span style="background:${d.color}"></span><span style="background:${d.ink}"></span><span style="background:${d.accent}"></span></span>${d.tags[0]}</dd></div><div class="spec"><dt>Typography</dt><dd>${d.font}<br>${d.size} px · headline / body direction</dd></div><div class="spec"><dt>Layout</dt><dd>${d.structure}</dd></div><div class="spec"><dt>What to weigh</dt><dd>${d.tradeoff}</dd></div></dl><div class="review-prompt"><strong>${isStudy(d) ? 'Try this interaction.' : 'Take it for a small spin.'}</strong><p>${d.interaction || 'Save a Bev. Open your lists. Tap + and rank something. Try a photo. Then compare the same screen in a second direction.'}</p></div>${compare}</aside>`;
+  const compare = originals.map(o => {
+    const screen = d.id === 'gather' ? (o.id === 'signal' ? 'profile' : 'feed') : state.route.screen;
+    const hash = routeHash({mode: 'compare', ids: [d.id, o.id], screen});
+    return `<a class="site-button notes-link control" href="${hash}">${icon('compare')} Compare with ${o.name}</a>`;
+  }).join('');
+  const palette = d.id === 'gather' ? gatherThemeButton(true) :
+    `<span class="color-swatches"><span style="background:${d.color}"></span><span style="background:${d.ink}"></span><span style="background:${d.accent}"></span></span>${d.tags[0]}`;
+  return `<aside class="direction-notes"><span class="direction-id">DIRECTION ${d.number} / ${galleryDirections.length}</span><h1>${d.name}</h1>${d.inspiration && d.id !== 'gather' ? `<p class="inspired-by">Inspired by ${d.inspiration}</p>` : ''}${isFusion(d) ? sourcePair(d) : ''}<p class="direction-tagline">${d.label}</p><p class="description">${d.description}</p><dl class="design-specs"><div class="spec"><dt>Palette</dt><dd>${palette}</dd></div><div class="spec"><dt>Typography</dt><dd>${d.font}<br>${d.size} px · headline / body direction</dd></div><div class="spec"><dt>Layout</dt><dd>${d.structure}</dd></div><div class="spec"><dt>What to weigh</dt><dd>${d.tradeoff}</dd></div></dl><div class="review-prompt"><strong>${isStudy(d) ? 'Try this interaction.' : 'Take it for a small spin.'}</strong><p>${d.interaction || 'Save a Bev. Open your lists. Tap + and rank something. Try a photo. Then compare the same screen in a second direction.'}</p></div>${compare}</aside>`;
 }
 function workbench() {
   const d = directions.find(d => d.id === state.route.ids[0]);
@@ -10278,6 +10595,7 @@ root.addEventListener('click', event => {
   if (button.dataset.action === 'sheet-background' && event.target !== button) return;
   const dir = button.closest('[data-direction]')?.dataset.direction || state.route.ids[0];
   const { action: name, bev: bevId, post: postId, screen, tab, category } = button.dataset;
+  if (name === 'gather-themes') return openGatherThemes(button);
   if (name === 'vote') return openBallot(button.dataset.id);
   if (name === 'results') return openBallot(null, true);
   const v = dir ? view(dir) : null;
@@ -10290,7 +10608,7 @@ root.addEventListener('click', event => {
     else { toast('Two selected. Deselect one to choose another.'); return; }
     render();
   } else if (name === 'clear-shortlist') { state.shortlist = []; render(); }
-  else if (name === 'compare-selected') go(`#compare/${state.shortlist.join(',')}/feed`);
+  else if (name === 'compare-selected') go(routeHash({mode:'compare', ids:state.shortlist, screen:'feed'}));
   else if (name === 'compare-open') {
     const defaults = {
       apps:root.querySelector('[data-batch=apps]')?.dataset.card || 'rally',
@@ -10299,7 +10617,7 @@ root.addEventListener('click', event => {
     const left = state.route.ids[0] || state.shortlist[0] || defaults[state.route.collection] || 'quiet';
     const primary = directions.find(d => d.id === left);
     const right = state.shortlist.find(id => id !== left) || (left === 'gather' && state.route.screen === 'profile' ? 'signal' : primary.mix?.[1]) || primary.pair || (state.route.mode === 'single' && pairedDirection(primary)) || (isLatest(primary) ? (left === 'dial' ? 'pour' : 'dial') : left === 'journal' ? 'quiet' : 'journal');
-    go(`#compare/${left},${right}/${state.route.screen}`);
+    go(routeHash({mode:'compare', ids:[left, right], screen:state.route.screen}));
   } else if (name === 'copy-link') void copyViewLink();
   else if (name === 'reset') resetDemo();
   else if (name === 'screen') setScreen(screen);
@@ -10412,12 +10730,15 @@ document.querySelector('.skip-link').addEventListener('click', event => {
   event.preventDefault(); root.querySelector('#main-content')?.focus();
 });
 function showRoute() {
+  document.querySelector('.gather-theme-dialog')?.remove();
   document.querySelector('.ballot[open]')?.close();
   state.sheet = null;
   const previous = state.route;
   state.route = routeFromHash();
+  const pickTheme = readGatherTheme();
   if (state.route.collection === 'apps' && previous?.mode === 'gallery') galleryFilter = 'all';
   render({ preserveScroll: false });
+  if (pickTheme) openGatherThemes();
   if (location.hash === '#vote' || location.hash === '#results') {
     openBallot(null, location.hash === '#results');
   }

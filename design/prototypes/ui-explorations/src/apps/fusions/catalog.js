@@ -174,6 +174,6 @@ const appFusions = [
     signature: 'A drink can appear in many posts and on several shelves, with one current score in You.',
     tradeoff: 'A tap on a friend filters the feed. Tap a photo to open the full story.',
     interaction: 'Pick a friend, then visit Shelves. Open Café and see its rankings in You. Tap a bar to inspect the drink.',
-    tags: ['Peach & clay'], home: ['Feed', 'home'],
+    tags: ['Six themes'], home: ['Feed', 'home'],
   },
 ];
