@@ -175,8 +175,9 @@ export function useBevOfPeriod() {
  * Bev leaderboard, 50 per page. Display `row.bayesScore` (the score on this board: per-category
  * boards use the category's prior); `row.bev.bayesScore` carries the same value.
  */
-export function useLeaderboardBevs(categoryId?: CategoryId) {
+export function useLeaderboardBevs(categoryId?: CategoryId, enabled = true) {
   return useInfiniteQuery({
+    enabled,
     queryKey: keys.leaderboard.bevs(categoryId),
     queryFn: ({ pageParam }) => api.leaderboard.bevs({ categoryId, page: { cursor: pageParam, limit: 50 } }),
     ...cursorPaging,

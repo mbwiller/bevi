@@ -345,3 +345,26 @@ describe('likes on several posts', () => {
   });
 });
 
+
+
+it('a new account gets labeled popular drinks and working bookmarks before following anyone', async () => {
+  controls.emptyUser();
+  const log = jest.spyOn(api.recs, 'recordImpressions');
+  await start();
+  expect(await screen.findByText('Popular on Bevi')).toBeTruthy();
+  const saves = await screen.findAllByLabelText('Save to Want to Try');
+  await fireEvent.press(saves[0]!);
+  await screen.findByLabelText('Saved to Want to Try');
+  await waitFor(async () => expect((await api.wantToTry.list()).items).toHaveLength(1));
+  expect(log).not.toHaveBeenCalled();
+  expect(screen.getByText('Follow friends to see their Bevs')).toBeTruthy();
+});
+
+it('a recommendation outage never blocks finding people or shows stale picks', async () => {
+  controls.emptyUser();
+  jest.spyOn(api.recs, 'getRecommendations').mockRejectedValue(new Error('unavailable'));
+  await start();
+  await screen.findByText('Follow friends to see their Bevs');
+  expect(screen.queryByText('unavailable')).toBeNull();
+  expect(screen.queryByText('What to try next')).toBeNull();
+});

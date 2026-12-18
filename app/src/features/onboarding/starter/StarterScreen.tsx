@@ -13,6 +13,7 @@ import { Header } from '@/components/Header';
 import { Skeleton } from '@/components/Skeleton';
 import { useBack } from '@/lib/useBack';
 import { useSession } from '@/state/session';
+import { CatalogDrinkPicker } from '@/features/discovery/CatalogDrinkPicker';
 import { beginUsage } from '@/features/usage/events';
 import { spacing, type, useTheme } from '@/theme';
 
@@ -30,9 +31,7 @@ type View_ = 'intro' | 'steps' | 'summary';
 /**
  * §6.3 Onboarding, after the go-tos step: the starter ranking. Candidates → `selectStarterSet`
  * (seeded by the user id, led by their go-to categories) → one Bev at a time; Done turns on at
- * MIN_N_USER rankings; the summary finishes onboarding. Onboarding routes can't reach search, so
- * running out offers "Show me more" (the next round of starters, a new seed over the ones not shown
- * yet, the same picks).
+ * MIN_N_USER rankings. Catalog picks stay on this screen and return to the same starter.
  */
 export function StarterScreen() {
   const { colors } = useTheme();
@@ -47,6 +46,8 @@ export function StarterScreen() {
   const [view, setView] = useState<View_>('intro');
   const [rounds, setRounds] = useState<string[][] | null>(null);
   const [index, setIndex] = useState(0);
+  const [searching, setSearching] = useState(false);
+  const [chosen, setChosen] = useState<BevSummary>();
 
   const candidates = candidatesQ.data;
   const profile = me.data;
@@ -59,7 +60,7 @@ export function StarterScreen() {
   useEffect(() => {
     if (!rounds && candidates && profile && picks) setRounds([selectStarterRound(candidates, profile, picks, 0)]);
   }, [rounds, candidates, profile, picks]);
-  const ids = useMemo(() => (rounds ?? []).flat(), [rounds]);
+  const ids = useMemo(() => (rounds ?? []).flat().filter(id => byId.has(id)), [rounds, byId]);
   const seen = useMemo(() => new Set(ids), [ids]);
   const nextRound = () => {
     if (!candidates || !profile || !picks) return;
@@ -69,14 +70,32 @@ export function StarterScreen() {
   const rankings = useMemo(() => flattenPages(rankingsQ.data), [rankingsQ.data]);
   // Saves count at once; the rankings refetch catches up a moment later.
   const [savedIds, setSavedIds] = useState<ReadonlySet<string>>(new Set());
-  const ranked = useMemo(() => new Set([...rankings.map((r) => r.bevId), ...savedIds]).size, [rankings, savedIds]);
+  const rankedIds = useMemo(() => new Set([...rankings.map((r) => r.bevId), ...savedIds]), [rankings, savedIds]);
+  const ranked = rankedIds.size;
   const onSaved = useCallback((id: string) => setSavedIds((s) => new Set(s).add(id)), []);
   const canFinish = ranked >= MIN_N_USER;
 
-  const advance = useCallback(() => setIndex((i) => i + 1), []);
+  const advance = useCallback(() => {
+    if (chosen) setChosen(undefined);
+    if (!chosen || chosen.id === ids[index]) setIndex((i) => i + 1);
+  }, [chosen, ids, index]);
+  const find = () => setSearching(true);
+  const findButton = (
+    <Button variant="ghost" block onPress={find}>
+      Search for a drink
+    </Button>
+  );
   const finish = () => {
     const emit = beginUsage();
-    updateMe.mutate({ onboarded: true }, { onSuccess: (p) => { emit('onboarding', { step: 'complete' }); completeOnboarding(p); } });
+    updateMe.mutate(
+      { onboarded: true },
+      {
+        onSuccess: (p) => {
+          emit('onboarding', { step: 'complete' });
+          completeOnboarding(p);
+        },
+      },
+    );
   };
 
   // A rankings refetch that fails after a save keeps the list it had; only a first load blocks.
@@ -101,19 +120,35 @@ export function StarterScreen() {
         <Skeleton variant="block" height={SKELETON_BLOCK} />
       </View>
     );
-  } else if (ids.length === 0) {
+  } else if (searching) {
     body = (
-      <EmptyState
-        title={STARTER_COPY.emptyTitle}
-        body={STARTER_COPY.emptyBody}
-        action={STARTER_COPY.tryAgain}
-        onAction={() => {
-          setRounds(null);
-          void candidatesQ.refetch();
+      <CatalogDrinkPicker
+        hint="Choose something you’ve tried. These rankings won’t create feed posts."
+        unrankedOnly
+        exclude={rankedIds}
+        onSelect={(bev) => {
+          setChosen(bev);
+          setSearching(false);
+          setView('steps');
         }}
       />
     );
-  } else if (view === 'intro') {
+  } else if (!chosen && ids.length === 0 && !canFinish) {
+    body = (
+      <>
+        {findButton}
+        <EmptyState
+          title={STARTER_COPY.emptyTitle}
+          body={STARTER_COPY.emptyBody}
+          action={STARTER_COPY.tryAgain}
+          onAction={() => {
+            setRounds(null);
+            void candidatesQ.refetch();
+          }}
+        />
+      </>
+    );
+  } else if (view === 'intro' && ids.length > 0) {
     body = (
       <ScrollView contentContainerStyle={styles.pad}>
         <Text style={[type.displayDrop, { color: colors.text }]} accessibilityRole="header">
@@ -126,9 +161,13 @@ export function StarterScreen() {
         <Button variant="primary" block onPress={() => setView('steps')}>
           {STARTER_COPY.start}
         </Button>
+        {findButton}
+        <Text style={[type.caption, { color: colors.textSecondary }]}>
+          Starter rankings won’t create feed posts.
+        </Text>
       </ScrollView>
     );
-  } else if (view === 'summary' || (index >= ids.length && canFinish)) {
+  } else if (!chosen && (view === 'summary' || (index >= ids.length && canFinish))) {
     body = (
       <StarterSummary
         rankings={rankings}
@@ -137,6 +176,7 @@ export function StarterScreen() {
         onFinish={finish}
         onRankMore={() => {
           updateMe.reset();
+          if (!ids.length) setSearching(true);
           if (index >= ids.length) {
             if (hasMoreStarters(candidates, profile, seen)) nextRound();
             else setIndex(0);
@@ -145,21 +185,24 @@ export function StarterScreen() {
         }}
       />
     );
-  } else if (index >= ids.length) {
+  } else if (!chosen && index >= ids.length) {
     // Out of Bevs before reaching MIN_N_USER.
     const more = hasMoreStarters(candidates, profile, seen);
     body = (
-      <EmptyState
-        icon="cup-soda"
-        title={STARTER_COPY.outTitle}
-        body={`${more ? STARTER_COPY.outBodyMore : STARTER_COPY.outBodyAgain} ${thresholdLine(ranked)}`}
-        action={more ? STARTER_COPY.showMore : STARTER_COPY.again}
-        onAction={() => (more ? nextRound() : setIndex(0))}
-      />
+      <>
+        {findButton}
+        <EmptyState
+          icon="cup-soda"
+          title={STARTER_COPY.outTitle}
+          body={`${more ? STARTER_COPY.outBodyMore : STARTER_COPY.outBodyAgain} ${thresholdLine(ranked)}`}
+          action={more ? STARTER_COPY.showMore : STARTER_COPY.again}
+          onAction={() => (more ? nextRound() : setIndex(0))}
+        />
+      </>
     );
   } else {
-    const id = ids[index]!;
-    const bev = byId.get(id) as BevSummary;
+    const bev = chosen ?? byId.get(ids[index]!)!;
+    const id = bev.id;
     return (
       <StarterStep
         key={`${index}:${id}`}
@@ -168,7 +211,12 @@ export function StarterScreen() {
         total={ids.length}
         ranked={ranked}
         canFinish={canFinish}
-        onFinish={() => setView('summary')}
+        isSearchPick={!!chosen}
+        onFind={find}
+        onFinish={() => {
+          setChosen(undefined);
+          setView('summary');
+        }}
         onSkip={advance}
         onNext={advance}
         onSaved={onSaved}
@@ -177,8 +225,14 @@ export function StarterScreen() {
   }
 
   return (
-    <SafeAreaView edges={['top', 'left', 'right', 'bottom']} style={[styles.fill, { backgroundColor: colors.surface }]}>
-      <Header title="Rank a few Bevs" onBack={view === 'intro' ? back : undefined} />
+    <SafeAreaView
+      edges={['top', 'left', 'right', 'bottom']}
+      style={[styles.fill, { backgroundColor: colors.surface }]}
+    >
+      <Header
+        title={searching ? 'Choose a drink' : 'Rank a few Bevs'}
+        onBack={searching ? () => setSearching(false) : view === 'intro' ? back : undefined}
+      />
       {body}
     </SafeAreaView>
   );

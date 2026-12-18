@@ -300,3 +300,65 @@ it('a failed rankings load shows Retry', async () => {
   await fireEvent.press(await screen.findByText('Retry'));
   expect(await screen.findByRole('button', { name: 'Start' })).toBeTruthy();
 });
+
+
+it('search stays inside the quiz, counts a real private ranking and resumes the interrupted card', async () => {
+  const path = await open();
+  const set = await expectedSet();
+  await start();
+  const pick = set[1]!;
+  await screen.findByRole('header', { name: set[0]!.name });
+  await fireEvent.press(screen.getByText('Search for a drink'));
+  await fireEvent.changeText(await screen.findByPlaceholderText('Search a drink, brand or flavor'), pick.name);
+  await fireEvent.press(await screen.findByRole('button', { name: pick.name }));
+  expect(path()).toBe('/onboarding/starter');
+  await rankFirstIn('Loved it', pick.name);
+  expect((await api.rankings.listMine()).items.map(r => r.bevId)).toEqual([pick.id]);
+  expect((await api.feed.getFeed()).items).toEqual([]);
+  await fireEvent.press(screen.getByRole('button', { name: 'Next' }));
+  expect(await screen.findByRole('header', { name: set[0]!.name })).toBeTruthy();
+  expect(screen.getByText('Rank 2 more so we can learn your taste')).toBeTruthy();
+  expect(doneButton()).toBeDisabled();
+});
+
+it('catalog search stays usable without starters and excludes hidden categories and prior rankings', async () => {
+  jest.spyOn(api.bevs, 'getStarterCandidates').mockResolvedValue([]);
+  await open();
+  const source = (await api.bevs.search({q: 'tea'})).items[0]!;
+  jest.spyOn(api.bevs, 'search').mockResolvedValue({
+    items: [
+      { ...source, id: 'beer-test', name: 'Age hidden', categoryId: 'beer' },
+      { ...source, id: 'already', name: 'Already tried', isRanked: true },
+      { ...source, name: 'A new choice' },
+    ], nextCursor: null,
+  });
+  await fireEvent.press(await screen.findByText('Search for a drink'));
+  await fireEvent.changeText(screen.getByPlaceholderText('Search a drink, brand or flavor'), 'tea');
+  expect(await screen.findByText('A new choice')).toBeTruthy();
+  expect(screen.queryByText('Age hidden')).toBeNull();
+  expect(screen.queryByText('Already tried')).toBeNull();
+  await fireEvent.changeText(screen.getByPlaceholderText('Search a drink, brand or flavor'), 'other');
+  expect(screen.queryByText('A new choice')).toBeNull();
+});
+
+it('the summary gives five real suggestions, saves one and leaves completion in the user’s hands', async () => {
+  const path = await open();
+  const set = await expectedSet();
+  await start();
+  for (const [i, label] of ['Loved it', 'It was okay', 'Not for me'].entries()) {
+    await rankFirstIn(label, set[i]!.name);
+    if (i < 2) await fireEvent.press(screen.getByRole('button', { name: 'Next' }));
+  }
+  await fireEvent.press(doneButton());
+  await screen.findByText('What to try next');
+  expect(screen.getByText(/You loved .*Keep ranking/)).toBeTruthy();
+  const buttons = await screen.findAllByLabelText('Save to Want to Try');
+  expect(buttons).toHaveLength(5);
+  await fireEvent.press(buttons[0]!);
+  await screen.findByLabelText('Saved to Want to Try');
+  await waitFor(async () => expect((await api.wantToTry.list()).items).toHaveLength(1));
+  expect(path()).toBe('/onboarding/starter');
+  expect((await api.profile.getMe()).onboarded).toBe(false);
+  expect((await api.feed.getFeed()).items).toEqual([]);
+  expect(screen.getByText('Go to your feed')).toBeTruthy();
+});
