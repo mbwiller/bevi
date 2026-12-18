@@ -10,8 +10,8 @@ import type { ExpoConfig } from 'expo/config';
 // Shown word for word in iOS's permission dialogs, and read by App Review: say what and why.
 const CAMERA_PERMISSION = "Bevi uses the camera to photograph a drink you're adding and to scan a barcode.";
 const PHOTOS_PERMISSION = "Bevi uses your photo library so you can choose a photo for a drink you're adding.";
-// Asked only when someone taps Add location. The position orders one search and is never stored.
-const LOCATION_PERMISSION = 'Bevi uses your location to list the shops, cafes and bars nearest you when you add where you got a drink.';
+const LOCATION_PERMISSION = 'Bevi uses your location to find nearby drink spots on the map, when adding a place or setting up reminders.';
+const NEARBY_PERMISSION = 'Allow Bevi to check for nearby cafés and shops when the app is closed so it can remind you on days you haven’t logged a drink.';
 // Never shown: the app does not ask for motion data. expo-location links the motion-activity API
 // all the same, and App Store Connect refuses a binary that links it without this key (ITMS-90683,
 // which is what build 0.1.0 (7) got). So it says what is true, for whoever reads the Info.plist.
@@ -83,6 +83,7 @@ const config: ExpoConfig = {
   // manifest and home-screen icons live in public/.
   web: { bundler: 'metro', output: 'single', favicon: './public/icon-192.png' },
   plugins: [
+    './plugins/withRegionMonitoring',
     // No /_sitemap: it would list every route to anyone, signed in or not.
     ['expo-router', { sitemap: false }],
     'expo-image',
@@ -100,20 +101,17 @@ const config: ExpoConfig = {
     // The barcode scan (features/create-bev/BarcodeCamera.tsx). The same camera string, stated
     // here too so neither plugin's default can replace it, and no microphone: nothing records.
     ['expo-camera', { cameraPermission: CAMERA_PERMISSION, microphonePermission: false, recordAudioAndroid: false }],
-    // The place picker's nearest-first (features/places/position.ts): while the app is in use, and
-    // nothing else. The app never asks for "always", but expo-location links the call that would,
-    // and App Store Connect checks the binary for a purpose string to match: that string is the
-    // same sentence, so nothing reads as a claim to background use. No older "always" key: nothing
-    // here uses it. The motion string is required for the same reason as the "always" one (the
-    // library links the motion-activity API), and setting it to `false` got an upload refused.
+    // Only the optional Nearby drink spots switch asks for Always. Expo's iOS
+    // geofencing consumer requires the location background mode even without
+    // continuous updates. Map and Add location still use When In Use.
     [
       'expo-location',
       {
         locationWhenInUsePermission: LOCATION_PERMISSION,
-        locationAlwaysAndWhenInUsePermission: LOCATION_PERMISSION,
+        locationAlwaysAndWhenInUsePermission: NEARBY_PERMISSION,
         locationAlwaysPermission: false,
         motionUsagePermission: MOTION_PERMISSION,
-        isIosBackgroundLocationEnabled: false,
+        isIosBackgroundLocationEnabled: true,
       },
     ],
     // The iOS 27 SDK (Xcode 27) only launches apps on the UIKit scene life cycle, which SDK 57 adopts

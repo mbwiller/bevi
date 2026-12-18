@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef } from 'react';
 import { isApiError, type Session, type SignInInput, type SignUpInput } from '@bevi/shared';
 
 import { forgetThisDevice } from '@/features/notifications/push/device';
+import { nearbySession } from '@/features/notifications/nearby/reminders';
 import { clearWorkDrafts } from '@/features/drafts/storage';
 
 import { api } from '../client';
@@ -54,6 +55,7 @@ export function useAuthListener(onChange: (session: Session | null) => void, onU
       qc.setQueryData(keys.session(), session);
       if (!session) clearUserQueries(qc);
       void clearWorkDrafts(session?.userId).catch(() => undefined);
+      void nearbySession(session?.userId);
       cb.current(session);
     });
     ask.current = () => {
@@ -65,6 +67,7 @@ export function useAuthListener(onChange: (session: Session | null) => void, onU
           if (stale()) return;
           qc.setQueryData(keys.session(), session);
           void clearWorkDrafts(session?.userId).catch(() => undefined);
+          void nearbySession(session?.userId);
           cb.current(session);
         },
         (e: unknown) => {

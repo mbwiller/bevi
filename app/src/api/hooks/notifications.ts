@@ -2,6 +2,7 @@ import { useInfiniteQuery, useMutation, useQuery, useQueryClient, type QueryClie
 import type { FeedItem, NotificationSettings, Page, PostNotificationPerson } from '@bevi/shared';
 
 import { applySettingToggle, type NotificationSettingKey } from '@/features/notifications/settingsRules';
+import { refreshNearby } from '@/features/notifications/nearby/reminders';
 
 import { api } from '../client';
 import { keys } from '../keys';
@@ -150,6 +151,7 @@ export function useUpdateNotificationSettings() {
       show(q);
     },
     onSuccess: (stored) => {
+      if (queueOf(qc).confirmed?.paused !== stored.paused) void refreshNearby(stored.paused);
       queueOf(qc).confirmed = stored;
     },
     onSettled: (_data, _error, tap) => {

@@ -12,6 +12,7 @@ import { actionErrorMessage } from '@/lib/errorCopy';
 import { useSession } from '@/state/session';
 import { spacing, type, useTheme } from '@/theme';
 
+import { NearbySetting } from './nearby/NearbySetting';
 import { registerThisDevice } from './push/device';
 import { openSystemSettings, requestPushPermission } from './push/push';
 import { usePushPermission } from './push/usePushPermission';
@@ -138,6 +139,7 @@ export function NotificationSettingsScreen() {
         </Text>
       ) : null}
       <Text style={[type.caption, styles.note, { color: colors.textSecondary }]}>{SETTINGS_NOTE}</Text>
+      <NearbySetting paused={settings.paused} permission={permission} />
     </SettingsScreen>
   );
 }

@@ -7,6 +7,7 @@ import { useUnreadNotificationCount } from '@/api/hooks';
 import { keys } from '@/api/keys';
 import { useSession } from '@/state/session';
 
+import { refreshNearby } from '../nearby/reminders';
 import { pushAvailable } from './availability';
 import { registerThisDevice } from './device';
 import { configureForegroundPresentation, onPushOpened, onPushReceived, setAppBadge } from './push';
@@ -45,9 +46,13 @@ function PushLifecycle() {
 
   useEffect(() => {
     if (!account) return;
-    void registerThisDevice(account);
+    const refresh = () => {
+      void registerThisDevice(account);
+      void refreshNearby();
+    };
+    refresh();
     const sub = AppState.addEventListener('change', (status) => {
-      if (status === 'active') void registerThisDevice(account);
+      if (status === 'active') refresh();
     });
     return () => sub.remove();
   }, [account]);

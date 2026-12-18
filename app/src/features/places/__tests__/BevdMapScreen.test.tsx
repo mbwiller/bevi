@@ -9,6 +9,7 @@ import { api } from '@/api/client';
 import { applyBlock } from '@/api/hooks/safety';
 import { keys } from '@/api/keys';
 import * as position from '../position';
+import * as reminders from '@/features/notifications/nearby/reminders';
 import { controls } from '@/testing/fakeApi';
 import { FRIEND, ME } from '@/testing/fakeApi/people';
 
@@ -17,7 +18,7 @@ import { ADD_LOCATIONS, ADD_THEM, MAP_EMPTY_ACTION, MAP_EMPTY_FRIENDS, MAP_EMPTY
 
 const mockPush = jest.fn();
 const mockSetParams = jest.fn();
-let mockParams: { venue?: string; scope?: string; post?: string } = {};
+let mockParams: { venue?: string; scope?: string; post?: string; nearby?: string } = {};
 const mockRouter = { push: mockPush, setParams: mockSetParams, back: jest.fn(), replace: jest.fn(), canGoBack: () => true };
 jest.mock('expo-router', () => ({
   useRouter: () => mockRouter,
@@ -315,6 +316,30 @@ it('panning does not start a new directory search until Search this area is pres
   await waitFor(() => expect(search).toHaveBeenCalledWith({ query: '', near: { lat: 41, lng: -74 } }));
   expect(await screen.findByText(/No matches here/)).toBeTruthy();
   expect(screen.getByTestId('bevd-map')).toBeTruthy();
+});
+
+it('opens a nearby reminder on the current café list with distances and directions', async () => {
+  mockParams = { nearby: '1' };
+  const lookup = jest.spyOn(reminders, 'reminderPosition').mockResolvedValue(HERE);
+  await renderScreen();
+  const cafe = await screen.findByRole('button', { name: /^Yorkville Coffee Works/ });
+  expect(lookup).toHaveBeenCalledTimes(1);
+  expect(mockSetParams).toHaveBeenCalledWith({ nearby: undefined });
+  expect(screen.getByLabelText('Show map')).toBeTruthy();
+  expect(screen.queryByText('Lexington Deli')).toBeNull();
+  await fireEvent.press(cafe);
+  expect(await screen.findByRole('button', { name: /Directions/ })).toBeTruthy();
+});
+
+it('a stale reminder never asks for permission when location is unavailable', async () => {
+  mockParams = { nearby: '1' };
+  jest.spyOn(reminders, 'reminderPosition').mockResolvedValue(null);
+  const ask = jest.spyOn(position, 'currentPosition');
+  const search = jest.spyOn(api.venues, 'search');
+  await renderScreen();
+  expect(await screen.findByText(/Couldn’t check what’s nearby/)).toBeTruthy();
+  expect(ask).not.toHaveBeenCalled();
+  expect(search).not.toHaveBeenCalled();
 });
 
 it('locates only on request, handles denial and lets the user retry', async () => {
