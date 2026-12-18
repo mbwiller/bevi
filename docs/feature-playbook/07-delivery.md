@@ -1,12 +1,14 @@
-[Feature playbook](README.md) · [Previous](06-accounts-and-operations.md)
+[Feature playbook](README.md) · [Previous](06-accounts-and-operations.md) · [Next](08-scaling-and-reliability.md)
 
 # Implementation, testing, rollout and maintenance
+
+[Roadmap](ROADMAP.md) · [Run a benchmark](BENCHMARKS.md) · [Investigate a failure](MAINTENANCE.md#diagnose-by-symptom)
 
 **Start with a decision.** Is this an app-only change, a visual experiment, a new capability shared with the database, a ranking policy or a change to native behavior? Pick the smallest appropriate branch. Keep production credentials, customer records and private planning material out of the repository.
 
 ## Establish the baseline
 
-Use a clean checkout. These are inspection commands. Use a unique worktree and local branch name. When the task concerns a specific PR, identify its immediate parent before reviewing its diff.
+Use a clean checkout. The commands below fetch named refs and create a detached guide worktree. Use a unique worktree and local branch name. When the task concerns a specific PR, identify its immediate parent before reviewing its diff.
 
 ```sh
 git remote get-url origin
@@ -37,12 +39,54 @@ Follow [repository rules](../../AGENTS.md) and [Ajit’s handoff](../../ajit/REA
 
 ## Build one vertical slice
 
+Trace the user action from left to right. Test the response on the way back.
+
+```text
+Expo screen → app hooks and query keys → shared BeviApi
+                                           ├─ app tests → FakeApi
+                                           └─ packages/api → Supabase RPC or Edge Function → Postgres and Storage
+
+Ranking math → packages/ranking → shared fixtures → SQL parity tests
+Design edits → design/system/src → generated project → app components and tokens
+```
+
+Keep Supabase calls behind the API package. Some features need only an app change. A new field that is stored, shared or secured typically reaches several layers.
+
 1. **Reproduce.** Describe the user, trigger, expected result, forbidden result and smallest fixture. Add a failing regression for a bug. For a new experience, specify empty, partial, error, retry, offline, denied and success states.
 2. **Contract first when needed.** Extend [BeviApi](../../shared/src/api.ts) and [types](../../shared/src/types.ts) additively. Decide how older clients and servers behave. Update the [version](../../shared/src/index.ts), shared examples and conformance. Avoid inventing a new capability if an existing signal suffices.
 3. **Persist only what is necessary.** Enforce ownership, access, validation, bounds, deletion, concurrency and idempotency on the server. Plan lock duration and indexes. A merged migration is immutable. A new additive migration gets a unique later timestamp. Test positive and negative cases with pgTAP. Keep privileged credentials server-side.
 4. **Expose through the client.** Add typed mapping and precise fallback in [packages/api](../../packages/api/src). Keep the app behind that contract and synchronize the [test double](../../app/src/testing/fakeApi). An unsupported optional read can be empty. An unsupported write that would lose a requested field must fail visibly while preserving the input.
 5. **Connect the surface.** Use existing [hooks](../../app/src/api/hooks) and [query keys](../../app/src/api/keys.ts). Separate identity, viewer, filters and pagination. Invalidate affected screens after writes. Discard stale asynchronous results when account, permissions or selection change. Follow [the design source](../../design/system/src) for visual changes. Register new routes in the correct protected group.
 6. **Verify operations.** Write the feature-specific old/new compatibility cases, release prerequisites, owner, verification evidence, rollback and removal condition for any temporary fallback. Update privacy text only to reflect actual behavior. Review any new collection independently.
+
+## Two worked examples
+
+These are proposed changes, included to show how to split the work. Neither example is a feature already approved for implementation.
+
+### Explain a recommendation using existing data
+
+**User outcome.** Someone can tell why a suggestion appeared without leaving the list or mistaking a prediction for a personal rating.
+
+1. Reproduce [the current ranking row](../../app/src/features/lists/RecommendedTab.tsx) with [test fixtures](../../app/src/testing/fakeApi/fixtures.ts). Include a popular result, a neighbor-supported result, an exploration item and a future reason the app does not recognize.
+2. The current result already has `reason`, `isExploration` and `confidence`. Scope the first PR to an accessible explanation using only those fields. A named supporting drink would require a new data decision. Leave scores, list order, analytics, contract and schema unchanged.
+3. Start a visual change in [design source](../../design/system/src), rebuild its project output and reuse the existing theme and accessible controls. Keep supported labels in [copy.ts](../../app/src/features/lists/copy.ts). Key the open explanation to the selected result. Close it when the item disappears, account changes or category switches.
+4. Add cases to [copy tests](../../app/src/features/lists/__tests__/copy.test.ts) and [impression tests](../../app/src/features/lists/__tests__/RecommendationImpressions.test.tsx). Open and dismiss the explanation twice. Require neutral wording for unknown evidence, retained low-confidence lock, unchanged Save, Rank, Hide and Undo, and no extra view for the same item and request. Verify focus return, keyboard, VoiceOver and large text.
+5. Request Matt’s review. Compare comprehension in a short trial. Withdraw the explanation if it implies a named person was the source of an anonymous score. Existing list data remains usable.
+
+```sh
+npm test -w app -- --runInBand --watchman=false --runTestsByPath src/features/lists/__tests__/copy.test.ts src/features/lists/__tests__/RecommendationImpressions.test.tsx
+```
+
+### Fix incomplete follower pages
+
+**User outcome.** A person can reach every authorized profile beyond the first thousand, without reading all relationships for each page.
+
+1. Reproduce [the long-list case](BENCHMARKS.md#paging-and-placement). Capture the old client’s returned IDs and request counts. Add a local HTTP integration test for both directions alongside [existing API tests](../../packages/api/test).
+2. Check [the shared signatures](../../shared/src/api.ts) and [client paging helpers](../../packages/api/src/paging.ts). The existing public page interface can remain if its semantics still fit. Coordinate any required shared change first. Keep the cursor opaque and version the internal encoding. A client that already has an old-format cursor needs a defined continuation or a clean restart.
+3. In a new migration, serve authorized rows with current relationship flags, deterministic ordering and one eligible row of lookahead. Use the last delivered row for the next position. Include the appropriate matching index and permissions. Add pgTAP cases for ties, blocks, self and missing profiles.
+4. In [follows.ts](../../packages/api/src/follows.ts), map the page using the current profile mapper. Handle only a verified missing new endpoint with a compatible old read. Keep the entire pagination session on one ordering. If capability changes midway, restart from page one and explain a refresh where needed. Do not combine old offsets with a new keyset cursor.
+5. Exercise [People](../../app/src/features/people/PeopleScreen.tsx), profile count and follow/unfollow during pagination. Require 1,200 unique authorized profiles in the static fixture and no missing final row. Run the local database, API and app checks below. Arjun reviews the backend. Bring Matt in for any UI changes and both founders for the shared contract.
+6. The old reader has a known large-list limitation. If rollback requires it, record that degraded behavior explicitly and keep the new database function available while fixing the consumer. Confirm the number of relationship rows read grows with page size.
 
 ## Compatibility matrix
 
@@ -53,11 +97,11 @@ Follow [repository rules](../../AGENTS.md) and [Ajit’s handoff](../../ajit/REA
 | Current app, current backend | Full path, retries, concurrent edits and authorization work together. | Two taps or a lost response create one occasion. Undo removes only its event. |
 | Older native runtime | Existing functions continue to work. Native features require matching binaries and capabilities. | TaskManager and associated domains require a suitable build. A visual theme alone adds no native module. |
 
-Inspect [the compatibility tests](../../packages/api/test/oldBackend.live.test.ts), [backend CI](../../.github/workflows/backend.yml), [app gate](../../app/src/features/app-gate) and [Arjun’s ledger](../../DEVELOPMENT-ARJUN.md) ``14–16. Record any new legacy behavior with its explicit retirement condition. Do not assume an installed app reads the current gate. Test a pinned previous-schema database separately from a fully migrated one. A mocked missing RPC is valuable but does not prove that an earlier schema actually works.
+Inspect [the compatibility tests](../../packages/api/test/oldBackend.live.test.ts), [backend CI](../../.github/workflows/backend.yml), [app gate](../../app/src/features/app-gate) and [Arjun’s ledger](../../DEVELOPMENT-ARJUN.md) sections 14–16. Record any new legacy behavior with its explicit retirement condition. Do not assume an installed app reads the current gate. Test a pinned previous-schema database separately from a fully migrated one. A mocked missing RPC is valuable but does not prove that an earlier schema actually works.
 
 ## Checks to select from
 
-Run from the repo root using Node 22. Use an isolated checkout for `npm ci`. Choose checks for every touched area. Record exactly which commands ran, results and skipped coverage. The list below is a reference, not a claim that every command has been run on this documentation branch.
+Run from the repo root using Node 22. Use an isolated checkout for `npm ci`. Choose checks for every touched area. Record exactly which commands ran, results and skipped coverage. The commands below describe how to verify a future change. Record its results separately.
 
 ```sh
 npm ci
@@ -72,6 +116,8 @@ npm run build:preview -w founders-dashboard
 npm test -w packages/ranking
 npm run bundle:smoke -w packages/ranking
 npm run vectors -w packages/ranking -- --check
+npm run vectors:pgtap -- --check
+npm run test:scripts
 npm run catalog:validate
 git diff --check
 git status --short
@@ -116,4 +162,4 @@ Owner, rollout steps, verification, rollback and fallback retirement
 Exact checks run, skipped checks and remaining uncertainty
 ```
 
-[Feature playbook](README.md) · [Previous](06-accounts-and-operations.md)
+[Feature playbook](README.md) · [Previous](06-accounts-and-operations.md) · [Next](08-scaling-and-reliability.md)

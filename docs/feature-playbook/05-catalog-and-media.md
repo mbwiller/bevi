@@ -2,9 +2,11 @@
 
 # Search, catalog, icons, nutrition and the graph
 
+[Roadmap](ROADMAP.md) · [Catalog corrections, creator tools and image quality](11-catalog-and-creators.md)
+
 **Goal.** Someone who searches for a generic iced coffee, a local specialty or a packaged soda should find the right existing drink quickly. Creation is a fallback. Catalog art, the current user’s photos, nutrition and a serving’s preparation have different sources and audiences.
 
-## Search and identity · main
+## Search and identity on main
 
 | Symptom | Inspect | Expected behavior |
 |---|---|---|

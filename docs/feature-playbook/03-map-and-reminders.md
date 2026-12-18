@@ -2,6 +2,8 @@
 
 # Map discovery, personal pins and nearby reminders
 
+[Roadmap](ROADMAP.md) · [Menus, new cities, corrections and quieter alerts](10-places-and-logging.md)
+
 **Goal.** Help someone choose a drink at a real branch, understand why it is relevant and get there. A map must remain useful when the person declines location access, a map provider fails or menu data is incomplete.
 
 ## Locate the right surface
@@ -30,7 +32,7 @@ Use [the contract](https://github.com/mbwiller/bevi/blob/3c469b3c1951438e5f45426
 
 For nearby saved results, filter menu evidence *before* limiting by distance. Search from a rounded center. On the phone, verify distance and the presence of a real matching item again. Check restrictions after every refresh. If a user removes their last matching bookmark, discard the badge and update monitoring. Avoid exposing a stale result from another account.
 
-## Nearby suggestions · native, optional and best effort
+## Optional nearby suggestions on supported devices
 
 The pending feature uses region events and local notifications. A location grant for Map does not opt anyone into background reminders. General suggestions and saved-drink alerts are independent settings. Both share a **single daily limit per installation**. A user with two phones has two installations. Region delivery depends on the OS. There is no promise of an alert every day.
 

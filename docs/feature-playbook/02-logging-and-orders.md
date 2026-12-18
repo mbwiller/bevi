@@ -2,6 +2,8 @@
 
 # Adding, ranking, quick logs, customization and usuals
 
+[Roadmap](ROADMAP.md) · [Venue orders, interrupted submissions and private logging](10-places-and-logging.md#log-a-usual-from-a-venue)
+
 **Goal.** Someone can find or add any drink, place it on their personal list and remember what they ordered next time. Repeating yesterday’s drink should never force a new comparison or create another catalog entry.
 
 **Where the code lives.** [Ranking](../../app/src/features/ranking), [tasting history](../../app/src/features/tastings/README.md), [drafts](../../app/src/features/drafts/storage.ts) and [post photos](../../app/src/features/feed/PostPhotoEditor.tsx) exist on the baseline. [Contract 3.28](https://github.com/mbwiller/bevi/blob/3c469b3c1951438e5f4542655cb7bbbf9419b2fd/shared/DRINK-ORDERS.md), [order storage](https://github.com/mbwiller/bevi/pull/413), [quick log](https://github.com/mbwiller/bevi/pull/415), [customization](https://github.com/mbwiller/bevi/pull/416) and [usuals](https://github.com/mbwiller/bevi/pull/417) were pending. The [stack’s tasting notes](https://github.com/mbwiller/bevi/blob/3c469b3c1951438e5f4542655cb7bbbf9419b2fd/app/src/features/tastings/README.md) describe the combined behavior.
@@ -25,7 +27,7 @@
 4. Capability checks belong at both the UI and API. `rankingPhotosEnabled` gates ranking-time photos. `postPhotoEditingEnabled` and valid asset IDs gate editing a specific post. A photo-free write can use the stable legacy path. If a user selected media and the server lacks support, explain it and retain their work. Require explicit removal before submitting a reduced write.
 5. Exercise [draft storage](../../app/src/features/drafts/storage.ts) with slow and failed writes, a launch into another account, expiration and an unchanged note. Current limits include seven days, twenty ranking drafts and a 1 MiB per-image guard. Keep an old storage reader or an explicit discard path on schema change. Do not persist live request credentials, temporary signed links or another person’s draft.
 
-### Pending · repeat in two taps
+### Pending repeat in two taps
 
 [QuickLogRail](https://github.com/mbwiller/bevi/blob/3c469b3c1951438e5f4542655cb7bbbf9419b2fd/app/src/features/tastings/QuickLogRail.tsx) asks for six recently ranked drinks. [QuickLog](https://github.com/mbwiller/bevi/blob/3c469b3c1951438e5f4542655cb7bbbf9419b2fd/app/src/features/tastings/QuickLog.tsx) is reused by the add screen, drink detail and ranked-list actions. Retain the current availability check, including an existing tasting client and backend capability. Keep **Log again**, **Add details** and **Re-rank** distinguishable.
 

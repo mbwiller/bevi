@@ -2,6 +2,8 @@
 
 # Gather, shelves, social and the design library
 
+[Roadmap](ROADMAP.md) · [Pinning, collaborative lists, recaps and community picks](09-social-and-personal.md)
+
 **Choose by task.** Start with [the Expo handoff](https://github.com/mbwiller/bevi/blob/ui/gather/app/GATHER.md) to work on the real app, [the standalone guide](https://github.com/mbwiller/bevi/blob/prototype/gather/design/prototypes/gather/HANDOFF.md) to change the chosen demo, or [the design index](https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/HANDOFF.md#design-index) to adapt any of the 61 variations. Only the Expo implementation changes an app. Each reference is isolated in Git.
 
 ## Choose a design without committing to a redesign
@@ -17,7 +19,7 @@
 
 For a standalone change use the corresponding branch, edit its source and regenerate `index.html`. Run `node build.mjs` then `node check.mjs` inside the relevant prototype directory. Repeat the build and inspect the resulting diff. Test the shared preview logged out. Do not exercise a real ballot in tests. The public, sign-in-free poll can discourage repeats but cannot prove one human voted once. Keep poll results separate from product telemetry.
 
-## Gather review plan · design branch
+## Gather design branch review
 
 **Question.** Can people log an arbitrary drink, find it later and start a conversation with fewer wrong turns? Compare against Classic on identical data. Have reviewers find a drink outside the sample list, rank it, open a saved shelf, discover what the highlighted score means and return to a friend’s post. Record completions, wrong turns and accessibility obstacles manually. If users confuse a post with a current ranking or cannot find creation, change the labels or entry point before release.
 

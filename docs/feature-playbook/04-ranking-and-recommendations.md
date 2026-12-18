@@ -2,6 +2,8 @@
 
 # Ranking, recommendations and evaluation
 
+[Roadmap](ROADMAP.md) · [Experiment plans](12-ranking-experiments.md) · [Data and performance](08-scaling-and-reliability.md#bound-recommendation-payloads)
+
 **Keep three questions separate.** Personal placement asks which drinks a person prefers. Prediction estimates how they might rate an untried drink. Recommendation chooses which eligible results to surface now. Changing display order in a suggestion rail must never rewrite an existing ranking.
 
 ## Trace the current baseline

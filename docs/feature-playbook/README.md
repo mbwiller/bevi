@@ -1,12 +1,18 @@
 # Bevi feature playbook
 
-**For the next engineer or agent** · [See the Gather app](https://github.com/mbwiller/bevi/blob/ui/gather/app/GATHER.md) · [Try Gather](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/gather/design/prototypes/gather/index.html) · [Explore all designs](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#gallery) · [Find a design’s source](https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/HANDOFF.md)
+**[Feature roadmap](ROADMAP.md)** · [Scaling and reliability](08-scaling-and-reliability.md) · [Maintenance and troubleshooting](MAINTENANCE.md) · [How to implement a change](07-delivery.md) · [Two worked examples](07-delivery.md#two-worked-examples)
 
-[Verified revisions, test results and remaining device checks](VERIFICATION.md)
+[See the Gather app](https://github.com/mbwiller/bevi/blob/ui/gather/app/GATHER.md) · [Try Gather](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/gather/design/prototypes/gather/index.html) · [Explore all designs](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#gallery) · [Find a design’s source](https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/HANDOFF.md)
+
+[Design revisions and device checks](VERIFICATION.md) · [Infrastructure benchmarks and limits](BENCHMARKS.md)
 
 **Snapshot taken 18 December 2026.** This guide covers the public issues and open pull requests visible on that date, the design branches, and proposed next steps from Bevi’s product and engineering notes. A feature can exist in source before the database, a web release or a phone build has it. Confirm each separately. Priorities below are recommendations for planning. No item here changes anyone’s assignment or approval status.
 
 [![Gather’s real Expo Feed, Shelves and You screens using sample data](https://raw.githubusercontent.com/mbwiller/bevi/ui/gather/design/gather/preview.png)](https://github.com/mbwiller/bevi/blob/ui/gather/app/GATHER.md)
+
+## Find a feature quickly
+
+Use [the roadmap](ROADMAP.md) for 38 areas of future work, including app improvements, backend dependencies, privacy decisions and platform options. Use [the public issue table](#public-issue-coverage) and [PR order](#open-work-in-dependency-order) to check what already exists. If a release fails, start with [the symptom table](MAINTENANCE.md#diagnose-by-symptom).
 
 ## Implementation guides
 
@@ -19,6 +25,12 @@
 | [5. Search, catalog, icons, nutrition and the graph](05-catalog-and-media.md) | Handle duplicates, barcodes, image jobs, product coverage and source quality. |
 | [6. Accounts, safety, measurement and release operations](06-accounts-and-operations.md) | Maintain onboarding, recovery, links, privacy, notifications, moderation and dashboard definitions. |
 | [7. Implementation, testing, rollout and maintenance](07-delivery.md) | Start a branch, identify reviewers, test compatibility and record a release or rollback. |
+| [8. Scaling and reliability](08-scaling-and-reliability.md) | Bound recommendation downloads, fix large-account paging, tune search, handle media and plan recovery. |
+| [9. Shelves, friends and personal history](09-social-and-personal.md) | Pin shelves, collaborate on lists, choose drinks together, add recaps and improve social discovery. |
+| [10. Places, orders and reliable logging](10-places-and-logging.md) | Handle menus, hours, larger maps, usuals at a venue, interrupted submissions and private logs. |
+| [11. Catalog quality, images and creators](11-catalog-and-creators.md) | Review duplicates, improve photo lookup, verify icons and plan recipes, attribution and badges. |
+| [12. Ranking and recommendation experiments](12-ranking-experiments.md) | Test first use, comparison shortcuts, explanations, variety, new signals and server-side scoring. |
+| [13. Accounts, trust and expansion](13-operations-and-expansion.md) | Design privacy, moderation, reminders, dashboard measures, commercial decisions and platform support. |
 
 Each guide separates existing behavior from pending PRs and unapproved experiments. Start with the chapter closest to the user’s action and finish with the [delivery checklist](07-delivery.md#checks-to-select-from).
 
@@ -35,18 +47,18 @@ Each guide separates existing behavior from pending PRs and unapproved experimen
 
 ## Recommended sequence
 
-1. **Confirm the baseline.** Read the existing [rollout and deprecation ledger](../../DEVELOPMENT-ARJUN.md) ``14–16. Check old-client compatibility, signed-out routes, recovery, private lists, photo cleanup and opt-in measurement on a local stack. Resolve gaps before inviting more users.
+1. **Confirm the baseline.** Read the existing [rollout and deprecation ledger](../../DEVELOPMENT-ARJUN.md) sections 14–16. Check old-client compatibility, signed-out routes, recovery, private lists, photo cleanup and opt-in measurement on a local stack. Resolve gaps before inviting more users.
 2. **Make repeats effortless.** Test a returning user from search to one repeat post, including undo and a slow network. Validate the customization fields and owner-only usuals in the open stack before adding another order shortcut.
 3. **Make discovery useful in the moment.** Validate place identity, denied permission, empty menus and directions. Add personal signals. Treat background reminders as a separate, explicit iOS permission and device review.
 4. **Measure relevance.** Compare the current ranking and recommendation approach to the pending changes. Start with deterministic tests. Require appropriate held-out data before any claim of improved user outcomes.
 5. **Review design independently.** Gather can be tried now. Test the full branch or adopt individual pieces. Once the feature stack moves, repeat the combined checks for feed cards, lists, permissions and navigation.
 6. **Run one product experiment at a time.** Define eligibility, a baseline, a comparison, a privacy boundary and a stop rule first. Prefer manual usability checks where there is no consented telemetry.
 
-## Work already present on main
+## Public issue coverage
 
-These are public issue references. They were still listed as open at the snapshot. Inspect the merged [#365](https://github.com/mbwiller/bevi/pull/365) code and deployment evidence before deciding what remains. The longer guides below explain how to extend each area.
+All 12 public issues were listed as open at the snapshot. The first 11 have related code in the baseline. #392 is a design question with separate candidates. Inspect the merged [#365](https://github.com/mbwiller/bevi/pull/365) code and deployment evidence before deciding what remains. The longer guides below explain how to extend each area.
 
-| Area | Code to inspect first | First regression to reproduce |
+| Area | Code to inspect first | First behavior to verify |
 |---|---|---|
 | [#355](https://github.com/mbwiller/bevi/issues/355) Barcode and [#389](https://github.com/mbwiller/bevi/issues/389) catalog search | [Search](../../app/src/features/search) · [Bevs client](../../packages/api/src/bevs.ts) | A known code resolves once. An unknown one reaches creation without bypassing deduplication. Paging keeps previous results. |
 | [#356](https://github.com/mbwiller/bevi/issues/356) Recommendation feedback | [For you](../../app/src/features/lists/RecommendedTab.tsx) · [recs client](../../packages/api/src/recs.ts) | Feedback affects the right user and item. A missing optional endpoint leaves a useful list. |
@@ -73,7 +85,14 @@ At the snapshot each PR in the sequence below was based on the preceding PR’s 
 
 ## A starting prompt for a new session
 
-> Work only in mbwiller/bevi on the feature I name. Read ajit/README.md, AGENTS.md, the relevant lane instructions, and the corresponding chapter of docs/feature-playbook. Compare current main, issue, PR base and PR head. Tell me what already exists and what the selected change should accomplish. Keep real data access behind the shared contract. Implement the smallest complete change in the appropriate branch, add regression coverage, test old and new paths, and report exact results, review owners, rollout dependencies and unverified behavior. Keep main, hosted systems, external publishing and board status untouched unless separately authorized.
+If the code checkout does not contain this directory, read the [published playbook](https://github.com/mbwiller/bevi/tree/docs/feature-playbook/docs/feature-playbook) alongside your code. From a Bevi clone you can also inspect the guide without switching branches.
+
+```sh
+git fetch origin refs/heads/docs/feature-playbook
+git show FETCH_HEAD:docs/feature-playbook/ROADMAP.md
+```
+
+> Work only in mbwiller/bevi on the feature I name. Read ajit/README.md, AGENTS.md, the relevant lane instructions, and the corresponding chapter of docs/feature-playbook. Compare current main, issue, PR base and PR head. Confirm what already exists and what the selected change should accomplish. Use the roadmap for context. Keep real data access behind the shared contract. Implement only the named feature in the appropriate branch, add regression coverage, test old and new paths, and report exact results, review owners, rollout dependencies and unverified behavior. Keep main, hosted systems, external publishing and board status untouched unless separately authorized.
 
 Read [Ajit’s setup](../../ajit/SETUP.md), [architecture](../../ajit/ARCHITECTURE.md), [repository rules](../../AGENTS.md), [app rules](../../app/CLAUDE.md) and [backend rules](../../supabase/CLAUDE.md) before editing. Historical [vision](../../vision.md) and [task notes](../../TASKS.md) help explain intent. The current code and live PR bases take precedence for implementation details.
 
