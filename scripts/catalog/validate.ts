@@ -15,6 +15,7 @@
  * contains a comma -- which is the convention this catalog follows.
  */
 
+import { checkRetailSeed } from "./retail-codes.ts";
 import {
   aliasesOf,
   FLAVOR_BASES,
@@ -81,6 +82,7 @@ function main(): void {
   }
 
   const rows = loadBevRows();
+  errors.push(...checkRetailSeed(rows));
 
   const seenNaturalKeys = new Map<string, number>(); // key -> first line number
   const seenSlugs = new Map<string, number>(); // slug -> first line number

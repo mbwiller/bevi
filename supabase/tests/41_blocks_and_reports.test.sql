@@ -155,6 +155,8 @@ select is(
         'bump_recovery_attempt', 'analytics_milestone', 'analytics_reaction', 'analytics_row', 'analytics_period',
         -- Admin report aggregate only. No block reads or client execution (test 80).
         'gather_engagement_period',
+        -- Pure check digit and operator-only invoker review. No block access (test 82).
+        'retail_code', 'review_catalog_suggestion',
         -- Order validation is pure. The preset reader filters to auth.uid()
         -- and respects the age gate. Neither is client-executable (test 77).
         'valid_drink_order', 'visible_usuals',
