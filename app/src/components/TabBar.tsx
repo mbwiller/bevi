@@ -21,12 +21,22 @@ export interface TabBarProps {
   style?: StyleProp<ViewStyle>;
 }
 
-const TABS: { id: TabId; label: string; icon?: IconName }[] = [
+type Tab = { id: TabId; label: string; icon?: IconName };
+
+const TABS: Tab[] = [
   { id: 'feed', label: 'Feed', icon: 'newspaper' },
   { id: 'lists', label: 'Lists', icon: 'list' },
   { id: 'add', label: 'Add Bev' },
   { id: 'map', label: 'Map', icon: 'map' },
   { id: 'profile', label: 'Profile' },
+];
+
+const GATHER_TABS: Tab[] = [
+  { id: 'feed', label: 'Feed', icon: 'newspaper' },
+  { id: 'lists', label: 'Shelves', icon: 'list' },
+  { id: 'add', label: 'Rank' },
+  { id: 'map', label: 'Map', icon: 'map-pin' },
+  { id: 'profile', label: 'You' },
 ];
 
 /** The 32pt box every tab's icon sits in (bundle.css `.bv-tabbar-icon`). */
@@ -47,7 +57,7 @@ const BAR_LAYER = 1;
  * Profile is the user's Avatar, ringed in `primary` when active.
  */
 export function TabBar({ active = 'feed', user, onChange, safeArea = true, style }: TabBarProps) {
-  const { colors } = useTheme();
+  const { colors, gather } = useTheme();
   const insets = useSafeAreaInsets();
   return (
     <View
@@ -59,7 +69,7 @@ export function TabBar({ active = 'feed', user, onChange, safeArea = true, style
         style,
       ]}
     >
-      {TABS.map((t) => {
+      {(gather ? GATHER_TABS : TABS).map((t) => {
         const on = t.id === active;
         const tint = on ? colors.primary : colors.text;
         const stroke = on ? 2 : 1.5;

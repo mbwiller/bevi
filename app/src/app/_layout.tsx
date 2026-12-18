@@ -25,7 +25,7 @@ import { startErrorReporting } from '@/features/error-reporting/reporter';
 import { startUsageTracking } from '@/features/usage/tracker';
 import { captureUsage } from '@/features/usage/events';
 import { useSession } from '@/state/session';
-import { useTheme } from '@/theme';
+import { AppearanceProvider, useTheme } from '@/theme';
 import { RootError } from '@/components/RootError';
 
 // The old in-browser mock's data (fake users, plain-text passwords) may still sit in localStorage.
@@ -49,6 +49,10 @@ const NutritionDemo = lazy(loadNutritionDemo);
 // instead of the Stack, so a signed-in user never sees sign in flash and a deep link survives the
 // check. A build without a usable Supabase config shows ConfigError instead of the app.
 export default function RootLayout() {
+  return <AppearanceProvider><BeviRoot /></AppearanceProvider>;
+}
+
+function BeviRoot() {
   useEffect(() => apiConfig.ok ? startErrorReporting() : undefined, []);
   useEffect(() => apiConfig.ok ? startUsageTracking() : undefined, []);
   const { scheme } = useTheme();

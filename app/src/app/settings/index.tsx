@@ -4,6 +4,7 @@ import { StyleSheet, Text } from 'react-native';
 
 import { useCanReportBug, useSignOut } from '@/api/hooks';
 import { requestReport } from '@/features/bug-report/commands';
+import { ThemeSetting } from '@/features/gather/ThemePicker';
 import { pushAvailable } from '@/features/notifications/push/availability';
 import { Announce } from '@/components/Announce';
 import { actionErrorMessage } from '@/lib/errorCopy';
@@ -33,6 +34,7 @@ export default function SettingsIndexScreen() {
     <SettingsScreen title="Settings">
       <SettingsSection title="Your account">
         <SettingsRow label="Account" onPress={() => router.push('/settings/account')} />
+        <ThemeSetting />
         <SettingsRow label="Privacy" onPress={() => router.push('/settings/privacy')} />
         <SettingsRow label="Error reporting" onPress={() => router.push('/settings/error-reporting')} />
         <SettingsRow label="Usage sharing" onPress={() => router.push('/settings/usage-sharing')} />
