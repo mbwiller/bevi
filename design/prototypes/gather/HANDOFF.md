@@ -1,6 +1,6 @@
 # Gather design handoff
 
-[Try it](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/gather/design/prototypes/gather/index.html) · [Source map and palette links](README.md#agent-handoff) · [Expo integration](https://github.com/mbwiller/bevi/blob/ui/gather/app/GATHER.md) · [All directions](https://github.com/mbwiller/bevi/tree/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/HANDOFF.md)
+[Try it](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/gather/design/prototypes/gather/index.html) · [Source map and palette links](README.md#agent-handoff) · [Expo integration](https://github.com/mbwiller/bevi/blob/ui/gather/app/GATHER.md) · [All directions](https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/HANDOFF.md) · [Feature playbook](https://github.com/mbwiller/bevi/tree/docs/feature-playbook/docs/feature-playbook)
 
 ## Which branch to use
 
@@ -47,7 +47,7 @@ Paths in the right column are relative to `app/src/`. Follow the route to its fe
 | [gatherProfile](src/gather.js), [signalScores](src/components.js) | `app/(tabs)/profile/index.tsx`, `features/profile/ActivityList.tsx`, `api/hooks/rankings.ts` | Current personal scores, activity, taste, edit and share, followers, following, points and settings. Never substitute a personal chart for another person’s profile. |
 | [discover.js](src/discover.js), [sheets.js](src/sheets.js) | `features/search/SearchScreen.tsx`, `SearchPanel.tsx`, `ScanBevScreen.tsx`, `features/create-bev/CreateBevWizard.tsx` | Real search, recents, popular, people, barcode entry and creation. If absent from the catalog, **Can’t find it? Add a new Bev** goes through duplicate checks and creation before ranking. |
 | [Rank sheet](src/sheets.js) | `features/ranking/RankFlow.tsx`, `GutCheck.tsx`, `Compare.tsx`, `NoteStep.tsx`, `RankResult.tsx` | Use `useSubmitRanking` and `useRerankBev`, keep optional media gated by `rankingPhotosEnabled`, and retain drafts, conflict handling and undo. Onboarding remains private. |
-| [map.js](src/map.js) | `features/map/MapView.tsx`, `MapView.web.tsx`, `VenuePanel.tsx`, `VenueList.tsx` | Real venue data, native/web fallbacks, consent and existing directions. The illustration and sample walk are examples only. |
+| [map.js](src/map.js) | `features/places/BevdMapScreen.tsx`, `BevdCanvas.tsx`, `BevdCanvas.web.tsx`, `BevdPlaceSheet.tsx` | The Gather app base uses native pins and a web place list. [#409](https://github.com/mbwiller/bevi/pull/409) separately proposes web maps and directions. Preserve consent and the existing list fallback. The illustration and sample walk are examples only. |
 
 ### Data rules that prevent subtle bugs
 
