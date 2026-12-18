@@ -1436,6 +1436,8 @@ export interface NamedListsApi {
 }
 
 export interface BeviApi extends AuthApi {
+  /** Optional foreground branch discovery and moderated catalog updates. */
+  discovery?: import('./discovery').DiscoveryApi;
   /** Private, account-scoped preparations for repeat logging. */
   usuals?: import('./orders').UsualsApi;
   /** Optional authenticated usage collection and founder-only aggregate reporting (#393). */

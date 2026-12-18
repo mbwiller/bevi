@@ -213,7 +213,9 @@
 // Additive. No contract floor change. See shared/DRINK-ORDERS.md.
 // 3.29.0: optional private taste feedback, match explanations and order suggestions.
 // Additive. No floor change. See shared/PERSONAL-RECOMMENDATIONS.md.
-export const CONTRACT_VERSION = '3.29.0';
+// 3.30.0: optional local picks, menu evidence, moderated corrections, and
+// aggregate engagement measures. Older services remain valid. See DISCOVERY.md.
+export const CONTRACT_VERSION = '3.30.0';
 
 export * from './enums';
 export * from './errors';
@@ -223,3 +225,4 @@ export * from './api';
 export * from './analytics';
 export * from './orders';
 export * from './taste';
+export * from './discovery';

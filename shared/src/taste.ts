@@ -1,4 +1,4 @@
-import type { DrinkOrder } from './orders';
+import type { DrinkOrder } from './orders.ts';
 
 export const TASTE_REASONS = ['too_sweet', 'too_bitter', 'too_expensive', 'preparation', 'just_this'] as const;
 export type TasteReason = (typeof TASTE_REASONS)[number];
