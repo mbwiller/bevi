@@ -17,7 +17,12 @@ export interface MyRankingsParams {
 
 export const keys = {
   all: root,
-  tastings: { all: [...root, 'tastings'] as const, bev: (id:string)=>[...root,'tastings',id] as const },
+  quickLog: (ownerId: string, bevId: string, variation = '') => [...root, 'quickLog', ownerId, bevId, variation] as const,
+  usuals: {
+    all: [...root, 'usuals'] as const,
+    mine: (ownerId: string) => [...root, 'usuals', ownerId] as const,
+  },
+  tastings: { all: [...root, 'tastings'] as const, bev: (id: string, ownerId?: string) => [...root, 'tastings', id, ownerId] as const },
 
   session: () => [...root, 'session'] as const,
   appConfig: () => [...root, 'appConfig'] as const,
@@ -128,6 +133,10 @@ export const keys = {
 
   venues: {
     all: [...root, 'venues'] as const,
+    highlightsAll: [...root, 'venues', 'highlights'] as const,
+    nearbySaved: (viewer: string, screen: string, request: number | null) =>
+      [...root, 'venues', 'highlights', viewer, 'nearbySaved', screen, request] as const,
+    highlights: (viewer: string, ids: readonly string[]) => [...root, 'venues', 'highlights', viewer, ids] as const,
     /**
      * `venues.inView` for one viewport. Pass `inViewParams` output (rounded bounds, floored zoom,
      * canonical filters), never raw map numbers, so a 1px pan reuses the cached pins.

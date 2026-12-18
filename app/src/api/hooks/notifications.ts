@@ -2,6 +2,7 @@ import { useInfiniteQuery, useMutation, useQuery, useQueryClient, type QueryClie
 import type { FeedItem, NotificationSettings, Page, PostNotificationPerson } from '@bevi/shared';
 
 import { applySettingToggle, type NotificationSettingKey } from '@/features/notifications/settingsRules';
+import { refreshNearby } from '@/features/notifications/nearby/reminders';
 
 import { api } from '../client';
 import { keys } from '../keys';
@@ -67,9 +68,10 @@ export function useMarkNotificationsRead() {
  * hands the screen the post itself, or null once a block has taken it out of the cache. Throws
  * 'not_found' when the post is gone or not the caller's to see.
  */
-export function usePost(id: string | undefined) {
+export function usePost(id: string | undefined, options: { fresh?: boolean } = {}) {
   return useQuery({
     queryKey: keys.post(id ?? ''),
+    ...(options.fresh ? { staleTime: 0 } : {}),
     queryFn: async (): Promise<Page<FeedItem>> => ({ items: [await api.feed.getPost(id!)], nextCursor: null }),
     select: (page) => page.items[0] ?? null,
     enabled: !!id,
@@ -149,6 +151,7 @@ export function useUpdateNotificationSettings() {
       show(q);
     },
     onSuccess: (stored) => {
+      if (queueOf(qc).confirmed?.paused !== stored.paused) void refreshNearby(stored.paused);
       queueOf(qc).confirmed = stored;
     },
     onSettled: (_data, _error, tap) => {

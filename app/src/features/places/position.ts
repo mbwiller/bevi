@@ -1,10 +1,10 @@
-// Where the device is, for sorting the place picker's results by distance (BEV-22).
+// Where the device is, for the place picker and the Map tab.
 //
 // This is the file every platform but the web runs: expo-location, asking for "while using the
 // app" and nothing more. position.web.ts is the browser's Geolocation.
 //
-// THE POSITION IS USED TO ORDER ONE ANSWER. It goes to `venues.search` as the `near` of that
-// request and is kept nowhere: not in a store, not in storage, not on the server.
+// The picker orders results by distance. The Map tab centres on the fix after a tap,
+// and Discover searches the visible area. Neither feature saves a fix to device storage.
 
 import * as Location from 'expo-location';
 import { Linking } from 'react-native';

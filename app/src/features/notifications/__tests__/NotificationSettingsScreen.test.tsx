@@ -14,6 +14,7 @@ import { fakePhone, TEST_PUSH_TOKEN } from '@/testing/push';
 
 import { chosenCountLabel, DENIED_LINE, PAUSE_CAPTION, PAUSED_CAPTION, SAVE_FAILED, SETTINGS_NOTE, TURN_ON_LINE } from '../NotificationSettingsScreen';
 import { resetDeviceForTests } from '../push/device';
+import * as nearby from '../nearby/reminders';
 
 jest.mock('expo-constants', () => ({ __esModule: true, default: { expoConfig: { extra: { eas: { projectId: 'test-project' } } } } }));
 let mockAvailable = true;
@@ -104,6 +105,25 @@ it('opens on the defaults: Pause off, New followers, Likes and Comments on, Post
   // Granted: nothing about the phone's permission.
   expect(screen.queryByText(TURN_ON_LINE)).toBeNull();
   expect(screen.queryByText(DENIED_LINE)).toBeNull();
+});
+
+it('nearby reminders require a separate opt-in and explain how to recover a denied permission', async () => {
+  fakePhone({ permission: 'granted' });
+  const enable = jest.spyOn(nearby, 'enableNearby').mockResolvedValue('permission');
+  const settings = jest.spyOn(Linking, 'openSettings').mockResolvedValue(undefined);
+  await open();
+  const name = 'Nearby drink spots';
+  await waitFor(() => expect(sw(name).props.disabled).toBeFalsy());
+  expect(sw(name).props.value).toBe(false);
+  expect(enable).not.toHaveBeenCalled();
+  await toggle(name);
+  await fireEvent.press(await screen.findByLabelText('Open location settings'));
+  expect(settings).toHaveBeenCalled();
+  expect(enable).toHaveBeenCalledWith(meId, 'generic');
+  expect(sw(name).props.value).toBe(false);
+  await toggle('Pause all');
+  await idle();
+  expect(sw(name).props.disabled).toBe(true);
 });
 
 it('Pause all: every kind shows off and nothing is pushed; off again, each kind is back as it was', async () => {
@@ -371,4 +391,69 @@ describe('with the gate on', () => {
     expect(r.path()).toBe('/settings/notifications');
     expect(await screen.findByRole('switch', { name: 'Pause all' })).toBeTruthy();
   });
+});
+
+it('offers saved-only reminders with one shared limit and leaves general reminders off', async () => {
+  fakePhone({ permission: 'granted' });
+  let saved = false;
+  jest.spyOn(nearby, 'nearbyState').mockImplementation(async (_user, mode) => (mode === 'saved' && saved ? 'on' : 'off'));
+  const enable = jest.spyOn(nearby, 'enableNearby').mockImplementation(async () => {
+    saved = true;
+    return 'on';
+  });
+  const disable = jest.spyOn(nearby, 'disableNearby').mockImplementation(async () => {
+    saved = false;
+    return 'off';
+  });
+  await open();
+  const name = 'Nearby Want to Try';
+  await waitFor(() => expect(sw(name).props.disabled).toBeFalsy());
+  expect(sw(name).props.value).toBe(false);
+  expect(sw('Nearby drink spots').props.value).toBe(false);
+  expect(screen.getByText(/At most one nearby reminder a day/)).toBeTruthy();
+  expect(enable).not.toHaveBeenCalled();
+  await toggle(name);
+  await waitFor(() => expect(sw(name).props.value).toBe(true));
+  expect(enable).toHaveBeenCalledWith(meId, 'saved');
+  expect(sw('Nearby drink spots').props.value).toBe(false);
+  await toggle('Pause all');
+  await idle();
+  expect(sw('Nearby drink spots').props.disabled).toBe(true);
+  expect(sw(name).props.disabled).toBeFalsy();
+  await toggle(name);
+  await waitFor(() => expect(sw(name).props.value).toBe(false));
+  expect(disable).toHaveBeenCalledWith('saved', meId);
+});
+
+it('allows opting out after a downgrade and never offers to enable unsupported reminders', async () => {
+  fakePhone({ permission: 'granted' });
+  controls.setAppConfig({ venueHighlightsEnabled: false });
+  let saved = true;
+  jest.spyOn(nearby, 'nearbyState').mockImplementation(async (_user, mode) => (mode === 'saved' && saved ? 'on' : 'off'));
+  const enable = jest.spyOn(nearby, 'enableNearby');
+  const disable = jest.spyOn(nearby, 'disableNearby').mockImplementation(async () => {
+    saved = false;
+    return 'off';
+  });
+  await open();
+  const name = 'Nearby Want to Try';
+  await waitFor(() => expect(sw(name).props.value).toBe(true));
+  expect(screen.getByText(/Saved menu reminders are unavailable/)).toBeTruthy();
+  await toggle(name);
+  await waitFor(() => expect(sw(name).props.value).toBe(false));
+  expect(disable).toHaveBeenCalledWith('saved', meId);
+  expect(sw(name).props.disabled).toBe(true);
+  expect(sw('Nearby drink spots').props.disabled).toBe(false);
+  expect(enable).not.toHaveBeenCalled();
+});
+
+it('neither reminder asks for location while push is denied', async () => {
+  fakePhone({ permission: 'denied' });
+  const enable = jest.spyOn(nearby, 'enableNearby');
+  await open();
+  await screen.findByText(DENIED_LINE);
+  await idle();
+  expect(sw('Nearby Want to Try').props.disabled).toBe(true);
+  expect(sw('Nearby drink spots').props.disabled).toBe(true);
+  expect(enable).not.toHaveBeenCalled();
 });

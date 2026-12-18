@@ -72,6 +72,9 @@ jest.mock('react-native-maps', () => {
   return { __esModule: true, default: MapView, Marker };
 });
 
+// The root layout defines the background task without asking for permissions.
+jest.mock('expo-task-manager', () => ({ defineTask: jest.fn() }));
+
 // expo-notifications is a native module (T-31 Release 2). Only src/features/notifications/push/
 // push.ts imports it, but the root layout mounts that wrapper's host, so every suite that renders
 // the app loads it. By default the phone has not been asked ("undetermined"), has no token (the
@@ -91,6 +94,7 @@ jest.mock('expo-notifications', () => {
       throw new Error('No push entitlement in tests');
     },
     setBadgeCountAsync: async () => true,
+    scheduleNotificationAsync: async () => 'test-local-notification',
     setNotificationHandler: () => undefined,
     addNotificationReceivedListener: subscription,
     addNotificationResponseReceivedListener: subscription,

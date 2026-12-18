@@ -8,6 +8,7 @@ import { Announce } from '@/components/Announce';
 import { Button } from '@/components/Button';
 import { Sheet } from '@/components/Sheet';
 import { NoteEditor } from '@/features/ranking/NoteEditor';
+import { QuickLog, useCanQuickLog } from '@/features/tastings/QuickLog';
 import { ADD_LOCATION, CHANGE_LOCATION, PICKER_TITLE, shortPlaceName } from '@/features/places/copy';
 import { PlacePickerBody } from '@/features/places/PlacePicker';
 import { actionErrorMessage } from '@/lib/errorCopy';
@@ -16,8 +17,7 @@ import { spacing, type, useTheme } from '@/theme';
 import { SheetOption } from './SheetOption';
 
 export { NOTE_MAX } from '@/features/ranking/NoteEditor';
-/** The Remove confirm: removing a ranking deletes its post, with that post's likes and comments. */
-export const REMOVE_BODY = "It leaves your Bev'd list, with its post, likes and comments.";
+export const REMOVE_BODY = "This removes the ranking and its ranking posts, likes and comments. Separate tasting posts stay.";
 
 type Mode = 'menu' | 'note' | 'place' | 'remove';
 
@@ -34,6 +34,8 @@ export function RankingActionsSheet({ ranked, onClose }: { ranked: RankedBev | n
   // The ranking flow opens once this sheet has finished closing, not in the same tick: a screen
   // pushed under a Modal that is still presented leaves iOS with a stuck or blank screen.
   const rankNext = useRef<string | null>(null);
+  const postNext = useRef<string | null>(null);
+  const canLog = useCanQuickLog();
   const setVenue = useSetVenue();
 
   const bevId = ranked?.bevId;
@@ -52,9 +54,12 @@ export function RankingActionsSheet({ ranked, onClose }: { ranked: RankedBev | n
     <Sheet
       open={!!ranked}
       title={title}
-      snap={mode === 'place' ? 90 : 40}
+      snap={mode === 'place' ? 90 : mode === 'menu' && canLog ? 60 : 40}
       onClose={onClose}
       onClosed={() => {
+        const postId = postNext.current;
+        postNext.current = null;
+        if (postId) router.push({ pathname: '/post/[id]', params: { id: postId } });
         const bevId = rankNext.current;
         rankNext.current = null;
         if (bevId) router.push({ pathname: '/rank/[bevId]', params: { bevId, mode: 'rerank' } });
@@ -62,8 +67,18 @@ export function RankingActionsSheet({ ranked, onClose }: { ranked: RankedBev | n
     >
       {ranked && mode === 'menu' ? (
         <>
+          {canLog ? (
+            <View style={{ paddingHorizontal: spacing.gutter }}>
+              <Text style={[type.caption, { color: colors.textSecondary }]}>Add a post without changing your ranking</Text>
+              <QuickLog ownerId={ranked.userId} bevId={ranked.bevId} name={name} onOpenPost={(id) => {
+                postNext.current = id;
+                onClose();
+              }} />
+            </View>
+          ) : null}
           <SheetOption
             label="Bev it again"
+            detail={canLog ? 'Re-rank' : undefined}
             icon="arrow-up-down"
             onPress={() => {
               rankNext.current = ranked.bevId;

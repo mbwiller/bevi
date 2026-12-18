@@ -16,8 +16,9 @@ export function openPlace(
   router: Pick<Router, 'push'>,
   venue: Pick<Venue, 'id'> | null | undefined,
   scope: MapScope,
+  post?: string,
 ): (() => void) | undefined {
   if (!venue) return undefined;
   const { id } = venue;
-  return () => router.push({ pathname: '/map', params: { venue: id, scope } });
+  return () => router.push({ pathname: '/map', params: { venue: id, scope, ...(post ? { post } : {}) } });
 }

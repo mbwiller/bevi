@@ -17,6 +17,7 @@ import { UserRow } from '@/components/UserRow';
 import { useRecents, type RecentBev } from '@/features/add-bev/recents';
 import { useFollowToggle } from '@/features/people/FollowButton';
 import { PeopleSkeleton } from '@/features/people/PeopleList';
+import { QuickLogRail, QUICK_RECENT } from '@/features/tastings/QuickLogRail';
 import { visibleCategories } from '@/lib/categories';
 import { useKeyboardInset } from '@/lib/useKeyboardInset';
 import { spacing, type, useTheme } from '@/theme';
@@ -147,7 +148,11 @@ export function SearchPanel({ q, query, visible = true }: SearchPanelProps) {
     if (refreshing || (!idle && !settled)) return;
     setRefreshing(true);
     try {
-      if (idle) await Promise.all([popular.query.refetch(), popular.viewerState.refetch()]);
+      if (idle) await Promise.all([
+        popular.query.refetch(), popular.viewerState.refetch(),
+        qc.invalidateQueries({ queryKey: keys.rankings.mine(QUICK_RECENT), exact: true }),
+        qc.invalidateQueries({ queryKey: keys.usuals.all }),
+      ]);
       else await Promise.all([
         ...(bevQuery ? [restartPagedQuery(qc, keys.bevs.catalog(bevQuery.trim().replace(/\s+/g, ' ').toLowerCase()))] : []),
         restartPagedQuery(qc, keys.users.search(activeQuery)),
@@ -286,7 +291,7 @@ export function SearchPanel({ q, query, visible = true }: SearchPanelProps) {
   );
 
   let body;
-  if (items.length) {
+  if (items.length || idle) {
     body = (
       <FlashList
         key={idle ? 'idle' : activeQuery}
@@ -295,6 +300,8 @@ export function SearchPanel({ q, query, visible = true }: SearchPanelProps) {
         // a Bev just opened goes to the top of Recents, so both landed above the top edge, out of sight.
         maintainVisibleContentPosition={{ disabled: true }}
         data={items}
+        ListHeaderComponent={idle && meId ? <QuickLogRail key={meId} ownerId={meId} canSeeAlcohol={canSeeAlcohol} /> : null}
+        ListEmptyComponent={idle ? <EmptyState icon="search" title="Find a Bev or a friend" body="Search Bevs by name, brand or flavor, and people by name or @handle." /> : null}
         renderItem={renderItem}
         keyExtractor={(i) => i.key}
         getItemType={(i) => i.kind}
@@ -304,8 +311,6 @@ export function SearchPanel({ q, query, visible = true }: SearchPanelProps) {
         onRefresh={() => void refresh()}
       />
     );
-  } else if (idle) {
-    body = <EmptyState icon="search" title="Find a Bev or a friend" body="Search Bevs by name, brand or flavor, and people by name or @handle." />;
   } else if (!settled) {
     body = (
       <View accessibilityLabel="Loading results" aria-busy>

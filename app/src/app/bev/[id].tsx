@@ -5,7 +5,7 @@ import { useContext, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaInsetsContext, SafeAreaView } from 'react-native-safe-area-context';
 
-import { useAddWantToTry, useBev, useBevIcon, useMe, useRemoveWantToTry, useStats } from '@/api/hooks';
+import { useAddWantToTry, useAppConfig, useBev, useBevIcon, useMe, useRemoveWantToTry, useStats } from '@/api/hooks';
 import { Arrive, useArrival } from '@/components/Arrive';
 import { bevImageProps, brandLine } from '@/components/BevParts';
 import { BevImage } from '@/components/BevImage';
@@ -22,6 +22,8 @@ import { GeneratedIconPanel, showGeneratedIcon } from '@/features/bev/GeneratedI
 import { openingFrom } from '@/features/bev/imageOrigin';
 import { ReportSheet } from '@/features/bev/ReportSheet';
 import { SimilarBevs } from '@/features/bev/SimilarBevs';
+import { OrderSuggestion } from '@/features/recommendations/OrderSuggestion';
+import { QuickLog, useCanQuickLog } from '@/features/tastings/QuickLog';
 import { categoryById } from '@/lib/categories';
 import { useBack } from '@/lib/useBack';
 import { radius, size, spacing, type, useTheme } from '@/theme';
@@ -52,6 +54,8 @@ export default function BevDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const query = useBev(id);
   const me = useMe();
+  const canLog = useCanQuickLog();
+  const config = useAppConfig().data;
   const stats = useStats();
   const add = useAddWantToTry();
   const remove = useRemoveWantToTry();
@@ -150,6 +154,12 @@ export default function BevDetailScreen() {
           <BevStats bev={bev} myRankingCount={stats.data?.bevdCount} />
         </View>
 
+        {!ranked && config?.tasteFeedbackEnabled && config.drinkOrdersEnabled && bev.prediction?.suggestedOrder ? (
+          <View style={styles.suggestion}>
+            <OrderSuggestion suggestion={bev.prediction.suggestedOrder} />
+          </View>
+        ) : null}
+
         {bev.myRanking?.note ? (
           <View style={[styles.note, { borderColor: colors.border }]}>
             <Text style={[type.sectionCaps, { color: colors.textSecondary }]}>Your note</Text>
@@ -158,14 +168,20 @@ export default function BevDetailScreen() {
         ) : null}
 
         <FriendsRow friends={bev.friends} />
-        {ranked ? <View style={styles.buttons}>
-          <Pill variant="outlined" accessibilityLabel="Log tasting" onPress={()=>router.push({pathname:'/tastings/[bevId]',params:{bevId:bev.id,mode:'log'}})}>Log tasting</Pill>
-          <Pill variant="outlined" accessibilityLabel="Your tastings" onPress={()=>router.push({pathname:'/tastings/[bevId]',params:{bevId:bev.id}})}>Your tastings</Pill>
-        </View> : null}
+        {bev.myRanking && canLog && me.data ? (
+          <View style={styles.log}>
+            <Text style={[type.caption, { color: colors.textSecondary }]}>Add a post with your current score</Text>
+            <QuickLog ownerId={me.data.id} bevId={bev.id} name={bev.name}>
+              <Pill accessibilityLabel="Log tasting" onPress={() => router.push({
+                pathname: '/tastings/[bevId]', params: { bevId: bev.id, mode: 'log' },
+              })}>Add details</Pill>
+            </QuickLog>
+          </View>
+        ) : null}
 
-        <View style={[styles.buttons, bev.friends.length === 0 && styles.buttonsGap]}>
+        <View style={[styles.buttons, !ranked && bev.friends.length === 0 && styles.buttonsGap]}>
           <Pill
-            variant="filled"
+            variant={ranked && canLog ? 'outlined' : 'filled'}
             icon={ranked ? 'arrow-up-down' : 'circle-plus'}
             style={styles.button}
             accessibilityLabel={ranked ? `Bev ${bev.name} again` : `Rank ${bev.name}`}
@@ -176,8 +192,13 @@ export default function BevDetailScreen() {
               })
             }
           >
-            {ranked ? 'Bev it again' : 'Rank it'}
+            {ranked ? (canLog ? 'Re-rank' : 'Bev it again') : 'Rank it'}
           </Pill>
+          {ranked && canLog ? (
+            <Pill style={styles.button} accessibilityLabel="Your tastings" onPress={() => router.push({
+              pathname: '/tastings/[bevId]', params: { bevId: bev.id },
+            })}>Your tastings</Pill>
+          ) : null}
           {ranked ? null : (
             <Pill
               variant="outlined"
@@ -228,6 +249,7 @@ export default function BevDetailScreen() {
 }
 
 const styles = StyleSheet.create({
+  suggestion: { marginHorizontal: spacing.gutter, marginTop: spacing.md },
   screen: { flex: 1 },
   scroll: { paddingBottom: spacing.xxl },
   hero: { alignItems: 'center', gap: spacing.xs, paddingTop: spacing.xs, paddingBottom: spacing.lg, paddingHorizontal: spacing.gutter },
@@ -247,6 +269,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.card,
   },
   buttons: { flexDirection: 'row', gap: spacing.md, paddingHorizontal: spacing.gutter },
+  log: { paddingHorizontal: spacing.gutter, paddingTop: spacing.md, paddingBottom: spacing.sm },
   buttonsGap: { marginTop: spacing.xl },
   button: { flex: 1, justifyContent: 'center', minHeight: size.target },
   nutrition: { paddingHorizontal: spacing.gutter, paddingTop: spacing.xl },

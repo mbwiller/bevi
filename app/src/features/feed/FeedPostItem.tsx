@@ -3,6 +3,7 @@ import { memo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Announce } from '@/components/Announce';
+import { orderLine } from '@/features/tastings/order';
 import { FeedPost, POST_AVATAR } from '@/components/FeedPost';
 import { usePressFeedback, type PressFeedback } from '@/components/PressFeedback';
 import { spacing, type, useTheme } from '@/theme';
@@ -60,6 +61,7 @@ export const FeedPostItem = memo(function FeedPostItem({
         score={item.score}
         bucket={item.bucket}
         note={item.note}
+        orderLine={orderLine(item.tasting?.order)}
         time={item.tasting?.occurredAt ?? item.createdAt}
         place={item.venue?.name}
         onPlace={onOpenPlace}

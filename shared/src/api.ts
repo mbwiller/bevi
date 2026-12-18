@@ -488,6 +488,8 @@ export interface MediaApi {
 
 /** What the placement flow produces (`@bevi/ranking` `PlacementResult`) plus an optional note. */
 export interface SubmitRankingInput {
+  /** Onboarded users only. Stored atomically on this post, never on the catalog Bev. */
+  order?: import('./orders').DrinkOrder;
   bevId: string;
   bucket: Bucket;
   /** 0 = best; `expectedBucketSize` = append at the bottom. */
@@ -760,6 +762,12 @@ export interface LeaderboardApi {
 }
 
 export interface RecsApi {
+  /**
+   * Replace or clear the viewer's private reason on an existing hide or Disliked ranking,
+   * or answer whether to repeat a customized Loved/Fine order. Never changes the ranking or post.
+   * @throws 'unsupported', 'unauthorized', 'not_found', 'conflict', 'validation', 'rate_limited'.
+   */
+  setTasteFeedback?(input: import('./taste').TasteFeedback): Promise<void>;
   /** Hide until Undo/reset; never writes a ranking or a dislike. Optional on older implementations. */
   dismiss?(bevId: string): Promise<void>;
   /** Idempotent, including merged/unavailable own entries. */
@@ -783,6 +791,16 @@ export interface RecsApi {
 }
 
 export interface VenuesApi {
+  /** Up to MAX_HIGHLIGHT_VENUES ids. Sparse, viewer-specific. Empty on an older backend. */
+  highlights?(venueIds: string[]): Promise<import('./orders').VenueHighlight[]>;
+  /**
+   * Up to 50 nearby cafes and stores carrying a saved drink within 2.1 km, nearest first.
+   * Omits known closures by default. Only region registration can opt in to watching branches
+   * that will reopen later. Recheck eligibility before delivery and on tap.
+   * The client supplies a rounded position and verifies distance locally.
+   * No prediction snapshot, social data or third-party lookup. Empty on an older backend.
+   */
+  nearbySaved?(near: LatLng, options?: { forMonitoring?: boolean }): Promise<import('./orders').NearbySavedVenue[]>;
   /**
    * The pins inside a viewport (S-10, trimmed). Venues with no assortment are
    * never returned (D-13), so every pin has at least one Bev behind it.
@@ -1418,6 +1436,8 @@ export interface NamedListsApi {
 }
 
 export interface BeviApi extends AuthApi {
+  /** Private, account-scoped preparations for repeat logging. */
+  usuals?: import('./orders').UsualsApi;
   /** Optional authenticated usage collection and founder-only aggregate reporting (#393). */
   analytics?: import('./analytics').AnalyticsApi;
   /** Log only after ranking once. Logs never change preferences, maps, streaks or points. */

@@ -8,6 +8,7 @@ import { api } from '@/api/client';
 import { keys } from '@/api/keys';
 import { formatScore } from '@/lib/format';
 import { controls } from '@/testing/fakeApi';
+import { milkTea, seedMilkTea } from '@/testing/fakeApi/milkTea';
 import { grabModalDismiss } from '@/testing/modalDismiss';
 import { pickImage, preparePhoto } from '@/features/create-bev/photo';
 import type { PreparedPhoto } from '@/features/create-bev/photoCommon';
@@ -334,6 +335,119 @@ it('entered from a search tap, an unranked Bev goes straight to the gut check', 
   expect(mockReplace).not.toHaveBeenCalled();
 });
 
+it('keeps the result open from Search and retries only the private reason after an offline response', async () => {
+  controls.emptyUser();
+  await api.profile.updateMe({ onboarded: true });
+  const bevId = milkTea.first;
+  const submit = jest.spyOn(api.rankings, 'submitRanking');
+  const answer = jest.spyOn(api.recs, 'setTasteFeedback');
+  await renderRank(bevId, true);
+  await chooseBucket('Not for me');
+  await fireEvent.press(await screen.findByLabelText('Save'));
+  await screen.findByText('What put you off?');
+  expect(mockReplace).not.toHaveBeenCalled();
+  expect(answer).not.toHaveBeenCalled();
+  const ranking = (await api.rankings.listMine()).items.find((r) => r.bevId === bevId)!;
+  controls.failNext('network', 'recs.setTasteFeedback');
+  await fireEvent.press(screen.getByLabelText('Too bitter'));
+  expect(await screen.findByText('Couldn’t save your answer. You can try again or skip it.')).toBeTruthy();
+  expect(screen.getByLabelText('Done')).toBeEnabled();
+  await fireEvent.press(screen.getByLabelText('Retry answer'));
+  await screen.findByText('Answer saved privately.');
+  expect(answer).toHaveBeenCalledTimes(2);
+  expect(answer).toHaveBeenLastCalledWith({ kind: 'ranking', bevId, rankingId: ranking.id, reason: 'too_bitter', orderAgain: null });
+  await fireEvent.press(screen.getByLabelText('Bad preparation'));
+  await screen.findByRole('button', { name: 'Bad preparation', selected: true });
+  await fireEvent.press(screen.getByLabelText('Clear answer'));
+  await screen.findByText('Answer cleared.');
+  expect(answer).toHaveBeenLastCalledWith({ kind: 'ranking', bevId, rankingId: ranking.id, reason: null, orderAgain: null });
+  expect(submit).toHaveBeenCalledTimes(1);
+  expect((await api.tastings!.list(bevId)).items).toHaveLength(1);
+  await fireEvent.press(screen.getByLabelText('Done'));
+  expect(mockReplace).toHaveBeenCalledWith({ pathname: '/bev/[id]', params: { id: bevId } });
+});
+
+it('lets me explicitly apply, edit and post a suggestion, then decline repeating the preparation', async () => {
+  controls.emptyUser();
+  await seedMilkTea(api);
+  const session = (await api.getSession())!;
+  const bevId = milkTea.candidate;
+  const answer = jest.spyOn(api.recs, 'setTasteFeedback');
+  const submit = jest.spyOn(api.rankings, 'submitRanking');
+  await renderRank(bevId);
+  await chooseBucket('It was okay');
+  await screen.findByText('Oat milk · 50% sweet · Light ice');
+  expect(screen.getByLabelText('Customize drink')).toBeTruthy();
+  expect((await loadRankingDraft(session.userId, bevId))?.order).toBeUndefined();
+  await fireEvent.press(screen.getByLabelText('Use these options'));
+  expect(screen.queryByLabelText('Use these options')).toBeNull();
+  await fireEvent.press(screen.getByLabelText('Edit drink options'));
+  await fireEvent.press(await screen.findByLabelText('Sweetness, 0%'));
+  await fireEvent.press(screen.getByLabelText('Apply options'));
+  expect(await screen.findByText('Oat milk · 0% sweet · Light ice')).toBeTruthy();
+  expect(submit).not.toHaveBeenCalled();
+  await fireEvent.press(screen.getByLabelText('Skip caption'));
+  await screen.findByText('Would you order it this way again?');
+  expect(answer).not.toHaveBeenCalled();
+  expect(submit).toHaveBeenCalledWith(expect.objectContaining({ order: { ...milkTea.order, sweetness: 0 } }));
+  const ranking = (await api.rankings.listMine()).items.find((r) => r.bevId === bevId)!;
+  await fireEvent.press(screen.getByLabelText('No'));
+  await screen.findByText('Answer saved privately.');
+  expect(answer).toHaveBeenCalledWith({ kind: 'ranking', bevId, rankingId: ranking.id, orderAgain: false, reason: null });
+  expect(screen.getByRole('button', { name: 'No', selected: true })).toBeTruthy();
+  await fireEvent.press(screen.getByLabelText('Yes'));
+  await screen.findByRole('button', { name: 'Yes', selected: true });
+  await fireEvent.press(screen.getByLabelText('Clear answer'));
+  await screen.findByText('Answer cleared.');
+  expect(answer).toHaveBeenLastCalledWith({ kind: 'ranking', bevId, rankingId: ranking.id, orderAgain: null, reason: null });
+  expect(submit).toHaveBeenCalledTimes(1);
+  expect((await api.tastings!.list(bevId)).items).toHaveLength(1);
+});
+
+it('never overwrites a draft with suggested options', async () => {
+  controls.emptyUser();
+  await seedMilkTea(api);
+  const { userId } = (await api.getSession())!;
+  const bevId = milkTea.candidate;
+  await saveRankingDraft(userId, bevId, { note: 'Today', bucket: 'FINE', order: { ice: 'none' } }, draftEpoch());
+  await renderRank(bevId);
+  await fireEvent.press(await screen.findByLabelText('Resume draft'));
+  await chooseBucket('It was okay');
+  expect(await screen.findByText('No ice')).toBeTruthy();
+  expect(screen.queryByLabelText('Use these options')).toBeNull();
+  await fireEvent.press(screen.getByLabelText('Save'));
+  await screen.findByText('Done');
+  expect((await api.tastings!.list(bevId)).items[0]?.order).toEqual({ ice: 'none' });
+});
+
+it('ignoring a suggestion saves as served and skips the repeat question', async () => {
+  controls.emptyUser();
+  await seedMilkTea(api);
+  const bevId = milkTea.candidate;
+  const answer = jest.spyOn(api.recs, 'setTasteFeedback');
+  await renderRank(bevId);
+  await chooseBucket('It was okay');
+  await screen.findByLabelText('Use these options');
+  await fireEvent.press(screen.getByLabelText('Save'));
+  await screen.findByText('Done');
+  expect(screen.queryByText('Would you order it this way again?')).toBeNull();
+  expect((await api.tastings!.list(bevId)).items[0]?.order).toBeUndefined();
+  expect(answer).not.toHaveBeenCalled();
+});
+
+it.each([false, undefined])('keeps ranking available when the taste capability is %s', async (enabled) => {
+  controls.emptyUser();
+  await seedMilkTea(api);
+  controls.setAppConfig({ tasteFeedbackEnabled: enabled });
+  await renderRank(milkTea.candidate);
+  await chooseBucket('Not for me');
+  await screen.findByLabelText('Save');
+  expect(screen.queryByLabelText('Use these options')).toBeNull();
+  await fireEvent.press(screen.getByLabelText('Save'));
+  await screen.findByText('Done');
+  expect(screen.queryByText('What put you off?')).toBeNull();
+});
+
 describe('the score on the note step (Reduce Motion: no count-up)', () => {
   beforeEach(() => {
     mockReduced = true;
@@ -493,18 +607,29 @@ describe('anchored placement (M-21): like-for-like questions first', () => {
     expect(screen.getByLabelText(`Comparison 1 of up to ${anchored}`)).toBeTruthy();
   });
 
-  it('a re-rank anchors on the other Bevs of its leaf, never on itself', async () => {
-    const target = 'death-wish-coffee-rtd-black'; // #5 in Loved, a cold brew like #1 and #2
+  it('confirms the existing slot in two questions, preserving the full comparison log', async () => {
+    const target = 'death-wish-coffee-rtd-black'; // #5 in Loved
     const name = await nameOf(target);
     const rerank = jest.spyOn(api.rankings, 'rerankBev');
     await renderRank(target);
     await chooseBucket('Loved it');
-    // Without it the list is 8 long; the other cold brews are #1 and #2, and #2 is asked first.
-    await expectAskedAbout('stok-cold-brew-not-too-sweet', 2);
-    await answerAllNewBetter(name);
+    const below = 'high-brew-mexican-vanilla';
+    const above = 'faygo-rock-and-rye';
+    await expectAskedAbout(below, 6);
+    expect(screen.getByLabelText('Comparison 1 of up to 5')).toBeTruthy();
+    await fireEvent.press(screen.getByLabelText(`${name}, candidate`));
+    await expectAskedAbout(above, 4);
+    await fireEvent.press(screen.getByLabelText(`${await nameOf(above)}, currently #4 in Loved`));
+    await screen.findByLabelText('Skip caption');
     await fireEvent.press(screen.getByLabelText('Skip caption'));
     await screen.findByText('Done');
-    expect(rerank.mock.calls[0]![0]).toMatchObject({ bevId: target, insertIndex: 0, expectedBucketSize: 8 });
+    expect(rerank.mock.calls[0]![0]).toMatchObject({
+      bevId: target, insertIndex: 4, expectedBucketSize: 8,
+      comparisons: [
+        { winnerBevId: target, loserBevId: below, tie: false },
+        { winnerBevId: above, loserBevId: target, tie: false },
+      ],
+    });
   });
 
   it('leaves fail: the plain search, with the same first question as before anchoring', async () => {
@@ -591,7 +716,7 @@ it.each([['library', 'Add a photo'], ['camera', 'Take photo']] as const)(
     const before = await api.bevs.get(bev.id);
     expect(before.iconUrl).toBeTruthy();
     expect(screen.getByLabelText('Note').props.autoFocus).toBe(false);
-    expect(screen.getByText('Add a photo or note for this post. Both are optional.')).toBeTruthy();
+    expect(screen.getByText('Customize this drink or add details to your post. Everything here is optional.')).toBeTruthy();
     const submit = jest.spyOn(api.rankings, 'submitRanking');
     await fireEvent.changeText(screen.getByLabelText('Note'), 'My drink today');
     await fireEvent.press(screen.getByRole('button', { name: button }));
@@ -754,4 +879,64 @@ it('opening a rerank with an unchanged caption creates no draft or discard promp
   await fireEvent.press(screen.getByLabelText('Discard ranking'));
   expect(screen.queryByText('Discard this ranking?')).toBeNull();
   expect(mockBack).toHaveBeenCalledTimes(1);
+});
+
+it('saves the drink options with a photo even on Skip caption and keeps earlier orders after re-ranking', async () => {
+  const bev = await photoRanking();
+  const session = (await api.getSession())!;
+  await fireEvent.press(await screen.findByLabelText('Customize drink'));
+  await fireEvent.press(await screen.findByLabelText('Milk, Oat milk'));
+  await fireEvent.press(screen.getByLabelText('Sweetness, 0%'));
+  await fireEvent.press(screen.getByLabelText('Apply options'));
+  await waitFor(async () => expect((await loadRankingDraft(session.userId, bev.id))?.order).toEqual({ milk: 'Oat milk', sweetness: 0 }));
+  await fireEvent.changeText(screen.getByLabelText('Note'), 'Do not share');
+  await fireEvent.press(screen.getByLabelText('Add a photo'));
+  await screen.findByLabelText('Your post photo');
+  await fireEvent.press(screen.getByLabelText('Skip caption'));
+  await screen.findByText('Done');
+  await api.rankings.rerankBev({ bevId: bev.id, bucket: 'LOVED', insertIndex: 0, expectedBucketSize: 0, comparisons: [], order: { size: 'Large' } });
+  const posts = (await api.tastings!.list(bev.id)).items;
+  expect(posts).toHaveLength(2);
+  expect(posts[0]?.order).toEqual({ size: 'Large' });
+  expect(posts[1]).toMatchObject({ order: { milk: 'Oat milk', sweetness: 0 }, note: null, photoUrls: [expect.any(String)] });
+  expect(await loadRankingDraft(session.userId, bev.id)).toBeNull();
+});
+
+it.each([true, false])('restores draft options and never silently drops them when support is %s', async supported => {
+  controls.setAppConfig({ drinkOrdersEnabled: supported });
+  const [bev] = await unranked(1);
+  const session = (await api.getSession())!;
+  const order = { milk: 'Oat milk', ice: 'light' as const };
+  await saveRankingDraft(session.userId, bev!.id, { note: 'Matcha', bucket: 'LOVED', order }, draftEpoch());
+  const submit = jest.spyOn(api.rankings, 'submitRanking');
+  await renderRank(bev!.id);
+  await fireEvent.press(await screen.findByLabelText('Resume draft'));
+  await chooseBucket('Loved it');
+  await answerAllNewBetter(bev!.name);
+  expect(screen.getByText('Oat milk · Light ice')).toBeTruthy();
+  if (!supported) {
+    expect(screen.queryByLabelText('Customize drink')).toBeNull();
+    await fireEvent.press(screen.getByLabelText('Save'));
+    expect(submit).not.toHaveBeenCalled();
+    await fireEvent.press(screen.getByLabelText('Remove drink options'));
+  }
+  await fireEvent.press(screen.getByLabelText('Save'));
+  await screen.findByText('Done');
+  expect(submit.mock.calls[0]![0].order).toEqual(supported ? order : undefined);
+  expect((await api.tastings!.list(bev!.id)).items[0]!.note).toBe('Matcha');
+});
+
+it('saves just the selected order from the result without creating another post', async () => {
+  const bev = await photoRanking();
+  await fireEvent.press(await screen.findByLabelText('Customize drink'));
+  await fireEvent.press(await screen.findByLabelText('Size, Large'));
+  await fireEvent.press(screen.getByLabelText('Apply options'));
+  await fireEvent.changeText(screen.getByLabelText('Note'), 'First impression');
+  await fireEvent.press(screen.getByLabelText('Save'));
+  await screen.findByText('Done');
+  const save = jest.spyOn(api.usuals!, 'save');
+  await fireEvent.press(screen.getByLabelText('Save as usual, Large'));
+  await screen.findByText('Saved in My usuals');
+  expect(save).toHaveBeenCalledWith({bevId:bev.id, order:{size:'Large'}});
+  expect((await api.tastings!.list(bev.id)).items).toHaveLength(1);
 });

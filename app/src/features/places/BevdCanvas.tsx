@@ -1,15 +1,17 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import MapView, { Marker } from 'react-native-maps';
 import { useReducedMotion } from 'react-native-reanimated';
 
 import { Icon } from '@/components/Icon';
 import { Avatar } from '@/components/Avatar';
-import { bevdPinPeople } from '@/features/map/pinContent';
-import { MAX_FONT_SCALE_DENSE, radius, useTheme } from '@/theme';
+import { OSM_ATTRIBUTION } from '@/features/map/attribution';
+import { MAX_FONT_SCALE_DENSE, radius, size, spacing, type, useTheme } from '@/theme';
 
 import type { BevdCanvasProps } from './bevdCanvasTypes';
-import { pinSubtitle } from './copy';
+import { badge } from './highlights';
+import { usePinGroups } from './usePinGroups';
+import { peopleFor, pinLabel } from './mapPlaces';
 import { pinText, pinsKey, regionFor } from './mapCamera';
 import { placeIcon } from './placeIcon';
 
@@ -25,23 +27,26 @@ const BADGE_OVERHANG = 6;
 /** How long the camera takes to move to a new set of places. */
 const CAMERA_MS = 350;
 
-/**
- * The Map tab's surface on the iPhone (BEV-22): Apple's map with one pin per place. A pin is a disc
- * with the glyph for the kind of place (a cup for a cafe, a can for a shop), carries the number of
- * Bevs had there when that is more than one, and opens what was had there; a tap on the map
- * closes it.
- *
- * The camera fits the pins it is given, and refits when that set changes (You to Friends), not when
- * the same places are refetched or one is selected, so the map stays where the person left it.
- * BevdCanvas.web.tsx is the list the web build shows instead.
- */
-export function BevdCanvas({ pins, scope, selectedId, onSelect, onClear }: BevdCanvasProps) {
+export function BevdCanvas({
+  pins,
+  scope,
+  selectedId,
+  onSelect,
+  onClear,
+  camera,
+  onMove,
+  location,
+  onGroup,
+  onVisible,
+}: BevdCanvasProps) {
+  const [width, setWidth] = useState(0);
+  const [current, setCurrent] = useState(camera);
   const { colors, scheme } = useTheme();
   const reduced = useReducedMotion();
   const map = useRef<MapView>(null);
   const key = pinsKey(pins);
   // eslint-disable-next-line react-hooks/exhaustive-deps -- the region follows the set of places, which `key` names
-  const region = useMemo(() => regionFor(pins), [key]);
+  const region = useMemo(() => camera ?? regionFor(pins), [key, camera]);
   const first = useRef(true);
 
   useEffect(() => {
@@ -50,94 +55,204 @@ export function BevdCanvas({ pins, scope, selectedId, onSelect, onClear }: BevdC
       first.current = false;
       return;
     }
-    if (region) map.current?.animateToRegion(region, reduced ? 0 : CAMERA_MS);
+    if (region) map.current?.animateToRegion?.(region, reduced ? 0 : CAMERA_MS);
   }, [region, reduced]);
 
+  const groups = usePinGroups(pins, current ?? region, onGroup ? width : 0, selectedId, onVisible);
   if (!region) return null;
 
   return (
-    <MapView
-      ref={map}
-      testID="bevd-map"
-      style={styles.map}
-      initialRegion={region}
-      userInterfaceStyle={scheme}
-      rotateEnabled={false}
-      pitchEnabled={false}
-      toolbarEnabled={false}
-      onPress={(e) => {
-        // A marker's own press also arrives here; only a tap on the map itself deselects.
-        if (e.nativeEvent.action !== 'marker-press') onClear();
-      }}
-    >
-      {pins.map((pin) => {
-        const selected = pin.venue.id === selectedId;
-        const mine = pin.mineCount > 0;
-        const d = selected ? PIN_SELECTED : PIN;
-        const person = bevdPinPeople(pin, scope)[0];
-        return (
+    <View style={styles.map} onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
+      <MapView
+        ref={map}
+        testID="bevd-map"
+        style={styles.map}
+        initialRegion={region}
+        userInterfaceStyle={scheme}
+        showsBuildings
+        showsPointsOfInterests
+        showsCompass
+        rotateEnabled={false}
+        pitchEnabled={false}
+        onRegionChangeComplete={(next) => {
+          setCurrent(next);
+          onMove?.(next);
+        }}
+        toolbarEnabled={false}
+        onPress={(e) => {
+          // A marker's own press also arrives here; only a tap on the map itself deselects.
+          if (e.nativeEvent.action !== 'marker-press') onClear();
+        }}
+      >
+        {location ? (
           <Marker
-            // The look is part of the key: a marker is a snapshot (tracksViewChanges off), so a
-            // changed disc is a new marker.
-            key={`${pin.venue.id}:${pin.venue.placeType}:${pin.bevCount}:${mine}:${selected}:${scheme}:${person?.id ?? ''}:${person?.handle ?? ''}:${person?.avatarUrl ?? ''}`}
-            coordinate={{ latitude: pin.venue.lat, longitude: pin.venue.lng }}
+            coordinate={{ latitude: location.lat, longitude: location.lng }}
             anchor={{ x: 0.5, y: 0.5 }}
-            tracksViewChanges={false}
-            zIndex={selected ? 10_000 : Math.min(pin.bevCount, 9_999)}
-            stopPropagation
-            onPress={() => onSelect(pin.venue.id)}
-            accessibilityRole="button"
-            accessibilityLabel={`${pin.venue.name}, ${pinSubtitle(pin)}${person ? `, @${person.handle}` : ''}`}
-            accessibilityState={{ selected }}
+            tappable={false}
+            accessibilityLabel="You are here"
           >
-            {/* Filled when some are yours; a ring when they are all friends'. Never colour alone:
-                the label says which. */}
-            <View style={{ width: d + BADGE_OVERHANG * 2, height: d + BADGE_OVERHANG * 2 }}>
-              <View
-                style={[
-                  styles.pin,
-                  {
-                    width: d,
-                    height: d,
-                    backgroundColor: mine ? colors.primary : colors.surface,
-                    borderColor: mine ? colors.surface : colors.primary,
-                  },
-                ]}
+            <View style={[styles.dot, { backgroundColor: colors.fizz, borderColor: colors.surface }]} />
+          </Marker>
+        ) : null}
+        {groups.map(({ pin, ids }) => {
+          if (ids.length > 1)
+            return (
+              <Marker
+                key={'group:' + ids.join(',') + scheme}
+                coordinate={{ latitude: pin.venue.lat, longitude: pin.venue.lng }}
+                anchor={{ x: 0.5, y: 0.5 }}
+                tracksViewChanges={false}
+                stopPropagation
+                onPress={() => onGroup?.(ids)}
+                accessibilityRole="button"
+                accessibilityLabel={`${ids.length} places, zoom in`}
               >
-                {person ? <Avatar name={person.handle} src={person.avatarUrl ?? undefined} size={32} /> : <Icon
-                  name={placeIcon(pin.venue.placeType)}
-                  size={selected ? 24 : 20}
-                  strokeWidth={2}
-                  color={mine ? colors.onPrimary : colors.primary}
-                />}
-              </View>
-              {pin.bevCount > 1 ? (
-                // The disc's colours the other way round, so the count reads on either kind of pin.
-                <View
-                  style={[
-                    styles.badge,
-                    { backgroundColor: mine ? colors.surface : colors.primary, borderColor: mine ? colors.primary : colors.surface },
-                  ]}
-                >
-                  <Text
-                    style={[styles.count, { color: mine ? colors.primary : colors.onPrimary }]}
-                    maxFontSizeMultiplier={MAX_FONT_SCALE_DENSE}
-                    numberOfLines={1}
-                  >
-                    {pinText(pin)}
+                <View style={[styles.cluster, { backgroundColor: colors.primary, borderColor: colors.surface }]}>
+                  <Text maxFontSizeMultiplier={MAX_FONT_SCALE_DENSE} style={[type.heading, { color: colors.onPrimary }]}>
+                    {ids.length}
                   </Text>
                 </View>
-              ) : null}
-            </View>
-          </Marker>
-        );
-      })}
-    </MapView>
+              </Marker>
+            );
+          const count = 'bevCount' in pin ? pin.bevCount : 0;
+          const selected = pin.venue.id === selectedId;
+          const mine = selected || ('mineCount' in pin && pin.mineCount > 0);
+          const d = selected ? PIN_SELECTED : PIN;
+          const person = peopleFor(pin, scope)[0];
+          const personal = badge(pin.highlight);
+          const fg = mine ? colors.onPrimary : colors.primary;
+          const bg = mine ? colors.primary : colors.surface;
+          return (
+            <Marker
+              // The look is part of the key: a marker is a snapshot (tracksViewChanges off), so a
+              // changed disc is a new marker.
+              key={`${pin.venue.id}:${pin.venue.placeType}:${count}:${mine}:${selected}:${scheme}:${person?.id ?? ''}:${person?.handle ?? ''}:${person?.avatarUrl ?? ''}:${JSON.stringify(personal)}`}
+              coordinate={{ latitude: pin.venue.lat, longitude: pin.venue.lng }}
+              anchor={{ x: 0.5, y: 0.5 }}
+              tracksViewChanges={false}
+              zIndex={selected ? 10_000 : Math.min(count, 9_999)}
+              stopPropagation
+              onPress={() => onSelect(pin.venue.id)}
+              accessibilityRole="button"
+              accessibilityLabel={pinLabel(pin, scope)}
+              accessibilityState={{ selected }}
+            >
+              {personal ? (
+                <View style={[styles.personal, { backgroundColor: bg, borderColor: fg }]}>
+                  {personal.score ? (
+                    <Text
+                      numberOfLines={1}
+                      maxFontSizeMultiplier={MAX_FONT_SCALE_DENSE}
+                      style={[type.heading, { color: fg }]}
+                    >
+                      {personal.score}
+                    </Text>
+                  ) : null}
+                  {personal.saved || personal.loved ? (
+                    <View style={styles.counts}>
+                      {personal.saved ? (
+                        <View style={styles.signal}>
+                          <Icon name="bookmark" size={14} strokeWidth={2} color={fg} />
+                          <Text maxFontSizeMultiplier={MAX_FONT_SCALE_DENSE} style={[type.caption, { color: fg }]}>
+                            {personal.saved}
+                          </Text>
+                        </View>
+                      ) : null}
+                      {personal.loved ? (
+                        <View style={styles.signal}>
+                          <Icon name="heart" size={14} strokeWidth={2} color={fg} />
+                          <Text maxFontSizeMultiplier={MAX_FONT_SCALE_DENSE} style={[type.caption, { color: fg }]}>
+                            {personal.loved}
+                          </Text>
+                        </View>
+                      ) : null}
+                    </View>
+                  ) : null}
+                </View>
+              ) : (
+                <View style={{ width: d + BADGE_OVERHANG * 2, height: d + BADGE_OVERHANG * 2 }}>
+                  <View
+                    style={[
+                      styles.pin,
+                      {
+                        width: d,
+                        height: d,
+                        backgroundColor: mine ? colors.primary : colors.surface,
+                        borderColor: mine ? colors.surface : colors.primary,
+                      },
+                    ]}
+                  >
+                    {person ? (
+                      <Avatar name={person.handle} src={person.avatarUrl ?? undefined} size={32} />
+                    ) : (
+                      <Icon
+                        name={placeIcon(pin.venue.placeType)}
+                        size={selected ? 24 : 20}
+                        strokeWidth={2}
+                        color={mine ? colors.onPrimary : colors.primary}
+                      />
+                    )}
+                  </View>
+                  {count > 1 ? (
+                    // The disc's colours the other way round, so the count reads on either kind of pin.
+                    <View
+                      style={[
+                        styles.badge,
+                        {
+                          backgroundColor: mine ? colors.surface : colors.primary,
+                          borderColor: mine ? colors.primary : colors.surface,
+                        },
+                      ]}
+                    >
+                      <Text
+                        style={[styles.count, { color: mine ? colors.primary : colors.onPrimary }]}
+                        maxFontSizeMultiplier={MAX_FONT_SCALE_DENSE}
+                        numberOfLines={1}
+                      >
+                        {pinText({ bevCount: count })}
+                      </Text>
+                    </View>
+                  ) : null}
+                </View>
+              )}
+            </Marker>
+          );
+        })}
+      </MapView>
+      <Text
+        pointerEvents="none"
+        style={[type.tabBar, styles.credit, { color: colors.text, backgroundColor: colors.surface }]}
+      >
+        {OSM_ATTRIBUTION}
+      </Text>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   map: { flex: 1 },
+  personal: {
+    minWidth: size.target,
+    minHeight: size.target,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.xs,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: radius.card,
+    borderWidth: 2,
+  },
+  counts: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
+  signal: { flexDirection: 'row', alignItems: 'center' },
+  dot: { width: spacing.lg, height: spacing.lg, borderRadius: radius.pill, borderWidth: 2 },
+  cluster: {
+    height: size.target,
+    minWidth: size.target,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: radius.pill,
+    borderWidth: 2,
+  },
+  credit: { position: 'absolute', left: spacing.sm, bottom: size.target, paddingHorizontal: spacing.xs },
   pin: {
     position: 'absolute',
     left: BADGE_OVERHANG,

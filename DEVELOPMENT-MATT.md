@@ -554,6 +554,13 @@ Alternative considered and rejected: `(i + 0.5)/n` (midpoint spacing) gives the 
 
 ### 8.3 Placement state machine
 
+Ranking 1.11.0 adds an optional `nearPrevious` search for re-ranking in the same bucket.
+When the current list contains the drink, remove it and probe a boundary of its old slot first.
+Clamp each pivot so either answer leaves at most `2^(maxComparisons(n) − answersSoFar)`
+possible slots, where n excludes the drink itself. A move can take one extra question in the
+worst case. Ties, undo, the recorded comparisons and the server's expected size stay the same.
+Changes of bucket and new rankings continue to use the anchors below.
+
 State:
 
 ```
@@ -669,7 +676,7 @@ sim(b, b') = 0.40·[cat(b) = cat(b')] + 0.30·[brand(b) = brand(b')  (normalised
            + 0.20·jaccard(flavorTokens(b), flavorTokens(b')) + 0.10·(1 − |tier(b) − tier(b')| / 3)
 ```
 
-`flavorTokens` = lowercase words of flavor + name minus a stoplist (`original`, `classic`, `drink`, `can`, `bottle`, sizes). Pairs with `sim < 0.1` are dropped.
+`flavorTokens` = lowercase words of flavor + name minus a stoplist (`original`, `classic`, `drink`, `can`, `bottle`, sizes). Ranking 1.11.0 drops pairs with `sim < 0.11` so price alone adds no confidence.
 
 User's content term for candidate `b`:
 
@@ -695,7 +702,8 @@ Pick **user-user** at ~20 users. Reasoning: 20 users → 190 user pairs, each pa
 ```
 common(u, v) = items ranked by both
 sim(u, v) = cosine(z_u[common], z_v[common])  if |common| ≥ 2 else 0
-sim'(u, v) = sim(u, v) · min(|common|, 5) / 5          // significance weighting
+agreement = mean(1 − |bucket_u − bucket_v| / 2)       // same 1, adjacent 0.5, opposite 0
+sim'(u, v) = sim(u, v) · min(|common|, 5) / 5 · agreement
 N_k(u, b) = top K = 10 users v with sim'(u, v) > 0 who ranked b
 ẑ2_{u,b} = Σ_{v ∈ N_k} sim'(u, v) · z_{v,b}  /  Σ_{v ∈ N_k} sim'(u, v)
 support_{u,b} = Σ_{v ∈ N_k} sim'(u, v)                  // 0 when no neighbour ranked b
@@ -707,7 +715,7 @@ This is vision §5's "user's mean + weighted average of similar users' deviation
 
 ```
 λ_{u,b} = Λ_MAX · support_{u,b} / (support_{u,b} + 1) · min(1, n_u / 15),   Λ_MAX = 0.7
-ẑ_{u,b} = (1 − λ) · ẑ1 + λ · ẑ2
+ẑ_{u,b} = (1 − λ) · ẑ1 + λ · ẑ2 + viewerAdjustment
 confidence = max(conf1, min(1, support))  // what the UI thresholds at 0.25
 ```
 
@@ -717,7 +725,31 @@ Ranking 1.10.0 explains the largest **strictly positive** blended contribution, 
 
 ### 8.11 Exploration ("plus some air")
 
-The conversation's "a beverage near another one in a group plus some air" = noise/epsilon. Two mechanisms, both deterministic given a seed:
+In 1.11.0 the viewer adjustment defaults to zero. Infer perceived sweetness only from Loved vs
+Disliked pairs across at least two distinct brands with no contrary pair. Within a brand,
+match the leaf, category, base, caffeine, carbonation, dairy, alcohol and serving style.
+Compare curated levels 0–1 with level 3 and skip modified drinks. Across brands match the
+same attributes except leaf and brand. Apply ±0.20 / (1 + support) z for a matching or
+opposing extreme. A targeted dislike stays tried and is excluded from the viewer's general
+taste evidence. A comparable equally sweet or sweeter drink, or a same-category drink in
+the same or higher price tier after price feedback, gets a single −0.25 z adjustment instead.
+Preparation, bitterness (no measured attribute) and single-drink reasons stay local.
+Adjustments add no confidence. Order hints require two distinct consistent current
+customized rankings of the same kind. A negative repeat answer vetoes the combination.
+A customized Disliked ranking also withholds the combination unless its reason concerns
+the price, preparation, bitterness or just that drink. A sweetness complaint about a
+customized order applies to the combination and leaves the default recipe alone.
+
+The app requests `ordering: 'personal'`. The first two use unjittered predictions. In
+the first four positions a repeated brand pays 0.08 z per previous appearance. The remaining
+list retains that penalty. From the third position, bounded ±0.04 z rotation and up to
+0.12 z for impressions on the prior seven days affect order only. Default discoveries
+are the fifth, tenth and fifteenth entries in a requested page of 20, preferring unseen
+eligible drinks. Known mismatches and predictions at or below −0.25 z skip those slots.
+Every random draw is keyed by the day seed, its purpose and the drink id. A later pick
+cannot displace an earlier one. These constants still need evaluation on actual usage.
+
+Classic ordering remains available to reproduce the earlier experiments.
 
 - **Jitter for ordering only:** `ẑ_ordering = ẑ + N(0, 0.15)` using a seeded PRNG (`mulberry32(hash(userId + ':' + dayKey))`), so the list shuffles slightly day to day but is stable within a day. The displayed predicted score is the un-jittered `ŝ`.
 - **ε-slots:** with `EPSILON = 0.15` and list length `N = 20`, `round(ε·N) = 3` slots (positions 4, 9, 15) hold exploration picks: untried Bevs from categories where `affinity_{u,c} ≤ median affinity` or `n_{u,c} = 0`, with `g_b ≥ 0`, chosen by weighted sampling proportional to `exp(g_b)` with the same PRNG. Tagged `isExploration: true` ("Something different"). If the pool is empty, the slots fall back to normal picks.

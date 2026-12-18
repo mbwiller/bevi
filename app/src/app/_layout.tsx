@@ -1,3 +1,4 @@
+import '@/features/notifications/nearby/task';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { Stack, usePathname } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -157,6 +158,7 @@ function SessionGate() {
             <Stack.Screen name="add/scan" options={{ presentation: 'fullScreenModal' }} />
             <Stack.Screen name="list/[id]" />
             <Stack.Screen name="lists/named" />
+            <Stack.Screen name="lists/usuals" />
             <Stack.Screen name="tastings/[bevId]" />
             <Stack.Screen name="user/[id]/compare" />
             <Stack.Screen name="settings/error-reporting" />

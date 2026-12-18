@@ -15,6 +15,7 @@ import type {
   PhotoStatus,
   PriceTier,
 } from './enums';
+import type { TasteHints } from './taste';
 
 /** The signed-in user as the app sees it. Tokens stay inside `packages/api`. */
 export interface Session {
@@ -47,6 +48,8 @@ export interface AppErrorReport {
 
 /** An occasion/post snapshot; never a second personal preference ranking. */
 export interface TastingRecord {
+  /** Visible to the same audience as this post. Absent on older or plain posts. */
+  order?: import('./orders').DrinkOrder;
   id: string;
   bevId: string;
   kind: 'ranking' | 'occasion';
@@ -69,6 +72,8 @@ export interface UpdateTastingPhotosInput {
   expectedPhotoAssetIds: string[];
 }
 export interface LogTastingInput {
+  /** Stored on this post only. A nonempty order requires drinkOrdersEnabled. */
+  order?: import('./orders').DrinkOrder;
   bevId: string;
   /** Stable across retries; a log never creates twice after an uncertain response. */
   requestId: string;
@@ -441,7 +446,7 @@ export interface MyRanking {
   note: string | null;
 }
 
-export interface BevPrediction {
+export interface BevPrediction extends TasteHints {
   score: number;
   /** 0–1; below 0.25 the UI shows a locked bubble. */
   confidence: number;
@@ -625,7 +630,7 @@ export interface UserLeaderboardRow {
   currentStreak: number;
 }
 
-export interface Recommendation {
+export interface Recommendation extends TasteHints {
   bev: BevSummary;
   predictedScore: number;
   /** Evidence heuristic in [0, 1], not a calibrated probability of liking this Bev. */
@@ -712,6 +717,12 @@ export interface BucketBev {
  * is what both are seeded with.
  */
 export interface AppConfig {
+  /** Private negative feedback and repeat-order questions. Missing means off. */
+  tasteFeedbackEnabled?: boolean;
+  /** Post preparations and private usuals. Missing means off. */
+  drinkOrdersEnabled?: boolean;
+  /** Personal venue highlights and nearby saved menu reads. Missing means off. */
+  venueHighlightsEnabled?: boolean;
   /** Backend-confirmed photo support. Missing/false keeps upload controls hidden. */
   rankingPhotosEnabled?: boolean;
   /** Existing-post editing is deployed separately. Missing/false hides its editor. */

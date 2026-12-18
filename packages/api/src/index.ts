@@ -30,6 +30,7 @@ import { createWantToTryApi } from './wantToTry';
 import { createNamedListsApi } from './namedLists';
 import { createDiagnosticsApi } from './diagnostics';
 import { createTastingsApi } from './tastings';
+import { createUsualsApi } from './orders';
 import { createAnalyticsApi } from './analytics';
 
 export type { AuthStorageAdapter, BeviApiConfig } from './client';
@@ -63,7 +64,8 @@ export function createBeviApi(config: BeviApiConfig): BeviApi {
     analytics: createAnalyticsApi(client),
     lists: createNamedListsApi(client),
     diagnostics: createDiagnosticsApi(client),
-    tastings: createTastingsApi(client),
+    tastings: createTastingsApi(client, snapshots),
+    usuals: createUsualsApi(client),
     nutrition: createNutritionApi(),
     profile: {
       ...profile,
@@ -94,7 +96,7 @@ export function createBeviApi(config: BeviApiConfig): BeviApi {
     comments: createCommentsApi(client),
     leaderboard: createLeaderboardApi(client),
     recs: createRecsApi(client, snapshots),
-    venues: createVenuesApi(client),
+    venues: createVenuesApi(client, snapshots),
     bugs: createBugsApi(client),
     blocks: createBlocksApi(client),
     reports: createReportsApi(client),

@@ -153,6 +153,9 @@ select is(
       and p.proname not in ('is_blocked', 'distance_m', 'venue_json', 'put_bev_location', 'scrub_app_error_text',
         'snapshot_tasting_post','finish_tasting_venue','tasting_json','queue_tasting_media_cleanup','drain_tasting_media_cleanup',
         'bump_recovery_attempt', 'analytics_milestone', 'analytics_reaction', 'analytics_row', 'analytics_period',
+        -- Order validation is pure. The preset reader filters to auth.uid()
+        -- and respects the age gate. Neither is client-executable (test 77).
+        'valid_drink_order', 'visible_usuals',
         -- Ranking media helpers validate auth.uid() ownership and attach only to its new post.
         -- Neither reads blocks or is client-executable (74_ranking_post_photos.test.sql).
         'assert_ranking_post_photos', 'attach_ranking_post_photos', 'is_legacy_ranking_post', 'reserve_tasting_photos')),

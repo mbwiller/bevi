@@ -43,6 +43,8 @@ export interface FeedPostProps {
   /** The actor's bucket: the bubble takes the bucket colour. */
   bucket?: Bucket | null;
   note?: string | null;
+  /** This post's drink options stay separate from the editable caption. */
+  orderLine?: string;
   /** ISO timestamp, printed on the meta line as "5 hours ago" or a weekday. */
   time?: string;
   /**
@@ -198,6 +200,7 @@ export function FeedPost({
   scoreVariant,
   bucket,
   note,
+  orderLine,
   time,
   place,
   onPlace,
@@ -378,6 +381,7 @@ export function FeedPost({
           {burst ? <LikeBurst key={burst} /> : null}
         </View>
       ) : null}
+      {orderLine ? <Text style={[type.body, styles.noteUnder, styles.wrap, secondary]} testID="post-order">{orderLine}</Text> : null}
       {noteBlock(styles.noteUnder)}
       {beviLine ? <Text style={[type.caption, styles.beviLine, secondary]} testID="post-bevi-score">{beviLine}</Text> : null}
 

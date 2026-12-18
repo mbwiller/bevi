@@ -1,28 +1,38 @@
 import { MIN_N_USER } from '@bevi/ranking';
-import type { CategoryId, Recommendation } from '@bevi/shared';
+import { ApiError, type CategoryId, type Recommendation } from '@bevi/shared';
 import { useRouter } from 'expo-router';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import type { FlashListProps } from '@shopify/flash-list';
-import { Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
-import { flattenPages, useAddWantToTry, useRecommendations, useRemoveWantToTry, useWantToTry } from '@/api/hooks';
+import { flattenPages, useAddWantToTry, useAppConfig, useMe, useRecommendations, useRemoveWantToTry, useWantToTry } from '@/api/hooks';
+import { invalidateAfterTasteChange } from '@/api/hooks/util';
+import { Announce } from '@/components/Announce';
 import { BevRow } from '@/components/BevRow';
 import { Button } from '@/components/Button';
 import { ErrorState } from '@/components/ErrorState';
 import { api } from '@/api/client';
-import { keys } from '@/api/keys';
+import { IconButton } from '@/components/IconButton';
+import { OrderSuggestion } from '@/features/recommendations/OrderSuggestion';
+import { TasteFeedbackPrompt } from '@/features/recommendations/TasteFeedbackPrompt';
 import { EmptyState } from '@/components/EmptyState';
 import { FilterPill } from '@/components/FilterPill';
 import type { CategoryInfo } from '@/lib/categories';
 import { formatRelativeTime } from '@/lib/time';
-import { MAX_FONT_SCALE_DENSE, type, useTheme } from '@/theme';
+import { MAX_FONT_SCALE_DENSE, spacing, type, useTheme } from '@/theme';
 
 import { BevList, listStyles } from './BevList';
 import { bevCount, MIN_CONFIDENCE, reasonText, RECS_LOCKED_TITLE } from './copy';
 import { FilterSheet } from './ListSheets';
 
 const IMPRESSION_CONFIG = { itemVisiblePercentThreshold: 50, minimumViewTime: 500 };
+
+type HideAction = { ownerId: string } & (
+  | { kind: 'hide'; id: string; name: string; categoryId: CategoryId }
+  | { kind: 'undo'; id: string }
+  | { kind: 'reset' }
+);
 
 export interface RecommendedTabProps {
   categoryId: CategoryId | undefined;
@@ -47,16 +57,24 @@ export function RecommendedTab({ categoryId, categories, onCategory, onCategoryP
   const { colors } = useTheme();
   const [filtersOpen, setFiltersOpen] = useState(false);
   const qc = useQueryClient();
-  const [lastHidden, setLastHidden] = useState<{ id: string; name: string } | null>(null);
+  const ownerId = useMe().data?.id;
+  const config = useAppConfig().data;
+  const showOrders = config?.tasteFeedbackEnabled === true && config.drinkOrdersEnabled === true;
+  const [lastHidden, setLastHidden] = useState<Extract<HideAction, { kind: 'hide' }> | null>(null);
+  const hidden = lastHidden && lastHidden.ownerId === ownerId && categories.some((c) => c.id === lastHidden.categoryId)
+    ? lastHidden : null;
   const feedback = useMutation({
-    mutationFn: async (action: { kind: 'hide' | 'undo' | 'reset'; id?: string; name?: string }) => {
-      if (action.kind === 'hide') await api.recs.dismiss!(action.id!);
-      else if (action.kind === 'undo') await api.recs.restore!(action.id!);
+    networkMode: 'always',
+    retry: false,
+    mutationFn: async (action: HideAction) => {
+      if ((await api.getSession())?.userId !== action.ownerId) throw new ApiError('unauthorized', 'Account changed');
+      if (action.kind === 'hide') await api.recs.dismiss!(action.id);
+      else if (action.kind === 'undo') await api.recs.restore!(action.id);
       else await api.recs.resetHidden!();
     },
     onSuccess: (_data, action) => {
-      setLastHidden(action.kind === 'hide' ? { id: action.id!, name: action.name! } : null);
-      void qc.invalidateQueries({ queryKey: keys.recommendationsAll });
+      setLastHidden(action.kind === 'hide' ? action : null);
+      void invalidateAfterTasteChange(qc);
     },
   });
   const query = useRecommendations(20, categoryId);
@@ -91,38 +109,44 @@ export function RecommendedTab({ categoryId, categories, onCategory, onCategoryP
     ({ item }: { item: Recommendation }) => {
       const saved = savedIds.has(item.bev.id);
       return (
-        <View>
-        <BevRow
-          bev={item.bev}
-          showImage
-          score={item.predictedScore}
-          scoreVariant={item.confidence < MIN_CONFIDENCE ? 'locked' : 'predicted'}
-          meta={reasonText(item)}
-          saved={saved}
-          onSave={() => (saved ? remove.mutate(item.bev.id) : add.mutate({ bevId: item.bev.id }))}
-          onRank={() => router.push({ pathname: '/rank/[bevId]', params: { bevId: item.bev.id } })}
-          onPress={() => router.push({ pathname: '/bev/[id]', params: { id: item.bev.id } })}
-        />
-        {api.recs.dismiss ? <Button variant="ghost" disabled={feedback.isPending}
-          accessibilityLabel={`Not interested in ${item.bev.name}`}
-          onPress={() => feedback.mutate({ kind: 'hide', id: item.bev.id, name: item.bev.name })}>
-          Not interested
-        </Button> : null}
+        <View style={[styles.row, { borderBottomColor: colors.border }]}>
+          <BevRow
+            bev={item.bev}
+            showImage
+            divider={false}
+            score={item.predictedScore}
+            scoreVariant={item.confidence < MIN_CONFIDENCE ? 'locked' : 'predicted'}
+            meta={reasonText(item)}
+            saved={saved}
+            onSave={() => (saved ? remove.mutate(item.bev.id) : add.mutate({ bevId: item.bev.id }))}
+            onRank={() => router.push({ pathname: '/rank/[bevId]', params: { bevId: item.bev.id } })}
+            onPress={() => router.push({ pathname: '/bev/[id]', params: { id: item.bev.id } })}
+          />
+          <View style={styles.actions}>
+            {showOrders && item.suggestedOrder ? <OrderSuggestion compact suggestion={item.suggestedOrder} /> : null}
+            {api.recs.dismiss && ownerId ? (
+              <Button variant="ghost" disabled={feedback.isPending}
+                accessibilityLabel={`Not interested in ${item.bev.name}`}
+                onPress={() => feedback.mutate({
+                  kind: 'hide', ownerId, id: item.bev.id, name: item.bev.name, categoryId: item.bev.categoryId,
+                })}>
+                Not interested
+              </Button>
+            ) : null}
+          </View>
         </View>
       );
     },
-    [add, remove, router, savedIds, feedback],
+    [add, remove, router, savedIds, feedback, ownerId, showOrders, colors.border],
   );
 
   const header = locked ? null : (
     <View>
-      {lastHidden ? <View style={listStyles.summary}>
-        <Text style={[type.body, { color: colors.textSecondary }]}>{`${lastHidden.name} hidden.`}</Text>
-        <Button variant="ghost" disabled={feedback.isPending} onPress={() => feedback.mutate({ kind: 'undo', id: lastHidden.id })}>Undo</Button>
-      </View> : null}
-      {(result?.hiddenCount ?? 0) > 0 && api.recs.resetHidden ? <Button variant="ghost" disabled={feedback.isPending}
-        onPress={() => feedback.mutate({ kind: 'reset' })}>Reset hidden suggestions</Button> : null}
-      {feedback.isError ? <ErrorState error={feedback.error} onRetry={() => feedback.variables && feedback.mutate(feedback.variables)} /> : null}
+      {(result?.hiddenCount ?? 0) > 0 && api.recs.resetHidden && ownerId ? <Button variant="ghost" disabled={feedback.isPending}
+        onPress={() => feedback.mutate({ kind: 'reset', ownerId })}>Reset hidden suggestions</Button> : null}
+      {feedback.isError && feedback.variables.ownerId === ownerId ? (
+        <ErrorState error={feedback.error} onRetry={() => feedback.mutate(feedback.variables)} />
+      ) : null}
       {result ? (
         <Text
           style={[type.body, listStyles.summary, { color: colors.textSecondary }]}
@@ -171,6 +195,21 @@ export function RecommendedTab({ categoryId, categories, onCategory, onCategoryP
         viewabilityConfig={IMPRESSION_CONFIG}
         empty={empty}
       />
+      {hidden ? (
+        <View key={hidden.ownerId + hidden.id} style={[styles.banner, { borderTopColor: colors.border }]}>
+          <Announce text={hidden.name + ' hidden.'} />
+          <View accessible accessibilityLiveRegion="polite" accessibilityLabel={hidden.name + ' hidden.'} style={styles.name}>
+            <Text style={[type.caption, { color: colors.textSecondary }]}>Hidden</Text>
+            <Text numberOfLines={1} style={[type.body, { color: colors.text }]}>{hidden.name}</Text>
+          </View>
+          <TasteFeedbackPrompt kind="hidden" ownerId={hidden.ownerId} bevId={hidden.id} name={hidden.name} disabled={feedback.isPending} />
+          {api.recs.restore ? (
+            <Button variant="ghost" disabled={feedback.isPending}
+              onPress={() => feedback.mutate({ kind: 'undo', ownerId: hidden.ownerId, id: hidden.id })}>Undo</Button>
+          ) : null}
+          <IconButton icon="x" label="Dismiss hidden suggestion message" onPress={() => setLastHidden(null)} />
+        </View>
+      ) : null}
       <FilterSheet
         open={filtersOpen}
         categories={categories}
@@ -181,3 +220,13 @@ export function RecommendedTab({ categoryId, categories, onCategory, onCategoryP
     </>
   );
 }
+
+const styles = StyleSheet.create({
+  row: { borderBottomWidth: StyleSheet.hairlineWidth },
+  actions: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', paddingVertical: spacing.xs },
+  banner: {
+    flexDirection: 'row', alignItems: 'center', paddingLeft: spacing.gutter, paddingRight: spacing.xs,
+    borderTopWidth: StyleSheet.hairlineWidth, paddingVertical: spacing.xs,
+  },
+  name: { flex: 1 },
+});

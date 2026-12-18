@@ -122,11 +122,10 @@ function loadBevs(categoryIds: ReadonlySet<string>): CatalogBev[] {
 
 /**
  * A row of `data/catalog/flavor-profiles.csv` (A-17), keyed by the same slug as `bevs.csv`. The
- * fields are exactly @bevi/ranking's `FlavorProfile` (the subset eq. 17 uses), so
- * `profileSimilarity` takes one of these unchanged; `serve` and `notes` are dropped because the
- * formula ignores them.
+ * edge formula reads the profile fields and the recommendation path also needs serving style.
  */
 export interface CatalogFlavorProfile {
+  serve: string;
   base: string;
   carbonated: boolean;
   caffeine: 0 | 1 | 2 | 3;
@@ -144,7 +143,7 @@ function loadFlavorProfiles(bevIds: ReadonlySet<string>): Map<string, CatalogFla
   };
   const C = {
     slug: col('slug'), base: col('base'), carbonated: col('carbonated'), caffeine: col('caffeine'),
-    sweetness: col('sweetness'), dairy: col('dairy'), alcohol: col('alcohol'),
+    sweetness: col('sweetness'), dairy: col('dairy'), alcohol: col('alcohol'), serve: col('serve'),
   };
   const out = new Map<string, CatalogFlavorProfile>();
   for (const r of records) {
@@ -157,6 +156,7 @@ function loadFlavorProfiles(bevIds: ReadonlySet<string>): Map<string, CatalogFla
       return n as 0 | 1 | 2 | 3;
     };
     out.set(slug, {
+      serve: get(C.serve),
       base: get(C.base),
       carbonated: get(C.carbonated) === 'true',
       caffeine: level(get(C.caffeine), 'caffeine'),

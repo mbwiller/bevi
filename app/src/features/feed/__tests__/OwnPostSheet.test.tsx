@@ -5,6 +5,8 @@ import { configure, fireEvent, render, renderHook, screen, waitFor } from '@test
 import type { FeedItem } from '@bevi/shared';
 
 import { api } from '@/api/client';
+import { keys } from '@/api/keys';
+import { milkTea, seedMilkTea } from '@/testing/fakeApi/milkTea';
 import { useFeed, usePost, useUserFeed } from '@/api/hooks';
 import { ME, controls } from '@/testing/fakeApi';
 
@@ -56,6 +58,30 @@ it('asks before deleting only this post and keeps the current ranking', async ()
   await waitFor(() => expect(onClose).toHaveBeenCalled());
   expect(spy).toHaveBeenCalledWith(post.id);
   expect((await api.bevs.get(post.bev.id)).myRanking).not.toBeNull();
+});
+
+it('refreshes suggestions that relied on a deleted order and keeps the ranking', async () => {
+  controls.emptyUser();
+  await seedMilkTea(api);
+  const [event] = (await api.tastings!.list(milkTea.first)).items;
+  const post = await api.feed.getPost(event!.id);
+  const { onClose } = await renderSheet(post);
+  const recs = keys.recommendations(20, 'boba');
+  const detail = keys.bevs.detail(milkTea.candidate);
+  const map = keys.venues.highlights(post.actor.id, ['store']);
+  const original = await api.bevs.get(milkTea.candidate);
+  expect(original.prediction?.suggestedOrder?.count).toBe(2);
+  client.setQueryData(recs, await api.recs.getRecommendations({ categoryId: 'boba' }));
+  client.setQueryData(detail, original);
+  client.setQueryData(map, []);
+  await fireEvent.press(screen.getByRole('button', { name: DELETE_POST }));
+  await fireEvent.press(screen.getByRole('button', { name: `Delete ${post.bev.name}` }));
+  await waitFor(() => expect(onClose).toHaveBeenCalled());
+  expect(client.getQueryState(recs)?.isInvalidated).toBe(true);
+  expect(client.getQueryState(detail)?.isInvalidated).toBe(true);
+  expect(client.getQueryData(map)).toBeUndefined();
+  expect((await api.bevs.get(milkTea.candidate)).prediction?.suggestedOrder).toBeUndefined();
+  expect((await api.bevs.get(milkTea.first)).myRanking).not.toBeNull();
 });
 
 it('a failed delete says so and keeps the sheet open on the confirm', async () => {

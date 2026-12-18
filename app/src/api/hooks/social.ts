@@ -3,7 +3,7 @@ import type { Notification, ProfileRow, ProfileStats } from '@bevi/shared';
 
 import { api } from '../client';
 import { keys } from '../keys';
-import { cursorPaging, mapCachedItems, rollback, snapshot } from './util';
+import { cursorPaging, mapCachedItems, resetSocialPlaces, rollback, snapshot } from './util';
 
 export function useFollowers(userId: string | undefined) {
   return useInfiniteQuery({
@@ -45,6 +45,7 @@ function applyFollow(qc: QueryClient, userId: string, isFollowing: boolean) {
 }
 
 function settleFollow(qc: QueryClient, userId: string) {
+  resetSocialPlaces(qc);
   void qc.invalidateQueries({ queryKey: keys.users.detail(userId) });
   // Suggested keeps the row (now "Following") until the screen refetches on its own.
   void qc.invalidateQueries({ queryKey: keys.follows.all, predicate: (q) => q.queryKey[2] !== 'suggested' });

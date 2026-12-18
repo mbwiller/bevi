@@ -72,7 +72,7 @@ function prepared(ctx: SnapshotContext, id: BevId, bev: BevFeatures): PreparedCo
  * - 'edges': sim = the stored edge weight w(b, b') from `snapshot.edges`, and 0 for a pair with no
  *   stored edge (it was pruned: below EDGE_MIN_WEIGHT or outside both Bevs' top EDGE_TOP_K), never
  *   the computed sim, so the sums never mix the two scales. SIM_MIN still applies to w (a no-op
- *   while EDGE_MIN_WEIGHT = 0.3 > SIM_MIN = 0.1). The same sim feeds conf1's similarity mass, so
+ *   while EDGE_MIN_WEIGHT = 0.3 > SIM_MIN). The same sim feeds conf1's similarity mass, so
  *   conf1 is lower where the graph links b to few of the user's Bevs. Affinity and g_b are
  *   unchanged. Falls back to 'content' when the snapshot has no `edges` field.
  */

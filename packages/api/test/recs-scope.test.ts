@@ -53,7 +53,7 @@ describe('recommendation category scope through the real API adapter', () => {
     const served = await api.getRecommendations({ limit: 1, categoryId: 'coffee' });
     expect(served.requestId).toBe('request-1');
     expect(calls.find(([name]) => name === 'begin_recommendation_request')?.[1]).toMatchObject({ p_scope: 'coffee',
-      p_policy: `ranking-${RANKING_VERSION}/feedback-1`, p_items: [{ bevId: served.items[0]!.bev.id, position: 0 }] });
+      p_policy: `ranking-${RANKING_VERSION}/personal-1`, p_items: [{ bevId: served.items[0]!.bev.id, position: 0 }] });
     expect(calls.some(([name]) => name === 'record_recommendation_impressions')).toBe(false);
     await api.recordImpressions!('request-1',[{ bevId: served.items[0]!.bev.id, position: 0 }]);
     await api.dismiss!('coffee-1'); await api.restore!('coffee-1'); await api.resetHidden!();
@@ -78,7 +78,7 @@ describe('recommendation category scope through the real API adapter', () => {
     expect(scoped.items.every(r => r.bev.categoryId === 'coffee')).toBe(true);
     expect(scoped).toMatchObject({ basedOnCount: 3, rankingVersion: RANKING_VERSION });
     const seed = `u:${seedDay(value.snapshot.generatedAt, value.viewer.timezone)}`;
-    expect(scoped.items.map(r => r.bev.id)).toEqual(recommend(value.snapshot, 'u', { n: 20, seed, categoryId: 'coffee' }).map(r => r.bevId));
+    expect(scoped.items.map(r => r.bev.id)).toEqual(recommend(value.snapshot, 'u', { ordering: 'personal', n: 20, seed, categoryId: 'coffee' }).map(r => r.bevId));
     expect((await api.getRecommendations({ limit: 1, categoryId: 'coffee' })).items).toHaveLength(1);
   });
 

@@ -177,18 +177,18 @@ describe("diversity: 'community' in recommend (the cola lover)", () => {
   });
 
   it("'none' is a run of colas; 'community' interleaves, as the penalty arithmetic says", () => {
-    // Seed 'b', ε = 0. Jittered ẑ (4 dp): cola-4 0.3284, cola-3 0.2740, cola-1 0.2358, cola-2 0.2319,
-    // tea-1 0.1709, ber-2 0.0319, ber-1 0.0233, tea-2 0.0004.
+    // Seed 'b', ε = 0. Jittered ẑ (4 dp): cola-4 0.3645, cola-3 0.3098, cola-1 0.2703, cola-2 0.2680,
+    // tea-1 0.1764, ber-2 0.0319, ber-1 0.0233, tea-2 0.0058.
     const j = jitteredOf(cola, 'u', COLA_CANDIDATES, 'b');
     const at4 = (b: string) => Math.round((j.get(b) as number) * 1e4) / 1e4;
-    expect(['cola-4', 'cola-3', 'cola-1', 'cola-2', 'tea-1', 'ber-2', 'ber-1', 'tea-2'].map(at4)).toEqual([0.3284, 0.274, 0.2358, 0.2319, 0.1709, 0.0319, 0.0233, 0.0004]);
+    expect(['cola-4', 'cola-3', 'cola-1', 'cola-2', 'tea-1', 'ber-2', 'ber-1', 'tea-2'].map(at4)).toEqual([0.3645, 0.3098, 0.2703, 0.2680, 0.1764, 0.0319, 0.0233, 0.0058]);
     const opts: RecommendOptions = { n: 8, seed: 'b', epsilon: 0 };
     expect(ids(recommend(cola, 'u', opts))).toEqual(['cola-4', 'cola-3', 'cola-1', 'cola-2', 'tea-1', 'ber-2', 'ber-1', 'tea-2']);
-    // 1: cola-4 0.3284.  2: cola-3 0.2740 − 0.2 = 0.0740 < tea-1 0.1709 → tea-1.
-    // 3: cola-3 0.0740, tea-2 0.0004 − 0.2, ber-2 0.0319 → cola-3.
-    // 4: cola-1 0.2358 − 0.4 = −0.1642, tea-2 −0.1996, ber-2 0.0319 → ber-2.
-    // 5: cola-1 −0.1642, tea-2 −0.1996, ber-1 0.0233 − 0.2 = −0.1767 → cola-1.
-    // 6: cola-2 0.2319 − 0.6 = −0.3681, tea-2 −0.1996, ber-1 −0.1767 → ber-1.  7: tea-2.  8: cola-2.
+    // 1: cola-4 0.3645.  2: cola-3 0.3098 − 0.2 = 0.1098 < tea-1 0.1764 → tea-1.
+    // 3: cola-3 0.1098, tea-2 0.0058 − 0.2, ber-2 0.0319 → cola-3.
+    // 4: cola-1 0.2703 − 0.4 = −0.1297, tea-2 −0.1942, ber-2 0.0319 → ber-2.
+    // 5: cola-1 −0.1297, tea-2 −0.1942, ber-1 0.0233 − 0.2 = −0.1767 → cola-1.
+    // 6: cola-2 0.2680 − 0.6 = −0.3320, tea-2 −0.1942, ber-1 −0.1767 → ber-1.  7: tea-2.  8: cola-2.
     const div = recommend(cola, 'u', { ...opts, diversity: 'community' });
     expect(ids(div)).toEqual(['cola-4', 'tea-1', 'cola-3', 'ber-2', 'cola-1', 'ber-1', 'tea-2', 'cola-2']);
     // Only the order changes: the same items, each with its un-jittered prediction.

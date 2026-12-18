@@ -69,3 +69,63 @@ describe('venues (FakeApi fixtures)', () => {
     }
   });
 });
+
+describe('nearby saved menu matches', () => {
+  const here = { lat: 40.77622, lng: -73.94954 };
+
+  it('uses the exact saved menu, distance and viewer, dropping removed or ranked drinks', async () => {
+    const api = await asAdult();
+    api.emptyUser();
+    await api.profile.updateMe({ onboarded: true });
+    const coffee = (await api.venues.get('venue-1')).bevs[0]!;
+    const list = () => api.venues.nearbySaved!(here);
+    expect(await list()).toEqual([]);
+    await api.wantToTry.add(coffee.id);
+    expect(await list()).toEqual([
+      expect.objectContaining({
+        venue: expect.objectContaining({ id: 'venue-1' }),
+        savedCount: 1,
+        saved: [expect.objectContaining({ bevId: coffee.id, name: coffee.name })],
+      }),
+    ]);
+    expect(await api.venues.nearbySaved!({ lat: 41, lng: -74 })).toEqual([]);
+    await api.wantToTry.remove(coffee.id);
+    expect(await list()).toEqual([]);
+    await api.wantToTry.add(coffee.id);
+    await api.rankings.submitRanking({
+      bevId: coffee.id,
+      bucket: 'LOVED',
+      expectedBucketSize: 0,
+      insertIndex: 0,
+      comparisons: [],
+    });
+    expect(await list()).toEqual([]);
+    await expect(api.venues.nearbySaved!({ lat: NaN, lng: -74 })).rejects.toMatchObject({ code: 'validation' });
+  });
+  it('omits known closed cafés, keeps unknown shop hours and excludes bars and hidden venues', async () => {
+    const api = new FakeApi({ storage: null, latency: 0, now: () => new Date('2026-10-12T06:00:00Z') });
+    api.signInAs(ME.handle);
+    for (const id of ['venue-1', 'venue-2', 'venue-6']) {
+      const drink = (await api.venues.get(id)).bevs[0]!;
+      if ((await api.bevs.get(drink.id)).myRanking) await api.rankings.removeRanking(drink.id);
+      await api.wantToTry.add(drink.id);
+    }
+    const list = () => api.venues.nearbySaved!(here);
+    expect((await list()).map((row) => row.venue.id)).toEqual(['venue-2']);
+    const watched = await api.venues.nearbySaved!(here, { forMonitoring: true });
+    expect(watched.map((row) => row.venue.id).sort()).toEqual(['venue-1', 'venue-2', 'venue-3']);
+    api.setAppConfig({ venueHighlightsEnabled: false });
+    expect(await list()).toEqual([]);
+  });
+  it('never carries one account’s saved drink to the next account', async () => {
+    const api = await asAdult();
+    const drink = (await api.venues.get('venue-1')).bevs[0]!;
+    if ((await api.bevs.get(drink.id)).myRanking) await api.rankings.removeRanking(drink.id);
+    await api.wantToTry.add(drink.id);
+    expect((await api.venues.nearbySaved!(here)).flatMap((r) => r.saved).some((b) => b.bevId === drink.id)).toBe(true);
+    api.signInAs(MINOR.handle);
+    await api.wantToTry.remove(drink.id);
+    expect((await api.venues.nearbySaved!(here)).flatMap((r) => r.saved).some((b) => b.bevId === drink.id)).toBe(false);
+    expect((await api.venues.nearbySaved!(here)).some((r) => r.venue.id === 'venue-6')).toBe(false);
+  });
+});

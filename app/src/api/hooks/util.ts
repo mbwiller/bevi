@@ -79,6 +79,15 @@ export function resetUserQueries(qc: QueryClient): Promise<void> {
   return qc.resetQueries({ predicate: isUserQuery });
 }
 
+/** A private answer, hide or removed post can change predictions without changing scores. */
+export function invalidateAfterTasteChange(qc: QueryClient): Promise<unknown> {
+  return Promise.all([
+    qc.invalidateQueries({ queryKey: keys.recommendationsAll }),
+    qc.invalidateQueries({ queryKey: keys.bevs.all, predicate: ({ queryKey }) => queryKey[2] === 'detail' }),
+    qc.resetQueries({ queryKey: keys.venues.highlightsAll }),
+  ]);
+}
+
 /** §3: after submitRanking (and rerank/remove) refresh my rankings, the Bev, stats, feed,
  * leaderboard, recommendations, Want to Try (ranking a Bev removes it from there), and the map of
  * where Bevs were had (a ranking can bring a place, and removing one takes its place with it). */
@@ -89,6 +98,8 @@ export function invalidateAfterRankingChange(qc: QueryClient): Promise<unknown> 
     qc.invalidateQueries({ queryKey: keys.stats.all }),
     qc.invalidateQueries({ queryKey: keys.feed() }),
     qc.invalidateQueries({ queryKey: keys.tastings.all }),
+    qc.invalidateQueries({ queryKey: keys.usuals.all }),
+    qc.resetQueries({ queryKey: keys.venues.highlightsAll }),
     // A ranking can change today's and this week's winner.
     qc.invalidateQueries({ queryKey: keys.bevOfPeriod() }),
     qc.invalidateQueries({ queryKey: keys.leaderboard.all }),
@@ -109,4 +120,14 @@ export function invalidateAfterVenueChange(qc: QueryClient): Promise<unknown> {
     qc.invalidateQueries({ queryKey: keys.explore() }),
     qc.invalidateQueries({ queryKey: keys.venues.bevd }),
   ]);
+}
+
+/** Drop social place results immediately when the set of visible people changes.
+ * A refresh alone leaves the last person's avatar and orders visible while offline. */
+export function resetSocialPlaces(qc: QueryClient) {
+  void qc.resetQueries({ queryKey: keys.venues.highlightsAll });
+  void qc.resetQueries({
+    queryKey: keys.venues.bevd,
+    predicate: ({ queryKey }) => queryKey.at(-1) === 'friends' || queryKey.at(-1) === 'all',
+  });
 }

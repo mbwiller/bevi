@@ -1,6 +1,7 @@
 // Layer 2 (§8.9): user-user collaborative filtering in z-units.
 
-import { CF_K, CF_MIN_COMMON, CF_SIGNIFICANCE } from './constants.ts';
+import { BUCKET_DB, CF_K, CF_MIN_COMMON, CF_SIGNIFICANCE } from './constants.ts';
+import { bucketForScore } from './score.ts';
 import { neighbourLookup, nOf, snapshotContext, type SnapshotContext } from './context.ts';
 import { neighbourReliability, pearsonSimilarity } from './graph.ts';
 import type { BevId, Layer2Result, PredictionSnapshot, PredictOptions, UserId, UserSimilarityKind } from './types.ts';
@@ -55,15 +56,21 @@ function computeSim(ctx: SnapshotContext, u: UserId, v: UserId): number {
   if (!zu || !zv || u === v) return 0;
   const a: number[] = [];
   const b: number[] = [];
+  const left = ctx.scores.get(u)!;
+  const right = ctx.scores.get(v)!;
+  let agreement = 0;
   for (const [bev, z] of zu) {
     const other = zv.get(bev);
     if (other !== undefined) {
       a.push(z);
       b.push(other);
+      const distance = Math.abs(BUCKET_DB[bucketForScore(left.get(bev)!)] - BUCKET_DB[bucketForScore(right.get(bev)!)]);
+      agreement += 1 - distance / 2;
     }
   }
   if (a.length < CF_MIN_COMMON) return 0;
-  return (cosineSimilarity(a, b) * Math.min(a.length, CF_SIGNIFICANCE)) / CF_SIGNIFICANCE;
+  const relative = (cosineSimilarity(a, b) * Math.min(a.length, CF_SIGNIFICANCE)) / CF_SIGNIFICANCE;
+  return relative * (agreement / a.length);
 }
 
 function computePearsonSim(ctx: SnapshotContext, u: UserId, v: UserId): number {
@@ -104,7 +111,7 @@ function simsOf(snapshot: PredictionSnapshot, ctx: SnapshotContext, u: UserId, k
 /**
  * The similarity sim'(u, v) that Layer 2 weights u's neighbours by (0 for u = v):
  * - `userSimilarity: 'cosine'` (default, §8.9): cosine(z_u[common], z_v[common]) · min(|common|, 5) / 5,
- *   0 when |common| < 2;
+ *   multiplied by mean bucket agreement (same 1, adjacent ½, opposite 0). Zero with < 2 shared;
  * - `userSimilarity: 'pearson'`: `pearsonSimilarity(z_u, z_v).sim`, i.e. Pearson re-centred on the
  *   common Bevs · min(1, |common| / 5) (docs/graph_db_implementation.md Stage 3; 0 when |common| < 2
  *   or either user is constant on the common Bevs);

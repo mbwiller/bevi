@@ -55,3 +55,22 @@ export function pinsKey(pins: readonly Pick<BevdPin, 'venue'>[]): string {
 export function pinText(pin: Pick<BevdPin, 'bevCount'>): string {
   return pin.bevCount > 99 ? '99+' : String(pin.bevCount);
 }
+
+/** Focus a store above the 40% sheet, or center on a new search area. */
+export function focusRegion({ lat, lng }: { lat: number; lng: number }, sheet = false): MapRegion {
+  const span = sheet ? MIN_SPAN_DEG / 2 : MIN_SPAN_DEG * 2;
+  return {
+    latitude: Math.max(-89.99, Math.min(89.99, lat - (sheet ? span * 0.3 : 0))),
+    longitude: lng,
+    latitudeDelta: span,
+    longitudeDelta: span,
+  };
+}
+
+export function moved(a: MapRegion, b: MapRegion) {
+  return (
+    Math.abs(a.latitude - b.latitude) > a.latitudeDelta * 0.12 ||
+    Math.abs(a.longitude - b.longitude) > a.longitudeDelta * 0.12 ||
+    Math.abs(a.longitudeDelta - b.longitudeDelta) > a.longitudeDelta * 0.25
+  );
+}

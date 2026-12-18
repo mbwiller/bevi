@@ -145,9 +145,10 @@ export function useRecentVenues(enabled = true) {
 }
 
 /** The Map tab's pins (`venues.bevdMap`). The pins of the previous scope stay while the next load. */
-export function useBevdMap(scope: BevdScope) {
+export function useBevdMap(scope: BevdScope, enabled = true) {
   return useQuery({
     queryKey: keys.venues.bevdMap(scope),
+    enabled,
     queryFn: () => api.venues.bevdMap({ scope }),
     placeholderData: keepPreviousData,
     staleTime: BEVD_STALE_MS,

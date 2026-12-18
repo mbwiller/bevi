@@ -37,6 +37,7 @@ import {
 } from './mappers';
 import { fetchFollowIds } from './follows';
 import type { SnapshotCache } from './snapshot';
+import { tasteHints } from './taste';
 import { isMissingRpc, mapError } from './errors';
 import { requireUserId } from './currentUser';
 import { clampLimit, decodeCursor, encodeCursor } from './paging';
@@ -310,7 +311,7 @@ export function createBevsApi(client: SupabaseClient, snapshots: SnapshotCache):
       const { snapshot, viewer } = await snapshots.get(uid);
       if (viewer.rankingCount < MIN_N_USER || !snapshot.bevs[bevId]) return null;
       const p = predictScore(snapshot, uid, bevId);
-      return { score: Math.round(p.score * 100) / 100, confidence: p.confidence, generatedAt: snapshot.generatedAt, rankingVersion: RANKING_VERSION };
+      return { score: Math.round(p.score * 100) / 100, confidence: p.confidence, generatedAt: snapshot.generatedAt, rankingVersion: RANKING_VERSION, ...tasteHints(p) };
     } catch {
       return null;
     }

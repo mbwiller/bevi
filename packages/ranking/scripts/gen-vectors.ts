@@ -102,6 +102,7 @@ import {
   type WeightedGraph,
 } from '../src/index.ts';
 import { negativeExplorationSnapshot, reasonPrediction } from '../test/recommendation-policy-fixture.ts';
+import { bobaSnapshot, teaSnapshot } from '../test/personal-fixture.ts';
 
 const OUT_DIR = fileURLToPath(new URL('../../../shared/fixtures/', import.meta.url));
 const BUCKETS: Bucket[] = ['LOVED', 'FINE', 'DISLIKED'];
@@ -286,6 +287,18 @@ function recommendationPolicyCases(): Case[] {
     const opts = { n: 20, seed: 'policy-scope', categoryId };
     cases.push({ name: `scope ${categoryId} before selection`, fn: 'recommend', input: { snapshot, userId: 'u', opts }, expected: recommend(snapshot, 'u', opts) });
   }
+  const custom = { order: { milk: 'Oat milk', ice: 'none', sweetness: 0 } } as const;
+  for (const [name, personal] of [
+    ['two agreeing brands and a prior view', teaSnapshot([true, true], { seen: { l2: 1 } })],
+    ['conflicting brands and a targeted dislike', teaSnapshot([true, false], { reasons: { 'high-0': 'too_sweet' } })],
+    ['repeated preparation', bobaSnapshot()],
+    ['a bad batch keeps two consistent orders', bobaSnapshot({
+      orders: { one: custom, two: custom, three: custom }, reasons: { three: 'preparation' },
+    }, 2)],
+  ] as const) {
+    const opts = { n: 20, seed: 'personal-vectors', ordering: 'personal' as const };
+    cases.push({ name, fn: 'recommend', input: { snapshot: personal, userId: 'u', opts }, expected: recommend(personal, 'u', opts) });
+  }
   return cases;
 }
 
@@ -435,6 +448,10 @@ function placementCases(): Case[] {
   // 1.5.0 (M-21): anchored placement (placementTiersRule, anchoredPlacementRule). Hand-built, no PRNG,
   // and appended after the oracle cases, so every earlier case in this file is unchanged.
   cases.push(...placementTierCases(), ...anchoredCases());
+  const start = { bevId: 'b', orderedBevIds: ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'], bucket: 'LOVED', nearPrevious: true } as const;
+  const steps = ['NEW_BETTER', 'EXISTING_BETTER'] as const;
+  const placed = answer(answer(startPlacement(start), steps[0]), steps[1]);
+  cases.push({ name: 'confirm existing position from its neighbours', fn: 'placement', input: { ...start, steps }, expected: placementResult(placed) });
   return cases;
 }
 

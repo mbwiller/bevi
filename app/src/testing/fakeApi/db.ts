@@ -213,7 +213,9 @@ export interface FakeExternalPlace {
 export interface FakeDb {
   /** Test-double credentials, like FakeUser.password; never a production credential store. */
   recoveryCodes?: Record<string,{code:string;expiresAt:string;used:boolean;requestId?:string;newPassword?:string;retryUntil?:string}>;
-  tastingPosts?: Record<string,{userId:string;record:import('@bevi/shared').TastingRecord;requestId?:string}>;
+  usuals?: Array<{ id: string; ownerId: string; bevId: string; revision: number; order: import('@bevi/shared').DrinkOrder }>;
+  tastingPosts?: Record<string,{userId:string;record:import('@bevi/shared').TastingRecord;requestId?:string;rankingId?:string}>;
+  tasteAnswers?: { ownerId: string; answer: import('@bevi/shared').TasteFeedback }[];
   appErrorReports?: Record<string, { userId: string; report: import('@bevi/shared').AppErrorReport }>;
   namedLists?: Record<string,{userId:string;name:string;createdAt:string;updatedAt:string;shareToken:string|null;bevIds:string[]}>;
   hiddenRecommendations?: Record<string, string[]>;

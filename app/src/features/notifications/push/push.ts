@@ -12,6 +12,27 @@ import * as Notifications from 'expo-notifications';
 import { Linking } from 'react-native';
 
 import type { PushMessage, PushPermission, Unsubscribe } from './pushTypes';
+import { NEARBY_ROUTE, SAVED_NEARBY_ROUTE } from './pushRoute';
+
+/** Local only. Never put a location, venue, account or drink history on the lock screen. */
+export async function showNearbyReminder(multiple: boolean, saved = false): Promise<boolean> {
+  try {
+    await Notifications.scheduleNotificationAsync({
+      content: {
+        title: 'Feeling thirsty?',
+        body: saved
+          ? 'A nearby menu lists something on your Want to Try list. Tap to take a look.'
+          : multiple ? 'Explore a few drink spots near you.' : 'Take a look at a drink spot near you.',
+        data: { url: saved ? SAVED_NEARBY_ROUTE : NEARBY_ROUTE },
+        sound: false,
+      },
+      trigger: null,
+    });
+    return true;
+  } catch {
+    return false;
+  }
+}
 
 export type { PushMessage, PushPermission, Unsubscribe } from './pushTypes';
 

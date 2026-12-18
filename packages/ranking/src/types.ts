@@ -76,6 +76,8 @@ export interface PlacementState {
    * anchored start with no anchors produces, so a state without this field is exactly 1.4.0's.
    */
   readonly anchored?: PlacementAnchors;
+  /** Original slot in this same bucket, only for an opted-in re-rank. */
+  readonly previousIndex?: number;
 }
 
 /** Which search a question belongs to: the anchors (like-for-like), the gap between two anchors, or a plain search. */
@@ -86,7 +88,7 @@ export interface PlacementPrompt {
   /** 1-based number of the question being asked. */
   step: number;
   /**
-   * The most questions this placement can take: maxComparisons(list.length), or for an anchored
+   * Upper bound: maxComparisons(list.length) (plus at most one on a near-previous search), or for an anchored
    * placement maxAnchoredComparisons(list.length, anchor positions). Constant for the whole placement.
    */
   maxSteps: number;
@@ -155,6 +157,32 @@ export interface BevFeatures {
   mean: number;
   stddev: number;
   isAlcoholic: boolean;
+  leafCategoryId?: string | null;
+  /** Curated catalog data only. Sweetness is perceived, independent of order percent. */
+  taste?: Omit<import('./edges.ts').FlavorProfile, 'alcohol'> & { serve: string };
+  customizable?: boolean;
+}
+
+export type FeedbackReason = 'too_sweet' | 'too_bitter' | 'too_expensive' | 'preparation' | 'just_this';
+
+export interface Preparation {
+  milk?: string;
+  sweetness?: number;
+  ice?: 'none' | 'light' | 'regular' | 'extra';
+}
+
+export interface SuggestedOrder {
+  order: Preparation;
+  /** Distinct current rankings contributing this combination. */
+  count: number;
+}
+
+export interface ViewerTaste {
+  /** Days ago last shown, before today. */
+  seen?: Readonly<Record<BevId, number>>;
+  reasons?: Readonly<Record<BevId, FeedbackReason>>;
+  /** Only current ranking posts, including {} when only other modifications were made. */
+  orders?: Readonly<Record<BevId, { order: Preparation; again?: boolean }>>;
 }
 
 export interface UserSnapshot {
@@ -182,7 +210,7 @@ export interface PredictionSnapshot {
   /** ISO; informational only. */
   generatedAt: string;
   /** Optional personal context. Picks belong only to this viewer, never to other users in the snapshot. */
-  viewer?: { id: UserId; picks: readonly CategoryId[] };
+  viewer?: { id: UserId; picks: readonly CategoryId[]; taste?: ViewerTaste };
   /**
    * `byCategoryMean` (the mean stored score per category) is read by no prediction formula: Layer 1
    * uses affinity in z-units, and `categoryPrior` needs the category's n as well as its mean. It is
@@ -264,6 +292,10 @@ export interface Layer2Result {
 
 export interface Prediction {
   bevId: BevId;
+  sweetnessMatch?: 'less' | 'more';
+  suggestedOrder?: SuggestedOrder;
+  /** Do not use a known mismatch to fill a discovery slot. */
+  avoidDiscovery?: boolean;
   /** Blended ẑ in z-units (un-jittered). */
   z: number;
   /** clamp(μ* + σ*·ẑ, 0, 10), unrounded; the UI shows 1 dp with "~". */
@@ -279,6 +311,8 @@ export type RecommendationReason = 'CATEGORY' | 'SIMILAR' | 'NEIGHBOURS' | 'POPU
 
 export interface Recommendation {
   bevId: BevId;
+  sweetnessMatch?: 'less' | 'more';
+  suggestedOrder?: SuggestedOrder;
   /** Un-jittered predicted score. */
   score: number;
   confidence: number;
@@ -336,6 +370,8 @@ export type DiversityKind = 'none' | 'community';
 export type ExplorationKind = 'category' | 'community';
 
 export interface RecommendOptions extends PredictOptions {
+  /** Live clients request 'personal'. Omission preserves classic ordering for experiments. */
+  ordering?: 'personal' | 'classic';
   /** List length. */
   n: number;
   /** PRNG seed; the caller derives it from userId + local day so a day's list is stable. */
