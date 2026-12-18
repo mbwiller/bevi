@@ -95,9 +95,15 @@ export function analyticsCsv(report: AnalyticsReport): string {
 export function createAnalyticsApi(client: SupabaseClient): AnalyticsApi {
   async function report(filter: AnalyticsFilter, signal?: AbortSignal): Promise<AnalyticsReport> {
     await requireUserId(client);
-    const query = client.rpc('get_founder_analytics', { p_filter: validateAnalyticsFilter(filter) });
-    const { data, error } = await (signal ? query.abortSignal(signal) : query);
-    if (error) throw optionalRpcError(error, 'get_founder_analytics', 'Usage sharing');
+    const args = { p_filter: validateAnalyticsFilter(filter) };
+    const read = (name: string) => {
+      const query = client.rpc(name, args);
+      return signal ? query.abortSignal(signal) : query;
+    };
+    const result = await read('get_founder_engagement');
+    const legacy = !signal?.aborted && isMissingRpc(result.error, 'get_founder_engagement');
+    const { data, error } = legacy ? await read('get_founder_analytics') : result;
+    if (error) throw optionalRpcError(error, legacy ? 'get_founder_analytics' : 'get_founder_engagement', 'Usage sharing');
     if (!data || data.schemaVersion !== 1 || !Array.isArray(data.rows) || !Array.isArray(data.coverage)
       || data.rows.length > 3000 || data.rows.some((r: { metric: string } | null) => !r || !ANALYTICS_DEFINITIONS.some(d => d.id === r.metric))) {
       throw new ApiError('unknown', 'Analytics response is unavailable');

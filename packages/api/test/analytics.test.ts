@@ -65,11 +65,38 @@ describe('founder reads and aggregate export', () => {
     expect(result.definitions).toEqual(ANALYTICS_DEFINITIONS);
     expect(JSON.stringify(result)).not.toContain('secret');
     expect(JSON.stringify(result)).not.toContain(uid);
-    expect(rpc).toHaveBeenCalledWith('get_founder_analytics', { p_filter: { ...filter, includeInternal: false, cohort: 'all' } });
+    expect(rpc).toHaveBeenCalledWith('get_founder_engagement', { p_filter: { ...filter, includeInternal: false, cohort: 'all' } });
     const csv = await api.exportCsv(filter);
     expect(csv).toContain('"no_result_rate","all","1","percent","2","4"');
     expect(csv).toContain('America/New_York');
     expect(csv).toContain('No receipts.');
+    expect(rpc).toHaveBeenCalledTimes(2);
+  });
+  it('retains the old aggregate report and filters only when the extension is missing', async () => {
+    const { api, rpc } = mock();
+    rpc.mockResolvedValueOnce({ data: null, error: { code: 'PGRST202', message: 'get_founder_engagement' } });
+    const result = await api.report({ ...filter, platform: 'ios' });
+    expect(result.rows).toEqual(fixture.rows);
+    expect(rpc.mock.calls.map(c => c[0])).toEqual(['get_founder_engagement','get_founder_analytics']);
+    expect(rpc.mock.calls[0][1]).toEqual(rpc.mock.calls[1][1]);
+  });
+  it('keeps observed repeat usage and reaction denominators in the aggregate CSV', async () => {
+    const { api } = mock({ ...fixture, rows: [
+      { ...fixture.rows[0], metric: 'rec_loved_rate', value: 2, users: 3, denominator: 5 },
+      { ...fixture.rows[0], metric: 'repeat_log_median_ms', value: 122.5 },
+    ] });
+    const csv = await api.exportCsv(filter);
+    expect(csv).toContain('"rec_loved_rate","all","2","percent","3","5"');
+    expect(csv).toContain('"repeat_log_median_ms","all","122.5","milliseconds"');
+  });
+  it('never falls back on permission errors or a cancelled request', async () => {
+    const { api, rpc } = mock();
+    rpc.mockResolvedValueOnce({ data: null, error: { code: '42501', message: 'BEVI_UNAUTHORIZED' } });
+    await expect(api.report(filter)).rejects.toMatchObject({ code: 'unauthorized' });
+    const stop = new AbortController();
+    stop.abort();
+    rpc.mockReturnValueOnce({ abortSignal: () => Promise.resolve({ data: null, error: { code: 'PGRST202' } }) });
+    await expect(api.report(filter, stop.signal)).rejects.toBeDefined();
     expect(rpc).toHaveBeenCalledTimes(2);
   });
   it('reauthorizes export after a successful report and honors revocation', async () => {
