@@ -2,6 +2,8 @@
 
 **For the next engineer or agent** · [See the Gather app](https://github.com/mbwiller/bevi/blob/ui/gather/app/GATHER.md) · [Try Gather](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/gather/design/prototypes/gather/index.html) · [Explore all designs](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#gallery) · [Find a design’s source](https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/HANDOFF.md)
 
+[Verified revisions, test results and remaining device checks](VERIFICATION.md)
+
 **Snapshot taken 18 December 2026.** This guide covers the public issues and open pull requests visible on that date, the design branches, and proposed next steps from Bevi’s product and engineering notes. A feature can exist in source before the database, a web release or a phone build has it. Confirm each separately. Priorities below are recommendations for planning. No item here changes anyone’s assignment or approval status.
 
 [![Gather’s real Expo Feed, Shelves and You screens using sample data](https://raw.githubusercontent.com/mbwiller/bevi/ui/gather/design/gather/preview.png)](https://github.com/mbwiller/bevi/blob/ui/gather/app/GATHER.md)
