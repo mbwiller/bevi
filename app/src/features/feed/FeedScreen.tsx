@@ -17,6 +17,7 @@ import { SearchBar } from '@/components/SearchBar';
 import { SegmentedTabs } from '@/components/SegmentedTabs';
 import { Skeleton } from '@/components/Skeleton';
 import { FirstPick, PICK_VIEWABILITY, useFirstPicks, usePickViews, type PickRow } from '@/features/discovery/FirstPicks';
+import { LocalPicksButton } from '@/features/discovery/LocalPicksButton';
 import { FeedPeople, recentPeople } from '@/features/gather/FeedPeople';
 import { PhotoStories, type StoryPosition } from '@/features/gather/PhotoStories';
 import { ThemePicker } from '@/features/gather/ThemePicker';
@@ -172,6 +173,7 @@ export function FeedScreen() {
         }}
         onExplore={() => router.setParams({ segment: 'explore' })} />
       {exploring || (!feed.isPending && posts.length === 0) ? <BevOfPeriod /> : null}
+      {!exploring && !selected && followingNobody ? <LocalPicksButton /> : null}
       {introduction}
     </View>
   ) : (
@@ -193,6 +195,7 @@ export function FeedScreen() {
         value={segment}
         onChange={(id) => router.setParams({ segment: parseFeedSegment(id) })}
       />
+      {!exploring && followingNobody ? <LocalPicksButton /> : null}
       {introduction}
     </View>
   );

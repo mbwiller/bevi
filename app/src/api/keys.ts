@@ -134,6 +134,8 @@ export const keys = {
   venues: {
     all: [...root, 'venues'] as const,
     highlightsAll: [...root, 'venues', 'highlights'] as const,
+    localPicks: (viewer: string, screen: string, request: number, recommendationsAt: number) =>
+      [...root, 'venues', 'highlights', viewer, 'localPicks', screen, request, recommendationsAt] as const,
     nearbySaved: (viewer: string, screen: string, request: number | null) =>
       [...root, 'venues', 'highlights', viewer, 'nearbySaved', screen, request] as const,
     highlights: (viewer: string, ids: readonly string[]) => [...root, 'venues', 'highlights', viewer, ids] as const,

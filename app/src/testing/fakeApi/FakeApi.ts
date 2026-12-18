@@ -71,6 +71,11 @@ import {
   type AuthApi,
   type Bev,
   type BeviApi,
+  MAX_LOCAL_CANDIDATES,
+  MENU_RECHECK_DAYS,
+  type DiscoveryApi,
+  type LocalPick,
+  type MenuEvidence,
   type BevdAtVenue,
   type BevdHere,
   type BevdPin,
@@ -235,6 +240,7 @@ const DEFAULT_APP_CONFIG: AppConfig = {
   rankingPhotosEnabled: true,
   drinkOrdersEnabled: true,
   venueHighlightsEnabled: true,
+  localPicksEnabled: true,
   tasteFeedbackEnabled: true,
   postPhotoEditingEnabled: true,
   minAppVersion: '0.1.0',
@@ -3365,6 +3371,68 @@ export class FakeApi implements BeviApi {
       this.call('recs.refresh', () => {
         this.requireUser();
       }),
+  };
+
+  private listedDrinks(venue: FakeVenue, me: FakeUser): MenuEvidence[] {
+    if (venue.hidden || (!this.canSeeAlcohol(me) && (venue.placeType === 'liquor' || venue.placeType === 'bar'))) return [];
+    const items = new Set(this.venueAssortment(venue.id, me).filter(b => !b.status || b.status === 'active').map(b => b.id));
+    return (this.db.venueBevs ?? []).filter(m => m.venueId === venue.id && items.has(m.bevId))
+      .map(({ bevId, source, verifiedAt }) => ({
+        bevId, source, verifiedAt: verifiedAt && Date.parse(verifiedAt) <= this.now().getTime() ? verifiedAt : null,
+      }));
+  }
+
+  discovery: DiscoveryApi = {
+    menu: (id, signal) => this.call('discovery.menu', () => {
+      const me = this.requireUser();
+      if (signal?.aborted) fail('network', 'Menu read cancelled');
+      const venue = this.venueRows().find(v => v.id === id);
+      return this.appConfig.localPicksEnabled && venue
+        ? this.listedDrinks(venue, me).sort((a, b) => compareCodePoints(a.bevId, b.bevId)).slice(0, 500) : [];
+    }),
+    nearby: (near, ids, signal) => this.call('discovery.nearby', () => {
+      const me = this.requireUser();
+      if (signal?.aborted) fail('network', 'Nearby read cancelled');
+      if (!this.appConfig.localPicksEnabled) return [];
+      if (!(Math.abs(near.lat) <= 90 && Math.abs(near.lng) <= 180)) invalid('position', 'Not a position');
+      const centre = { lat: Number(near.lat.toFixed(3)), lng: Number(near.lng.toFixed(3)) };
+      const preferred = [...new Set(ids)].slice(0, MAX_LOCAL_CANDIDATES);
+      const preference = (id: string) => preferred.includes(id) ? preferred.indexOf(id) : MAX_LOCAL_CANDIDATES;
+      const hidden = new Set((this.db.hiddenRecommendations?.[me.id] ?? []).map(id => this.resolvedBevId(id)));
+      const saved = new Set(this.db.wantToTry.filter(w => w.userId === me.id).map(w => w.bevId));
+      const loves = this.scopedLocations(me, 'friends').filter(l => l.ranking.bucket === 'LOVED');
+      const cutoff = this.now().getTime() - MENU_RECHECK_DAYS * 86400000;
+      const recent = (p: LocalPick) => Number(p.source === 'menu' && !!p.verifiedAt && Date.parse(p.verifiedAt) >= cutoff);
+      const matches: LocalPick[] = [];
+      for (const venue of this.venueRows()) {
+        const distance = distanceMeters(centre, venue);
+        if (venue.hidden || distance > 2000) continue;
+        const nyc = venue.lat >= NYC_BOUNDS.south && venue.lat <= NYC_BOUNDS.north &&
+          venue.lng >= NYC_BOUNDS.west && venue.lng <= NYC_BOUNDS.east;
+        const openNow = nyc && venue.hoursKnown ? openAt(venue.hoursOsm, this.now()) : null;
+        if (openNow === false) continue;
+        for (const item of this.listedDrinks(venue, me)) {
+          const id = item.bevId;
+          if (hidden.has(id) || this.rankingOf(me.id, id)) continue;
+          const bev = this.bev(id);
+          const friends = loves.filter(l => l.venue.id === venue.id && l.ranking.bevId === id);
+          matches.push({
+            ...item, venue: { ...this.toVenue(venue), hoursKnown: openNow !== null }, bev: this.toSummary(bev),
+            distanceMeters: Math.round(distance), openNow, saved: saved.has(id),
+            friendLoves: new Set(friends.map(l => l.ranking.userId)).size, caffeine: catalogTaste(bev).taste?.caffeine ?? null,
+          });
+        }
+      }
+      const used = new Set<string>();
+      return matches.sort((a, b) => recent(b) - recent(a) || b.friendLoves - a.friendLoves ||
+          Number(b.openNow) - Number(a.openNow) || a.distanceMeters - b.distanceMeters || compareCodePoints(a.venue.id, b.venue.id))
+        .filter(row => !used.has(row.bevId) && used.add(row.bevId))
+        .sort((a,b) => Number(b.saved) - Number(a.saved) || b.friendLoves - a.friendLoves ||
+          preference(a.bevId) - preference(b.bevId) || recent(b) - recent(a) || Number(b.openNow) - Number(a.openNow) ||
+          a.distanceMeters - b.distanceMeters || b.bev.ratingCount - a.bev.ratingCount || compareCodePoints(a.bevId,b.bevId))
+        .slice(0,20);
+    }),
+    suggest: () => this.call('discovery.suggest', () => fail('unsupported', 'Catalog review is not enabled')),
   };
 
   /**

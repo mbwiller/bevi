@@ -37,6 +37,7 @@ People signed in to Bevi can see your display name, username, rankings and notes
 
 - No ads or advertising trackers. We keep the limited usage, recommendation observations and error reports described above.
 - We never sell or share your data.
+- In Nearby drinks, you can choose a starting place or tap Use my location. Bevi checks its directory using a point rounded to about 100 metres and a list of recommended drink IDs. Choosing a place uses that place’s location. This feature does not switch on background reminders.
 - Bevi doesn’t keep a history of your device location. If you allow location, Add location can use it to find places nearby. When that search falls back to Google’s directory, Google gets the search and a rounded position (to about 100 metres). On the Map tab, Use my location centres the map on you. Opening a nearby reminder checks your location again to show current results. Discover sends the search and map area to Bevi to find places. Apple Maps on iPhone and Google Maps on the web load the area you view. Directions sends the destination to Google Maps. Bevi does not send your starting point with the link.
 
 ## Deleting your account
