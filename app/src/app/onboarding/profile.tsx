@@ -18,6 +18,7 @@ import { AvatarCropStep } from '@/features/profile/AvatarCropStep';
 import { useAvatarUpload } from '@/features/profile/useAvatarUpload';
 import { birthdateProblem, deviceTimezone, isUnder21, maskBirthdate } from '@/features/onboarding/birthdate';
 import { beginUsage } from '@/features/usage/events';
+import { UsageSharingControl } from '@/features/usage/UsageSharingControl';
 import { FORM_SCROLL } from '@/lib/formScroll';
 import { spacing, type, useTheme } from '@/theme';
 
@@ -148,6 +149,7 @@ function ProfileForm({ me }: { me: Profile }) {
         <Button variant="primary" block disabled={!valid} loading={saving} onPress={() => void submit()}>
           Continue
         </Button>
+        <UsageSharingControl onboarding />
       </View>
       <AvatarCropStep crop={avatar.crop} />
     </ScrollView>

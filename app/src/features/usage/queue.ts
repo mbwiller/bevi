@@ -99,15 +99,42 @@ export function createUsageQueue({ storage,send,context,now = Date.now,uuid = us
     schedule();
   }
   async function setEnabled(next: boolean) {
-    preferenceVersion++; generation++; enabled=next; ready=true; session=null;
-    clearTimeout(timer); timer=undefined;
-    if (!next) { pending=[]; dropped=0; attempts=0; }
-    preference=Promise.resolve(next);
-    // Clear memory immediately, even if persisting the preference fails.
-    await writes.catch(() => undefined);
-    try { await storage.setItem(USAGE_ENABLED_KEY,next ? 'true' : 'false'); }
-    finally { if (!next) await storage.removeItem(USAGE_QUEUE_KEY); }
-    if (next && visible) begin()('foreground');
+    if (disposed) return;
+    const version = ++preferenceVersion;
+    generation++;
+    // Stop immediately. Never accept or replay events while opt-in is being saved.
+    enabled = false;
+    ready = true;
+    session = null;
+    clearTimeout(timer);
+    timer = undefined;
+    if (!next) {
+      pending = [];
+      dropped = attempts = failures = 0;
+    }
+
+    // Serialize preference and queue writes so a slow opt-in cannot undo a later opt-out.
+    const change = writes.catch(() => undefined).then(async () => {
+      if (next) {
+        if (version !== preferenceVersion) return;
+        await storage.setItem(USAGE_ENABLED_KEY, 'true');
+      } else {
+        try {
+          await storage.setItem(USAGE_ENABLED_KEY, 'false');
+        } catch {
+          // A full store can still allow deletion. A missing preference is off.
+          await storage.removeItem(USAGE_ENABLED_KEY);
+        } finally {
+          await storage.removeItem(USAGE_QUEUE_KEY);
+        }
+      }
+      if (version !== preferenceVersion || disposed) return;
+      enabled = next;
+      if (next && visible) begin()('foreground');
+    });
+    writes = change;
+    preference = change.then(() => enabled, () => false);
+    await change;
   }
   function setVisible(next: boolean) {
     if (visible===next || disposed) return;

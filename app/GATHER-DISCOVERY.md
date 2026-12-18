@@ -1,6 +1,6 @@
 # Gather discovery and engagement
 
-**[Review the combined app](https://github.com/mbwiller/bevi/tree/ui/gather-corrections)** on `ui/gather-corrections`. The nine changes build on [Gather at 7c35bdd5](https://github.com/mbwiller/bevi/commit/7c35bdd5377be21fe6b1cce6545f78883f5300b9), which includes the feature stack through #424, contract 3.29 and ranking 1.11. This checkout defaults to Gather. Switch to Classic Bevi in **Settings → Appearance** to check both layouts. No new native dependencies in these nine changes. The [underlying app](GATHER.md#check-out-the-implementation) still needs a compatible binary.
+**[Review the combined app](https://github.com/mbwiller/bevi/tree/ui/gather-usage-choice)** on `ui/gather-usage-choice`. The ten changes build on [Gather at 7c35bdd5](https://github.com/mbwiller/bevi/commit/7c35bdd5377be21fe6b1cce6545f78883f5300b9), which includes the feature stack through #424, contract 3.29 and ranking 1.11. This checkout defaults to Gather. Switch to Classic Bevi in **Settings → Appearance** to check both layouts. No new native dependencies in these ten changes. The [underlying app](GATHER.md#check-out-the-implementation) still needs a compatible binary.
 
 [![Taste summary, first feed and nearby drinks in the exported Gather app](../design/gather/discovery.png)](../design/gather/discovery.png)
 
@@ -23,6 +23,7 @@ The base of each PR is the immediately preceding branch. Review each diff agains
 | [#431](https://github.com/mbwiller/bevi/pull/431/files) | `ui/gather-first-session` | `be/gather-nearby` | 2 · Starter quiz, summary and first feed · Matt |
 | [#432](https://github.com/mbwiller/bevi/pull/432/files) | `ui/gather-local-picks` | `ui/gather-first-session` | 4 · Protected nearby screen, entry points · Matt |
 | [#433](https://github.com/mbwiller/bevi/pull/433/files) | `ui/gather-corrections` | `ui/gather-local-picks` | 5 · Scanner and branch corrections, handoff · Matt |
+| [#434](https://github.com/mbwiller/bevi/pull/434/files) | `ui/gather-usage-choice` | `ui/gather-corrections` | 6 · Optional device setting in profile setup, durable opt-in · Matt |
 
 ## Try the combined code
 
@@ -30,13 +31,13 @@ Use a Bevi clone with Node 22 and a new worktree. Read [the lane instructions](.
 
 ```sh
 git fetch origin
-git worktree add -b review/gather-discovery ../bevi-gather-discovery origin/ui/gather-corrections
+git worktree add -b review/gather-discovery ../bevi-gather-discovery origin/ui/gather-usage-choice
 cd ../bevi-gather-discovery
 git diff --stat 7c35bdd5377be21fe6b1cce6545f78883f5300b9 HEAD
 npm ci
 (cd app && ../node_modules/.bin/expo customize tsconfig.json)
 npm run typecheck
-npm test -w app -- --runInBand --watchman=false 'Starter|FirstPicks|LocalPicks|CatalogCorrection|ScanBevScreen|localDiscovery|catalogReview'
+npm test -w app -- --runInBand --watchman=false 'Starter|FirstPicks|LocalPicks|CatalogCorrection|ScanBevScreen|localDiscovery|catalogReview|features/usage/__tests__|onboarding.test.tsx'
 ```
 
 For a walkthrough, start a disposable local Supabase project with the migrations below. Configure the ignored local app environment using [the example](.env.example), then run `npm start -w app -- --web`. Use synthetic test accounts for every write.
@@ -47,6 +48,15 @@ For a walkthrough, start a disposable local Supabase project with the migrations
 4. **Predictions.** Compare a fixed viewer, local day and snapshot on both paths. Check ordering, scores, evidence, hidden results, confidence and order hints. Change accounts and edit a rating. Test a missing function before enabling server scoring.
 5. **Founders.** Compare the new overview with the [metric definitions](../founders-dashboard/README.md). Check an empty cohort, a fully observed one, internal accounts excluded, and an older API. Keep usage sharing off by default. A missing observation is different from a measured zero.
 
+### Confirm the opt-in boundary
+
+Use two clean device profiles with different synthetic accounts. The [usage queue](src/features/usage/README.md) applies the same preference to all accounts on the device.
+
+- On the first, open **Optional usage sharing** below **Continue** in profile setup. Leave it off. Complete setup and rank a drink. Verify there are no calls to `record_usage_events`. Account milestones and recommendation records have their own existing rules in [Privacy](public/privacy.md).
+- On the second, deliberately turn sharing on. Save the profile, choose a category, make private starter rankings and finish. Submit a **new** ranking afterward. Inspect the events in the local database. The `onboarding` steps should include `profile`, `picks` and `complete`. Only the successful `ranking_submit` **after** completion qualifies as voluntary. A re-rank or repeat log does not qualify. The cohort needs a first-week completion, seven days of follow-up and seven days for late delivery. Use the [SQL fixtures](../supabase/tests/80_gather_engagement.test.sql) for mature examples.
+- Turn sharing off in **Settings → Usage sharing**, reload and repeat. Queued events clear. Future activity should produce no further usage requests. A pending or failed opt-in must never collect. If the device cannot save an opt-out or remove the old preference, sharing stops for that session and the screen offers a retry. Verify persistence before restarting.
+- If you skip #434, the reporting changes still work. Clean installs cannot volunteer a setup observation through Settings until after onboarding, so that cohort may be empty. Enabling later never reconstructs earlier activity. Interpret all voluntary rates as rates among eligible observed accounts.
+
 ## Selective adoption
 
 Release each part only after review on the destination. If the destination is still at contract 3.27, see [the earlier feature dependencies](GATHER.md#features-already-in-the-base) first. Never import the full history from the combined branch to get one feature. Gather's visual default is independent of these changes.
@@ -56,6 +66,7 @@ Release each part only after review on the destination. If the destination is st
 - #428 depends on the matching prediction snapshot, ranking engine and order signals. Keep the local fallback. Retest against the exact engine version being shipped.
 - #429 needs the canonical retail-code helper, catalog seeds and existing scan and creation paths. #430 needs both #425 and #429 for the complete read and write client. It also uses branch menus, the visible locations view, venue hours helpers, catalog flavor profiles and recommendation hides from the base.
 - #431 needs the feature base's onboarding, recommendations, impression logging and feed. Adapt the two feed headers if the target uses only Classic. #432 reuses its rows and view tracking. #433 reuses the picker from #431, the local menu presentation from #432 and the supported backend in #429 and #430.
+- #434 uses the existing usage queue, onboarding profile and settings screen. It can move without the visual changes or new migrations. When taking it alone, apply its app changes without the Gather handoffs or generated files, retain the destination’s other privacy disclosures and regenerate both mirrors. Keep the default off and the optional control outside the profile submit logic.
 - Regenerate the component index and privacy mirror from source after resolving UI conflicts. Preserve other routes under `Stack.Protected`, the shared query keys and the existing cache invalidations for saves, ratings, blocking and alcohol eligibility.
 
 For each approved change, make a **new** transfer branch from the appropriate destination or its previous reviewed dependency. Record the reviewed head SHAs before the original PR branches are deleted or retargeted. The example below ports the first change on a compatible base with an unused worktree and branch name.
@@ -119,7 +130,7 @@ npm test -w app -- --runInBand --watchman=false
 git diff --check
 ```
 
-With local Supabase, Docker and Deno, use a disposable database. Reset destroys the local data. Run the live API tests with that stack's local configuration as in [backend CI](../.github/workflows/backend.yml). Rehearse the old backend job separately using the release baseline with the candidate client.
+With local Supabase, Docker and Deno, use a disposable database. Reset destroys the local data. Run the live API tests with that stack's local configuration as in [backend CI](../.github/workflows/backend.yml). The workflow’s old-backend job is pinned to [contract 3.16](https://github.com/mbwiller/bevi/commit/a2bed9908ba6300a775bf5f153d9d0bbda2e693a). Its name refers to a historical main. Rehearse the actual release baseline separately with the candidate client and matching capability expectations.
 
 ```sh
 supabase db reset && supabase test db
