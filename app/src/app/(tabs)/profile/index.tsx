@@ -9,6 +9,7 @@ import { Button } from '@/components/Button';
 import { ErrorState } from '@/components/ErrorState';
 import { Header } from '@/components/Header';
 import { ProfileListRow } from '@/components/ProfileListRow';
+import { You } from '@/features/gather/You';
 import { usePointsScope } from '@/features/leaderboard/pointsScope';
 import { SettingsRow } from '@/features/settings/SettingsRow';
 import { ActivityList, parseProfileTab } from '@/features/profile/ActivityList';
@@ -31,9 +32,9 @@ import { spacing, type, useTheme } from '@/theme';
  * bars and the preference read-out). `?tab=activity|taste`.
  */
 export default function ProfileScreen() {
-  const { colors } = useTheme();
+  const { colors, gather } = useTheme();
   const router = useRouter();
-  const params = useLocalSearchParams<{ tab?: string }>();
+  const params = useLocalSearchParams<{ tab?: string; shelf?: string }>();
   const tab = parseProfileTab(params.tab);
   const sessionName = useSession((s) => s.profile?.displayName);
   const me = useMe();
@@ -42,9 +43,11 @@ export default function ProfileScreen() {
   const [editing, setEditing] = useState(false);
   const { share, notice } = useShareProfile(me.data?.id);
   const openSettings = () => router.push('/settings');
+  const showingYou = !!gather && params.tab !== 'activity' && params.tab !== 'taste';
 
   const header = (
     <Header
+      onBack={gather && !showingYou ? () => router.setParams({ tab: 'rankings' }) : undefined}
       title={me.data?.displayName ?? sessionName ?? 'Profile'}
       actions={[{ icon: 'menu', label: 'Settings', onPress: openSettings }]}
     />
@@ -62,6 +65,12 @@ export default function ProfileScreen() {
           void stats.refetch();
         }}
       />
+    );
+  } else if (showingYou) {
+    body = (
+      <You profile={me.data} stats={stats.data} posts={params.tab === 'posts'}
+        filter={typeof params.shelf === 'string' ? params.shelf : undefined}
+        refresh={() => Promise.all([me.refetch(), stats.refetch(), friends.refetch()])} />
     );
   } else {
     const profile = me.data;
@@ -128,7 +137,7 @@ export default function ProfileScreen() {
 
   return (
     <SafeAreaView edges={['top', 'left', 'right']} style={[styles.screen, { backgroundColor: colors.surface }]}>
-      {header}
+      {showingYou && me.isSuccess && stats.isSuccess ? null : header}
       <View style={styles.body}>{body}</View>
       {me.data ? <EditProfileSheet open={editing} profile={me.data} onClose={() => setEditing(false)} /> : null}
     </SafeAreaView>
