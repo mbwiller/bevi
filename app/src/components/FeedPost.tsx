@@ -286,8 +286,8 @@ export function FeedPost({
     </Text>
   ) : null;
 
-  const noteBlock = (where: StyleProp<ViewStyle>): ReactNode =>
-    noteText ? (
+  const noteBlock = (where: StyleProp<ViewStyle>, abovePhoto = false): ReactNode =>
+    noteText && conversation === abovePhoto ? (
       long && !open ? (
         // The whole note expands, so "See more" has a note-sized target rather than a 20pt word.
         <Pressable
@@ -378,7 +378,7 @@ export function FeedPost({
         {onMore ? <IconButton icon="ellipsis" label={moreLabel} onPress={onMore} style={styles.more} /> : null}
       </View>
 
-      {conversation ? noteBlock(styles.noteUnder) : null}
+      {noteBlock(styles.noteUnder, true)}
       {media === 'none' ? drinkTag : null}
       {media === 'strip' ? (
         <View style={styles.media}>
@@ -402,7 +402,7 @@ export function FeedPost({
           {burst ? <LikeBurst key={burst} /> : null}
         </View>
       ) : null}
-      {!conversation ? noteBlock(styles.noteUnder) : null}
+      {noteBlock(styles.noteUnder)}
       {beviLine ? <Text style={[type.caption, styles.beviLine, secondary]} testID="post-bevi-score">{beviLine}</Text> : null}
 
       {also ? (

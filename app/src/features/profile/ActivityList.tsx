@@ -50,6 +50,8 @@ export interface ActivityListProps {
   following?: boolean;
   /** Everything above the tabs (hero, buttons, rows, stat cards); scrolls with the list. */
   header: ReactElement;
+  /** When an enclosing profile has its own navigation, show just its posts. */
+  hideTabs?: boolean;
   tab: ProfileTab;
   onTab: (tab: ProfileTab) => void;
   /** The Activity empty state's action (your own profile: rank your first Bev). */
@@ -68,7 +70,7 @@ export interface ActivityListProps {
  * (`rankings.listUser`) as plain FeedPosts; infinite scroll. Taste Profile shows `stats.getTasteProfile`:
  * the preference read-out over a TasteBar per category.
  */
-export function ActivityList({ profile, self, following = false, header, tab, onTab, onEmptyAction, onRefresh, bottomInset = 0, listRef }: ActivityListProps) {
+export function ActivityList({ profile, self, following = false, header, hideTabs = false, tab, onTab, onEmptyAction, onRefresh, bottomInset = 0, listRef }: ActivityListProps) {
   const { colors } = useTheme();
   const router = useRouter();
   // Posts for you and people you follow (feed.listUser returns nothing for anyone else); follow or
@@ -133,7 +135,7 @@ export function ActivityList({ profile, self, following = false, header, tab, on
   const listHeader = (
     <View>
       {header}
-      <SegmentedTabs variant="underline-icon" tabs={TABS} value={tab} onChange={(id) => onTab(parseProfileTab(id))} />
+      {!hideTabs ? <SegmentedTabs variant="underline-icon" tabs={TABS} value={tab} onChange={(id) => onTab(parseProfileTab(id))} /> : null}
     </View>
   );
 

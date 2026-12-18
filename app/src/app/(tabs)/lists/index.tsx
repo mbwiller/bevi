@@ -4,11 +4,14 @@ import { useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { api } from '@/api/client';
 import { useMe } from '@/api/hooks';
 import { Header } from '@/components/Header';
 import { ListScopeDropdown } from '@/components/ListScopeDropdown';
 import { SegmentedTabs } from '@/components/SegmentedTabs';
 import { SwipeTabs } from '@/components/SwipeTabs';
+import { GatherTabs } from '@/features/gather/GatherTabs';
+import { Shelves } from '@/features/gather/Shelves';
 import { BevdTab } from '@/features/lists/BevdTab';
 import { CategorySheet } from '@/features/lists/ListSheets';
 import { RecommendedTab } from '@/features/lists/RecommendedTab';
@@ -38,9 +41,9 @@ function parseTab(v: string | string[] | undefined): ListsTab {
  * moves to the next or previous one.
  */
 export default function ListsScreen() {
-  const { colors } = useTheme();
+  const { colors, gather } = useTheme();
   const router = useRouter();
-  const params = useLocalSearchParams<{ tab?: string }>();
+  const params = useLocalSearchParams<{ tab?: string; shelf?: string }>();
   const tab = parseTab(params.tab);
   const me = useMe();
   // Until the profile loads, alcohol stays hidden.
@@ -55,9 +58,35 @@ export default function ListsScreen() {
 
   const tabProps = { categoryId, categories, onCategory: setPicked, onCategoryPress: () => setScopeOpen(true) };
 
+  const clearShelf = () => router.setParams({ tab: 'shelves', shelf: '' });
+  const saved = params.tab === 'saved';
+  if (gather && (!params.tab || params.tab === 'shelves' || saved)) {
+    const filter = !saved && typeof params.shelf === 'string' ? params.shelf : undefined;
+    return (
+      <SafeAreaView edges={['top', 'left', 'right']} style={[styles.screen, { backgroundColor: colors.surface }]}>
+        {!filter ? <>
+          <Header title="Shelves" actions={[
+            ...(api.lists ? [{ icon: 'plus' as const, label: 'New shelf', onPress: () => router.push('/lists/named') }] : []),
+            { icon: 'search', label: 'Find a Bev', onPress: () => router.push({ pathname: '/add', params: { focus: '1' } }) },
+            { icon: 'list', label: "Browse Bev'd, For you and Top", onPress: () => router.setParams({ tab: 'bevd' }) },
+          ]} />
+          <GatherTabs first="My shelves" second="Want to Try" secondActive={saved}
+            change={(want) => router.setParams({ tab: want ? 'saved' : 'shelves', shelf: '' })} />
+        </> : null}
+        {saved ? (
+          <>
+            <WantToTryTab {...tabProps} />
+            <CategorySheet open={scopeOpen} categories={categories} value={categoryId} onSelect={setPicked} onClose={() => setScopeOpen(false)} />
+          </>
+        ) : <Shelves filter={filter} clear={clearShelf} />}
+      </SafeAreaView>
+    );
+  }
+
   return (
     <SafeAreaView edges={['top', 'left', 'right']} style={[styles.screen, { backgroundColor: colors.surface }]}>
-      <Header centered title="Lists" actions={[{icon:'list',label:'My lists',onPress:()=>router.push('/lists/named')}]}/>
+      <Header centered={!gather} title="Lists" onBack={gather ? clearShelf : undefined}
+        actions={[{ icon: 'list', label: 'My lists', onPress: () => router.push('/lists/named') }]} />
       <View style={styles.scope}>
         <ListScopeDropdown label={scopeLabel} onPress={() => setScopeOpen(true)} />
       </View>

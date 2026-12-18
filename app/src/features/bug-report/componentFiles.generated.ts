@@ -100,6 +100,7 @@ export const COMPONENT_FILES: Readonly<Record<string, string>> = {
   FollowingScreen: 'app/src/app/user/[id]/following.tsx',
   FormError: 'app/src/features/auth/AuthScreen.tsx',
   FriendsRow: 'app/src/features/bev/BevStats.tsx',
+  GatherTabs: 'app/src/features/gather/GatherTabs.tsx',
   GeneratedIconPanel: 'app/src/features/bev/GeneratedIconPanel.tsx',
   GutCheck: 'app/src/features/ranking/GutCheck.tsx',
   Header: 'app/src/components/Header.tsx',
@@ -215,6 +216,7 @@ export const COMPONENT_FILES: Readonly<Record<string, string>> = {
   RankSheet: 'app/src/features/bug-report/RankSheet.tsx',
   RankingActionsSheet: 'app/src/features/lists/RankingActionsSheet.tsx',
   RankingPhoto: 'app/src/features/ranking/RankingPhoto.tsx',
+  Rankings: 'app/src/features/gather/Rankings.tsx',
   RecentRow: 'app/src/features/search/BevRows.tsx',
   RecommendedTab: 'app/src/features/lists/RecommendedTab.tsx',
   RecoverAccountRoute: 'app/src/app/(auth)/recover.tsx',
@@ -242,6 +244,8 @@ export const COMPONENT_FILES: Readonly<Record<string, string>> = {
   ScanBevScreen: 'app/src/features/search/ScanBevScreen.tsx',
   ScopePills: 'app/src/features/leaderboard/ScopePills.tsx',
   ScoreBubble: 'app/src/components/ScoreBubble.tsx',
+  ScoreChart: 'app/src/features/gather/ScoreChart.tsx',
+  ScoreRow: 'app/src/features/gather/ScoreChart.tsx',
   Screen: 'app/src/features/onboarding/starter/StarterStep.tsx',
   SearchBar: 'app/src/components/SearchBar.tsx',
   SearchPanel: 'app/src/features/search/SearchPanel.tsx',
@@ -262,6 +266,8 @@ export const COMPONENT_FILES: Readonly<Record<string, string>> = {
   SheetOption: 'app/src/features/lists/SheetOption.tsx',
   SheetScrollView: 'app/src/components/Sheet.tsx',
   SheetSection: 'app/src/features/lists/SheetOption.tsx',
+  ShelfCard: 'app/src/features/gather/ShelfCard.tsx',
+  Shelves: 'app/src/features/gather/Shelves.tsx',
   Shimmer: 'app/src/components/BevImage.tsx',
   ShotThumb: 'app/src/features/bug-report/ReportNote.tsx',
   SignInScreen: 'app/src/app/(auth)/sign-in.tsx',
@@ -313,6 +319,7 @@ export const COMPONENT_FILES: Readonly<Record<string, string>> = {
   WantToTryTab: 'app/src/features/lists/WantToTryTab.tsx',
   WebLayer: 'app/src/features/bug-report/ReportLayer.web.tsx',
   Wordmark: 'app/src/components/Wordmark.tsx',
+  You: 'app/src/features/gather/You.tsx',
 };
 
 /**
