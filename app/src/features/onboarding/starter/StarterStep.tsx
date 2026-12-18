@@ -33,6 +33,8 @@ export interface StarterStepProps {
   /** Done is on once `ranked` reaches MIN_N_USER. */
   canFinish: boolean;
   onFinish: () => void;
+  onFind: () => void;
+  isSearchPick: boolean;
   /** "Haven't had it", or the Bev turned out to be ranked already. */
   onSkip: () => void;
   /** Saved: on to the next Bev. */
@@ -48,7 +50,7 @@ const flow = () => useRankingFlow.getState();
  * same GutCheck and Compare steps as §6.9, driving the `rankingFlow` store), then submits without
  * a note; No skips. Keyed by Bev id by the parent, so each Bev starts fresh.
  */
-export function StarterStep({ bev: summary, index, total, ranked, canFinish, onFinish, onSkip, onNext, onSaved }: StarterStepProps) {
+export function StarterStep({ bev: summary, index, total, ranked, canFinish, onFinish, onFind, isSearchPick, onSkip, onNext, onSaved }: StarterStepProps) {
   const { colors } = useTheme();
   const reduced = useReducedMotion();
   const bevQ = useBev(summary.id);
@@ -276,8 +278,8 @@ export function StarterStep({ bev: summary, index, total, ranked, canFinish, onF
   return (
     <Screen>
       <View style={styles.top}>
-        <Text style={[type.heading, styles.progress, { color: colors.text }]} accessibilityLabel={`Bev ${progressLine(index, total)}`}>
-          {progressLine(index, total)}
+        <Text style={[type.heading, styles.progress, { color: colors.text }]} accessibilityLabel={isSearchPick ? 'Your pick' : `Bev ${progressLine(index, total)}`}>
+          {isSearchPick ? 'Your pick' : progressLine(index, total)}
         </Text>
         <Button
           variant="ghost"
@@ -294,13 +296,15 @@ export function StarterStep({ bev: summary, index, total, ranked, canFinish, onF
         </Text>
         {brand ? <Text style={[type.body, styles.text, { color: colors.textSecondary }]}>{brand}</Text> : null}
         <Text style={[type.displayDrop, styles.question, { color: colors.text }]}>{STARTER_COPY.question}</Text>
+        {bevQ.isError && !bev ? <ErrorState error={bevQ.error} onRetry={() => void bevQ.refetch()} /> : null}
         <View style={styles.answers}>
           <Button variant="primary" block onPress={() => setPhase('gut')} disabled={!answerable}>
             {STARTER_COPY.yes}
           </Button>
-          <Button variant="outlined" block size="lg" onPress={onSkip} disabled={!answerable}>
-            {STARTER_COPY.no}
+          <Button variant="outlined" block size="lg" onPress={onSkip} disabled={!answerable && !bevQ.isError && !isSearchPick}>
+            {isSearchPick ? 'Back to starters' : STARTER_COPY.no}
           </Button>
+          <Button variant="ghost" block onPress={onFind}>Search for a drink</Button>
         </View>
         <Text style={[type.caption, styles.text, { color: colors.textSecondary }]} accessibilityLiveRegion="polite">
           {thresholdLine(ranked)}

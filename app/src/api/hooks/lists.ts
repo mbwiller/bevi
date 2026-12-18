@@ -7,8 +7,9 @@ import { keys } from '../keys';
 import { cursorPaging, filterCachedItems, mapCachedItems, snapshot } from './util';
 
 /** The caller's Want to Try, newest first. */
-export function useWantToTry(params?: { query?: string; categoryId?: CategoryId }) {
+export function useWantToTry(params?: { query?: string; categoryId?: CategoryId }, enabled = true) {
   return useInfiniteQuery({
+    enabled,
     queryKey: keys.wantToTry(params),
     queryFn: ({ pageParam, signal }) => api.wantToTry.list({ ...params, cursor: pageParam, signal }),
     ...cursorPaging,

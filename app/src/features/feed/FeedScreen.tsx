@@ -16,6 +16,7 @@ import { Header, type HeaderAction } from '@/components/Header';
 import { SearchBar } from '@/components/SearchBar';
 import { SegmentedTabs } from '@/components/SegmentedTabs';
 import { Skeleton } from '@/components/Skeleton';
+import { FirstPick, PICK_VIEWABILITY, useFirstPicks, usePickViews, type PickRow } from '@/features/discovery/FirstPicks';
 import { FeedPeople, recentPeople } from '@/features/gather/FeedPeople';
 import { PhotoStories, type StoryPosition } from '@/features/gather/PhotoStories';
 import { ThemePicker } from '@/features/gather/ThemePicker';
@@ -49,7 +50,7 @@ export function parseFeedSegment(v: string | string[] | undefined): FeedSegment 
 }
 
 /** A row of the one list: a post in Your feed, or a read-only post in Explore. */
-type Row = { kind: 'post'; item: FeedItem } | { kind: 'explore'; item: ExplorePost };
+type Row = PickRow | { kind: 'post'; item: FeedItem } | { kind: 'explore'; item: ExplorePost };
 
 function PostSkeletons({ count }: { count: number }) {
   return (
@@ -94,12 +95,16 @@ export function FeedScreen() {
   const qc = useQueryClient();
 
   const posts = useMemo(() => flattenPages(feed.data), [feed.data]);
+  const followingNobody = stats.data?.following === 0;
+  const showPicks = !exploring && !selected && followingNobody && !feed.isPending && !feed.isError;
+  const picks = useFirstPicks(showPicks, 3);
+  const onView = usePickViews<Row>(picks.rows.flatMap(row => row.view ?? []));
   const rows = useMemo<Row[]>(
     () =>
       exploring
         ? explore.posts.map((item) => ({ kind: 'explore', item }))
-        : posts.map((item) => ({ kind: 'post', item })),
-    [exploring, explore.posts, posts],
+        : [...picks.rows, ...posts.map((item) => ({ kind: 'post' as const, item }))],
+    [exploring, explore.posts, posts, picks.rows],
   );
   // Arrive: each segment's first page rises in once, in place of its skeleton; later pages and
   // rows scrolled into view hold still. Pending counts only while that segment shows its skeleton
@@ -108,15 +113,18 @@ export function FeedScreen() {
   const exploreArrival = useArrival(exploring && explore.query.isPending);
   const renderItem = useCallback(
     ({ item: row }: { item: Row }) =>
-      row.kind === 'post' ? (
+      row.kind === 'pick' ? (
+        <FirstPick row={row}
+          onOpen={() => router.push({ pathname: '/bev/[id]', params: { id: row.item.id } })}
+          onRank={() => router.push({ pathname: '/rank/[bevId]', params: { bevId: row.item.id } })} />
+      ) : row.kind === 'post' ? (
         <Arrive progress={feedArrival}>{renderPost({ item: row.item })}</Arrive>
       ) : (
         <Arrive progress={exploreArrival}>{renderExplore(row.item)}</Arrive>
       ),
-    [renderPost, renderExplore, feedArrival, exploreArrival],
+    [renderPost, renderExplore, feedArrival, exploreArrival, router],
   );
 
-  const followingNobody = stats.data?.following === 0;
 
   const findPeople = useCallback(() => router.push('/people'), [router]);
 
@@ -146,6 +154,15 @@ export function FeedScreen() {
     />
   );
 
+  const introduction = picks.rows.length > 0 ? (
+    <View style={styles.intro}>
+      <Text style={[type.heading, { color: colors.text }]} accessibilityRole="header">
+        {picks.cold ? 'Popular on Bevi' : 'What to try next'}
+      </Text>
+      <Text style={[type.body, { color: colors.textSecondary }]}>Save a drink or rank one you’ve tried.</Text>
+    </View>
+  ) : !exploring && !selected && followingNobody && posts.length > 0 ? followPrompt : null;
+
   const header = gather ? (
     <View>
       <FeedPeople people={people} selected={selected} exploring={exploring}
@@ -155,7 +172,7 @@ export function FeedScreen() {
         }}
         onExplore={() => router.setParams({ segment: 'explore' })} />
       {exploring || (!feed.isPending && posts.length === 0) ? <BevOfPeriod /> : null}
-      {!exploring && !selected && followingNobody && posts.length > 0 ? followPrompt : null}
+      {introduction}
     </View>
   ) : (
     <View>
@@ -176,7 +193,7 @@ export function FeedScreen() {
         value={segment}
         onChange={(id) => router.setParams({ segment: parseFeedSegment(id) })}
       />
-      {!exploring && followingNobody && posts.length > 0 ? followPrompt : null}
+      {introduction}
     </View>
   );
 
@@ -233,6 +250,7 @@ export function FeedScreen() {
     Promise.all([
       exploring ? restartExplore(qc) : Promise.all([everyone.refetch(), selected && personal.refetch(), stats.refetch()]),
       qc.invalidateQueries({ queryKey: keys.bevOfPeriod() }),
+      showPicks && picks.query.refetch(),
     ]),
   );
 
@@ -257,7 +275,9 @@ export function FeedScreen() {
         getItemType={typeOf}
         ListHeaderComponent={header}
         ListEmptyComponent={empty}
-        ListFooterComponent={footer}
+        ListFooterComponent={picks.rows.length ? <>{followPrompt}{footer}</> : footer}
+        viewabilityConfig={PICK_VIEWABILITY}
+        onViewableItemsChanged={onView}
         onEndReached={onEndReached}
         onEndReachedThreshold={0.5}
         refreshing={refreshing}
@@ -280,6 +300,7 @@ export const EXPLORE_EMPTY_TITLE = 'Nothing popular yet';
 export const EXPLORE_EMPTY_BODY = "Popular Bevs from people you don't follow show up here.";
 
 const styles = StyleSheet.create({
+  intro: { gap: spacing.xs, padding: spacing.gutter },
   screen: { flex: 1 },
   search: { paddingHorizontal: spacing.gutter, paddingTop: spacing.xs, paddingBottom: spacing.sm },
   foot: { height: spacing.xxl },
