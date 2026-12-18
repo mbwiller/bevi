@@ -164,6 +164,7 @@ function SessionGate() {
             <Stack.Screen name="lists/named" />
             <Stack.Screen name="lists/usuals" />
             <Stack.Screen name="tastings/[bevId]" />
+            <Stack.Screen name="local-picks" />
             <Stack.Screen name="user/[id]/compare" />
             <Stack.Screen name="settings/error-reporting" />
             <Stack.Screen name="settings/recovery-code" />

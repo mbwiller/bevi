@@ -188,6 +188,7 @@ export interface FakeVenueBev {
   venueId: string;
   bevId: string;
   source: 'menu' | 'chain';
+  verifiedAt?: string | null;
 }
 
 /** BEV-22: where a user had a Bev, mirroring `public.bev_locations` (one per user and Bev). */

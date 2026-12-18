@@ -17,6 +17,7 @@ import { SearchBar } from '@/components/SearchBar';
 import { SegmentedTabs } from '@/components/SegmentedTabs';
 import { Skeleton } from '@/components/Skeleton';
 import { useDebouncedValue } from '@/features/add-bev/useDebouncedValue';
+import { LocalPicksButton } from '@/features/discovery/LocalPicksButton';
 import { DEFAULT_CENTER } from '@/features/map/mapOptions';
 import { reminderPosition } from '@/features/notifications/nearby/reminders';
 import { availableForReminder, isDrinkSpot, NEARBY_METRES, rounded } from '@/features/notifications/nearby/rules';
@@ -404,6 +405,7 @@ export function BevdMapScreen() {
           )}
         </View>
       ) : null}
+      {discover && !selected && !nearbyOnly ? <LocalPicksButton /> : null}
       {nudge ? (
         <Pressable
           accessibilityRole="button"
