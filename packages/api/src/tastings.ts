@@ -4,6 +4,7 @@ import { requireUserId } from './currentUser';
 import { isMissingRpc, optionalRpcError } from './errors';
 import { bucketFromDb, mapVenue, publicUrl, type VenueJsonRow } from './mappers';
 import { clampLimit, decodeCursor, encodeCursor } from './paging';
+import { postOrder } from './orders';
 interface TastingRow extends Omit<TastingRecord, 'bucket' | 'photoUrls' | 'venue'> {
   bucket: number;
   photoPaths: string[];
@@ -58,7 +59,10 @@ export function createTastingsApi(client: SupabaseClient): NonNullable<BeviApi['
       await requireUserId(client);
       if (input.occurredAt && !Number.isFinite(Date.parse(input.occurredAt)))
         throw new ApiError('validation', 'Invalid tasting date');
-      const { data, error } = await client.rpc('log_tasting', {
+      const order = postOrder(input.order);
+      const rpc = order ? 'log_tasting_with_order' : 'log_tasting';
+      const { data, error } = await client.rpc(rpc, {
+        ...(order ? { p_order: order } : {}),
         p_bev_id: input.bevId,
         p_request_id: input.requestId,
         p_note: input.note ?? null,
@@ -66,7 +70,7 @@ export function createTastingsApi(client: SupabaseClient): NonNullable<BeviApi['
         p_photo_paths: input.photoAssetIds ?? [],
         p_occurred_at: input.occurredAt ?? null,
       });
-      if (error) throw optionalRpcError(error, 'log_tasting', 'Post history');
+      if (error) throw optionalRpcError(error, rpc, order ? 'Drink customization' : 'Post history');
       return mapTasting(client, data as TastingRow);
     },
     async updateNote(id, note) {

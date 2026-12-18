@@ -13,7 +13,8 @@ import {
   type SubmitRankingResult,
   type Venue,
 } from '@bevi/shared';
-import { isMissingRpc, mapError } from './errors';
+import { isMissingRpc, mapError, optionalRpcError } from './errors';
+import { postOrder } from './orders';
 import { requireUserId } from './currentUser';
 import {
   bucketToDb,
@@ -131,6 +132,7 @@ export function createRankingsApi(client: SupabaseClient, snapshots: SnapshotCac
 
     async submitRanking(input: SubmitRankingInput): Promise<SubmitRankingResult> {
       await requireUserId(client);
+      const order = postOrder(input.order);
       const args = {
         p_bev_id: input.bevId,
         p_bucket: bucketToDb(input.bucket),
@@ -143,12 +145,18 @@ export function createRankingsApi(client: SupabaseClient, snapshots: SnapshotCac
       // (20261119193100). Without one, the function every older client calls,
       // so a ranking with no place does not depend on that migration.
       const { data, error } = await (
-        input.photoAssetIds?.length
+        order
+          ? client.rpc('rank_with_order', {
+              ...args, p_order: order, p_rerank: false, p_photo_paths: input.photoAssetIds ?? [],
+              p_venue_id: input.venueId ?? null,
+            })
+          : input.photoAssetIds?.length
           ? client.rpc('submit_ranking_with_photos', { ...args, p_venue_id: input.venueId ?? null, p_photo_paths: input.photoAssetIds })
           : input.venueId
           ? client.rpc('submit_ranking_with_location', { ...args, p_venue_id: input.venueId })
           : client.rpc('submit_ranking', args)
       ).single();
+      if (order && error) throw optionalRpcError(error, 'rank_with_order', 'Drink customization');
       if (input.photoAssetIds?.length && isMissingRpc(error, 'submit_ranking_with_photos')) {
         throw new ApiError('unsupported', 'Photo posts are not available on this backend yet. Remove the photo to save your ranking.');
       }
@@ -160,6 +168,7 @@ export function createRankingsApi(client: SupabaseClient, snapshots: SnapshotCac
 
     async rerankBev(input: SubmitRankingInput): Promise<SubmitRankingResult> {
       await requireUserId(client);
+      const order = postOrder(input.order);
       const args = {
         p_bev_id: input.bevId,
         p_bucket: bucketToDb(input.bucket),
@@ -171,13 +180,19 @@ export function createRankingsApi(client: SupabaseClient, snapshots: SnapshotCac
       // `venueId` left out keeps the place, which plain rerank_bev does by not
       // touching it. Given, a string replaces it and null removes it.
       const { data, error } = await (
-        input.photoAssetIds?.length
+        order
+          ? client.rpc('rank_with_order', {
+              ...args, p_order: order, p_rerank: true, p_photo_paths: input.photoAssetIds ?? [],
+              p_venue_id: input.venueId ?? null, p_update_venue: input.venueId !== undefined,
+            })
+          : input.photoAssetIds?.length
           ? client.rpc('rerank_bev_with_photos', { ...args, p_photo_paths: input.photoAssetIds,
               p_venue_id: input.venueId ?? null, p_update_venue: input.venueId !== undefined })
           : input.venueId === undefined
           ? client.rpc('rerank_bev', args)
           : client.rpc('rerank_bev_with_location', { ...args, p_venue_id: input.venueId })
       ).single();
+      if (order && error) throw optionalRpcError(error, 'rank_with_order', 'Drink customization');
       if (input.photoAssetIds?.length && isMissingRpc(error, 'rerank_bev_with_photos')) {
         throw new ApiError('unsupported', 'Photo posts are not available on this backend yet. Remove the photo to save your ranking.');
       }

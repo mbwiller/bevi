@@ -69,6 +69,8 @@ describe('meta.getAppConfig', () => {
     expect(await meta.getAppConfig()).toEqual({
       rankingPhotosEnabled: false,
       postPhotoEditingEnabled: false,
+      drinkOrdersEnabled: false,
+      venueHighlightsEnabled: false,
       minAppVersion: '1.2.0',
       minContractVersion: '3.1.0',
       maintenance: true,
@@ -84,6 +86,8 @@ describe('meta.getAppConfig', () => {
     expect(await meta.getAppConfig()).toEqual({
       rankingPhotosEnabled: false,
       postPhotoEditingEnabled: false,
+      drinkOrdersEnabled: false,
+      venueHighlightsEnabled: false,
       minAppVersion: '0.0.0',
       minContractVersion: '0.0.0',
       maintenance: false,
@@ -137,6 +141,16 @@ describe('meta.getAppConfig', () => {
 it('only enables ranking photos when the server explicitly supports them', async () => {
   const { meta } = metaOver({ status: 200, body: configRow({ ranking_photos_enabled: true }) });
   expect((await meta.getAppConfig()).rankingPhotosEnabled).toBe(true);
+});
+
+it.each([true, false, null, 'true'])('gates drink orders on explicit support (%s)', async (enabled) => {
+  const { meta } = metaOver({ status: 200, body: configRow({ drink_orders_enabled: enabled }) });
+  expect((await meta.getAppConfig()).drinkOrdersEnabled).toBe(enabled === true);
+});
+
+it.each([true, false, null, 'true'])('gates venue signals on explicit support (%s)', async (enabled) => {
+  const { meta } = metaOver({ status: 200, body: configRow({ venue_highlights_enabled: enabled }) });
+  expect((await meta.getAppConfig()).venueHighlightsEnabled).toBe(enabled === true);
 });
 
 
