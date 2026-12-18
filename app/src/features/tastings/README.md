@@ -13,6 +13,13 @@ venue, with the score/bucket at that time. It never writes preferences,
 comparisons, ranking events, recommendation outcomes, map locations, streaks or
 points. A stable request ID keeps a response-lost retry from creating twice.
 
+When drinkOrdersEnabled is true, Customize drink records an optional preparation
+on the post. Options are separate from the caption, so Skip caption still posts
+them. Use this order starts a fresh composer with only those options. Choices
+in a ranking draft survive a restart for up to seven days. An older backend
+requires removing them explicitly before posting. A response-lost retry keeps
+the original details and request ID frozen until confirmation or cancel.
+
 History and feed display each post's snapshot. Captions can be edited per post;
 deleting a post removes only it and its engagement. The existing re-rank action
 is still explicit and changes the one preference ranking. Removing that ranking
@@ -42,3 +49,11 @@ These records are consumption observations, not new rating conversions or eviden
 that recommendation quality improved. Verify repeat logging, a re-rank, caption
 independence, post deletion, blocked/minor views and physical cleanup on native/web
 release builds. Tests and PRs do not establish production deployment or device behavior.
+
+My usuals keeps up to 30 private preparations on the account, including
+as-served drinks. Save from a ranking result, a repeat composer or a past
+tasting. Log again shares that preparation in a new post. Customize opens a
+composer for one post. An opaque preset ID and revision are checked against
+the signed-in account and drink before prefilling. Edit usual and Remove on
+the protected My usuals screen affect only the saved preparation. A drink
+without a current ranking can be ranked again or removed from My usuals.

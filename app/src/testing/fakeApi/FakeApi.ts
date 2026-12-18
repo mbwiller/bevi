@@ -47,6 +47,10 @@ import {
 import {
   ApiError,
   ANALYTICS_DEFINITIONS,
+  isDrinkOrder,
+  MAX_USUALS,
+  type Usual,
+  type DrinkOrder,
   type UsageEvent,
   NYC_BOUNDS,
   hoursKnown,
@@ -222,6 +226,7 @@ const SESSION_ONLY_METHODS = new Set(['signIn', 'signOut']);
  */
 const DEFAULT_APP_CONFIG: AppConfig = {
   rankingPhotosEnabled: true,
+  drinkOrdersEnabled: true,
   postPhotoEditingEnabled: true,
   minAppVersion: '0.1.0',
   minContractVersion: '0.0.0',
@@ -245,6 +250,11 @@ export interface FakeApiOptions {
   photoProcessingMs?: number;
   /** How long a generated icon takes to appear. Default 4000; 0 makes it immediate. */
   iconGenerationMs?: number;
+}
+
+function sameOrder(a: DrinkOrder = {}, b: DrinkOrder = {}): boolean {
+  return Object.keys(a).length === Object.keys(b).length &&
+    (Object.keys(a) as (keyof DrinkOrder)[]).every(key => a[key] === b[key]);
 }
 
 function fail(code: ApiErrorCode, message: string, detail?: unknown): never {
@@ -507,6 +517,57 @@ export class FakeApi implements BeviApi {
       this.db.sessionUserId=null;this.emit();
     },true),
   };
+
+  private myUsuals(me: FakeUser): Usual[] {
+    return (this.db.usuals ?? []).flatMap(row => {
+      if (row.ownerId !== me.id) return [];
+      const bevId = this.resolvedBevId(row.bevId);
+      const bev = this.db.bevs.find(b => b.id === bevId);
+      if (!bev || !this.visible(bev, me) || (bev.status && bev.status !== 'active' && bev.createdById !== me.id)) return [];
+      return [{id: row.id, revision: row.revision, bevId, name: bev.name, brand: bev.brand,
+        order: {...row.order}, score: this.rankingOf(me.id, bevId)?.score ?? null}];
+    });
+  }
+
+  usuals: NonNullable<BeviApi['usuals']> = {
+    list: () => this.call('usuals.list', () => {
+      const me = this.requireUser();
+      return this.appConfig.drinkOrdersEnabled ? this.myUsuals(me) : [];
+    }),
+    save: ({bevId, order, replace}) => this.call('usuals.save', () => {
+      const me = this.requireUser();
+      if (!this.appConfig.drinkOrdersEnabled) fail('unsupported', 'My usuals is unavailable');
+      if (!isDrinkOrder(order)) invalid('order', 'Invalid drink options');
+      const id = this.resolvedBevId(bevId);
+      const bev = this.bev(id);
+      if (!this.rankingOf(me.id, id) || !this.visible(bev, me) ||
+          (bev.status && bev.status !== 'active' && bev.createdById !== me.id)) fail('not_found', 'Rank this drink first');
+      const mine = this.myUsuals(me);
+      const existing = mine.find(u => u.bevId === id && sameOrder(order, u.order));
+      const rows = this.db.usuals ??= [];
+      if (replace) {
+        const prev = mine.find(u => u.id === replace.id && u.bevId === id) ?? fail('not_found', 'No such usual');
+        if (existing?.id === prev.id) return prev;
+        if (existing || replace.revision !== prev.revision) fail('conflict', 'Check your saved orders');
+        rows.splice(rows.findIndex(row => row.id === prev.id), 1);
+      } else {
+        if (existing) return existing;
+        if (mine.length >= MAX_USUALS) invalid('usuals', 'Your usuals are full', 'full');
+      }
+      rows.unshift({ id: replace?.id ?? this.nextId('usual'), ownerId: me.id, bevId: id,
+        revision: (replace?.revision ?? 0) + 1, order: {...order} });
+      return this.myUsuals(me)[0]!;
+    }, true),
+    remove: ({id, revision}) => this.call('usuals.remove', () => {
+      const me = this.requireUser();
+      if (!this.appConfig.drinkOrdersEnabled) fail('unsupported', 'My usuals is unavailable');
+      const rows = this.db.usuals ?? [];
+      const row = rows.find(r => r.id === id && r.ownerId === me.id) ?? fail('not_found', 'No such usual');
+      if (row.revision !== revision) fail('conflict', 'Check the latest usual');
+      rows.splice(rows.indexOf(row), 1);
+    }, true),
+  };
+
   tastings: NonNullable<BeviApi['tastings']> = {
     list:(bevId,page)=>this.call('tastings.list',()=>{const me=this.requireUser();this.requireVisible(this.bev(bevId),me);
       const rows=Object.values(this.db.tastingPosts??{}).filter(t=>t.userId===me.id&&t.record.bevId===bevId)
@@ -516,7 +577,12 @@ export class FakeApi implements BeviApi {
     log:input=>this.call('tastings.log',()=>{
       const me=this.requireUser();const r=this.rankingOf(me.id,input.bevId)??fail('not_found','Rank this Bev once first');
       this.requireVisible(this.bev(input.bevId),me);
-      const old=Object.values(this.db.tastingPosts??{}).find(t=>t.userId===me.id&&t.requestId===input.requestId);if(old)return old.record;
+      const order = this.postOrder(me, input.order);
+      const old = Object.values(this.db.tastingPosts ?? {}).find(t => t.userId === me.id && t.requestId === input.requestId);
+      if (old) {
+        if (old.record.bevId !== input.bevId || !sameOrder(old.record.order, order)) fail('conflict', 'Tasting changed');
+        return old.record;
+      }
       if(!input.requestId||input.requestId.length>80||(input.note?.length??0)>140||(input.photoAssetIds?.length??0)>3)invalid('note','Invalid tasting');
       const photoUrls=(input.photoAssetIds??[]).map(id=>{
         const asset=this.db.assets.find(a=>a.id===id&&a.userId===me.id&&a.kind==='bev-photo');
@@ -525,7 +591,7 @@ export class FakeApi implements BeviApi {
       const venue=input.venueId?this.toVenue(this.activeVenue(input.venueId)):null;
       const id=this.nextId('feed'),createdAt=this.nowIso();this.db.feed.push({id,type:'RANKING',actorId:me.id,bevId:input.bevId,createdAt});
       const record={id,bevId:input.bevId,kind:'occasion' as const,occurredAt:input.occurredAt??createdAt,note:input.note?.trim()||null,
-        score:r.score,bucket:r.bucket,venue,photoUrls,photoAssetIds:[...(input.photoAssetIds??[])],legacySnapshot:false};
+        score:r.score,bucket:r.bucket,venue,photoUrls,...(order ? {order} : {}),photoAssetIds:[...(input.photoAssetIds??[])],legacySnapshot:false};
       (this.db.tastingPosts??={})[id]={userId:me.id,record,requestId:input.requestId};
       for(const s of this.postSubscriptions)if(s.targetId===me.id&&s.subscriberId!==me.id)this.pushOutbox.push({kind:'post',recipientId:s.subscriberId,actorId:me.id,feedEventId:id,commentId:null});
       return record;
@@ -1480,6 +1546,7 @@ export class FakeApi implements BeviApi {
       .filter((w) => w.userId !== userId)
       .map((w) => (w.viaUserId === userId ? { ...w, viaUserId: null } : w));
     db.feed = db.feed.filter((e) => e.actorId !== userId);
+    if (db.usuals) db.usuals = db.usuals.filter(row => row.ownerId !== userId);
     for(const [id,t] of Object.entries(db.tastingPosts??{}))if(t.userId===userId)delete db.tastingPosts![id];
     db.unpostedRankings = (db.unpostedRankings ?? []).filter((e) => e.userId !== userId);
     const events = new Set(db.feed.map((e) => e.id));
@@ -2435,6 +2502,15 @@ export class FakeApi implements BeviApi {
   }
 
   /** Ranking media is validated before any preference, venue or post is changed. */
+  private postOrder(me: FakeUser, order: DrinkOrder | undefined): DrinkOrder | undefined {
+    if (order === undefined) return;
+    if (!isDrinkOrder(order)) invalid('order', 'Check your drink options');
+    if (!Object.keys(order).length) return;
+    if (!this.appConfig.drinkOrdersEnabled) fail('unsupported', 'Drink options are unavailable');
+    if (!me.onboarded) invalid('order', 'Finish onboarding before adding drink options');
+    return { ...order };
+  }
+
   private rankingPhotos(me: FakeUser, input: Pick<SubmitRankingInput, 'photoAssetIds'>): string[] {
     const ids = input.photoAssetIds ?? [];
     if (!Array.isArray(ids) || ids.length > 3 || new Set(ids).size !== ids.length) {
@@ -2453,7 +2529,7 @@ export class FakeApi implements BeviApi {
    * event for it (DELIVERABLE-44), so it is kept in `unpostedRankings` for the streak instead and
    * there is no event id to return. A re-rank always posts, as `rerank_bev` does.
    */
-  private logPlacement(me: FakeUser, rankingId: string, bevId: string, comparisons: readonly Comparison[], at: string, post = true, photoUrls: string[] = [], photoAssetIds: string[] = []): string | null {
+  private logPlacement(me: FakeUser, rankingId: string, bevId: string, comparisons: readonly Comparison[], at: string, post = true, photoUrls: string[] = [], photoAssetIds: string[] = [], order?: DrinkOrder): string | null {
     for (const c of comparisons) {
       this.db.comparisons.push({ rankingId, userId: me.id, winnerBevId: c.winnerBevId, loserBevId: c.loserBevId, tie: !!c.tie, createdAt: at });
     }
@@ -2464,6 +2540,7 @@ export class FakeApi implements BeviApi {
     const id = this.nextId('feed');
     this.db.feed.push({ id, type: 'RANKING', actorId: me.id, bevId, createdAt: at });
     this.snapshotTasting(this.db.feed.at(-1)!);
+    if (order) this.db.tastingPosts![id]!.record.order = order;
     this.db.tastingPosts![id]!.record.photoUrls = photoUrls;
     this.db.tastingPosts![id]!.record.photoAssetIds = [...photoAssetIds];
     return id;
@@ -2548,6 +2625,7 @@ export class FakeApi implements BeviApi {
           this.requireVisible(bev, me);
           if (this.rankingOf(me.id, bev.id)) fail('conflict', 'Already ranked; use rerankBev', { reason: 'already_ranked' });
           const note = this.checkPlacement(input) ?? null;
+          const order = this.postOrder(me, input.order);
           const photoUrls = this.rankingPhotos(me, input);
           const ids = this.bucketIds(me.id, input.bucket);
           if (ids.length !== input.expectedBucketSize) {
@@ -2575,7 +2653,7 @@ export class FakeApi implements BeviApi {
           if (this.db.wantToTry.some((w) => w.userId === me.id && w.bevId === bev.id)) this.recommendationOutcome(me.id, bev.id, 'unsaved');
           this.db.wantToTry = this.db.wantToTry.filter((w) => !(w.userId === me.id && w.bevId === bev.id));
           if (input.venueId) this.putLocation(me.id, bev.id, input.venueId);
-          const eventId = this.logPlacement(me, row.id, bev.id, input.comparisons, at, me.onboarded, photoUrls, input.photoAssetIds);
+          const eventId = this.logPlacement(me, row.id, bev.id, input.comparisons, at, me.onboarded, photoUrls, input.photoAssetIds, order);
           // enqueue_push_on_post (T-31 Release 2): a NEW ranking ('ranked', never a re-rank) queues
           // a post push for everyone who asked for this person's posts. The trigger is on the feed
           // event, so a starter ranking, which has none, pushes nothing.
@@ -2598,6 +2676,7 @@ export class FakeApi implements BeviApi {
           const me = this.requireUser();
           const row = this.rankingOf(me.id, input.bevId) ?? fail('not_found', "You haven't ranked this Bev");
           const note = this.checkPlacement(input);
+          const order = this.postOrder(me, input.order);
           const photoUrls = this.rankingPhotos(me, input);
           const target = this.bucketIds(me.id, input.bucket).filter((id) => id !== row.bevId);
           if (target.length !== input.expectedBucketSize) {
@@ -2619,7 +2698,7 @@ export class FakeApi implements BeviApi {
           // replaces it and null removes it.
           if (input.venueId !== undefined) this.putLocation(me.id, row.bevId, input.venueId);
           // Historical posts and their engagement survive re-ranking.
-          this.logPlacement(me, row.id, row.bevId, input.comparisons, at, true, photoUrls, input.photoAssetIds);
+          this.logPlacement(me, row.id, row.bevId, input.comparisons, at, true, photoUrls, input.photoAssetIds, order);
           this.recommendationOutcome(me.id, row.bevId, 'reranked');
           return { ranking: this.toRanking(row), bucketSize: next.length };
         },
