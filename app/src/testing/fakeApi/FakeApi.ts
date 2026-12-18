@@ -71,6 +71,9 @@ import {
   type AuthApi,
   type Bev,
   type BeviApi,
+  canonicalRetailCode,
+  isCatalogSuggestion,
+  type CatalogSuggestion,
   MAX_LOCAL_CANDIDATES,
   MENU_RECHECK_DAYS,
   type DiscoveryApi,
@@ -241,6 +244,7 @@ const DEFAULT_APP_CONFIG: AppConfig = {
   drinkOrdersEnabled: true,
   venueHighlightsEnabled: true,
   localPicksEnabled: true,
+  catalogSuggestionsEnabled: true,
   tasteFeedbackEnabled: true,
   postPhotoEditingEnabled: true,
   minAppVersion: '0.1.0',
@@ -1796,6 +1800,7 @@ export class FakeApi implements BeviApi {
         if(this.db.recoveryCodes)delete this.db.recoveryCodes[me.id];
         for (const [id,row] of Object.entries(this.db.appErrorReports ?? {})) if (row.userId === me.id) delete this.db.appErrorReports![id];
         if (this.db.hiddenRecommendations) delete this.db.hiddenRecommendations[me.id];
+        this.db.catalogSuggestions = this.db.catalogSuggestions?.filter(report => report.owner !== me.id);
         const removed = new Set(Object.entries(this.db.recommendationRequests ?? {}).filter(([, r]) => r.userId === me.id).map(([id]) => id));
         for (const id of removed) delete this.db.recommendationRequests![id];
         this.db.recommendationImpressions = this.db.recommendationImpressions?.filter((r) => !removed.has(r.requestId));
@@ -3432,7 +3437,34 @@ export class FakeApi implements BeviApi {
           a.distanceMeters - b.distanceMeters || b.bev.ratingCount - a.bev.ratingCount || compareCodePoints(a.bevId,b.bevId))
         .slice(0,20);
     }),
-    suggest: () => this.call('discovery.suggest', () => fail('unsupported', 'Catalog review is not enabled')),
+    suggest: input => this.call('discovery.suggest', () => {
+      const me = this.requireUser();
+      if (!this.appConfig.catalogSuggestionsEnabled) fail('unsupported', 'Catalog review is not enabled');
+      if (!isCatalogSuggestion(input)) invalid('suggestion', 'Choose a drink or place');
+      const product = 'bevId' in input ? this.resolvedBevId(input.bevId) : null;
+      if (product) {
+        const bev = this.bev(product);
+        if (!this.visible(bev, me) || (bev.status && bev.status !== 'active')) fail('not_found', 'Drink unavailable');
+      }
+      if ('venueId' in input) {
+        const venue = this.activeVenue(input.venueId);
+        if (input.kind === 'wrong_link' && !venue.website?.trim()) fail('not_found', 'No website');
+        if (product) {
+          const listed = this.db.venueBevs?.some(m => m.venueId === venue.id && m.bevId === product) ?? false;
+          if ((input.kind === 'not_listed') !== listed) invalid('suggestion', 'Check this listing');
+        }
+      }
+      const item: CatalogSuggestion = input.kind === 'barcode'
+        ? { kind: 'barcode', bevId: product!, barcode: canonicalRetailCode(input.barcode)! }
+        : 'bevId' in input ? { kind: input.kind, bevId: product!, venueId: input.venueId }
+        : { kind: input.kind, venueId: input.venueId };
+      const reports = (this.db.catalogSuggestions ??= []);
+      const mine = reports.filter(r => r.owner === me.id);
+      if (mine.some(r => JSON.stringify(r.input) === JSON.stringify(item))) return;
+      const submitted = this.now().getTime();
+      if (mine.filter(r => submitted - r.submitted < 86400000).length >= 20) fail('rate_limited', 'Try again later');
+      reports.push({ owner: me.id, submitted, input: item });
+    }, true),
   };
 
   /**

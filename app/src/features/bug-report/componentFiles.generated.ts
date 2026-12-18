@@ -54,6 +54,7 @@ export const COMPONENT_FILES: Readonly<Record<string, string>> = {
   BucketOptions: 'app/src/features/lists/ListSheets.tsx',
   BucketSheet: 'app/src/features/lists/ListSheets.tsx',
   Button: 'app/src/components/Button.tsx',
+  CatalogCorrection: 'app/src/features/discovery/CatalogCorrection.tsx',
   CatalogDrinkPicker: 'app/src/features/discovery/CatalogDrinkPicker.tsx',
   CategoryField: 'app/src/features/create-bev/DetailsStep.tsx',
   CategoryOptions: 'app/src/features/lists/ListSheets.tsx',

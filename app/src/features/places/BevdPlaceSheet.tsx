@@ -1,5 +1,6 @@
 import { MIN_N_USER } from '@bevi/ranking';
 import { isApiError, type BevdHere, type BevdScope, type BevSummary, type FeedItem } from '@bevi/shared';
+import { useQuery } from '@tanstack/react-query';
 import { FlashList } from '@shopify/flash-list';
 import { useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
@@ -8,6 +9,7 @@ import { useSharedValue } from 'react-native-reanimated';
 
 import {
   useAddWantToTry,
+  useAppConfig,
   useBevdAt,
   useBevViewerStates,
   useMe,
@@ -15,6 +17,10 @@ import {
   useRemoveWantToTry,
   useVenue,
 } from '@/api/hooks';
+import { api } from '@/api/client';
+import { keys } from '@/api/keys';
+import { CatalogCorrection, useCanSuggest } from '@/features/discovery/CatalogCorrection';
+import { menuLine } from '@/features/discovery/local';
 import { BevRow } from '@/components/BevRow';
 import { Button } from '@/components/Button';
 import { ErrorState } from '@/components/ErrorState';
@@ -109,8 +115,21 @@ export function BevdPlaceSheet({
       .filter((r) => r.confidence >= MIN_CONFIDENCE)
       .map((r) => [r.bev.id, r]),
   );
+  const [correcting, setCorrecting] = useState<string>();
+  const canSuggest = useCanSuggest();
+  const canReadMenus = useAppConfig().data?.localPicksEnabled === true && !!api.discovery?.menu;
+  const evidence = useQuery({
+    queryKey: keys.venues.menuEvidence(me?.id ?? '', venueId ?? ''),
+    enabled: canReadMenus && !!me && !!venueId && shown.length > 0,
+    queryFn: ({ signal }) => api.discovery!.menu(venueId!, signal),
+    retry: false,
+  });
+  const byDrink = new Map((canReadMenus ? evidence.data : undefined)?.map((m) => [m.bevId, m]));
   const [saveError, setSaveError] = useState(false);
-  useEffect(() => setSaveError(false), [venueId]);
+  useEffect(() => {
+    setSaveError(false);
+    setCorrecting(undefined);
+  }, [venueId]);
 
   // Reuse full catalog rows (including Want to Try actions) when available.
   // A closed or partial catalog can still name the highlighted drinks.
@@ -124,7 +143,10 @@ export function BevdPlaceSheet({
   );
   const rows: Row[] = [];
   if (showPost) {
-    rows.push({ kind: 'title', key: 'original', text: 'From this post' }, { kind: 'post', key: 'post', item: post });
+    rows.push(
+      { kind: 'title', key: 'original', text: 'From this post' },
+      { kind: 'post', key: 'post', item: post },
+    );
   }
   if (matches.length) {
     rows.push({ kind: 'title', key: 'picks', text: 'For you here' });
@@ -161,6 +183,18 @@ export function BevdPlaceSheet({
   const header = (
     <View>
       {venue ? <PlaceActions key={venue.id} venue={venue} openNow={detail.data?.openNow ?? null} /> : null}
+      {canSuggest && me && venue && venue.id === venueId ? (
+        <Button
+          variant="ghost"
+          block
+          onPress={() => {
+            scrollTop.value = 0;
+            setCorrecting(venue.id);
+          }}
+        >
+          Suggest a correction
+        </Button>
+      ) : null}
       {busy && !rows.length ? (
         <View testID="bevd-place-loading">
           <Skeleton variant="row" />
@@ -190,7 +224,9 @@ export function BevdPlaceSheet({
           See drinks listed here
         </Button>
       ) : null}
-      {venue ? <Text style={[type.caption, styles.info, { color: colors.textSecondary }]}>{OSM_ATTRIBUTION}</Text> : null}
+      {venue ? (
+        <Text style={[type.caption, styles.info, { color: colors.textSecondary }]}>{OSM_ATTRIBUTION}</Text>
+      ) : null}
     </View>
   );
   function renderRow({ item: row }: { item: Row }) {
@@ -248,23 +284,39 @@ export function BevdPlaceSheet({
         if (saved) remove.mutate(bev.id, { onError });
         else add.mutate({ bevId: bev.id }, { onError });
       };
+      const listing = byDrink.get(bev.id);
       return (
-        <BevRow
-          bev={bev}
-          showImage
-          score={prediction ?? bev.bayesScore}
-          scoreVariant={prediction !== undefined ? 'predicted' : 'default'}
-          meta={reason}
-          count={bev.ratingCount}
-          saved={saved}
-          onSave={state && !state.isRanked ? toggle : undefined}
-          onPress={() => openBev(bev.id)}
-        />
+        <View>
+          <BevRow
+            bev={bev}
+            showImage
+            score={prediction ?? bev.bayesScore}
+            scoreVariant={prediction !== undefined ? 'predicted' : 'default'}
+            meta={reason}
+            count={bev.ratingCount}
+            saved={saved}
+            onSave={state && !state.isRanked ? toggle : undefined}
+            divider={!listing}
+            onPress={() => openBev(bev.id)}
+          />
+          {listing ? (
+            <Text
+              style={[
+                type.caption,
+                styles.evidence,
+                { color: colors.textSecondary, borderBottomColor: colors.border },
+              ]}
+            >
+              {menuLine(listing)}
+            </Text>
+          ) : null}
+        </View>
       );
     }
     const user = row.kind === 'post' ? row.item.actor : row.item.user;
     const ranking = row.kind === 'post' ? row.item : row.item.ranking;
-    const date = row.kind === 'post' ? (row.item.tasting?.occurredAt ?? row.item.createdAt) : row.item.ranking.createdAt;
+    const date =
+      row.kind === 'post' ? (row.item.tasting?.occurredAt ?? row.item.createdAt) : row.item.ranking.createdAt;
     const mine = user.id === me?.id;
     return (
       <BevRow
@@ -290,7 +342,9 @@ export function BevdPlaceSheet({
       snap={scope === 'all' ? 60 : 40}
       expand
       scroll={false}
-      scrollTop={scrollTop}
+      // The correction flow owns its ScrollView and search list. Keep the drag handle
+      // active without intercepting those scrolls as a swipe to dismiss on phones.
+      scrollTop={correcting === venueId ? undefined : scrollTop}
       onClose={onClose}
       onClosed={() => {
         const id = openNext.current;
@@ -298,27 +352,40 @@ export function BevdPlaceSheet({
         if (id) router.push({ pathname: '/bev/[id]', params: { id } });
       }}
     >
-      <FlashList
-        key={venueId ?? ''}
-        data={rows}
-        // A highlighted drink can move above earlier rows when the menu
-        // arrives. Anchoring the old row scrolls the address out of view.
-        maintainVisibleContentPosition={{ disabled: true }}
-        renderItem={renderRow}
-        keyExtractor={(r) => r.key}
-        getItemType={(r) => r.kind}
-        renderScrollComponent={SheetScrollView}
-        onScroll={(e) => {
-          scrollTop.value = e.nativeEvent.contentOffset.y;
-        }}
-        scrollEventThrottle={16}
-        ListHeaderComponent={header}
-        ListFooterComponent={footer}
-      />
+      {venue && correcting === venue.id && venueId === venue.id ? (
+        <CatalogCorrection
+          key={venue.id}
+          target={{ kind: 'venue', venue, listed: catalog }}
+          onClose={() => setCorrecting(undefined)}
+        />
+      ) : (
+        <FlashList
+          key={venueId ?? ''}
+          data={rows}
+          // A highlighted drink can move above earlier rows when the menu
+          // arrives. Anchoring the old row scrolls the address out of view.
+          maintainVisibleContentPosition={{ disabled: true }}
+          renderItem={renderRow}
+          keyExtractor={(r) => r.key}
+          getItemType={(r) => r.kind}
+          renderScrollComponent={SheetScrollView}
+          onScroll={(e) => {
+            scrollTop.value = e.nativeEvent.contentOffset.y;
+          }}
+          scrollEventThrottle={16}
+          ListHeaderComponent={header}
+          ListFooterComponent={footer}
+        />
+      )}
     </Sheet>
   );
 }
 const styles = StyleSheet.create({
+  evidence: {
+    paddingHorizontal: spacing.gutter,
+    paddingBottom: spacing.md,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+  },
   match: {
     minHeight: size.target,
     flexDirection: 'row',
