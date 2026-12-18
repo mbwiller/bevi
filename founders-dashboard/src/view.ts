@@ -122,6 +122,20 @@ function coveragePanel(report: AnalyticsReport): string {
     </table></div></details><p class="caption">Account deletion removes associated observations and can revise past reports. No individual activity records are displayed or exported.</p>
   </section>`;
 }
+const engagement = ['voluntary_rank_7d', 'logging_three_days', 'rec_view_to_rank', 'rec_loved_rate', 'repeat_log_median_ms'] as const;
+
+function engagementPanel(report: AnalyticsReport): string {
+  // Older services only return the existing view-to-rank row. Don't imply a
+  // data outage, or render a panel of empty percentages on those services.
+  if (!engagement.some(id => id !== 'rec_view_to_rank' && rows(report, id).length)) return '';
+  return `<section aria-labelledby="engagement-title">
+    <div class="panel-heading"><div><h2 id="engagement-title">After the starter quiz</h2>
+      <p>Each measure has its own sample. Usage sharing is optional. A qualifying recommendation needs an actual view.</p>
+    </div></div>
+    <div class="metrics-grid">${engagement.map(id => metricCard(report, id)).join('')}</div>
+  </section>`;
+}
+
 function sectionContent(report: AnalyticsReport, section: AnalyticsSection): string {
   const excluded = new Set(section === 'overview' ? ['daily_active'] : section === 'activation' ? ['onboarding_profile', 'onboarding_picks', 'onboarding_complete'] : section === 'retention' ? ['retention_d1', 'retention_d7', 'retention_d30'] : []);
   const definitions = ANALYTICS_DEFINITIONS.filter(d => d.section === section && !excluded.has(d.id));
@@ -132,7 +146,9 @@ function sectionContent(report: AnalyticsReport, section: AnalyticsSection): str
   });
   return `${report.rows.length === 0 ? '<div class="notice" role="status"><strong>No observations for these filters.</strong> Missing history is shown as unavailable, not as zero. Try a different range or check collection coverage.</div>' : ''}
     ${section === 'recommendations' ? '<p class="notice">These are observed associations, not evidence that recommendations caused a save or ranking. Conversion uses mature views and a seven-day follow-up; served lists are not views.</p>' : ''}
-    ${section === 'activation' ? funnel(report) : ''}${section === 'retention' ? retention(report) : ''}
+    ${section === 'overview' ? engagementPanel(report) : ''}
+    ${section === 'activation' ? '<p class="notice">Starter drinks count toward the first and third ranking milestones. The post-onboarding measure requires a later, voluntary ranking from someone sharing usage.</p>' + funnel(report) : ''}
+    ${section === 'retention' ? retention(report) : ''}
     <div class="metrics-grid">${cards.map(d => metricCard(report, d.id)).join('')}</div>
     ${section === 'overview' ? dailyChart(report) : ''}${groups.join('')}${coveragePanel(report)}`;
 }

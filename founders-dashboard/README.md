@@ -71,6 +71,19 @@ people, previous period where supported, collection dates and refresh time.
 - Signup starts and native crashes remain **Not instrumented**. JS reports cannot
   establish crash-free native sessions. Undelivered/opted-out usage is not a census.
 
+## After the starter quiz
+
+The Overview group appears when the 3.30 engagement RPC is installed. It uses the same report and CSV authorization rules. A deployment with the original RPC still answers other dashboard reads. Always use synthetic accounts in a local database for verification.
+
+| Question | How to read it |
+| --- | --- |
+| Did someone rank voluntarily? | Among observed new accounts finishing onboarding in their first week, count successful ranking submissions strictly after completion and within the next seven days. Wait an additional seven days for delivery. Starter submissions can still qualify for the historical first and third milestones. |
+| Did they form a habit? | Count people logging on three different New York dates in the last seven days of the range, divided by observed active people in those days. A ranking submission or a repeat log qualifies. A re-rank does not. |
+| Did they try a suggestion and enjoy it? | Check viewed-to-ranked conversion alongside the Loved share among known, first attributed reactions. The first rate includes unconverted mature views. The second excludes those views and unknown reactions. Comparing the two as the same population would bias interpretation. |
+| Was a repeat log quick? | Request median for successful repeat saves, including the network. Read failure rates separately. This excludes time spent choosing a Bev. |
+
+Usage sharing remains opt-in. Partial coverage, deleted accounts and small samples limit interpretation. Compare similar signup cohorts and platform filters on complete observation windows. No geographic, caption or preparation text is collected for these measures.
+
 ## Build and local verification
 
 Node 22+, one root lockfile. No framework or new runtime package is needed:
