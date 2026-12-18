@@ -62,15 +62,16 @@ export async function loadPlacementList(
     return { orderedIds: await api.rankings.listBucket(bucket) };
   }
   const orderedIds = rows.map((r) => r.id);
-  const others = orderedIds.filter((id) => id !== bev.id);
-  if (others.length === 0) return { orderedIds };
+  // The old slot is already known for a same-bucket re-rank. It takes priority over
+  // anchors, so skip both metadata requests and any wait for edge weights.
+  if (orderedIds.length === 0 || orderedIds.includes(bev.id)) return { orderedIds };
 
   // In parallel with the leaves: the weights only refine tier 3, so they hold the first question up by
   // at most SIMILARITIES_TIMEOUT_MS beyond the leaves round-trip, and a failure or timeout means no weights.
-  const weightsP = fetchWeights(api, bev.id, others, options.similaritiesTimeoutMs ?? SIMILARITIES_TIMEOUT_MS);
+  const weightsP = fetchWeights(api, bev.id, orderedIds, options.similaritiesTimeoutMs ?? SIMILARITIES_TIMEOUT_MS);
   let leaves: Map<string, string | null>;
   try {
-    leaves = await fetchLeaves(api, [bev.id, ...others]);
+    leaves = await fetchLeaves(api, [bev.id, ...orderedIds]);
   } catch {
     return { orderedIds };
   }

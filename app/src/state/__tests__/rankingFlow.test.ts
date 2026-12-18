@@ -134,10 +134,27 @@ describe('anchored placement (tiers from loadPlacementList)', () => {
     expect(placementPhase(flow().placement!)).toBe('PLAIN');
   });
 
-  it('a re-rank ignores the Bev\'s own tier: the anchors are the others', () => {
-    // 'c' is being moved; its own tier 1 must not make it (or anything else) an anchor.
+  it('re-ranks against adjacent drinks and recomputes the old position after a conflict', () => {
     flow().start('c', 'LOVED', LIST, 'rerank', [null, 2, 1, null, 2, null, null]);
     expect(flow().placement!.list).toEqual(['a', 'b', 'd', 'e', 'f', 'g']);
-    expect(flow().placement!.anchored!.positions).toEqual([1, 3]);
+    expect(selectPrompt(flow())!.comparedBevId).toBe('d');
+    flow().answer('NEW_BETTER');
+    expect(selectPrompt(flow())!.comparedBevId).toBe('b');
+    flow().undo();
+    expect(selectPrompt(flow())!.comparedBevId).toBe('d');
+    flow().setNote('same drink');
+    flow().restart(['c', 'a', 'b', 'd', 'e', 'f', 'g']);
+    expect(selectPrompt(flow())!.comparedBevId).toBe('a');
+    expect(flow().note).toBe('same drink');
+    flow().answer('NEW_BETTER');
+    expect(flow().result()).toMatchObject({ insertIndex: 0, expectedBucketSize: 6 });
+    expect(flow().result()!.comparisons).toHaveLength(1);
+  });
+
+  it('uses anchors as usual when re-ranking into a different bucket', () => {
+    flow().start('other', 'FINE', LIST, 'rerank', TIERS);
+    expect(flow().placement!.previousIndex).toBeUndefined();
+    expect(placementPhase(flow().placement!)).toBe('ANCHORS');
+    expect(selectPrompt(flow())!.comparedBevId).toBe('f');
   });
 });

@@ -12,6 +12,7 @@ import { Header } from '@/components/Header';
 import { Skeleton } from '@/components/Skeleton';
 import { PlacePicker } from '@/features/places/PlacePicker';
 import { useNearbySuggestion } from '@/features/places/useNearbySuggestion';
+import { TasteFeedbackPrompt } from '@/features/recommendations/TasteFeedbackPrompt';
 import { categoryById } from '@/lib/categories';
 import { useBack } from '@/lib/useBack';
 import { nextCandidates, selectDone, selectPrompt, useRankingFlow, type RankingMode } from '@/state/rankingFlow';
@@ -50,8 +51,8 @@ const flow = () => useRankingFlow.getState();
 /**
  * The ranking flow (DEVELOPMENT-MATT §6.9): gut check → comparisons → note → result. Placement runs
  * locally in the `rankingFlow` store (`@bevi/ranking`); the bucket list is fetched once when the
- * bucket is chosen and again only to restart after a `conflict`. When the catalog's leaves load,
- * the search is anchored: like-for-like questions first (M-21, `usePlacementList`).
+ * bucket is chosen and again only to restart after a `conflict`. Re-ranking within a bucket
+ * starts beside the current slot. Other placements prefer like-for-like anchors (M-21).
  */
 export function RankFlow({ bevId, rerank = false, detailIfRanked = false, returnToDetail = false }: RankFlowProps) {
   const back = useBack();
@@ -162,7 +163,8 @@ export function RankFlow({ bevId, rerank = false, detailIfRanked = false, return
   const venue = pickedVenue !== undefined ? pickedVenue : mode === 'rerank' ? (keptVenue.data ?? null) : null;
   const venueSuggestion = useNearbySuggestion(phase === 'note' && venue === null && pickedVenue === undefined);
 
-  const toDetail = detailIfRanked && !rerank && !!bevQ.data?.myRanking;
+  // Only redirect on entry. The save refetch also supplies myRanking, before the result is shown.
+  const toDetail = detailIfRanked && !rerank && phase === 'gut' && !bucket && !!bevQ.data?.myRanking;
   useEffect(() => {
     if (toDetail) router.replace({ pathname: '/bev/[id]', params: { id: bevId } });
   }, [toDetail, router, bevId]);
@@ -333,7 +335,7 @@ export function RankFlow({ bevId, rerank = false, detailIfRanked = false, return
   const leave = () => {
     setConfirm(false);
     flow().reset();
-    if (returnToDetail && phase === 'result') router.replace({ pathname: '/bev/[id]', params: { id: bevId } });
+    if ((returnToDetail || detailIfRanked) && phase === 'result') router.replace({ pathname: '/bev/[id]', params: { id: bevId } });
     else back();
   };
   // Discard closes its sheet first and leaves once that sheet is gone: popping the screen under a
@@ -456,6 +458,7 @@ export function RankFlow({ bevId, rerank = false, detailIfRanked = false, return
           photosEnabled={photosEnabled}
           order={order}
           ordersEnabled={ordersEnabled}
+          suggestedOrder={mode === 'new' && appConfig.data?.tasteFeedbackEnabled ? bev.prediction?.suggestedOrder : undefined}
           onOrderChange={(value) => {
             setOrder(Object.keys(value).length ? value : undefined);
             setSaveError(null);
@@ -476,10 +479,16 @@ export function RankFlow({ bevId, rerank = false, detailIfRanked = false, return
       </Screen>
     );
   } else if (phase === 'result' && outcome) {
+    const { ranking } = outcome;
+    const custom = ordersEnabled && (order?.milk || order?.ice || order?.sweetness !== undefined);
+    const question = ranking.bucket === 'DISLIKED' ? 'disliked' : custom ? 'repeat' : null;
     content = (
       <Screen>
         <RankResult bevName={bev.name} result={outcome} onDone={leave}>
           {ordersEnabled && owner === outcome.ranking.userId ? <SaveUsual ownerId={owner} bevId={bevId} order={order} /> : null}
+          {question && owner === ranking.userId ? (
+            <TasteFeedbackPrompt key={ranking.id} ownerId={owner} bevId={ranking.bevId} rankingId={ranking.id} kind={question} />
+          ) : null}
         </RankResult>
       </Screen>
     );

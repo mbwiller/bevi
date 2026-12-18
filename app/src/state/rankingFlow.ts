@@ -53,12 +53,13 @@ export interface RankingFlowState {
 }
 
 /**
- * `startPlacement`, anchored when `tiers` fits the list. Tiers that don't line up with it (never
+ * Same-bucket re-ranks use the old slot. Other searches are anchored when tiers fit the list.
+ * Tiers that don't line up with it (never
  * expected: they're built from the same rows) are dropped for the plain search rather than thrown.
  */
-function begin(bevId: string, bucket: Bucket, orderedIds: readonly string[], tiers?: readonly PlacementTier[]): PlacementState {
+function begin(bevId: string, bucket: Bucket, orderedIds: readonly string[], mode: RankingMode, tiers?: readonly PlacementTier[]): PlacementState {
   const fits = tiers !== undefined && tiers.length === orderedIds.length;
-  return startPlacement({ bevId, bucket, orderedBevIds: orderedIds, ...(fits ? { tiers } : {}) });
+  return startPlacement({ bevId, bucket, orderedBevIds: orderedIds, nearPrevious: mode === 'rerank', ...(fits ? { tiers } : {}) });
 }
 
 const INITIAL = {
@@ -76,14 +77,14 @@ const INITIAL = {
 export const useRankingFlow = create<RankingFlowState>()((set, get) => ({
   ...INITIAL,
   start: (bevId, bucket, orderedIds, mode, tiers) =>
-    set({ mode, orderedIds, placement: begin(bevId, bucket, orderedIds, tiers) }),
+    set({ mode, orderedIds, placement: begin(bevId, bucket, orderedIds, mode, tiers) }),
   restart: (orderedIds, mode, tiers) => {
     const { placement } = get();
     if (!placement) return;
     set((s) => ({
       mode: mode ?? s.mode,
       orderedIds,
-      placement: begin(placement.bevId, placement.bucket, orderedIds, tiers),
+      placement: begin(placement.bevId, placement.bucket, orderedIds, mode ?? s.mode, tiers),
     }));
   },
   answer: (a) => {

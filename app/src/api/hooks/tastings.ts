@@ -3,7 +3,7 @@ import { ApiError, isApiError, type LogTastingInput, type UpdateTastingPhotosInp
 import { api } from '../client';
 import { quietNearbyToday } from '@/features/notifications/nearby/reminders';
 import { keys } from '../keys';
-import { cursorPaging } from './util';
+import { cursorPaging, invalidateAfterTasteChange } from './util';
 function capability() {
   if (!api.tastings) throw new ApiError('not_found', 'Tasting history is unavailable');
   return api.tastings;
@@ -67,6 +67,6 @@ export function useRemoveTasting() {
     networkMode: 'always',
     retry: false,
     mutationFn: (id: string) => capability().remove(id),
-    onSuccess: () => refresh(qc),
+    onSuccess: () => Promise.all([refresh(qc), invalidateAfterTasteChange(qc)]),
   });
 }
