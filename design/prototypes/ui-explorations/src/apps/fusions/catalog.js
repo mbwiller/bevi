@@ -1,4 +1,4 @@
-// Collection 05 keeps the eight single-app studies as the source of each pairing.
+// Collection 05 includes pairings of app studies and a crossover with Club and Signal.
 const appFusions = [
   {
     id: 'rally', name: 'Rally', number: '45', mix: ['loop','quest'],
@@ -164,5 +164,16 @@ const appFusions = [
     tradeoff: 'The other person’s responses are prewritten examples. No invitation is sent.',
     interaction: 'Choose a friend and swipe on six drinks. Review your mutual picks, save one or switch to someone else.',
     tags: ['Wine & cream'], home: ['For two','heart'],
+  },
+  {
+    id: 'gather', name: 'Gather', number: '60', mix: ['loop', 'club', 'signal'],
+    tone: 'light', color: '#fae6d7', ink: '#33251f', accent: '#aa4325', font: 'DM Sans', size: '34 / 15',
+    label: 'Friends in the feed. Favorites on the shelf.',
+    description: 'Loop’s photo stream meets Club’s conversations. Browse your drinks by category in Shelves. In You, Signal’s bars show how your favorites stack up.',
+    structure: 'Photo feed, illustrated shelves and personal charts',
+    signature: 'A drink can appear in many posts and on several shelves, with one current score in You.',
+    tradeoff: 'A tap on a friend filters the feed. Tap a photo to open the full story.',
+    interaction: 'Pick a friend, then visit Shelves. Open Café and see its rankings in You. Tap a bar to inspect the drink.',
+    tags: ['Peach & clay'], home: ['Feed', 'home'],
   },
 ];

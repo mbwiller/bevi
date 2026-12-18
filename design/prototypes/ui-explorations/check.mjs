@@ -47,7 +47,8 @@ const mixPairs = [
   ['mutual', 'crush', 'rounds'],
 ];
 const mixDirections = mixPairs.map(([id])=>id);
-const appViews = [...appDirections,...mixDirections];
+const appViews = [...appDirections,...mixDirections,'gather'];
+const appMixes = [['gather','loop','club','signal'], ...mixPairs];
 const profile = await mkdtemp(path.join(tmpdir(), 'bevi-ui-review-'));
 const chrome = spawn(chromePath, [
   '--headless=new', '--disable-gpu', '--no-first-run', '--no-default-browser-check',
@@ -927,16 +928,16 @@ const pickSide = side => click(`[data-action=mix-pick][data-side=${side}]`);
 const hasText = (selector,part) => `document.querySelector(${JSON.stringify(selector)})?.textContent.includes(${JSON.stringify(part)})`;
 async function checkAppFusions() {
   await route('#gallery/apps');
-  await check(`document.querySelectorAll('[data-section=fusions] .direction-card').length===15 &&
+  await check(`document.querySelectorAll('[data-section=fusions] .direction-card').length===16 &&
     document.querySelectorAll('[data-section=originals] .direction-card').length===8 &&
-    document.querySelectorAll('[data-select=jump] option').length===24`,'Everyday Apps groups all 23 designs.');
+    document.querySelectorAll('[data-select=jump] option').length===25`,'Everyday Apps groups all 24 designs.');
   await click('.mix-tabs a[href$="/fusions"]');
-  await check(`[...document.querySelectorAll('.direction-card')].map(c=>c.dataset.card).join()==='${mixDirections.join()}' &&
+  await check(`[...document.querySelectorAll('.direction-card')].map(c=>c.dataset.card).join()==='${appMixes.map(pair=>pair[0]).join()}' &&
     [...document.querySelectorAll('[data-app-mix]')].every(c=>c.querySelector('.drink-mark .bev-art + .score') &&
-      c.querySelector('.latest-name small').textContent.includes(' × ') && c.querySelectorAll('.source-pair i').length===2) &&
-    !document.querySelector('[data-action=vote], iframe')`,'All 15 pairings have labeled sources, icons and scores outside voting.');
+      c.querySelector('.latest-name small').textContent.includes(' × ') && c.querySelectorAll('.source-pair i').length===(c.dataset.card==='gather'?3:2)) &&
+    !document.querySelector('[data-action=vote], iframe')`,'All 16 app fusions have labeled sources, icons and scores outside voting.');
   for (const source of appDirections) {
-    const expected = mixPairs.filter(pair=>pair.slice(1).includes(source)).map(pair=>pair[0]);
+    const expected = appMixes.filter(pair=>pair.slice(1).includes(source)).map(pair=>pair[0]);
     await evaluate(`(() => {const s=document.querySelector('[data-select=source]');s.value='${source}';
       s.dispatchEvent(new Event('change',{bubbles:true}));})()`);
     await pause(95); await settled();
@@ -951,7 +952,7 @@ async function checkAppFusions() {
   await check(`document.querySelectorAll('.direction-card').length===3`,'Reset keeps the selected source.');
   await route('#gallery/apps/fusions');
   await click('[data-action=compare-open]');
-  await check(`location.hash==='#compare/rally,quest/feed'`,'Compare opens the first pairing with its game inspiration.');
+  await check(`location.hash==='#compare/gather,club/feed'`,'Compare opens Gather with Club.');
   for (const [id,a,b] of mixPairs) {
     await route('#'+id+'/feed');
     await check(`document.querySelector('.work-toolbar a').hash==='#gallery/apps/fusions' &&
@@ -1230,12 +1231,164 @@ async function checkMixPhotos() {
   await mixClick('again');
 }
 
+async function checkGather() {
+  await route('#gather/feed');
+  await click('[data-action=reset]');
+  await check(`[...document.querySelectorAll('.apps-nav button span')].map(el=>el.textContent).join() === 'Feed,Shelves,Rank,Map,You' &&
+    document.querySelectorAll('.gather-post').length === 8 && !document.querySelector('[data-action=vote]')`,
+    'Gather opens a full stream with a dedicated Shelves tab.');
+  for (const [id, screen] of [['loop','feed'], ['club','feed'], ['signal','profile']]) {
+    await click(`.notes-link[href="#compare/gather,${id}/${screen}"]`);
+    await check(`document.querySelectorAll('.live-device').length === 2 &&
+      document.querySelectorAll('${id==='signal'?'.signal-chart':'.gather-stream'}').length === ${id==='signal'?2:1}`,
+      'Gather compares the relevant view with ' + id);
+    await route('#gather/feed');
+  }
+  await mixClick('friend','MC');
+  await check(`[...document.querySelectorAll('.gather-post')].map(el=>el.dataset.entry).join() === 'maya-oat,maya-orange'`,
+    'Picking a friend shows their latest and older posts.');
+  await click('.gather-photo .loop-media');
+  await check(`!!document.querySelector('[role=dialog][aria-labelledby=sheet-title-gather] #sheet-title-gather') &&
+    document.querySelector('.loop-story').dataset.entry === 'maya-oat'`, 'A story has the right name and photo.');
+  await click('.loop-story [data-action=like]');
+  await click('.loop-story [data-control=arrow]');
+  await click('.loop-story [data-control=reply]');
+  await addSampleReply('Orange <3');
+  await check(`document.querySelector('.gather-friends [data-choice=MC]').classList.contains('caught-up') &&
+    document.querySelector('[data-entry=maya-oat] [data-action=like]').ariaPressed === 'true' &&
+    ${hasText('[data-entry=maya-orange] .gather-reply', 'Orange <3')} &&
+    !document.querySelector('[data-entry=maya-oat] .gather-reply')`, 'Story actions stay attached to the right posts.');
+  await click('.gather-compose');
+  await addSampleReply('Sunday!');
+  await mixClick('friend','all');
+  await check(hasText('[data-entry=maya-oat] .gather-reply','Sunday!'), 'Club replies survive a change of friend.');
+  await click('.apps-nav [data-screen=lists]');
+  await check(`[...document.querySelectorAll('.gather-shelf-label strong')].map(e=>e.textContent).join() === 'Alcohol,Soda,Café,More drinks' &&
+    document.querySelectorAll('.gather-display .bev-art').length===12 &&
+    !!document.querySelector('.gather-display [data-bev=poppi] small .icon')`, 'Shelves show drinks with a score or a saved marker.');
+  await click('.gather-display [data-bev=martini]');
+  await click('.gather-see-ranks');
+  await check(`document.querySelector('.signal-readout button').dataset.bev==='martini' &&
+    document.querySelector('.signal-chart [aria-pressed=true] small').textContent==='10'`, 'A drink outside the top six opens at its true position.');
+  await click('[data-control=top]');
+  await check(`document.querySelectorAll('.signal-chart button').length===6 &&
+    document.querySelectorAll('.signal-list button').length===10`, 'You combines the top six with the complete ranking.');
+  await click('.signal-chart [data-bev=margarita]');
+  await check(`document.querySelector('.signal-list [aria-pressed=true]').dataset.bev==='margarita' &&
+    ${hasText('.signal-readout','Margarita')}`, 'A Signal bar and its row share one selection.');
+  await click('.signal-list [data-bev=sprite]');
+  await check(`document.querySelector('.signal-chart [aria-pressed=true]').dataset.bev==='sprite' &&
+    ${hasText('.signal-readout','Sprite')}`, 'Choosing a lower-ranked row also moves the bar chart.');
+  await click('.apps-nav [data-screen=lists]');
+  await click('.gather-shelf-label[data-shelf=cafe]');
+  await click('.gather-see-ranks');
+  await check(`location.hash==='#gather/profile' && document.querySelector('[data-select=gather-group]').value==='cafe' &&
+    [...document.querySelectorAll('.signal-chart button')].map(e=>e.dataset.bev).join()==='oat,matcha,coldBrew'`,
+    'The Café shelf opens just its own rankings in You.');
+  const filter = async key => {
+    await evaluate(`(() => {const field = document.querySelector('[data-select=gather-group]');
+      field.value='${key}'; field.dispatchEvent(new Event('change',{bubbles:true}));})()`);
+    await settled();
+  };
+  await filter('soda');
+  await check(`document.querySelectorAll('.signal-list button').length === 2 && !document.querySelector('.signal-list [data-bev=poppi]')`,
+    'A bookmark alone cannot count as a score.');
+  await click('.apps-nav [data-screen=lists]');
+  await click('.gather-new');
+  const saveShelf = async (name, ids) => {
+    await evaluate(`(() => {const form=document.querySelector('[data-form=gather-shelf]');
+      form.elements.title.value=${JSON.stringify(name)};
+      for(const input of form.elements.drink) input.checked=${JSON.stringify(ids)}.includes(input.value);
+    })()`);
+    await click('.gather-editor [type=submit]');
+  };
+  await saveShelf('  cafe ',['oat']);
+  await check(hasText('.gather-error','already'), 'Duplicate names ignore case, spaces and accents.');
+  await saveShelf('Summer',[]);
+  await check(hasText('.gather-error','Choose'), 'A new shelf needs a drink.');
+  await saveShelf('Summer <tea>',['poppi']);
+  await check(`${hasText('.gather-shelf-label','Summer <tea>')} && !document.querySelector('.gather-shelf tea')`,
+    'User shelf names are plain text.');
+  await click('.apps-nav [data-screen=profile]');
+  await filter('mine-1');
+  await check(hasText('.empty-state','No scores'), 'A shelf of only unranked drinks has an empty state.');
+  await click('.empty-state button');
+  await click('.gather-item [data-action=rank-start]');
+  await finishSampleRanking('poppi','loved');
+  await click('.apps-nav [data-screen=profile]');
+  await check(`document.querySelector('.profile-stats strong').textContent === '11' &&
+    document.querySelector('.signal-readout button').dataset.bev === 'poppi'`, 'A new ranking is immediately available in You.');
+  await click('.apps-nav [data-screen=lists]');
+  await check(`document.querySelectorAll('.gather-display [data-bev=poppi]').length===2 &&
+    [...document.querySelectorAll('.gather-display [data-bev=poppi] small')].every(el=>el.textContent==='9.2') &&
+    ${hasText('[data-action=list-tab][data-tab=saved]','1')}`, 'One score updates multiple shelves and removes the bookmark.');
+  await click('.gather-shelf-label[data-shelf=mine-1]');
+  await click('.gather-shelf-head button');
+  await saveShelf('Late nights',['poppi','martini','oat','diet']);
+  await click('.gather-shelf-label[data-shelf=mine-1]');
+  await check(`${hasText('.gather-shelf-head','Late nights')} && document.querySelectorAll('.gather-item').length === 4`,
+    'Rename a shelf and see more than three members in the full view.');
+  await click('.gather-shelf-head button');
+  await mixClick('remove'); await mixClick('delete');
+  await check(`!document.querySelector('[data-shelf=mine-1]') && ${hasText('.gather-display [data-bev=poppi] small','9.2')}`,
+    'Deleting a custom shelf leaves the ranking on Soda.');
+  await click('.gather-header [data-screen=discover]');
+  await click('[data-category=Alcohol]');
+  await check(`document.querySelectorAll('.lib-item').length === 3`, 'All Alcohol entries are discoverable.');
+  await click('[data-action=save][data-bev=guinness]');
+  await route('#loop/lists');
+  await click('[data-action=list-tab][data-tab=saved]');
+  await check(`!!document.querySelector('.ranked-list [data-bev=guinness]')`,'A new drink travels with the shared bookmark.');
+  await route('#gather/feed');
+  await mixClick('friend','TP');
+  for (const bucket of ['loved','okay']) {
+    await click('.apps-nav .nav-rank');
+    await click('[data-action=rank-select][data-bev=guinness]');
+    await finishSampleRanking('guinness',bucket);
+  }
+  await click('[data-action=profile-tab][data-tab=top]');
+  await check(`document.querySelectorAll('.signal-list [data-bev=guinness]').length === 1 &&
+    ${hasText('.signal-list [data-bev=guinness] .score','6.4')} &&
+    document.querySelector('.profile-stats strong').textContent === '11'`, 'Re-ranks replace the score without duplicating the drink.');
+  await click('.apps-nav [data-screen=feed]');
+  await check(`[...document.querySelectorAll('.gather-tag[data-bev=guinness] .score')].map(el=>el.textContent).join()==='6.4,9.2' &&
+    document.querySelector('.gather-friends [aria-pressed=true]').dataset.choice==='all'`, 'Both posts remain visible, newest first.');
+  await route('#gallery');
+  await check(`document.querySelectorAll('.direction-card').length===60 && [...document.images].every(i=>i.naturalWidth>0)`,
+    'Adding a Gather drink keeps the rest of the gallery usable.');
+  await route('#gather/lists'); await click('[data-action=reset]');
+  await check(`document.querySelectorAll('.gather-shelf').length===4 &&
+    ${hasText('.gather-display [data-bev=guinness] small','8.6')}`, 'Reset restores the shelf and ranking fixtures.');
+  console.log('PASS Gather: three source comparisons, friend conversations, story navigation, shelves, custom groups and Signal rankings.');
+}
+
+async function checkGatherTouch() {
+  await touchStudy('[data-card=gather] .preview-link');
+  await touchStudy('.gather-friends [data-choice=EB]');
+  await check(`document.querySelector('.gather-tag').dataset.bev==='diet'`, 'Tap a friend on a phone.');
+  await touchStudy('.apps-nav [data-screen=lists]');
+  await check(`document.querySelector('.gather-shelf[data-shelf=cafe]').getBoundingClientRect().bottom <=
+      document.querySelector('.apps-nav').getBoundingClientRect().top &&
+    [...document.querySelectorAll('.gather-display strong')].every(e=>e.scrollWidth<=e.clientWidth+1)`,
+    'The three category shelves and labels fit above navigation.');
+  await touchStudy('.gather-shelf-label[data-shelf=alcohol]');
+  await touchStudy('.gather-see-ranks');
+  await touchStudy('.signal-chart [data-bev=guinness]');
+  await check(hasText('.signal-readout','Guinness'), 'Touch a Signal bar from the Alcohol shelf.');
+  await touchStudy('.signal-readout button');
+  await check(`!!document.querySelector('.detail-hero .bev-art')`, 'The selected bar opens drink details.');
+  await touchStudy('[data-action=close-sheet]');
+  await touchStudy('[data-action=reset]');
+}
+
 async function checkAppFusionTouch(width) {
   await route('#gallery/apps/fusions');
   await check(`document.documentElement.scrollWidth<=innerWidth &&
-    document.querySelectorAll('[data-app-mix]').length===15 &&
+    document.querySelectorAll('[data-app-mix]').length===16 &&
     document.querySelector('.mix-tabs').scrollWidth<=document.querySelector('.mix-tabs').clientWidth+1`,
     'Mobile app fusion navigation fits.');
+  await checkGatherTouch();
+  await route('#gallery/apps/fusions');
   await touchStudy('[data-card=rally] .preview-link');
   await touchStudy('[data-action=mix-guess][data-choice="0"]');
   await check(hasText('.rally-status','Solved'),'Tap a story answer.');
@@ -1275,7 +1428,7 @@ async function checkAppFusionTouch(width) {
   await touchStudy('.duet-half[data-side=right]');
   await check(`${hasText('.duet-split','Diet Coke')} && ${hasText('.duet-split','Topo Chico')}`,'Tap and swipe combine in one bracket.');
   await touchStudy('[data-action=reset]');
-  console.log(`PASS ${width}px: touch interactions for all 15 app fusions.`);
+  console.log(`PASS ${width}px: touch interactions for all 16 app fusions.`);
 }
 
 async function checkAppsTouch(width) {
@@ -1447,7 +1600,7 @@ async function checkVoting() {
   await writeFile(wrapped, original.replace('<head>', '<head><base href="https://raw.githubusercontent.com/mbwiller/bevi/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html">'));
   await command('Page.navigate', { url: pathToFileURL(wrapped).href });
   await pause(200); await settled();
-  await check(`document.querySelector('.preview-link').href === location.href + '#rally/feed'`,
+  await check(`document.querySelector('.preview-link').href === location.href + '#gather/feed'`,
     'Thumbnails must stay in the preview when HTMLPreview adds a raw GitHub base.');
   await check(`document.querySelectorAll('.direction-card [data-action=vote]').length === 30 &&
     [...document.querySelectorAll('.direction-card')].every(card => ['latest','apps'].includes(card.dataset.batch)
@@ -1581,13 +1734,12 @@ async function screenShot(file, selector) {
   await writeFile(path.join(previewDir, file), Buffer.from(result.data, 'base64'));
   await evaluate(`document.querySelectorAll('#toast,.skip-link').forEach(e => e.style.removeProperty('visibility'))`);
 }
-async function makeEverydayPreview() {
-  const files = ['31b-pour-everyday.png', 'pour-everyday-ice.png', 'pour-everyday-latte.png'];
+async function makeTriptych(name, files) {
   const shots = await Promise.all(files.map(async name => {
     const data = await readFile(path.join(previewDir, name));
     return `<img src="data:image/png;base64,${data.toString('base64')}">`;
   }));
-  const file = path.join(profile, 'pour-everyday.html');
+  const file = path.join(profile, name + '.html');
   await writeFile(file, `<!doctype html><style>
     body { margin:0; padding:32px; display:flex; gap:24px; width:max-content; background:#f5f4f0 }
     img { display:block; width:393px; border-radius:38px }
@@ -1595,7 +1747,7 @@ async function makeEverydayPreview() {
   await command('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1100, deviceScaleFactor: 1, mobile: false });
   await command('Page.navigate', { url: pathToFileURL(file).href });
   await pause(100);
-  await screenShot('pour-everyday.png', 'body');
+  await screenShot(name + '.png', 'body');
 }
 async function makeOverview(directions, output = 'overview.png', collection = '01') {
   await command('Page.navigate', { url: pathToFileURL(path.join(root, 'index.html')).href });
@@ -1667,8 +1819,8 @@ try {
   await command('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1100, deviceScaleFactor: 1, mobile: false });
   await command('Page.navigate', { url: pathToFileURL(path.join(root, 'index.html')).href });
   await pause(200); await settled();
-  await check('document.querySelectorAll(".direction-card").length === 59 && new Set([...document.querySelectorAll("[data-card]")].map(c=>c.dataset.card)).size === 59', 'Gallery must show each of the 59 directions once.');
-  await check('document.querySelector(".direction-card").dataset.card === "rally"', 'The new collection must appear first.');
+  await check('document.querySelectorAll(".direction-card").length === 60 && new Set([...document.querySelectorAll("[data-card]")].map(c=>c.dataset.card)).size === 60', 'Gallery must show each of the 60 directions once.');
+  await check('document.querySelector(".direction-card").dataset.card === "gather"', 'The new collection must appear first.');
   await check('[...document.images].every(i => i.complete && i.naturalWidth > 0)', 'Every embedded image should load.');
   if (screenshots) { await mkdir(previewDir, { recursive: true }); await screenShot('gallery.png'); }
   const ballotStub = await checkVoting();
@@ -1677,6 +1829,7 @@ try {
   await checkEveryday();
   await checkApps();
   await checkAppFusions();
+  await checkGather();
 
   const originalDirections = ['quiet', 'field', 'journal', 'index', 'studio', 'afterhours', 'pebble', 'cobalt', 'social', 'focus'];
   const newDirections = ['cabinet', 'orbit', 'daybook', 'flight', 'palette', 'atlas', 'commons', 'dispatch', 'mosaic', 'meter'];
@@ -1689,6 +1842,7 @@ try {
       await check('document.documentElement.scrollWidth <= innerWidth && [...document.querySelectorAll(".app-content")].every(e => e.scrollWidth <= e.clientWidth + 1)', `${id}/${screen} must fit horizontally.`);
       if (screen === 'lists' || screen === 'discover') await check('[...document.querySelectorAll(".category-chips button")].every(e => e.scrollWidth <= e.clientWidth + 1)', `${id}/${screen}: category labels must not overlap.`);
       if (screenshots && screen === 'feed') await screenShot(`${id === 'pour-everyday' ? '31b' : String(index + 1).padStart(2, '0')}-${id}.png`, '.live-device');
+      if (screenshots && id === 'gather' && ['lists','profile'].includes(screen)) await screenShot(screen === 'lists' ? 'gather-shelves.png' : 'gather-you.png', '.live-device');
       if (screenshots && id === 'quiet' && screen !== 'feed') await screenShot(`quiet-${screen}.png`, '.live-device');
       if (screenshots && id === 'cabinet' && screen !== 'feed') await screenShot(`cabinet-${screen}.png`, '.live-device');
     }
@@ -1745,7 +1899,7 @@ try {
       }
     }
     await route(`#${id}/profile`);
-    await check('document.querySelector(".profile-stats strong").textContent === "48"', `${id}: re-ranking an existing Bev must not increase the unique Bev count.`);
+    await check(`document.querySelector(".profile-stats strong").textContent === "${id === 'gather' ? 10 : 48}"`, `${id}: re-ranking an existing Bev must not increase the unique Bev count.`);
     await click('[data-action="reset"]');
     console.log(`PASS ${id}: five screens, like/save, ranking with photo.`);
   }
@@ -1927,7 +2081,8 @@ try {
   assert.deepEqual(errors, [], `No browser exceptions expected: ${errors.join('\n')}`);
   assert.deepEqual(requests.filter(url => /^https?:/i.test(url)), [], 'The standalone artifact must make no network requests.');
   if (screenshots) {
-    await makeEverydayPreview();
+    await makeTriptych('pour-everyday', ['31b-pour-everyday.png', 'pour-everyday-ice.png', 'pour-everyday-latte.png']);
+    await makeTriptych('gather', ['60-gather.png', 'gather-shelves.png', 'gather-you.png']);
     await makeOverview(originalDirections);
     await makeOverview(newDirections, 'overview-new.png', '02');
     await makeOverview(fusionDirections, 'overview-fusion.png', '03');

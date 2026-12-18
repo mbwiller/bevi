@@ -190,17 +190,12 @@ function tintHome(d) {
     </div>`;
 }
 
-function signalHome(d) {
-  const items = rankedBevs().slice(0, 6), selected = items.find(item => item.id === view(d.id).bar) || items[0];
-  const rankMark = item => drinkMark({ bev: item.id, score: state.ranking[item.id]?.score || item.score });
-  const post = state.posts.find(entry => entry.bev === selected.id) || friendPost(selected.id);
-  const value = item => state.ranking[item.id]?.score || item.score;
-  return `${studyHeader(d, 'TASTE INDEX')}
-    <div class="signal">
-      <div class="fusion-line"><span>YOUR COLLECTION</span><span>${rankedCount()} BEVS</span></div>
-      <div class="signal-lead"><h1>Top six.</h1><span>SCORE / 10</span></div>
-      <div class="signal-chart" aria-label="Choose one of your six highest sample scores">
-        ${items.map((item, i) => action('fusion-bar', `<span class="signal-bar" style="height:${Number(value(item)) * 10}%">${rankMark(item)}</span><small>${twoDigits(i + 1)}</small>`,
+// Signal’s chart and linked rows also appear in Gather’s You tab.
+function signalScores(items, selected, value, start = 0, select = 'fusion-bar') {
+  const bars = items.slice(start, start + 6);
+  const rankMark = item => drinkMark({ bev: item.id, score: value(item) });
+  return `<div class="signal-chart" role="group" aria-label="Choose a drink to inspect its score">
+        ${bars.map((item, i) => action(select, `<span class="signal-bar" style="height:${Number(value(item)) * 10}%">${rankMark(item)}</span><small>${twoDigits(start + i + 1)}</small>`,
           `Inspect ${item.name}, ${value(item)}`, `data-bev="${item.id}" aria-pressed="${selected === item}"`)).join('')}
       </div>
       <div class="signal-readout" aria-live="polite">
@@ -208,15 +203,26 @@ function signalHome(d) {
           `View ${selected.name}`, `data-bev="${selected.id}"`)}
       </div>
       <div class="signal-list">
-        ${items.map((item, index) => action('fusion-bar', `<small>${twoDigits(index + 1)}</small><strong>${item.name}</strong>${rankMark(item)}`,
+        ${items.map((item, index) => action(select, `<small>${twoDigits(index + 1)}</small><strong>${item.name}</strong>${rankMark(item)}`,
           `Select number ${index + 1}, ${item.name}`, `data-control="row" data-bev="${item.id}" aria-pressed="${item === selected}"`)).join('')}
-      </div>
+      </div>`;
+}
+
+function signalHome(d) {
+  const items = rankedBevs().slice(0, 6), selected = items.find(item => item.id === view(d.id).bar) || items[0];
+  const post = state.posts.find(entry => entry.bev === selected.id) || friendPost(selected.id);
+  const value = item => state.ranking[item.id]?.score || item.score;
+  return `${studyHeader(d, 'TASTE INDEX')}
+    <div class="signal">
+      <div class="fusion-line"><span>YOUR COLLECTION</span><span>${rankedCount()} BEVS</span></div>
+      <div class="signal-lead"><h1>Top six.</h1><span>SCORE / 10</span></div>
+      ${signalScores(items, selected, value)}
     </div>${studyMoment(d, post, 'A note on this Bev')}`;
 }
 
 function crateHome(d) {
   const shelf = view(d.id).shelf;
-  const items = shelf === 'saved' ? bevs.filter(item => state.saved.has(item.id)) :
+  const items = shelf === 'saved' ? savedBevs() :
     shelf === 'coffee' ? bevs.filter(item => item.category === 'Coffee') : rankedBevs().slice(0, 4);
   return `${studyHeader(d, 'YOUR CABINET')}
     <div class="crate-title"><h1>Top shelf.</h1><span>${twoDigits(items.length)} BEVS</span></div>

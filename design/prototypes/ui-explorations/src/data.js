@@ -268,7 +268,7 @@ const directions = [
 
 for (const design of appFusions) {
   const sources = design.mix.map(id => directions.find(d => d.id === id));
-  directions.push({ ...design, batch:5, inspiration:sources.map(source => source.inspiration).join(' × ') });
+  directions.push({ ...design, batch:5, inspiration:sources.map(source => design.id === 'gather' ? source.name : source.inspiration).join(' × ') });
 }
 
 // Side-by-side iterations share one gallery entry with their original.
@@ -284,6 +284,20 @@ const bevs = [
   { id: 'horchata', name: 'Horchata', brand: 'Traditional', category: 'Milk', icon: 'horchata', score: '8.3', note: 'Creamy, cinnamon-y, gone too soon.', reason: 'You tend to like creamy, gently sweet Bevs.', color: '#e9dfd1' },
   { id: 'coldBrew', name: 'Black cold brew', brand: 'STōK', category: 'Coffee', icon: 'coldBrew', score: '8.0', note: 'Smooth coffee, nothing extra.', reason: 'Another way to enjoy your favorite category.', color: '#e6dace' },
 ];
+
+// Additional examples for Gather’s category shelves. Other studies keep
+// their original catalog and only see these drinks through saves and posts.
+const gatherExtras = [
+  { id: 'margarita', name: 'Margarita', brand: 'House cocktail', category: 'Alcohol', icon: 'margarita', score: '9.0', color: '#e3ead3',
+    note: 'Fresh lime, a little salt around the rim.', reason: 'A citrus pick for your shelf.' },
+  { id: 'guinness', name: 'Guinness Draught', brand: 'Guinness', category: 'Alcohol', icon: 'guinness', score: '8.6', color: '#e8dcc7',
+    note: 'Roasty, with a smooth finish.', reason: 'A dark stout with coffee notes.' },
+  { id: 'martini', name: 'Espresso martini', brand: 'House cocktail', category: 'Alcohol', icon: 'martini', score: '7.3', color: '#ebd1c5',
+    note: 'Espresso up front, a little sweetness at the end.', reason: 'Another coffee flavor to explore.' },
+  { id: 'sprite', name: 'Sprite', brand: 'Coca-Cola', category: 'Soda', icon: 'sprite', score: '7.8', color: '#d7e8cf',
+    note: 'All lemon, lime and fizz.', reason: 'A citrus soda for your sparkling shelf.' },
+];
+const gatherCatalog = [...bevs, ...gatherExtras];
 
 const seedPosts = [
   { id: 'maya-oat', bev: 'oat', user: 'Maya Chen', initials: 'MC', time: '2h', place: 'Sunday Coffee', score: '9.2', caption: 'The kind of coffee you think about the next morning.', photo: assets.coffeePhoto, likes: 12, comments: 2, avatar: 'sage' },
@@ -306,6 +320,7 @@ const venues = [
 ];
 
 const iconPaths = {
+  shelves: '<path d="M3 10h18M3 20h18M5 10V4h4v6m4 0V2h5v8M7 20v-6h5v6m3 0v-5h4v5"/>',
   send: '<path d="m22 2-7 20-4-9-9-4Zm-11 11L22 2"/>',
   rewind: '<path d="M3 11a9 9 0 1 1 2 7M3 4v7h7"/>',
   history: '<circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/>',
@@ -375,11 +390,14 @@ function isFusion(d) { return Boolean(d?.mix); }
 function isAppFusion(d) { return isAppStudy(d) && isFusion(d); }
 function isStudy(d) { return d?.batch >= 2; }
 function usesDrinkMarks(d) { return isFusion(d) || isLatest(d) || isAppStudy(d); }
-function bev(id) { return bevs.find(item => item.id === id) || bevs[0]; }
+function bev(id) { return gatherCatalog.find(item => item.id === id) || bevs[0]; }
+function catalog(d) { return d.id === 'gather' ? gatherCatalog : bevs; }
+// A save or post from Gather travels with the viewer, even to the smaller catalogs.
+function savedBevs() { return gatherCatalog.filter(item => state.saved.has(item.id)); }
 function allPosts() { return [...state.posts, ...seedPosts]; }
 const initiallyRanked = new Set(['oat', 'matcha', 'topo', 'diet', 'orange', 'coldBrew']);
 function rankedCount() { return 48 + Object.keys(state.ranking).filter(id => !initiallyRanked.has(id)).length; }
-function rankedBevs() { return bevs.filter(item => initiallyRanked.has(item.id) || state.ranking[item.id]).sort((a, b) => Number(state.ranking[b.id]?.score || b.score) - Number(state.ranking[a.id]?.score || a.score)); }
+function rankedBevs() { return gatherCatalog.filter(item => initiallyRanked.has(item.id) || state.ranking[item.id]).sort((a, b) => Number(state.ranking[b.id]?.score || b.score) - Number(state.ranking[a.id]?.score || a.score)); }
 function postTime(post) { return post.time === 'Just now' ? post.time : `${post.time} ago`; }
 function esc(value) { return String(value ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c])); }
 function icon(name, className = '') { return `<svg class="icon ${className}" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">${iconPaths[name] || iconPaths.cup}</svg>`; }

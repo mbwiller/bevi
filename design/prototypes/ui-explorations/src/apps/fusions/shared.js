@@ -2,6 +2,9 @@
 // ranking, profile posts, menus, comments and likes, still use the gallery state.
 const mixHomes = {}, mixActions = {}, mixSheets = {};
 function mixNavigation(d) {
+  if (d.id === 'gather') return [
+    ['feed','Feed','home'], ['lists','Shelves','shelves'], ['rank','Rank','plus'], ['map','Map','pin'], ['profile','You','user'],
+  ];
   const map = ['roam','radar','passport','halfway'].includes(d.id);
   const photo = ['booth','parcel','lens'].includes(d.id);
   return [['feed',...d.home], [map ? 'map':'discover',map ? 'Walk':'Find',map ? 'walk':'search'],

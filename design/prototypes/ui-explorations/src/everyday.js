@@ -44,8 +44,8 @@ function everydaySnapshot(item, order) {
 
 // Sample comparisons only. Pick an existing ranking in the same category
 // when possible, or a fellow fizzy drink for the Diet Coke example.
-function everydayPeer(item) {
-  const peers = rankedBevs().filter(other => other.id !== item.id);
+function everydayPeer(item, rankings = rankedBevs()) {
+  const peers = rankings.filter(other => other.id !== item.id);
   return peers.find(other => other.category === item.category)
     || (everydayServings[item.id]?.fizz && peers.find(other => everydayServings[other.id]?.fizz))
     || peers[0];

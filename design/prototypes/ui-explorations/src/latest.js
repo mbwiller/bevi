@@ -38,7 +38,7 @@ function latestPostAdded(post) {
   cards.back = false;
   table.topic = 'friends';
   (table.seats ||= {}).friends = post.id;
-  view('bloom').plant = post.bev;
+  if (garden.some(([id]) => id === post.bev)) view('bloom').plant = post.bev;
 }
 
 // 31 · Pour. One base Bev and a human-readable note, no extra catalog entries.

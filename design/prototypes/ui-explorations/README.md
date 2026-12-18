@@ -1,18 +1,30 @@
-# Bevi — 59 UI directions
+# Bevi — 60 UI directions
 
-**[Open the 15 app fusions](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#gallery/apps/fusions)** · **[Try Instagram × Duolingo](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#rally/feed)** · **[Eight solo studies](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#gallery/apps/originals)** · **[Open Collection 04](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#gallery/latest)** · **[Try Commons × Orbit](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#roundtable/feed)** · **[All 59](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html)** · [Vote on 01–30](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#vote) · [Voting results](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#results)
+**[Open Gather](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#gather/feed)** · **[All 16 app fusions](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#gallery/apps/fusions)** · **[Try Instagram × Duolingo](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#rally/feed)** · **[Eight solo studies](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#gallery/apps/originals)** · **[Open Collection 04](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#gallery/latest)** · **[Try Commons × Orbit](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#roundtable/feed)** · **[All 60](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html)** · [Vote on 01–30](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#vote) · [Voting results](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#results)
 
 The gallery opens in a browser without an account or an install. Each design has five screens and a sample ranking flow with optional photos. All the prototypes live on `prototype/bevi-ui-explorations`, separate from the production app.
 
 ## Collection 05 — Everyday apps
 
-### 15 app fusions
+### 60 — Gather
 
-[![All 15 app fusions on phone screens, with each pair of inspirations labeled](previews/overview-app-fusions.png)](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#gallery/apps/fusions)
+**[Feed](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#gather/feed) · [Shelves](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#gather/lists) · [You](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#gather/profile)**
+
+[![Gather’s photo feed, Alcohol, Soda and Café shelves, and personal ranking chart](previews/gather.png)](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#gather/feed)
+
+- In **Feed**, tap a friend to filter Loop’s photo stream, then tap a photo for the full story. Club’s reply field sits under each post. Tap **Everyone** to see all the posts again.
+- In **Shelves**, tap **Alcohol**, **Soda** or **Café** to see the drinks on that shelf. A bookmark identifies a drink on your Want to Try list. Tap **New** to make your own shelf. A drink can live on several shelves.
+- In **You → Rankings**, choose a shelf and tap a bar or a row in Signal’s chart. Re-ranking updates your current score across all shelves. In **My posts**, each tasting keeps its original score.
+
+Try comparing Gather with [Loop](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#compare/gather,loop/feed), [Club](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#compare/gather,club/feed) or [Signal](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#compare/gather,signal/profile). The last link puts Gather’s rankings next to Signal’s home screen. Custom shelves and new posts stay in this tab and clear on reload.
+
+### 15 two-app pairings
+
+[![Designs 45–59 on phone screens, with each pair of inspirations labeled](previews/overview-app-fusions.png)](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#gallery/apps/fusions)
 
 Start with **[Rally](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#rally/feed)** for Instagram × Duolingo. Tap a friend’s story, answer a question and see which rings you’ve filled in. Compare it with the [photo feed](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#compare/rally,loop/feed) or the [lesson path](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#compare/rally,quest/feed).
 
-Open **App fusions** in [Everyday apps](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#gallery/apps) and use the **All apps** menu to filter by either inspiration. You can share filtered views such as [all Instagram pairings](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#gallery/apps/fusions/loop) and [all Duolingo pairings](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#gallery/apps/fusions/quest). Each fusion also has a comparison link for each of its two source designs.
+Open **App fusions** in [Everyday apps](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#gallery/apps) and use the **All apps** menu to filter by inspiration. You can share filtered views such as [all Instagram pairings](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#gallery/apps/fusions/loop) and [all Duolingo pairings](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#gallery/apps/fusions/quest). Each pairing includes comparison links for both source designs.
 
 | | Design | Inspiration | What to try | Preview |
 |---|---|---|---|---|
@@ -112,7 +124,7 @@ Open a direction to try it. Select a source in the pairing column to compare the
 
 ## Vote on designs 01–30
 
-The existing shared poll covers the first 30 designs. **Designs 31–59 are available to preview and compare only.** Choose **Vote** on any eligible gallery card, in that design or beside it in a comparison. You can also [open the ballot](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#vote) directly. No account, name or email is required.
+The existing shared poll covers the first 30 designs. **Designs 31–60 are available to preview and compare only.** Choose **Vote** on any eligible gallery card, in that design or beside it in a comparison. You can also [open the ballot](https://htmlpreview.github.io/?https://github.com/mbwiller/bevi/blob/prototype/bevi-ui-explorations/design/prototypes/ui-explorations/index.html#vote) directly. No account, name or email is required.
 
 1. Select your favorite in the ballot. If you opened it from a design, the instructions show its number and name. Opening a design or pressing **Vote** alone never submits a choice.
 2. Scroll to the end of the list and press **Cast my vote**. The poll shows your selection and the shared totals.
@@ -166,8 +178,8 @@ The gallery loads the poll only when you open voting or results. Anyone with the
 
 ## Take a quick tour
 
-1. Open a direction from the gallery. The review toolbar switches between the five core screens. The original collection calls these **Feed, Lists, Discover, Map and Profile**. The other four collections use **Home, Collection, Discover, Places and You**. Each new study also has a header menu with access to all five.
-2. Try the direction’s specific interaction, then like a moment and save its Bev. Open **Collection → Want to Try** (or **Lists → Want to Try**) to see the saved item.
+1. Open a direction from the gallery. The review toolbar switches between the five core screens. The original collection calls these **Feed, Lists, Discover, Map and Profile**. Gather uses **Feed, Shelves, Discover, Map and You**. Other studies use **Home, Collection, Discover, Places and You**. Each new study also has a header menu with access to all five.
+2. Try the direction’s specific interaction, then like a moment and save its Bev. Look in **Want to Try** under **Shelves** in Gather. Other studies put it under **Collection** or **Lists**.
 3. Tap **Rank**, **+**, **New Bev**, **Log**, **Record** or the tasting or sharing button. Choose a Bev, give a gut check, make a comparison and optionally add a caption and photo. Each completed regular ranking creates a separate sample post, including when you rank the same Bev again. **See your post** opens **You → My posts** in Collection 05, **You → Your moments** in collections 02–04 and **Feed** in the original collection.
 4. Use **Compare** to inspect two directions on the same screen. Both sides share likes, saved Bevs and new sample posts. On a narrow screen, swipe the comparison horizontally.
 5. Use **Copy link** to share the current direction or comparison. The link only shares the screen. Local photos and interactions stay in the tab. **Reset demo** clears the sample activity.
@@ -206,7 +218,7 @@ The build uses Node built-ins only. It embeds the source, local photos/fonts and
 | `src/latest.js`, `src/latest.css` | Five original designs and Roundtable, inline illustrations, themed collections and drink shortcuts. |
 | `src/everyday.js`, `src/everyday.css` | Pour Everyday’s drink shelf, search, optional serving details, illustrations and quick ranking. |
 | `src/apps/` | Shared screens and eight pairs of JavaScript and CSS files for the app studies. |
-| `src/apps/fusions/` | The 15 new pairings, shared controls, games, maps, swipe cards and photo interactions. |
+| `src/apps/fusions/` | Gather, the 15 two-app pairings, shared controls, games, maps, swipe cards and photo interactions. |
 | `src/app.js` | Gallery, comparison, deep links, review controls and sample interactions. |
 | `src/ballot.js`, `src/ballot.css` | Shared guest ballot, results, and protection against simultaneous voting in different tabs. |
 | `build.mjs` | Generates the portable `index.html`. |
@@ -215,7 +227,7 @@ The build uses Node built-ins only. It embeds the source, local photos/fonts and
 
 ## Validation
 
-The browser suite checks all 300 routes, including five Pour Everyday screens, at desktop, 390px and 320px widths. It also exercises collections 04 and 05 and Pour Everyday with touch input at 320px, 390px and 430px. Voting checks cover the preview viewer’s links, all 30 eligible cards and 29 preview-only cards, both sides of a comparison, keyboard dismissal, simultaneous tabs and the fallback when browser locks are unavailable. The default run uses an offline frame and never submits a vote. The optional live check reads the public poll and checks the option labels against the gallery. Use a separate disposable poll for tests that submit or change a choice.
+The browser suite checks all 305 routes, including five Pour Everyday screens, at desktop, 390px and 320px widths. It also exercises collections 04 and 05 and Pour Everyday with touch input at 320px, 390px and 430px. Voting checks cover the preview viewer’s links, all 30 eligible cards and 30 preview-only cards, both sides of a comparison, keyboard dismissal, simultaneous tabs and the fallback when browser locks are unavailable. The default run uses an offline frame and never submits a vote. The optional live check reads the public poll and checks the option labels against the gallery. Use a separate disposable poll for tests that submit or change a choice.
 
 Run the browser checks with an installed Chrome:
 
@@ -229,7 +241,7 @@ node design/prototypes/ui-explorations/check.mjs --screenshots --live-ballot
 
 Set `BEVI_PROTOTYPE_CHROME` to the Chrome executable if it is not in the default macOS location or available as `google-chrome` on Linux. A `chrome-headless-shell` executable is also supported and was used for the completed run. The script uses an isolated temporary browser profile and removes it after the run. Set `BEVI_PROTOTYPE_PREVIEWS` to write the captures to a separate directory.
 
-Collection 05 checks cover story replies, walking steps, swiping and undo, match history, chart scrubbing, photo filters and imports, the local recommendation inbox, hints and rewards. The 15 app fusions have tests for all 30 source comparisons, filtering, game progress, taste choices, meeting spots, photo strips, pixel sampling, touch gestures and private demo state.
+Collection 05 checks cover story replies, walking steps, swiping and undo, match history, chart scrubbing, photo filters and imports, the local recommendation inbox, hints and rewards. Gather checks cover friend filters, full stories, named shelves, editing, deleting, saved drinks, ranking filters and re-ranking. The 16 app fusions have tests for all 33 source comparisons, filtering, game progress, taste choices, meeting spots, photo strips, pixel sampling, touch gestures and private demo state.
 
 Gallery coverage includes desktop and narrow phone layouts, optional serving formats, two posts sharing one ranking, order customization, pointer and keyboard tuning, postcard replies, taste line transfers, garden growth, room and seat selection, the eleven designs in the Fusion collection and their source comparisons, the ten original interaction studies, collection filters, custom navigation menus, likes, saved lists, rankings with photos, search and category filters, comments, map selection, comparisons within and across collections, keyboard focus and dismissal, and reduced motion. It also checks for runtime errors and unintended network requests.
 

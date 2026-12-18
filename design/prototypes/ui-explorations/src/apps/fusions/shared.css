@@ -1,4 +1,4 @@
-/* Fifteen fusions inside Everyday Apps. */
+/* Fusions inside Everyday Apps. */
 .mix-tabs { display: flex; gap: 20px; align-items: center; margin: -6px 0 8px; }
 .mix-tabs a, .mix-section-head a { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: #52634b; }
 .mix-tabs span { color: #6b7962; font-size: 11px; }

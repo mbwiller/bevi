@@ -48,7 +48,7 @@ function appsNav(d, screen) {
     ${(isAppFusion(d) ? mixNavigation(d) : appNavigation[d.id]).map(([key, label, symbol]) => {
       const rank = key === 'rank', saved = label === 'Saved';
       const active = screen === key || (screen === 'map' && d.id === 'detour' && key === 'feed');
-      const avatarTab = key === 'profile' && ['loop','rounds'].includes(d.id);
+      const avatarTab = key === 'profile' && ['loop','rounds','gather'].includes(d.id);
       return action(rank ? 'rank-start' : saved ? 'study-saved' : 'screen',
         `${avatarTab ? portrait(demoMe) : icon(symbol)}<span>${label}</span>`, rank ? 'Rank a Bev' : 'Open ' + label,
         `${rank ? '' : `data-screen="${key}"`} ${active ? 'aria-current="page"' : ''}`,
@@ -83,7 +83,7 @@ function appsLibrary(d, search = false) {
   const normalize = value => value.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').trim();
   const query = search ? normalize(v.query) : '';
   const mode = search ? 'discover' : saved ? 'saved' : 'ranked';
-  const pool = search ? bevs : saved ? bevs.filter(item => state.saved.has(item.id)) : rankedBevs();
+  const pool = search ? catalog(d) : saved ? savedBevs() : rankedBevs();
   const items = pool.filter(item => (v.category === 'All' || item.category === v.category)
     && normalize([item.name, item.brand, item.category].join(' ')).includes(query));
   const titles = { loop: 'Your collection', detour: 'Next stops', crush: 'Your picks', echo: 'Library',
@@ -121,6 +121,8 @@ function appsProfile(d) {
       : `<div class="app-library-items">${rankedBevs().slice(0, 4).map(item => appLibraryCard(d, item, 'ranked')).join('')}</div>`}`;
 }
 function appsScreen(d, screen) {
+  if (d.id === 'gather' && screen === 'lists') return gatherShelves(d);
+  if (d.id === 'gather' && screen === 'profile') return gatherProfile(d);
   if (screen === 'lists' || screen === 'discover') return appsLibrary(d, screen === 'discover');
   if (screen === 'map') return detourHome(d);
   if (screen === 'profile') return appsProfile(d);
@@ -140,8 +142,15 @@ function appsSheet(d, s) {
   return appSheets[s.kind](d, s);
 }
 function appsAction(name, button, dir) {
+  if (dir === 'gather' && name === 'screen' && button.dataset.screen === 'profile') {
+    view(dir).profile = 'top';
+  }
   if (name==='screen' && button.dataset.screen==='map' && state.route.screen==='feed' && mixHomes[dir]) {
     selectMixWalk(dir,view(dir));
+  }
+  if (dir === 'gather' && name === 'loop-story') {
+    loopAction(name, button, view(dir), dir);
+    return true;
   }
   if (name.startsWith('mix-')) {
     mixActions[dir](name.slice(4), button, view(dir));

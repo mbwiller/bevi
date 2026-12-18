@@ -66,7 +66,7 @@ function loopStory(d, s) {
       ${previous ? step(previous, 'back', 'Previous tasting') : ''}
       ${step(next, next ? 'arrow' : 'check', next ? 'Next tasting' : 'Finish stories')}
       <div class="loop-note">
-        <div><h2 id="sheet-title-loop">${appLabel(post.bev)}</h2>${drinkMark(post)}</div>
+        <div><h2 id="sheet-title-${d.id}">${appLabel(post.bev)}</h2>${drinkMark(post)}</div>
         <p>${esc(post.caption)}</p>
         <div>${action('comments', `Reply to ${person.initials === 'AL' ? 'your post' : person.user.split(' ')[0]}… ${icon('send')}`,
           'Reply to this story', `data-post="${post.id}" data-control="reply"`, 'loop-answer')}
@@ -75,13 +75,13 @@ function loopStory(d, s) {
     </section>`,
   };
 }
-function loopAction(name, button, v) {
+function loopAction(name, button, v, dir = 'loop') {
   const post = button.dataset.post;
   if (name === 'loop-story') {
     if (!(v.seen ||= []).includes(post)) v.seen.push(post);
     // The next unread post changes as a story opens. Return to the same person.
     const friend = button.dataset.id;
-    openSheet('loop', 'app-story', { post });
+    openSheet(dir, 'app-story', { post });
     if (friend) state.focusReturn = {direction:'loop', selector:`.loop-strip [data-id="${friend}"]`};
   } else if (name === 'loop-love') {
     state.likes.add(post);
