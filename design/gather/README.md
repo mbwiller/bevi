@@ -1,5 +1,7 @@
 # Gather in Bevi
 
+[Discovery and engagement review](../../app/GATHER-DISCOVERY.md) · [First session and nearby drinks](discovery.png) · [Catalog corrections](corrections.png). These follow-up screens are on `ui/gather-corrections`. The original Gather integration is documented below.
+
 [Setup and handoff](../../app/GATHER.md) · [Review just the UI changes](https://github.com/mbwiller/bevi/compare/3c469b3c1951438e5f4542655cb7bbbf9419b2fd...integration/gather) · [Testing and limits](../../app/GATHER.md#verification-record) · [Adoption and rollback](../../app/GATHER.md#adoption-and-rollback)
 
 **This is a preview of the real app on `integration/gather`.** Its default design brings the photo feed, personal shelves and rankings together. Switch to **Classic Bevi** in Settings → Appearance to compare using the same account. [View the theme picker](appearance.png).

@@ -4,6 +4,7 @@ import type {
   Borough,
   Bucket,
   CategoryId,
+  CatalogSuggestion,
   FeedEventKind,
   IconStatus,
   PriceTier,
@@ -244,6 +245,7 @@ export interface FakeDb {
   venues?: FakeVenue[];
   /** Optional, as `venues`. */
   venueBevs?: FakeVenueBev[];
+  catalogSuggestions?: Array<{ owner: string; submitted: number; input: CatalogSuggestion }>;
   /** Optional so a db stored before places existed still loads. */
   bevLocations?: FakeBevLocation[];
   /** Optional, as `bevLocations`. */

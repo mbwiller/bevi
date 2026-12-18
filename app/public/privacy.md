@@ -10,6 +10,7 @@ Bevi is a small app for a group of friends to rank drinks. This note says what i
 - Your timezone, to count streak days.
 - Your rankings, notes, Want to Try list, who you follow, and the comparisons you make while ranking.
 - Photos you add of a Bev or a nutrition label.
+- When you send a catalog correction, Bevi stores your account ID, the suggestion type, submission time and the relevant drink, barcode or place ID for review. No device location, free text or website address is included in the suggestion. Sending it is separate from optional usage sharing. Deleting your account removes your reports. Approved catalog changes can remain.
 - Separate tasting posts with their own captions, photos, dates, optional places and drink options like milk, sweetness or toppings. Anyone who can see the post can see those options. Changing a later order leaves earlier posts and the catalog entry unchanged.
 - My usuals stores the drink and your saved options privately on your account. Logging a usual creates a post with the selected options. Removing the usual leaves your existing posts unchanged.
 - Named drink lists, private until you explicitly enable a share link. Shared links require a Bevi sign-in and respect blocked accounts and age restrictions.
