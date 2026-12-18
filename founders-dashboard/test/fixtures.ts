@@ -18,6 +18,10 @@ export function reportFixture(filter: AnalyticsFilter = { ...preset(30, PREVIEW_
   add('actions_per_user', 1476, 218, { denominator: 218, previous: 1172, previousDenominator: 187 });
   add('signup_starts', null, null, { note: 'Pre-authentication acquisition is not collected.' });
   add('onboarding_profile', 40, 40, { denominator: 50 }); add('onboarding_picks', 34, 34, { denominator: 50 }); add('onboarding_complete', 28, 28, { denominator: 50 });
+  add('voluntary_rank_7d', 11, 22, { denominator: 22, previous: 9, previousDenominator: 25, status: 'partial' });
+  add('logging_three_days', 35, 148, { denominator: 148, previous: 31, previousDenominator: 135, status: 'partial' });
+  add('rec_loved_rate', 14, 21, { denominator: 25, previous: 13, previousDenominator: 26, status: 'partial' });
+  add('repeat_log_median_ms', 322, 15, { denominator: 42, previous: 351, previousDenominator: 34, status: 'partial' });
   add('activation_first', 37, 50, { denominator: 50, previous: 29, previousDenominator: 45 });
   add('activation_third', 24, 50, { denominator: 50, previous: 19, previousDenominator: 45 });
   add('time_to_first', 28_800, 37); add('time_to_third', 129_600, 24); add('reactivated', 12, 12);

@@ -42,6 +42,29 @@ describe('accessible aggregate views', () => {
       expect(document.querySelectorAll('input:not([name])')).toHaveLength(0);
     }
   });
+  it('presents distinct opt-in and impression samples without treating them as a single funnel', () => {
+    show(state());
+    const region = document.querySelector('[aria-labelledby="engagement-title"]')!;
+    expect(region.textContent).toContain('Usage sharing is optional');
+    expect(region.textContent).toContain('11 / 22');
+    expect(region.textContent).toContain('35 / 148');
+    expect(region.textContent).toContain('14 / 25');
+    expect(region.textContent).toContain('322');
+    expect(region.textContent).toContain('Small sample');
+    expect(region.querySelectorAll('.metric-card')).toHaveLength(5);
+    show(state(), 'activation');
+    expect(document.body.textContent).toContain('Starter drinks count toward');
+    expect(document.querySelectorAll('#metric-voluntary_rank_7d')).toHaveLength(1);
+  });
+  it('does not turn an older server into a dashboard of zeros', () => {
+    const s = state();
+    s.report!.rows = s.report!.rows.filter(r => !['voluntary_rank_7d','logging_three_days','rec_loved_rate','repeat_log_median_ms'].includes(r.metric));
+    show(s);
+    expect(document.querySelector('#engagement-title')).toBeNull();
+    expect(document.querySelector('#metric-dau')).toBeTruthy();
+    show(s, 'activation');
+    expect(document.querySelector('#metric-voluntary_rank_7d')?.closest('article')?.textContent).toContain('Unavailable');
+  });
   it('shows unknown and immature retention as unavailable, with no invented percentage', () => {
     const s = state();
     s.report!.rows = [{ metric: 'retention_d1', group: '2026-12-07', value: 0, denominator: 0, users: 2, previous: null, previousDenominator: null, status: 'unavailable', note: 'Immature' }];
