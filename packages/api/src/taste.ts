@@ -1,5 +1,6 @@
-import { PERSONAL, type BevFeatures, type PredictionSnapshot, type ViewerTaste } from '@bevi/ranking';
-import { isDrinkOrder, isTasteReason, type TasteHints } from '@bevi/shared';
+import { PERSONAL, type BevFeatures, type PredictionSnapshot, type ViewerTaste } from '../../ranking/src/index.ts';
+import { isDrinkOrder } from '../../../shared/src/orders.ts';
+import { isTasteReason, type TasteHints } from '../../../shared/src/taste.ts';
 
 function rows(value: unknown): unknown[][] {
   return Array.isArray(value) ? value.filter(Array.isArray) : [];

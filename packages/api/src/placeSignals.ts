@@ -53,6 +53,20 @@ const estimates = new WeakMap<ViewerSnapshot, Map<string, Estimate>>();
 async function predictions(cache: SnapshotCache, uid: string, rows: HighlightRow[]) {
   const ids = new Set(rows.flatMap((row) => row.candidate_ids ?? []));
   if (!ids.size) return;
+  try {
+    const remote = await cache.remote?.scores(uid, [...ids]);
+    if (remote) {
+      const result = new Map<string, Estimate>();
+      for (const [bevId, { name, brand, prediction }] of remote) {
+        if (prediction.confidence >= MAP_PREDICTION_MIN_CONFIDENCE) {
+          result.set(bevId, { bevId, name, brand, score: prediction.score, confidence: prediction.confidence });
+        }
+      }
+      return result;
+    }
+  } catch {
+    return; // Keep saved drinks and friends even if optional estimates failed.
+  }
   const current = await cache.get(uid).catch(() => null);
   if (!current || current.viewer.id !== uid || current.viewer.rankingCount < MIN_N_USER) return;
   const { snapshot, summaries } = current;
