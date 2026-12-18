@@ -41,7 +41,9 @@ export function BevdCanvas({
 }: BevdCanvasProps) {
   const [width, setWidth] = useState(0);
   const [current, setCurrent] = useState(camera);
-  const { colors, scheme } = useTheme();
+  const { colors, scheme, gather } = useTheme();
+  // Native markers are snapshots. Two light Gather palettes can have different pin artwork.
+  const palette = gather?.id ?? scheme;
   const reduced = useReducedMotion();
   const map = useRef<MapView>(null);
   const key = pinsKey(pins);
@@ -98,7 +100,7 @@ export function BevdCanvas({
           if (ids.length > 1)
             return (
               <Marker
-                key={'group:' + ids.join(',') + scheme}
+                key={'group:' + ids.join(',') + ':' + palette}
                 coordinate={{ latitude: pin.venue.lat, longitude: pin.venue.lng }}
                 anchor={{ x: 0.5, y: 0.5 }}
                 tracksViewChanges={false}
@@ -126,7 +128,7 @@ export function BevdCanvas({
             <Marker
               // The look is part of the key: a marker is a snapshot (tracksViewChanges off), so a
               // changed disc is a new marker.
-              key={`${pin.venue.id}:${pin.venue.placeType}:${count}:${mine}:${selected}:${scheme}:${person?.id ?? ''}:${person?.handle ?? ''}:${person?.avatarUrl ?? ''}:${JSON.stringify(personal)}`}
+              key={`${pin.venue.id}:${pin.venue.placeType}:${count}:${mine}:${selected}:${palette}:${person?.id ?? ''}:${person?.handle ?? ''}:${person?.avatarUrl ?? ''}:${JSON.stringify(personal)}`}
               coordinate={{ latitude: pin.venue.lat, longitude: pin.venue.lng }}
               anchor={{ x: 0.5, y: 0.5 }}
               tracksViewChanges={false}

@@ -1,9 +1,13 @@
 import type { BevdPin, BevdScope } from '@bevi/shared';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { fireEvent, render, screen } from '@testing-library/react-native';
+import { Text } from 'react-native';
 
 import { api } from '@/api/client';
 import { bevdPinPeople } from '@/features/map/pinContent';
 import { ME, controls } from '@/testing/fakeApi';
+import { AppearanceProvider, useAppearance } from '@/theme';
+import { APPEARANCE_KEY } from '@/theme/Appearance';
 
 import { BevdCanvas } from '../BevdCanvas';
 import { BevdCanvas as WebCanvas } from '../BevdCanvas.web';
@@ -36,6 +40,44 @@ it('a missing photo uses the shared avatar initials', async () => {
   await render(<BevdCanvas pins={[pin]} scope="friends" selectedId={null} onSelect={jest.fn()} onClear={jest.fn()} />);
   expect(screen.getByText('A')).toBeTruthy();
   expect(screen.getByLabelText('anna')).toBeTruthy();
+});
+
+function PaletteControl() {
+  const appearance = useAppearance();
+  return (
+    <Text onPress={() => appearance?.choose('matcha')} accessibilityRole="button">
+      Switch to Matcha
+    </Text>
+  );
+}
+
+it('refreshes frozen native pin and cluster artwork across light palettes without resetting the camera', async () => {
+  await AsyncStorage.setItem(APPEARANCE_KEY, 'chai');
+  const onSelect = jest.fn();
+  const onGroup = jest.fn();
+  const pins = [pin, ...['near', 'next'].map((id) => ({ ...pin, venue: { ...pin.venue, id } }))];
+  await render(
+    <AppearanceProvider>
+      <PaletteControl />
+      <BevdCanvas pins={pins} scope="mine" selectedId={pin.venue.id}
+        onSelect={onSelect} onGroup={onGroup} onClear={jest.fn()} />
+    </AppearanceProvider>,
+  );
+  const canvas = screen.getByTestId('bevd-map');
+  await fireEvent(canvas.parent!, 'layout', { nativeEvent: { layout: { width: 393 } } });
+  const single = () => screen.getByRole('button', { name: new RegExp('^' + pin.venue.name) });
+  const cluster = () => screen.getByLabelText('2 places, zoom in');
+  const oldPin = single();
+  const oldGroup = cluster();
+  await fireEvent.press(screen.getByText('Switch to Matcha'));
+  await AsyncStorage.removeItem(APPEARANCE_KEY);
+  expect(Object.is(screen.getByTestId('bevd-map'), canvas)).toBe(true);
+  expect(Object.is(single(), oldPin)).toBe(false);
+  expect(Object.is(cluster(), oldGroup)).toBe(false);
+  await fireEvent.press(single());
+  await fireEvent.press(cluster());
+  expect(onSelect).toHaveBeenCalledWith(pin.venue.id);
+  expect(onGroup).toHaveBeenCalledWith(['near', 'next']);
 });
 
 it.each(['mine', 'all'] as BevdScope[])('native %s pins keep their place glyph, without people', async (scope) => {
