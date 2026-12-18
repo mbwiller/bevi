@@ -14,7 +14,7 @@ import Animated, {
 import { categoryById } from '@/lib/categories';
 import { formatRatings, formatScore } from '@/lib/format';
 import { formatRelativeTime } from '@/lib/time';
-import { radius, size, spacing, type, useTheme } from '@/theme';
+import { gatherMetrics, radius, scoreColor, size, spacing, type, useTheme } from '@/theme';
 import { useColumnWidth } from '@/lib/column';
 
 import { Avatar } from './Avatar';
@@ -34,6 +34,9 @@ import { FollowPill } from './UserRow';
 export type FeedActor = Pick<Profile, 'displayName' | 'handle' | 'avatarUrl'>;
 
 export interface FeedPostProps {
+  /** Gather keeps the controls and post identity together in a conversation card. */
+  conversation?: boolean;
+  onPhoto?: (index: number) => void;
   actor?: FeedActor;
   /** The viewer's own post: "You Bev'd …". */
   you?: boolean;
@@ -191,6 +194,8 @@ export function alsoBevdParts(people: FeedActor[] | undefined, count?: number): 
  * likes like anywhere else outside the photos.
  */
 export function FeedPost({
+  conversation = false,
+  onPhoto,
   actor,
   you = false,
   bev,
@@ -230,7 +235,7 @@ export function FeedPost({
   const name = actor?.displayName ?? '';
   const who = you ? 'You' : actor ? firstName(actor) : '';
   const image = bevImageProps({ ...bev, photoUrl: null, photoStatus: 'ready' });
-  const photoWidth = Math.max(size.bevImageStrip, useColumnWidth() - spacing.gutter * 2);
+  const photoWidth = Math.max(size.bevImageStrip, useColumnWidth() - spacing.gutter * (conversation ? 4 : 2));
   const media = photos?.length ? 'strip' : 'none';
   const limit = NOTE_FULL;
   const long = !!note && note.length > limit.max;
@@ -247,6 +252,19 @@ export function FeedPost({
       <BevImage size={POST_ICON} {...image} alt={`${bev.name} icon`} />
     </FeedbackPressable>
   );
+
+  const drinkTag = conversation ? (
+    <FeedbackPressable onPress={onOpen} accessibilityRole="button"
+      accessibilityLabel={`Open ${bev.name}${score != null ? ', score ' + formatScore(score) : ''}`}
+      style={[styles.tag, { backgroundColor: colors.surface }, media === 'strip' ? styles.tagOver : styles.tagBelow]}
+      testID="post-icon">
+      <Text style={[type.heading, styles.shrink, textColor]} numberOfLines={2}>{bev.name}</Text>
+      <BevImage {...image} size={gatherMetrics.chartIcon} alt={`${bev.name} icon`} style={styles.cutout} />
+      {score != null ? <Text style={[type.heading, { color: colors[scoreColor(score, bucket ?? undefined)] }]}>
+        {formatScore(score)}
+      </Text> : null}
+    </FeedbackPressable>
+  ) : null;
 
   const onBackgroundTap = () => {
     if (!onLike) return;
@@ -298,6 +316,7 @@ export function FeedPost({
       style={[
         styles.post,
         { backgroundColor: colors.surface, borderBottomColor: colors.border },
+        conversation && { backgroundColor: colors.input, borderRadius: radius.stat },
         !hasFoot && styles.footless,
         divider && styles.divider,
         style,
@@ -309,11 +328,13 @@ export function FeedPost({
         </Animated.View>
         <View style={styles.headText}>
           {/* A long Bev name wraps to two lines at most, and the bubble keeps its place. */}
+          {conversation ? <Text style={[type.heading, textColor]} numberOfLines={1}>{you ? 'You' : name || who}</Text> : (
           <Text style={[type.heading, styles.regular, textColor]} numberOfLines={2}>
             <Text style={styles.bold}>{who}</Text>
             <Text>{" Bev'd "}</Text>
             <Text style={styles.bold}>{bev.name}</Text>
           </Text>
+          )}
           <View style={styles.meta} testID="post-meta">
             {cat ? <Icon name={cat.icon} size={16} strokeWidth={2} color={colors.textSecondary} /> : null}
             {/* The brand gives way first: it truncates on its own and " · time" always shows in full. */}
@@ -348,23 +369,26 @@ export function FeedPost({
               </Text>
             </Pressable>
           ) : null}
-          <View style={styles.rating} testID="post-rating">
+          {!conversation ? <View style={styles.rating} testID="post-rating">
             {media === 'none' ? drinkIcon : null}
             {score != null || scoreVariant ? <ScoreBubble score={score} variant={scoreVariant} bucket={bucket ?? undefined} /> : null}
-          </View>
+          </View> : null}
         </View>
+        {conversation && onPhoto ? <IconButton icon="image" label={`View story for ${bev.name}`} onPress={() => onPhoto(0)} /> : null}
         {onMore ? <IconButton icon="ellipsis" label={moreLabel} onPress={onMore} style={styles.more} /> : null}
       </View>
 
+      {conversation ? noteBlock(styles.noteUnder) : null}
+      {media === 'none' ? drinkTag : null}
       {media === 'strip' ? (
         <View style={styles.media}>
           <Pressable onPress={swallowTap} accessible={false} focusable={false} tabIndex={-1} testID="feed-post-strip" style={styles.sink}>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.stripContent}
               snapToInterval={photoWidth + spacing.sm} decelerationRate="fast">
               {photos!.map((photo, index) => (
-                <FeedbackPressable key={photo.src ?? index} onPress={onOpen} accessibilityRole="button"
-                  accessibilityLabel={`Open ${bev.name}, photo ${index + 1}`} testID={`post-photo-${index + 1}`}
-                  style={[styles.photo, { width: photoWidth, aspectRatio: PHOTO_ASPECT_RATIO, backgroundColor: colors.input }]}>
+                <FeedbackPressable key={photo.src ?? index} onPress={onPhoto ? () => onPhoto(index) : onOpen} accessibilityRole="button"
+                  accessibilityLabel={`${onPhoto ? 'View' : 'Open'} ${bev.name}, photo ${index + 1}`} testID={`post-photo-${index + 1}`}
+                  style={[styles.photo, { width: photoWidth, aspectRatio: conversation ? gatherMetrics.photoRatio : PHOTO_ASPECT_RATIO, backgroundColor: colors.input }]}>
                   {photo.src ? <Image source={{ uri: photo.src }} style={StyleSheet.absoluteFill} contentFit="cover"
                     cachePolicy="memory-disk" recyclingKey={photo.src} accessible={false} testID={`post-photo-image-${index + 1}`} />
                     : <BevImage size={size.bevImageStrip} art={photo.art} alt={`Photo ${index + 1} of ${bev.name}`} />}
@@ -372,13 +396,13 @@ export function FeedPost({
               ))}
             </ScrollView>
           </Pressable>
-          <View testID="post-icon-corner" style={[styles.iconCorner, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+          {conversation ? drinkTag : <View testID="post-icon-corner" style={[styles.iconCorner, { backgroundColor: colors.surface, borderColor: colors.border }]}>
             {drinkIcon}
-          </View>
+          </View>}
           {burst ? <LikeBurst key={burst} /> : null}
         </View>
       ) : null}
-      {noteBlock(styles.noteUnder)}
+      {!conversation ? noteBlock(styles.noteUnder) : null}
       {beviLine ? <Text style={[type.caption, styles.beviLine, secondary]} testID="post-bevi-score">{beviLine}</Text> : null}
 
       {also ? (
@@ -494,6 +518,13 @@ function LikeBurst() {
 }
 
 const styles = StyleSheet.create({
+  tag: {
+    flexDirection: 'row', minHeight: size.target, gap: spacing.xs, alignItems: 'center',
+    alignSelf: 'flex-start', paddingHorizontal: spacing.md, borderRadius: radius.stat,
+  },
+  tagOver: { position: 'absolute', bottom: spacing.md, left: spacing.xxl, maxWidth: '80%' },
+  tagBelow: { marginTop: spacing.md, maxWidth: '100%' },
+  cutout: { backgroundColor: 'transparent' },
   // The design system's FeedPost: `lg` above, `sm` below, the gutter at the sides.
   post: {
     paddingTop: spacing.lg,
