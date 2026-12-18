@@ -243,9 +243,19 @@ export function LocalPicksScreen() {
 
   const active = focused && enabled && !!owner && area?.owner === owner;
   const recs = useRecommendations(20, undefined, active);
+  // Give a quick prediction read a chance to influence the menu order. A
+  // slow snapshot must not block discovery. Match late scores to the visible
+  // drinks in place, without sending the point again or closing a branch.
+  const waiting = active && recs.isPending && recs.fetchStatus !== 'paused';
+  const [waitedFor, setWaitedFor] = useState<number>();
+  useEffect(() => {
+    if (!waiting || !area || waitedFor === area.request) return;
+    const timer = setTimeout(() => setWaitedFor(area.request), 750);
+    return () => clearTimeout(timer);
+  }, [waiting, area, waitedFor]);
   const local = useQuery({
-    queryKey: keys.venues.localPicks(owner ?? '', instance, area?.request ?? 0, recs.dataUpdatedAt),
-    enabled: active && (!recs.isPending || recs.fetchStatus === 'paused'),
+    queryKey: keys.venues.localPicks(owner ?? '', instance, area?.request ?? 0),
+    enabled: active && (!waiting || waitedFor === area?.request),
     gcTime: 0,
     networkMode: 'always',
     retry: false,
@@ -269,6 +279,10 @@ export function LocalPicksScreen() {
   const visible = rows.find(
     (row) => row.item.id === selected?.bevId && row.listing.venue.id === selected?.venue.id,
   )?.listing;
+  useEffect(() => {
+    // A removed item must not reopen its sheet when it later reappears.
+    if (selected && !visible && !local.isPending) select(undefined);
+  }, [selected, visible, local.isPending]);
 
   return (
     <SafeAreaView

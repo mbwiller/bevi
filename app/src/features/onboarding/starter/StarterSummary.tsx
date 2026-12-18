@@ -64,6 +64,9 @@ export function StarterSummary({ rankings, finishing, finishError, onFinish, onR
     <View style={styles.fill}>
       <FlashList
         testID="starter-summary"
+        // Recommendations arrive above the initial rankings. Anchoring the
+        // previous first row would scroll past the summary and the first picks.
+        maintainVisibleContentPosition={{ disabled: true }}
         data={data}
         keyExtractor={(row) => row.kind + '-' + row.item.id}
         getItemType={(row) => row.kind}
