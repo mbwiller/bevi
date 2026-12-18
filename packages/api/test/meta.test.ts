@@ -72,6 +72,8 @@ describe('meta.getAppConfig', () => {
       drinkOrdersEnabled: false,
       venueHighlightsEnabled: false,
       tasteFeedbackEnabled: false,
+      localPicksEnabled: false,
+      catalogSuggestionsEnabled: false,
       minAppVersion: '1.2.0',
       minContractVersion: '3.1.0',
       maintenance: true,
@@ -90,6 +92,8 @@ describe('meta.getAppConfig', () => {
       drinkOrdersEnabled: false,
       venueHighlightsEnabled: false,
       tasteFeedbackEnabled: false,
+      localPicksEnabled: false,
+      catalogSuggestionsEnabled: false,
       minAppVersion: '0.0.0',
       minContractVersion: '0.0.0',
       maintenance: false,
@@ -164,4 +168,13 @@ it.each([true, false, null, 'true'])('gates venue signals on explicit support (%
 it.each([undefined, false, true])('existing-post editing requires its own explicit backend support (%s)', async enabled => {
   const { meta } = metaOver({ status: 200, body: configRow({ ranking_photos_enabled: true, post_photo_editing_enabled: enabled }) });
   expect((await meta.getAppConfig()).postPhotoEditingEnabled).toBe(enabled === true);
+});
+
+it.each([true, false, 'true', null])('requires explicit discovery rollouts for %s', async (value) => {
+  const { meta } = metaOver({ status: 200, body: configRow({
+    local_picks_enabled: value, catalog_suggestions_enabled: value,
+  }) });
+  expect(await meta.getAppConfig()).toMatchObject({
+    localPicksEnabled: value === true, catalogSuggestionsEnabled: value === true,
+  });
 });
