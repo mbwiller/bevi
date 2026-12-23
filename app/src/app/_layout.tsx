@@ -24,6 +24,7 @@ import { useSessionBootstrap } from '@/features/auth/useSessionBootstrap';
 import { clearLegacyStorage } from '@/lib/clearLegacyStorage';
 import { startErrorReporting } from '@/features/error-reporting/reporter';
 import { startUsageTracking } from '@/features/usage/tracker';
+import { useApplyUpdates } from '@/features/updates/useApplyUpdates';
 import { captureUsage } from '@/features/usage/events';
 import { useSession } from '@/state/session';
 import { useTheme } from '@/theme';
@@ -52,6 +53,8 @@ const NutritionDemo = lazy(loadNutritionDemo);
 export default function RootLayout() {
   useEffect(() => apiConfig.ok ? startErrorReporting() : undefined, []);
   useEffect(() => apiConfig.ok ? startUsageTracking() : undefined, []);
+  // An over-the-air update applies the first time the app opens or comes back, not a few launches later.
+  useApplyUpdates();
   const { scheme } = useTheme();
   const [queryClient] = useState(createQueryClient);
   return (

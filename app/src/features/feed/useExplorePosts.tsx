@@ -7,6 +7,7 @@ import { FOLLOW_MUTATION, flattenPages, useExplore, useFollow, useMe, useUnfollo
 import { categoryById } from '@/lib/categories';
 
 import { useSafetyTarget } from '../safety/useSafetyTarget';
+import { useOpenProfile } from '../profile/useOpenProfile';
 import { ExplorePostItem } from './ExplorePostItem';
 
 /**
@@ -49,6 +50,7 @@ function useExploreFollows(sequence: unknown) {
  */
 export function useExplorePosts(enabled: boolean) {
   const router = useRouter();
+  const openProfile = useOpenProfile();
   const safety = useSafetyTarget();
   const { open: openSafety } = safety;
   const query = useExplore({ enabled });
@@ -69,12 +71,13 @@ export function useExplorePosts(enabled: boolean) {
           following={following}
           onFollow={() => toggle(item.actor.id, following)}
           onOpenBev={() => router.push({ pathname: '/bev/[id]', params: { id: item.bev.id } })}
-          onOpenActor={() => router.push({ pathname: '/user/[id]', params: { id: item.actor.id } })}
+          onOpenActor={() => openProfile(item.actor.id)}
+          onOpenPerson={openProfile}
           onMore={() => openSafety({ kind: 'post', id: item.id, author: item.actor })}
         />
       );
     },
-    [followed, toggle, router, openSafety],
+    [followed, toggle, router, openSafety, openProfile],
   );
 
   return { query, posts, renderItem, safety: { target: safety.target, onClose: safety.close } };

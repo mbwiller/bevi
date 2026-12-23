@@ -662,3 +662,41 @@ describe('the place line (BEV-22)', () => {
     expect(screen.queryByTestId('post-place')).toBeNull();
   });
 });
+
+describe('names link to profiles', () => {
+  const comment = (id: string, author: Profile, body: string) => ({ id, author, body }) as unknown as Comment;
+
+  it("the actor's name opens their profile, and is plain text without onOpenActor", async () => {
+    const onOpenActor = jest.fn();
+    const onLike = jest.fn();
+    const { rerender } = await render(<FeedPost actor={SAM} bev={BEV} score={7} onOpenActor={onOpenActor} onLike={onLike} />);
+    const name = screen.getByTestId('post-actor-name');
+    expect(name.props.accessibilityRole).toBe('link');
+    await fireEvent.press(name);
+    await fireEvent.press(name);
+    expect(onOpenActor).toHaveBeenCalledTimes(2);
+    // Taps on a name never count toward the post's double-tap like.
+    expect(onLike).not.toHaveBeenCalled();
+    await rerender(<FeedPost actor={SAM} bev={BEV} score={7} />);
+    expect(screen.getByTestId('post-actor-name').props.onPress).toBeUndefined();
+  });
+
+  it('"Bev\'d it too" names and inline comment authors open their profiles by id', async () => {
+    const onOpenPerson = jest.fn();
+    await render(
+      <FeedPost
+        actor={SAM}
+        bev={BEV}
+        score={7}
+        alsoBevdBy={[{ ...ARJUN, id: 'u-arjun' }, { ...PRIYA, id: 'u-priya' }]}
+        comments={[comment('c1', { ...PRIYA, id: 'u-priya' } as Profile, 'so good')]}
+        commentCount={1}
+        onOpenPerson={onOpenPerson}
+      />,
+    );
+    await fireEvent.press(screen.getByTestId('post-also-name-1'));
+    await fireEvent.press(screen.getByTestId('post-also-name-2'));
+    await fireEvent.press(screen.getByTestId('post-comment-author-c1'));
+    expect(onOpenPerson.mock.calls).toEqual([['u-arjun'], ['u-priya'], ['u-priya']]);
+  });
+});

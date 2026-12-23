@@ -123,3 +123,22 @@ it('likes on your comment share a row with "and N others", quoting your comment 
     screen.getByRole('button', { name: 'priya, samo and 2 others liked your comment on Diet Coke, 2 minutes ago. “So good cold.”' }),
   ).toBeTruthy();
 });
+
+it("each named actor's handle opens their profile, apart from the row's own tap", async () => {
+  const onPress = jest.fn();
+  const onOpenActor = jest.fn();
+  await render(
+    <NotificationRow
+      kind="like"
+      actors={[{ ...PRIYA, id: 'u-priya' }, { ...SAMO, id: 'u-samo' }]}
+      actorCount={3}
+      bev={BEV}
+      time={ago(2)}
+      onPress={onPress}
+      onOpenActor={onOpenActor}
+    />,
+  );
+  await fireEvent.press(screen.getByTestId('notification-actor-2'));
+  expect(onOpenActor).toHaveBeenCalledWith('u-samo');
+  expect(onPress).not.toHaveBeenCalled();
+});

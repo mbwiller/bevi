@@ -15,6 +15,8 @@ export interface ExplorePostItemProps {
   onFollow: () => void;
   onOpenBev: () => void;
   onOpenActor: () => void;
+  /** Opens the profile of someone else the post names, by id. */
+  onOpenPerson?: (id: string) => void;
   /** Opens the post's More menu (Report post, Block account). */
   onMore: () => void;
 }
@@ -22,9 +24,9 @@ export interface ExplorePostItemProps {
 /**
  * One Explore post (M-04): the plain, read-only FeedPost a stranger's Activity shows (D-15), so no
  * heart, counts, comments, Rank it or Want to Try, and no double-tap; tapping the photo opens the
- * Bev, the avatar opens the author's profile, and the author's Follow pill leads the action row.
+ * Bev, the avatar and the author's name open their profile, and the author's Follow pill leads the action row.
  */
-export const ExplorePostItem = memo(function ExplorePostItem({ item, following, onFollow, onOpenBev, onOpenActor, onMore }: ExplorePostItemProps) {
+export const ExplorePostItem = memo(function ExplorePostItem({ item, following, onFollow, onOpenBev, onOpenActor, onOpenPerson, onMore }: ExplorePostItemProps) {
   const { colors } = useTheme();
   return (
     <View testID={`explore-post-${item.id}`} style={[styles.item, { backgroundColor: colors.surface, borderBottomColor: colors.border }]}>
@@ -45,6 +47,8 @@ export const ExplorePostItem = memo(function ExplorePostItem({ item, following, 
         onOpen={onOpenBev}
         onMore={onMore}
         moreLabel={`More actions, post by @${item.actor.handle}`}
+        onOpenActor={onOpenActor}
+        onOpenPerson={onOpenPerson}
         divider={false}
       />
       <ActorLink label={actorLabel(item.actor)} onPress={onOpenActor} />

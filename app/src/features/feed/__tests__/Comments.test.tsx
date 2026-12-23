@@ -45,6 +45,7 @@ async function start(url = '/feed') {
     { initialUrl: url },
   );
   await result;
+  return { path: () => result.getPathnameWithParams() };
 }
 
 beforeEach(() => {
@@ -105,6 +106,43 @@ describe('comments', () => {
     expect(within(sheet()).queryByRole('button', { name: /Delete your comment: friend/ })).toBeNull();
     // Inline on the post too, as "handle text".
     expect(within(card(post)).getByText(`${FRIEND.handle} friend comment 1`)).toBeTruthy();
+  });
+
+  /** FRIEND's comment and ME's on FRIEND's post, and the post's comment sheet, open. */
+  async function twoComments() {
+    const post = await friendsPost();
+    await seed(post, 1);
+    await api.comments.add(post.id, 'my comment');
+    const { items } = await api.comments.list(post.id);
+    return { post, theirs: items.find((c) => c.body === 'friend comment 1')!, mine: items.find((c) => c.body === 'my comment')! };
+  }
+
+  it("a commenter's handle in the sheet opens their profile, and the sheet closes", async () => {
+    const { post, theirs } = await twoComments();
+    const r = await start();
+    await fireEvent.press(within(await screen.findByTestId(`feed-post-${post.id}`)).getByRole('button', { name: 'Comment, 2 comments' }));
+    await waitFor(() => expect(within(sheet()).getAllByTestId(/^comment-row-/)).toHaveLength(2));
+    await fireEvent.press(within(screen.getByTestId(`comment-row-${theirs.id}`)).getByTestId('comment-author'));
+    expect(r.path()).toBe(`/user/${userIdFor(FRIEND.handle)}`);
+    await waitFor(() => expect(screen.queryByTestId('sheet')).toBeNull());
+  });
+
+  it("a commenter's avatar in the sheet opens their profile; your own handle opens Profile", async () => {
+    const { post, theirs, mine } = await twoComments();
+    const r = await start();
+    await fireEvent.press(within(await screen.findByTestId(`feed-post-${post.id}`)).getByRole('button', { name: 'Comment, 2 comments' }));
+    await waitFor(() => expect(within(sheet()).getAllByTestId(/^comment-row-/)).toHaveLength(2));
+    expect(within(sheet()).getByTestId(`comment-avatar-${theirs.id}`).props.accessibilityRole).toBe('link');
+    await fireEvent.press(within(screen.getByTestId(`comment-row-${mine.id}`)).getByTestId('comment-author'));
+    expect(r.path()).toBe('/profile');
+  });
+
+  it("an inline comment's author on the post opens their profile", async () => {
+    const { post, theirs } = await twoComments();
+    const r = await start();
+    const c = await screen.findByTestId(`feed-post-${post.id}`);
+    await fireEvent.press(within(c).getByTestId(`post-comment-author-${theirs.id}`));
+    expect(r.path()).toBe(`/user/${userIdFor(FRIEND.handle)}`);
   });
 
   it('above seven comments the post shows "View all N comments", which opens the whole thread', async () => {
@@ -269,7 +307,7 @@ describe('comments', () => {
     // The reply lands in its opened thread, answering FRIEND, and the composer is a comment box again.
     await waitFor(() => expect(within(sheet()).getAllByTestId(/^comment-row-/)).toHaveLength(2));
     const rows = within(sheet()).getAllByTestId(/^comment-row-/);
-    expect(within(rows[1]!).getByTestId('comment-mention').props.children).toBe(`@${FRIEND.handle} `);
+    expect(within(rows[1]!).getByTestId('comment-mention').props.children).toBe(`@${FRIEND.handle}`);
     expect(within(sheet()).queryByTestId('comment-reply-bar')).toBeNull();
     expect(within(sheet()).getByLabelText('Add a comment').props.value).toBe('');
     expect(within(sheet()).getByRole('button', { name: `Hide replies to @${FRIEND.handle}` })).toBeTruthy();

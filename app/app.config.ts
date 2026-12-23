@@ -43,8 +43,9 @@ const config: ExpoConfig = {
   // build profile names in eas.json). An update is only ever offered to binaries with the same
   // runtime version, and `fingerprint` derives that from the native project itself (dependencies,
   // plugins, this file's native settings): a JS update can never reach a binary that lacks a native
-  // module it needs, and nobody has to remember to bump anything. Checked at launch, applied on the
-  // next one. The store guidelines allow this for fixes, not for changing what the app does.
+  // module it needs, and nobody has to remember to bump anything. Checked at launch and on every
+  // return from the background, and applied right away (src/features/updates/applier.ts) rather
+  // than on the next cold launch. The store guidelines allow this for fixes, not for changing what the app does.
   runtimeVersion: { policy: 'fingerprint' },
   updates: { url: `https://u.expo.dev/${EAS_PROJECT_ID}` },
   // 1024x1024, square corners, no alpha (design/brand/app-icon-1024.png): iOS rounds it itself.

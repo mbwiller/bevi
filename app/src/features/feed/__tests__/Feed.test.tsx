@@ -104,6 +104,16 @@ it("opens the actor's profile from a post", async () => {
   expect(r.path()).toBe(`/user/${post.actor.id}`);
 });
 
+it("opens the actor's profile from their name in the post's sentence", async () => {
+  const feed = await api.feed.getFeed({ limit: 20 });
+  const me = await api.profile.getMe();
+  const post = feed.items.find((p) => p.actor.id !== me.id)!;
+  const r = await start();
+
+  await fireEvent.press(within(await screen.findByTestId(`feed-post-${post.id}`)).getByTestId('post-actor-name'));
+  expect(r.path()).toBe(`/user/${post.actor.id}`);
+});
+
 it('opens the Bev from a post', async () => {
   const feed = await api.feed.getFeed({ limit: 20 });
   const post = feed.items.find((p) => p.type === 'RANKING')!;
