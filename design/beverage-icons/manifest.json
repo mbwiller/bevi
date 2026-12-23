@@ -55,9 +55,10 @@
   },
   "summary": {
     "catalog": 390,
-    "authored": 357,
-    "pending": 33,
-    "starterAuthored": 74,
+    "authored": 413,
+    "pending": 11,
+    "liveOnlyAuthored": 34,
+    "starterAuthored": 76,
     "starterTotal": 77,
     "livePostgresReconciled": false
   },
@@ -584,6 +585,37 @@
       "sourceModule": "scripts/icons/families/energy-expansion.mjs"
     },
     {
+      "slug": "angry-orchard-crisp-imperial",
+      "family": "production-packages",
+      "packageChoice": "US 12 fl oz standard can",
+      "references": [
+        {
+          "pageUrl": "https://www.smartandfinal.com/product/angry-orchard-crisp-apple-imperial-hard-cider-id-00087692017912",
+          "imageUrl": "https://images.cdn.smartandfinal.com/zoom/91ed62ef-58b3-419d-aa94-40199275e5e4.jpeg",
+          "observations": "Dark navy and blue field, gnarled branch with red apple above the white Angry Orchard wordmark, and a yellow Crisp Imperial banner.",
+          "inspectedAt": "2026-11-19",
+          "visuallyInspected": true
+        }
+      ],
+      "uncertainty": "Representative package. Brand lettering and decorative details are simplified for tile-size recognition.",
+      "status": "needs-review",
+      "bevId": "ca78870e-d5ee-467a-b261-c7b3fe4c365a",
+      "name": "Angry Orchard Crisp Imperial",
+      "brand": "Angry Orchard",
+      "isStarter": false,
+      "styleVersion": "bevi-dimensional-v1",
+      "assets": {
+        "svg": "svg/angry-orchard-crisp-imperial.svg",
+        "portableSvg": "portable-svg/angry-orchard-crisp-imperial.svg",
+        "png": "png/angry-orchard-crisp-imperial.png",
+        "svgSha256": "59888736bdcc02891134932af6daa910203bd7cf98afcbc2cf0ac8be657704e3",
+        "portableSvgSha256": "0344cd477ff624774d2d4d1ed2a6e1e1479d89224274d77da8ad3e809af0cc18",
+        "pngSha256": "3e665a43c093f6ffc08250e794c1c2a2c31b1f0d06dd78ae930ef3d760f7f46e",
+        "pngBytes": 127440
+      },
+      "sourceModule": "scripts/icons/families/production-packages.mjs"
+    },
+    {
       "slug": "simply-apple",
       "family": "simply-juice-carafe",
       "packageChoice": "US 52 fl oz Simply Apple clear PET carafe; documented Winter Edition Look seasonal label selected for size-unspecified catalog row.",
@@ -784,6 +816,37 @@
       "sourceModule": "scripts/icons/families/tea-batch.mjs"
     },
     {
+      "slug": "arizona-half-and-half",
+      "family": "iced-tea-pet-bottle",
+      "status": "needs-review",
+      "packageChoice": "Documented US full-sugar AriZona Arnold Palmer Half & Half PET bottle with the 100% Natural label.",
+      "references": [
+        {
+          "pageUrl": "https://www.thirstydudes.com/review/arizona-arnold-palmer-half-iced-tea-half-lemonade-4814",
+          "imageUrl": "https://www.thirstydudes.com/img/cache/8b88dbc0f117917baeb7b53cf3dc0bf7_1488918651.jpg",
+          "observations": "Dated 2017 review identifies the full-sugar recipe and shows a white closure, clear amber neck, black portrait label and red and yellow lettering.",
+          "inspectedAt": "2026-11-26",
+          "visuallyInspected": true
+        }
+      ],
+      "uncertainty": "The catalog name has no Lite or Diet qualifier. The artwork uses the documented full-sugar presentation with a simplified portrait.",
+      "bevId": "e9b9fe9d-fe79-5561-95a2-7c45b476ea36",
+      "name": "Arizona Half & Half",
+      "brand": "Arizona",
+      "isStarter": false,
+      "styleVersion": "bevi-dimensional-v1",
+      "assets": {
+        "svg": "svg/arizona-half-and-half.svg",
+        "portableSvg": "portable-svg/arizona-half-and-half.svg",
+        "png": "png/arizona-half-and-half.png",
+        "svgSha256": "090eeeb2d9b21f06eef17e9dbe618f8c96631293ecb25b5a902f88afe49bcd8c",
+        "portableSvgSha256": "33e233685946fe4db45de3d3f3084d2d98a70603e5c8af5f5ad47a7d3786f19a",
+        "pngSha256": "fb254d95b2769fa9906f6eb03dbcf3d085bb2e9802fa3724789f01895fc25a96",
+        "pngBytes": 87731
+      },
+      "sourceModule": "scripts/icons/families/catalog-gap-five.mjs"
+    },
+    {
       "slug": "arizona-peach-tea",
       "family": "tea-researched-batch",
       "packageChoice": "US 20 fl oz Peach Tea Tall Boy PET bottle, white cap and tiled peach/cream geometric sleeve.",
@@ -906,6 +969,68 @@
         "pngBytes": 44926
       },
       "sourceModule": "scripts/icons/families/water-expansion.mjs"
+    },
+    {
+      "slug": "ayrloom-root-beer",
+      "family": "infused-root-beer-slim-can",
+      "packageChoice": "US 12 fl oz Ayrloom Root Beer, the cannabis-infused can shown on the maker’s page.",
+      "status": "needs-review",
+      "references": [
+        {
+          "pageUrl": "https://ayrloom.com/products/root-beer",
+          "imageUrl": "https://ayrloom.com/cdn/shop/files/ayr-12oz-rootbeer-10mg-683116db93bff.png?width=500",
+          "observations": "Cream slim can with tan and coral panels, a pale graphic above the dark wordmark and a coral 10mg marker.",
+          "inspectedAt": "2026-11-28",
+          "visuallyInspected": true
+        }
+      ],
+      "uncertainty": "Small label and artwork details are simplified.",
+      "bevId": "5e770a44-04f0-41f8-9ae9-d188045b8295",
+      "name": "Aryloom Rootbeer",
+      "brand": "aryloom",
+      "isStarter": false,
+      "styleVersion": "bevi-dimensional-v1",
+      "assets": {
+        "svg": "svg/ayrloom-root-beer.svg",
+        "portableSvg": "portable-svg/ayrloom-root-beer.svg",
+        "png": "png/ayrloom-root-beer.png",
+        "svgSha256": "bd53061997b4a50377143159b550f80c1df2ff64d8d2b47abe6cc843f2d1178d",
+        "portableSvgSha256": "d18bf835af05eacfba34e9edd79863c51447d4efe8a4e38ca422e79bdf46f955",
+        "pngSha256": "abd4c38fa23bb2bfce712b134908c5e1b29738f077b6bc8941e5508ace0d960a",
+        "pngBytes": 113331
+      },
+      "sourceModule": "scripts/icons/families/user-added-packages.mjs"
+    },
+    {
+      "slug": "bai-kula-watermelon",
+      "family": "production-packages",
+      "packageChoice": "US 18 fl oz WonderWater bottle",
+      "references": [
+        {
+          "pageUrl": "https://www.gianteagle.com/grocery/search/product/00813694026696",
+          "imageUrl": "https://images.media.gianteagle.com/00813694026696-c39100ac-9968-4466-b72a-d1a13073c074.jpg?fill=solid&fit=fill&h=512&pad=13&w=512",
+          "observations": "Pink-red liquid, green screw cap, white wrap label, black bai wordmark and illustrated watermelon slice.",
+          "inspectedAt": "2026-11-19",
+          "visuallyInspected": true
+        }
+      ],
+      "uncertainty": "Representative package. Brand lettering and decorative details are simplified for tile-size recognition.",
+      "status": "needs-review",
+      "bevId": "d9058fa3-5d16-4155-8670-dbfcd0164072",
+      "name": "Bai Kula Watermelon",
+      "brand": "Bai",
+      "isStarter": false,
+      "styleVersion": "bevi-dimensional-v1",
+      "assets": {
+        "svg": "svg/bai-kula-watermelon.svg",
+        "portableSvg": "portable-svg/bai-kula-watermelon.svg",
+        "png": "png/bai-kula-watermelon.png",
+        "svgSha256": "b43e1aab2bf035efc3d60007851783c8cc17940d65e696e5123e16d09ae8c5dc",
+        "portableSvgSha256": "7e56b540430f98f87222590dcbb6d5c1713dfec0b08bed0c85427be26653738d",
+        "pngSha256": "702394554b2dd67fb7a69a0692ab5dab367593ee3103dbd33e11b4202fa5764a",
+        "pngBytes": 76461
+      },
+      "sourceModule": "scripts/icons/families/production-packages.mjs"
     },
     {
       "slug": "bang-blue-razz",
@@ -1763,6 +1888,37 @@
       "sourceModule": "scripts/icons/families/redraw-glass-bottles.mjs"
     },
     {
+      "slug": "tiger-sugar-brown-sugar-boba-milk-tea",
+      "family": "cafe-milk-tea-cup",
+      "status": "needs-review",
+      "packageChoice": "US Tiger Sugar T5 Black Tea Latte with cream mousse and brown sugar boba in a clear café cup.",
+      "references": [
+        {
+          "pageUrl": "https://www.visithowardcounty.com/listings/tiger-sugar-ellicott-city/8770/",
+          "imageUrl": "https://assets.simpleviewinc.com/simpleview/image/upload/crm/howardcounty/I7RyXqWQ_15A0B0AB-5056-B3A8-495993E03A2B9FF5-15a0b01d5056b3a_15a0b103-5056-b3a8-4921d06112ef90fd.jpg",
+          "observations": "T5 shows a dark tea base, cream mousse and a black Tiger Sugar cup mark. The menu explicitly lists brown sugar boba.",
+          "inspectedAt": "2026-11-26",
+          "visuallyInspected": true
+        }
+      ],
+      "uncertainty": "The classic milk tea subtype supports the black tea latte interpretation. Tiger Sugar also sells a separate brown sugar fresh-milk drink.",
+      "bevId": "fdf715a1-7783-58b2-b657-d9afad7530c4",
+      "name": "Brown Sugar Boba Milk Tea (Tiger Sugar)",
+      "brand": "Tiger Sugar",
+      "isStarter": true,
+      "styleVersion": "bevi-dimensional-v1",
+      "assets": {
+        "svg": "svg/tiger-sugar-brown-sugar-boba-milk-tea.svg",
+        "portableSvg": "portable-svg/tiger-sugar-brown-sugar-boba-milk-tea.svg",
+        "png": "png/tiger-sugar-brown-sugar-boba-milk-tea.png",
+        "svgSha256": "7e518873762d913d8cd95c53e1aba9f709e98a031bcf8f9d3ca984e01576eee4",
+        "portableSvgSha256": "3e0199b6777d074b38676c1037951f66197d4e0a3cf68833bd3380c2522d86b8",
+        "pngSha256": "bd065ffe06dc68086f97994b38d109f4aa169e8a99049dc6f861d68aa800bc93",
+        "pngBytes": 106903
+      },
+      "sourceModule": "scripts/icons/families/catalog-gap-five.mjs"
+    },
+    {
       "slug": "bubly-blackberry",
       "family": "sparkling-standard-can",
       "packageChoice": "US 12 fl oz aluminum can; promotional raised pull tab rendered closed to match frozen can perspective.",
@@ -2280,6 +2436,37 @@
       "sourceModule": "scripts/icons/families/redraw-energy-siblings.mjs"
     },
     {
+      "slug": "celsius-green-apple-cherry",
+      "family": "production-packages",
+      "packageChoice": "US 12 fl oz slim can",
+      "references": [
+        {
+          "pageUrl": "https://www.walmart.com/ip/2339371785",
+          "imageUrl": "https://i5.walmartimages.com/seo/CELSIUS-Sparkling-Green-Apple-Cherry-Functional-Essential-Energy-Drink-12-fl-oz-Single-Can_d2e0c49e-5b96-453a-b05f-ad52908b9c3c.3e813b3949ac1ed017d942c15c9dc598.jpeg",
+          "observations": "Silver body, green and gray Celsius mark, green apple and paired red cherries above a black and silver footer.",
+          "inspectedAt": "2026-11-19",
+          "visuallyInspected": true
+        }
+      ],
+      "uncertainty": "Representative package. Brand lettering and decorative details are simplified for tile-size recognition.",
+      "status": "needs-review",
+      "bevId": "26f77b3d-12be-4b47-8a75-555d8d5efb89",
+      "name": "Celsius Green Apple Cherry",
+      "brand": "Celsius",
+      "isStarter": false,
+      "styleVersion": "bevi-dimensional-v1",
+      "assets": {
+        "svg": "svg/celsius-green-apple-cherry.svg",
+        "portableSvg": "portable-svg/celsius-green-apple-cherry.svg",
+        "png": "png/celsius-green-apple-cherry.png",
+        "svgSha256": "9b4743a69e439699e798882fa76cd85081a1eb551ae9d4b8f7ff4b56b4338bbe",
+        "portableSvgSha256": "189824c9c33d581806f5c98f3cc49fac7326ae71f5851fdbe56c1d9892d20826",
+        "pngSha256": "ffc3aa80212aa99cc9dc801980c2b02ce6daf1968859c3668d6f6ac9fd9548b8",
+        "pngBytes": 87350
+      },
+      "sourceModule": "scripts/icons/families/production-packages.mjs"
+    },
+    {
       "slug": "celsius-sparkling-cola",
       "family": "celsius-slim-can",
       "packageChoice": "Representative US 12 fl oz / 355mL CELSIUS COLA aluminum can, exact inspected package.",
@@ -2497,6 +2684,37 @@
       "sourceModule": "scripts/icons/families/soda-expansion.mjs"
     },
     {
+      "slug": "gong-cha-classic-milk-tea",
+      "family": "cafe-milk-tea-cup",
+      "packageChoice": "Canadian Pearl Milk Tea presentation, with the red Gong cha seal and a mound of tapioca at the rim.",
+      "references": [
+        {
+          "pageUrl": "https://www.skipthedishes.com/gongcha-port-credit-lakeshore",
+          "imageUrl": "https://menu-images-static.skipthedishes.com/images/resized/item-4f90df05492fe5363182.png",
+          "inspectedAt": "2026-11-19",
+          "visuallyInspected": true,
+          "observations": "Tan tea, flared clear cup, centered red seal above the dark Gong cha wordmark; the menu serving shows pearls piled at the lip."
+        }
+      ],
+      "uncertainty": "Cup artwork is simplified for small-size legibility. Drink size and optional toppings can vary by location.",
+      "status": "needs-review",
+      "bevId": "a02ba7f4-7ef0-5591-b3d3-0f0fd69aa585",
+      "name": "Classic Milk Tea (Gong Cha)",
+      "brand": "Gong Cha",
+      "isStarter": false,
+      "styleVersion": "bevi-dimensional-v1",
+      "assets": {
+        "svg": "svg/gong-cha-classic-milk-tea.svg",
+        "portableSvg": "portable-svg/gong-cha-classic-milk-tea.svg",
+        "png": "png/gong-cha-classic-milk-tea.png",
+        "svgSha256": "20d95b113bedac3ae0ab1b13a95796a777fd22f2176d5932b44018b8510d60f7",
+        "portableSvgSha256": "d90c8eb7f6a94978db64ba8f81470183e2ef17b5bf9cab17f83e2f7aea4c71cc",
+        "pngSha256": "56d84c148d12038fdb7e46b3215aa35fb8deb9554c0b0a26af87ad1d723a9025",
+        "pngBytes": 116779
+      },
+      "sourceModule": "scripts/icons/families/branded-boba.mjs"
+    },
+    {
       "slug": "kung-fu-tea-classic-milk-tea",
       "family": "cafe-milk-tea-cup",
       "packageChoice": "US Kung Fu Milk Tea (signature Earl Grey, cane sugar and milk powder), iced in the clear tapered café cup shown by the brand; no added topping. Exact cup volume unspecified.",
@@ -2571,6 +2789,37 @@
         "pngBytes": 113380
       },
       "sourceModule": "scripts/icons/families/redraw-coffee-bottles.mjs"
+    },
+    {
+      "slug": "aslan-coastal-pils",
+      "packageChoice": "US 12 fl oz Aslan Coastal Pils German-style pilsner in the black, cream and red can.",
+      "uncertainty": "The submission gives no brewery. Aslan is supported by the exact product name and the brewery’s Washington listing.",
+      "family": "beer-standard-can",
+      "status": "needs-review",
+      "references": [
+        {
+          "pageUrl": "https://www.aslanbrewing.com/beers/coastal-pils",
+          "imageUrl": "https://static1.squarespace.com/static/65f1f587468b29084f89121a/t/6696f23fbbd10e72b8d2aded/1721168447296/Copy_of_coastalpils.jpg?format=750w",
+          "observations": "The brewery photo shows the black can with gold top, diagonal cream and gold sash, red borders and a small shield.",
+          "inspectedAt": "2026-11-28",
+          "visuallyInspected": true
+        }
+      ],
+      "bevId": "6b921473-047e-4a13-b22a-70413a1c6ba0",
+      "name": "Coastal pils",
+      "brand": null,
+      "isStarter": false,
+      "styleVersion": "bevi-dimensional-v1",
+      "assets": {
+        "svg": "svg/aslan-coastal-pils.svg",
+        "portableSvg": "portable-svg/aslan-coastal-pils.svg",
+        "png": "png/aslan-coastal-pils.png",
+        "svgSha256": "4d8438bc8b444c5266600bf27c227532b594b785fae133f96a52d0e50dbb3b01",
+        "portableSvgSha256": "466adbd1bd049c10c80c38801c16cd81b0a1f9952d1c1468a5f38c29a482fd43",
+        "pngSha256": "85994c8665472c533f7f0b2a3474ac3489ac4e7c9e75b6084360fcc2a73334c8",
+        "pngBytes": 121545
+      },
+      "sourceModule": "scripts/icons/families/coastal-pils-and-reel-logger.mjs"
     },
     {
       "slug": "coca-cola-cherry-zero-sugar",
@@ -2702,6 +2951,37 @@
         "pngBytes": 125368
       },
       "sourceModule": "scripts/icons/families/soda-final-expansion.mjs"
+    },
+    {
+      "slug": "tim-hortons-coffee",
+      "family": "hot-coffee-paper-cup",
+      "packageChoice": "Hot Original Blend served in the red Tim Hortons paper cup from the UK café menu.",
+      "status": "needs-review",
+      "references": [
+        {
+          "pageUrl": "https://timhortons.co.uk/menu",
+          "imageUrl": "https://timhortons.co.uk/assets/img/products/yktnaVZQy1oLmlt3OFtev9dhWF26sAQfDoPkp1pR.jpg",
+          "observations": "Open red cup with a white rim, near-black coffee and diagonal white wordmark.",
+          "inspectedAt": "2026-11-28",
+          "visuallyInspected": true
+        }
+      ],
+      "uncertainty": "The submission says Coffee. The brand’s Original Blend hot serving is used as the representative presentation.",
+      "bevId": "7edb221f-8a27-4b39-9976-aae6fccb53eb",
+      "name": "Coffee",
+      "brand": "Tim Hortons",
+      "isStarter": false,
+      "styleVersion": "bevi-dimensional-v1",
+      "assets": {
+        "svg": "svg/tim-hortons-coffee.svg",
+        "portableSvg": "portable-svg/tim-hortons-coffee.svg",
+        "png": "png/tim-hortons-coffee.png",
+        "svgSha256": "90e15b81c26a8f7a0f833e96c8f1afca6b2077d1a3abd0fc4187d5a43804d5e7",
+        "portableSvgSha256": "0178a5e0537e9db009b026c62bb22b98861935c407dde3c4797d027084d5af3e",
+        "pngSha256": "2733c9ad57b5b1f8d679ef31c5abb9385bcc8d0d7a9034a0617b79f86284c29a",
+        "pngBytes": 119930
+      },
+      "sourceModule": "scripts/icons/families/user-added-packages.mjs"
     },
     {
       "slug": "high-brew-mexican-vanilla",
@@ -2923,6 +3203,37 @@
         "pngBytes": 108871
       },
       "sourceModule": "scripts/icons/families/redraw-coffee-bottles.mjs"
+    },
+    {
+      "slug": "califia-farms-cold-brew-almond-milk",
+      "packageChoice": "US 10.5 fl oz Califia Farms Black & White Cold Brew Coffee with Almondmilk.",
+      "family": "catalog-coffee-and-lemonade",
+      "status": "needs-review",
+      "references": [
+        {
+          "pageUrl": "https://www.instacart.com/products/3196933-califia-farms-black-white-cold-brew-coffee-with-almondmilk-10-5-oz",
+          "imageUrl": "https://www.instacart.com/image-server/1864x1864/www.instacart.com/assets/domains/product-image/file/large_a38aee5c-5ec5-4a22-945d-2744fd53510d.png",
+          "observations": "Tan drink, short black cap, curving bottle waist, cream shoulder and black label with white Cold Brew lettering.",
+          "inspectedAt": "2026-11-19",
+          "visuallyInspected": true
+        }
+      ],
+      "uncertainty": "Representative documented US package. Fine print and small artwork are simplified.",
+      "bevId": "769babf7-8666-5642-bd4d-75b08b2addd5",
+      "name": "Cold Brew Coffee with Almond Milk",
+      "brand": "Califia Farms",
+      "isStarter": false,
+      "styleVersion": "bevi-dimensional-v1",
+      "assets": {
+        "svg": "svg/califia-farms-cold-brew-almond-milk.svg",
+        "portableSvg": "portable-svg/califia-farms-cold-brew-almond-milk.svg",
+        "png": "png/califia-farms-cold-brew-almond-milk.png",
+        "svgSha256": "1d62971bbb9bc5ee2c9f5ff79bcb4591c669ed7926052e753ebebb4588246e51",
+        "portableSvgSha256": "9eb9a6d63dd7b79654fbb33a793fc21b742082c39d275a16b6cb8e0e4e29eae7",
+        "pngSha256": "eb0ed27610b0c5e2a897f07de97a04aa517e65f84f26c0fa937e2f6dd43dd8ac",
+        "pngBytes": 85465
+      },
+      "sourceModule": "scripts/icons/families/catalog-coffee-and-lemonade.mjs"
     },
     {
       "slug": "stok-cold-brew-not-too-sweet",
@@ -3147,6 +3458,37 @@
         "pngBytes": 149779
       },
       "sourceModule": "scripts/icons/families/redraw-ocean-spray.mjs"
+    },
+    {
+      "slug": "bloom-pop-crisp-apple",
+      "family": "production-packages",
+      "packageChoice": "US 12 fl oz standard can, seasonal Bloom Pop prebiotic soda.",
+      "references": [
+        {
+          "pageUrl": "https://www.kroger.com/p/bloom-pop-crisp-apple-prebiotic-soda-can/0084259514230?fulfillment=PICKUP",
+          "imageUrl": "https://www.kroger.com/product/images/xlarge/front/0084259514230",
+          "observations": "Red top band, golden upper field and creamy-pink lower field, green Bloom and white Pop lettering, oversized red apple. The package clearly identifies Bloom Pop as prebiotic soda.",
+          "inspectedAt": "2026-11-19",
+          "visuallyInspected": true
+        }
+      ],
+      "uncertainty": "Representative package. Brand lettering and decorative details are simplified for tile-size recognition.",
+      "status": "needs-review",
+      "bevId": "c10350bf-8ab2-4443-9a8e-195262350f13",
+      "name": "Crisp Apple Bloom Pop",
+      "brand": "Bloom",
+      "isStarter": false,
+      "styleVersion": "bevi-dimensional-v1",
+      "assets": {
+        "svg": "svg/bloom-pop-crisp-apple.svg",
+        "portableSvg": "portable-svg/bloom-pop-crisp-apple.svg",
+        "png": "png/bloom-pop-crisp-apple.png",
+        "svgSha256": "d6227b3317e167ad00c22733da7c290b8736d670d234e450b41f2532714201e2",
+        "portableSvgSha256": "f342cb58a05bcc4126277287da277e6484e8f6dde5fbd997bb07d9e8a63ed0a0",
+        "pngSha256": "cdced8726540b80af8d1bb1ae3286446f7451c6798bd75b95e4cc06607c6e579",
+        "pngBytes": 130862
+      },
+      "sourceModule": "scripts/icons/families/production-packages.mjs"
     },
     {
       "slug": "crush-grape",
@@ -3953,6 +4295,37 @@
       "sourceModule": "scripts/icons/families/redraw-lagers-jack-coke.mjs"
     },
     {
+      "slug": "metier-double-play-lager",
+      "family": "beer-standard-can",
+      "packageChoice": "US 12 fl oz Métier Double Play Lager.",
+      "status": "needs-review",
+      "references": [
+        {
+          "pageUrl": "https://metierbrewing.com/beers/double-play-lager/",
+          "imageUrl": "https://metierbrewing.com/wp-content/uploads/2026/06/Double-Play-Lager_PNG-552x1024.png",
+          "observations": "The manufacturer image shows pale blue sky, a green baseball field with players, dark blue title and a white MBC mark.",
+          "inspectedAt": "2026-11-28",
+          "visuallyInspected": true
+        }
+      ],
+      "uncertainty": "The submission repeats the product name in its brand field. Métier is supported by the name and the Seattle Mariners ballpark listing. The ballpark scene is simplified.",
+      "bevId": "37a824ca-0d79-4a77-9e0c-8e937faa10a8",
+      "name": "Double play Lager",
+      "brand": "Double play",
+      "isStarter": false,
+      "styleVersion": "bevi-dimensional-v1",
+      "assets": {
+        "svg": "svg/metier-double-play-lager.svg",
+        "portableSvg": "portable-svg/metier-double-play-lager.svg",
+        "png": "png/metier-double-play-lager.png",
+        "svgSha256": "66cc017ac48fcebd6c40460dc042868cd2205cceeb2369b8b51f2d2aa4ba8e62",
+        "portableSvgSha256": "b7a59ce07ad22120f7da8639a1a0463c9147e5d2892087470379f59f56d9a678",
+        "pngSha256": "cbf98d4d73a0d7dd9564267fba87d50b77d47c4ec42a7cfa0a9bb45f0804a838",
+        "pngBytes": 133031
+      },
+      "sourceModule": "scripts/icons/families/user-added-packages.mjs"
+    },
+    {
       "slug": "starbucks-doubleshot-energy-coffee",
       "family": "starbucks-doubleshot-energy-can",
       "packageChoice": "US 15 fl oz (443 mL) Starbucks Doubleshot Energy can, Coffee flavor, in the design the manufacturer portal shows now (green wordmark, green, caramel and brown wave). PepsiCo Partners lists it under the catalog name, \"Starbucks Doubleshot Energy Coffee\", as a 12 x 15oz can, UPC 012000028472; Coffee is the plain flavor of the six Energy flavors listed there. The can is drawn a little shorter than the 16 oz energy cans, at the same width.",
@@ -4339,6 +4712,37 @@
       "sourceModule": "scripts/icons/families/redraw-served.mjs"
     },
     {
+      "slug": "schilling-excelsior-imperial-apple",
+      "family": "hard-cider-can",
+      "packageChoice": "US 12 fl oz Schilling Excelsior Imperial Apple hard cider.",
+      "status": "needs-review",
+      "references": [
+        {
+          "pageUrl": "https://shop.parkplazaliquor.com/products/schilling-excelsior-imperial-apple-12oz-can",
+          "imageUrl": "https://shop.parkplazaliquor.com/cdn/shop/files/SchillingExcelsiorImperialApple12ozCans.png?v=1769717260",
+          "observations": "Navy can with red Excelsior lettering and a yellow giraffe in a space helmet, confirmed against the named Schilling Imperial Apple product.",
+          "inspectedAt": "2026-11-26",
+          "visuallyInspected": true
+        }
+      ],
+      "uncertainty": "Representative documented packaging or serving. Small label and garnish details are simplified.",
+      "bevId": "ed958214-ffeb-48d8-b765-66b568e3830c",
+      "name": "Excelsior Shilling Apple",
+      "brand": null,
+      "isStarter": false,
+      "styleVersion": "bevi-dimensional-v1",
+      "assets": {
+        "svg": "svg/schilling-excelsior-imperial-apple.svg",
+        "portableSvg": "portable-svg/schilling-excelsior-imperial-apple.svg",
+        "png": "png/schilling-excelsior-imperial-apple.png",
+        "svgSha256": "8abde5c5458cd87dad0ea72698762d3c656294a64eeb35d074bb73078468310e",
+        "portableSvgSha256": "d42f724b280eb348bbcf03c077ef2dcf4e6d94902c1971e6782baf0b5973377d",
+        "pngSha256": "b00f6c577dfd2311977e58f67b68ac354abbe3784e338371dce4765c95e15408",
+        "pngBytes": 146684
+      },
+      "sourceModule": "scripts/icons/families/user-added-alcohol.mjs"
+    },
+    {
       "slug": "fanta-grape",
       "family": "fanta-standard-can",
       "packageChoice": "Representative US 12 fl oz / 355mL fanta-grape aluminum can, exact individually inspected package.",
@@ -4568,6 +4972,161 @@
         "pngBytes": 153793
       },
       "sourceModule": "scripts/icons/families/redraw-faygo-ramune.mjs"
+    },
+    {
+      "slug": "nescafe-frappe-caramel",
+      "family": "served-blended-coffee",
+      "status": "needs-review",
+      "packageChoice": "Nescafé’s recipe serving in a tall faceted glass with cream and caramel.",
+      "uncertainty": "The catalog lists blended coffee. The Nescafé recipe is a representative prepared serving of that formulation.",
+      "references": [
+        {
+          "pageUrl": "https://www.nescafe.com/recipes/caramel-frappe",
+          "imageUrl": "https://www.nescafe.com/sites/default/files/styles/image_webp_conversion/public/2023-04/_0021s_0000_4078P_Caramel-Frappe_RecipeAsset_EndStep_770x770.jpg.webp?itok=Y9dMObNt",
+          "inspectedAt": "2026-11-19",
+          "visuallyInspected": true,
+          "observations": "Warm tan blended drink in an upright faceted tumbler, topped with white cream and golden caramel."
+        }
+      ],
+      "bevId": "6695bffe-48c6-5412-8d4f-ef724319750a",
+      "name": "Frappe Caramel",
+      "brand": "Nescafe",
+      "isStarter": false,
+      "styleVersion": "bevi-dimensional-v1",
+      "assets": {
+        "svg": "svg/nescafe-frappe-caramel.svg",
+        "portableSvg": "portable-svg/nescafe-frappe-caramel.svg",
+        "png": "png/nescafe-frappe-caramel.png",
+        "svgSha256": "b62013aa9430a4fa645c3fb72c1be5676a832953ec02d612ced33bbd14741299",
+        "portableSvgSha256": "d37bb2554159f17dce0d21d3af991160df6e369ac25cf3b440e4db8cd0da883b",
+        "pngSha256": "cb7a7718ed819c36e07a638d55e5f0669e284f285c579868aaa44bb46f8c9817",
+        "pngBytes": 132970
+      },
+      "sourceModule": "scripts/icons/families/lychee-and-caramel.mjs"
+    },
+    {
+      "slug": "starbucks-frappuccino-caramel",
+      "packageChoice": "Starbucks café Caramel Frappuccino blended beverage with whipped cream and caramel drizzle.",
+      "family": "catalog-coffee-and-lemonade",
+      "status": "needs-review",
+      "references": [
+        {
+          "pageUrl": "https://www.ranker.com/list/best-starbucks-frappuccinos/ranker-food",
+          "imageUrl": "https://imgix.ranker.com/user_node_img/50098/1001940826/original/caramel-frappuccino-blended-coffee-photo-u4?auto=format&w=650",
+          "observations": "Warm tan blended base with caramel over the whipped cream and green Siren on the cup.",
+          "inspectedAt": "2026-11-19",
+          "visuallyInspected": true
+        }
+      ],
+      "uncertainty": "The catalog subtype is blended coffee, so the icon depicts the named café recipe. Cup and presentation can vary by venue.",
+      "bevId": "6f448307-6277-55d4-8263-46ef7875d8dd",
+      "name": "Frappuccino Caramel",
+      "brand": "Starbucks",
+      "isStarter": false,
+      "styleVersion": "bevi-dimensional-v1",
+      "assets": {
+        "svg": "svg/starbucks-frappuccino-caramel.svg",
+        "portableSvg": "portable-svg/starbucks-frappuccino-caramel.svg",
+        "png": "png/starbucks-frappuccino-caramel.png",
+        "svgSha256": "ec222d1c9f9deb9025b673aa4e0fb0f1e0d07ced730f4e1d3f90b7b8eb809dfd",
+        "portableSvgSha256": "f820955ac1b4972356e1faaaa4271fd14fe7cfaa6a1018f9cda06837b901193a",
+        "pngSha256": "1eb49eb52e5615d8335d440f29feafa4a9653066d3bb9f4244e2ade1c75870e4",
+        "pngBytes": 145217
+      },
+      "sourceModule": "scripts/icons/families/catalog-coffee-and-lemonade.mjs"
+    },
+    {
+      "slug": "starbucks-frappuccino-coffee",
+      "packageChoice": "Starbucks café Coffee Frappuccino blended beverage, without whipped cream.",
+      "family": "catalog-coffee-and-lemonade",
+      "status": "needs-review",
+      "references": [
+        {
+          "pageUrl": "https://ichioshi.smt.docomo.ne.jp/articles/common/502870",
+          "imageUrl": "https://imgcp.aacdn.jp/img-a/1200/auto/aa/gm/article/5/0/2/7/1/4/202403271038/orig__Medium_5028703.jpg",
+          "observations": "Plain café blend with a light tan foamy surface, no whipped cream and the Siren on the clear vessel.",
+          "inspectedAt": "2026-11-19",
+          "visuallyInspected": true
+        }
+      ],
+      "uncertainty": "The catalog subtype is blended coffee, so the icon depicts the named café recipe. Cup and presentation can vary by venue.",
+      "bevId": "3b1b8189-349b-5aff-af1b-29f908cd82fc",
+      "name": "Frappuccino Coffee",
+      "brand": "Starbucks",
+      "isStarter": false,
+      "styleVersion": "bevi-dimensional-v1",
+      "assets": {
+        "svg": "svg/starbucks-frappuccino-coffee.svg",
+        "portableSvg": "portable-svg/starbucks-frappuccino-coffee.svg",
+        "png": "png/starbucks-frappuccino-coffee.png",
+        "svgSha256": "9545db89a2de7d19d8d9c0d4b62a8017b9b51a977345a6e93a95bd074e0c4c06",
+        "portableSvgSha256": "7a06932515e1acea6c093bd3750dd478792ebb64b131f948ac416030e4e0a797",
+        "pngSha256": "ca42dc1b85c2b0076bd0470a72230954f18234a3ce29e6f9064da8a1b79c1d07",
+        "pngBytes": 105714
+      },
+      "sourceModule": "scripts/icons/families/catalog-coffee-and-lemonade.mjs"
+    },
+    {
+      "slug": "starbucks-frappuccino-mocha",
+      "packageChoice": "Starbucks café Mocha Frappuccino blended beverage, with whipped cream in a clear domed cup.",
+      "family": "catalog-coffee-and-lemonade",
+      "status": "needs-review",
+      "references": [
+        {
+          "pageUrl": "https://freighthouse-106805.square.site/product/mocha-frappuccino-blended-coffee/76",
+          "imageUrl": "https://131138561.cdn6.editmysite.com/uploads/1/3/1/1/131138561/YVS2SV22MOYWP65DD32SIRK7.png",
+          "observations": "Dark chocolate-brown blended coffee, whipped cream, green straw and Siren on a clear cup.",
+          "inspectedAt": "2026-11-19",
+          "visuallyInspected": true
+        }
+      ],
+      "uncertainty": "The catalog subtype is blended coffee, so the icon depicts the named café recipe. Cup and presentation can vary by venue.",
+      "bevId": "448ba352-a6bc-59f2-a3ce-0c04a3aaf283",
+      "name": "Frappuccino Mocha",
+      "brand": "Starbucks",
+      "isStarter": true,
+      "styleVersion": "bevi-dimensional-v1",
+      "assets": {
+        "svg": "svg/starbucks-frappuccino-mocha.svg",
+        "portableSvg": "portable-svg/starbucks-frappuccino-mocha.svg",
+        "png": "png/starbucks-frappuccino-mocha.png",
+        "svgSha256": "b0131b5c51b171b46600a07b5c4c4366773329037fe98d6ce01b0791c6d95aaf",
+        "portableSvgSha256": "1baf2eda5e74d74be041297ee5486ae1f59212b60ba78402aa3564665cc4a939",
+        "pngSha256": "e86371bc0aab803e4d000f067ca3bff299d1bba3a755fb9ce5fcce29bfc0fdaa",
+        "pngBytes": 128131
+      },
+      "sourceModule": "scripts/icons/families/catalog-coffee-and-lemonade.mjs"
+    },
+    {
+      "slug": "starbucks-frappuccino-vanilla",
+      "family": "catalog-coffee-and-lemonade",
+      "status": "needs-review",
+      "packageChoice": "Starbucks café Vanilla Bean Crème Frappuccino in a clear dome-lid cup.",
+      "references": [
+        {
+          "pageUrl": "https://eaten.io/post/a573f02c-f111-4210-a92d-121c24974066",
+          "imageUrl": "https://image.eatencdn.com/image/9c299864-2129-4e07-8140-bf7d7fb404bc/image.jpg",
+          "observations": "Pale vanilla blend, domed whipped cream, green straw and Siren mark.",
+          "inspectedAt": "2026-11-26",
+          "visuallyInspected": true
+        }
+      ],
+      "uncertainty": "The shared blended-coffee subtype and frappe aliases support a café serving, and the manufacturer documents Vanilla Bean Crème at https://www.starbucks.com/menu/product/440/iced. The bottle is a separate possible interpretation of the short catalog name.",
+      "bevId": "317683dc-482e-597f-b854-968bee7b650e",
+      "name": "Frappuccino Vanilla",
+      "brand": "Starbucks",
+      "isStarter": false,
+      "styleVersion": "bevi-dimensional-v1",
+      "assets": {
+        "svg": "svg/starbucks-frappuccino-vanilla.svg",
+        "portableSvg": "portable-svg/starbucks-frappuccino-vanilla.svg",
+        "png": "png/starbucks-frappuccino-vanilla.png",
+        "svgSha256": "201aeaf09491173f03b093e55b0dd4086bc5fd564250e0040504dd031eed46fb",
+        "portableSvgSha256": "5ba54e41b1d2dfade04ce8d8ce4d7390aa2aaac277115eb1e260879e8b48983e",
+        "pngSha256": "d8bcfe16a0221e64c6fcc18b239d4e0f250c016075887941f0b7aa74a1fdc676",
+        "pngBytes": 129259
+      },
+      "sourceModule": "scripts/icons/families/catalog-gap-five.mjs"
     },
     {
       "slug": "fresca-black-cherry-citrus",
@@ -5194,6 +5753,37 @@
       "sourceModule": "scripts/icons/families/tea-expansion.mjs"
     },
     {
+      "slug": "grande-starbucks-coffee",
+      "family": "starbucks-brewed-coffee-paper-cup",
+      "packageChoice": "Representative hot brewed Starbucks coffee in an open white café cup.",
+      "references": [
+        {
+          "pageUrl": "https://web.didiglobal.com/mx/food/salamanca-gua/starbucks-salamanca-power-town/5764607697157358099/",
+          "imageUrl": "https://img0.didiglobal.com/static/soda_public/img_93188ce36678c8c7e63bfd11b2545a84.jpg",
+          "inspectedAt": "2026-11-19",
+          "visuallyInspected": true,
+          "observations": "Black brewed coffee in an open tapered white paper cup with green Siren and visible dark coffee surface."
+        }
+      ],
+      "uncertainty": "Production specifies Grande and Starbucks Coffee. The illustration uses the standard hot brewed presentation without identifying a specific roast. The reference shows cup styling and contents rather than confirming its volume.",
+      "status": "needs-review",
+      "bevId": "f7ec8fa8-e15c-4979-9ef5-96b4244e5fce",
+      "name": "Grande Starbucks Coffee",
+      "brand": "Starbucks",
+      "isStarter": false,
+      "styleVersion": "bevi-dimensional-v1",
+      "assets": {
+        "svg": "svg/grande-starbucks-coffee.svg",
+        "portableSvg": "portable-svg/grande-starbucks-coffee.svg",
+        "png": "png/grande-starbucks-coffee.png",
+        "svgSha256": "ca8317581e10b0c607f9d8551f430bc56ca1c232c7248513796e2f4edba59887",
+        "portableSvgSha256": "f1896ebd7f42d75bcc93a13639f2993ad262ff7e70c7c16c88421bd7b4e1470e",
+        "pngSha256": "7b7c3d8d6a3579fea22f5a8e3cac946eae920b403f51f22cb53eb8011c7a9b7c",
+        "pngBytes": 139753
+      },
+      "sourceModule": "scripts/icons/families/matched-products-and-brewed-coffee.mjs"
+    },
+    {
       "slug": "welchs-100-grape-juice",
       "family": "welchs-juice-bottle",
       "packageChoice": "US 64 fl oz Welch's 100% Concord Grape Juice PET bottle, original without added calcium/fiber.",
@@ -5254,6 +5844,44 @@
         "pngBytes": 94373
       },
       "sourceModule": "scripts/icons/families/juice-batch.mjs"
+    },
+    {
+      "slug": "bolthouse-farms-green-goodness-juice",
+      "family": "smoothie-pet-bottle",
+      "packageChoice": "Current US retail 15.2 fl oz (450 mL) PET bottle of Green Goodness 100% juice smoothie, as shown on the brand product page (green cap, full-height green wrap label).",
+      "references": [
+        {
+          "pageUrl": "https://www.bolthouse.com/product/green-goodness/",
+          "imageUrl": "https://www.bolthouse.com/wp-content/uploads/sites/4/2016/01/071464240400_bhf_us_bev_15_pi_good_grn_front_520x720-260x360.png",
+          "observations": "Brand bottle reads Green Goodness and 100% Juice Smoothie on the same package, supporting shared artwork for the juice and smoothie classifications.",
+          "inspectedAt": "2026-11-26",
+          "visuallyInspected": true
+        },
+        {
+          "pageUrl": "https://www.fairwaymarket.com/product/bolthouse-farms-green-goodness-100-fruit-juice-smoothie-152-fl-oz-00071464240400",
+          "imageUrl": "https://storage.googleapis.com/images-prs-prd-c7e7986.prs.prd.v8.commerce.mi9cloud.com/product-images/zoom/00071464240400_1",
+          "inspectedAt": "2026-11-16",
+          "visuallyInspected": true,
+          "observations": "1500 px render of the bottle, slightly turned. Green cap with knurled sides; clear neck; label in mid green, fruit art at the top (pear, spinach, apple slice, pink peach, kiwi half) with a white round seal BOOSTED WITH SUPERFOOD GREENS; white script Bolthouse Farms wordmark on a slant; dark green band with GREEN (lime caps) and GOODNESS (white condensed caps); tilted white strip 100% JUICE SMOOTHIE; lower third a window onto the olive smoothie with two legal lines and 450 mL (15.2 FL. OZ.)."
+        }
+      ],
+      "uncertainty": "Both Green Goodness rows describe the same documented product. The recipe shares the existing package artwork; the two catalog IDs are retained.",
+      "status": "needs-review",
+      "bevId": "82073fb8-fefc-5c82-8f44-89fba13198cf",
+      "name": "Green Goodness",
+      "brand": "Bolthouse Farms",
+      "isStarter": false,
+      "styleVersion": "bevi-dimensional-v1",
+      "assets": {
+        "svg": "svg/bolthouse-farms-green-goodness-juice.svg",
+        "portableSvg": "portable-svg/bolthouse-farms-green-goodness-juice.svg",
+        "png": "png/bolthouse-farms-green-goodness-juice.png",
+        "svgSha256": "9d1aabe64c7d02dcddbdc9b49895272da4cd86e1799ae235ac200f4f448b6283",
+        "portableSvgSha256": "1b00242136fb5227b5e26576420d53c855b86eee5dacbf4c05838eaf42f6fa39",
+        "pngSha256": "f89eba137e7e0d09d3fefc0876cf29141be448807424a02a357aa68fa784ba44",
+        "pngBytes": 125103
+      },
+      "sourceModule": "scripts/icons/families/catalog-gap-five.mjs"
     },
     {
       "slug": "bolthouse-farms-green-goodness-smoothie",
@@ -5449,6 +6077,37 @@
       "sourceModule": "scripts/icons/families/tea-expansion.mjs"
     },
     {
+      "slug": "guayaki-yerba-mate-lemon-elation",
+      "family": "tea-expansion",
+      "packageChoice": "US Guayakí-branded Organic Yerba Mate Lemon Elation 15.5 fl oz tall can.",
+      "uncertainty": "The catalog names Guayakí, so the historical branded can is used. Ornament and seal are simplified.",
+      "status": "needs-review",
+      "references": [
+        {
+          "pageUrl": "https://www.walmart.com/ip/Pack-of-12-Guayaki-Lemon-Elation-Organic-Yerba-Mate-15-5-fl-oz/15209501483",
+          "imageUrl": "https://i5.walmartimages.com/seo/Pack-of-12-Guayaki-Lemon-Elation-Organic-Yerba-Mate-15-5-fl-oz_738a7ec7-3a2b-4c25-8353-7391ea748250.a556cb3a5644ccac24a763cfff56fa49.jpeg",
+          "observations": "Golden body, turquoise leaf medallion, plum-colored serif type, cream geometric ornament and silver seams.",
+          "inspectedAt": "2026-11-19",
+          "visuallyInspected": true
+        }
+      ],
+      "bevId": "fb97ea20-564f-5c57-b5d2-33c3b81f644d",
+      "name": "Guayaki Yerba Mate Lemon Elation",
+      "brand": "Guayaki",
+      "isStarter": false,
+      "styleVersion": "bevi-dimensional-v1",
+      "assets": {
+        "svg": "svg/guayaki-yerba-mate-lemon-elation.svg",
+        "portableSvg": "portable-svg/guayaki-yerba-mate-lemon-elation.svg",
+        "png": "png/guayaki-yerba-mate-lemon-elation.png",
+        "svgSha256": "6e46ddd5a6d65670b1c3c4418b4cc68a775c8006da3d1809252b1c6aabe41907",
+        "portableSvgSha256": "83766bb0852320b154e2189d51ffaddc63f343a7ad92083defcc660641d20573",
+        "pngSha256": "1128eba9be770753a06ba135994ce650c564e473ef4f1dbf6891eefc619d6b26",
+        "pngBytes": 120805
+      },
+      "sourceModule": "scripts/icons/families/packaged-tea.mjs"
+    },
+    {
       "slug": "guinness-draught",
       "family": "beer-tall-nitro-can",
       "packageChoice": "Representative US 14.9 fl oz / 440mL Guinness Draught Stout aluminum can; exact individually inspected package.",
@@ -5480,6 +6139,37 @@
       "sourceModule": "scripts/icons/families/beer-cans-expansion.mjs"
     },
     {
+      "slug": "guinness-on-tap",
+      "family": "served-stout-pint",
+      "packageChoice": "Guinness Draught in a branded tulip pint.",
+      "status": "needs-review",
+      "references": [
+        {
+          "pageUrl": "https://www.partykungen.se/olglas-guinness-profil-38308.html",
+          "imageUrl": "https://static.partyking.org/fit-in/1300x0/products/original/olglas-guinness-profil-1.jpg",
+          "observations": "Near-black stout with a cream head in a tulip glass with the harp and white Guinness name.",
+          "inspectedAt": "2026-11-26",
+          "visuallyInspected": true
+        }
+      ],
+      "uncertainty": "Representative documented packaging or serving. Small label and garnish details are simplified.",
+      "bevId": "067d4751-8cd7-4cd9-80ee-42092ff81869",
+      "name": "Guinness On Tap",
+      "brand": "Guinnness",
+      "isStarter": false,
+      "styleVersion": "bevi-dimensional-v1",
+      "assets": {
+        "svg": "svg/guinness-on-tap.svg",
+        "portableSvg": "portable-svg/guinness-on-tap.svg",
+        "png": "png/guinness-on-tap.png",
+        "svgSha256": "3a9fa11171cc45135f10f428caf015a85d5f9e844983b7d782712238fcc6cb36",
+        "portableSvgSha256": "a9ef814044513d3a43d9b781cc9d8cad8897f14c91382d976273ec0e88d684ea",
+        "pngSha256": "643c5e801e1ae1b06801238580d107d4d66206277e4023a4e9613bb1d6cf6593",
+        "pngBytes": 128301
+      },
+      "sourceModule": "scripts/icons/families/user-added-alcohol.mjs"
+    },
+    {
       "slug": "guru-organic-energy-original",
       "family": "guru-slim-can",
       "packageChoice": "US 12 fl oz (355 mL) GURU Organic Energy Original sleek can, current guruenergy.com packshot. Can drawn 70 units wide (l=65) from the measured 0.35 width/height, wider than the snippet narrow can (66).",
@@ -5509,6 +6199,37 @@
         "pngBytes": 107885
       },
       "sourceModule": "scripts/icons/families/redraw-energy-a.mjs"
+    },
+    {
+      "slug": "one-tree-apple-snowglobe",
+      "family": "hard-cider-longneck",
+      "packageChoice": "US One Tree Snowglobe longneck shown by the maker.",
+      "status": "needs-review",
+      "references": [
+        {
+          "pageUrl": "https://www.onetreehardcider.com/seasonal",
+          "imageUrl": "https://images.squarespace-cdn.com/content/v1/617335c409dc52510a5e8325/6bed7fc5-03de-4b9c-84ee-34adbbef088d/Snowglobe%2B%283%29.png?format=500w",
+          "observations": "Ruby-red bottle contents, white neck wrap and snowflake label around the round red tree seal.",
+          "inspectedAt": "2026-11-28",
+          "visuallyInspected": true
+        }
+      ],
+      "uncertainty": "Representative documented package. Small label art is simplified. The Shiraz submission gives no vintage.",
+      "bevId": "80c2ffde-a868-42ea-85e5-e5d942e61508",
+      "name": "Hard Cider",
+      "brand": "One Tree",
+      "isStarter": false,
+      "styleVersion": "bevi-dimensional-v1",
+      "assets": {
+        "svg": "svg/one-tree-apple-snowglobe.svg",
+        "portableSvg": "portable-svg/one-tree-apple-snowglobe.svg",
+        "png": "png/one-tree-apple-snowglobe.png",
+        "svgSha256": "0a689f4ce8412c8ae11c86c32da0cce56e74d08e057c5822d56d7e7393847f47",
+        "portableSvgSha256": "fb959c7658f82aed829abe1b157fbe101e9aa382665e077cfa11298dc20cc4ff",
+        "pngSha256": "f4fc8c7f02dc6dde10b4ccead654e1bbdcdde81137a98f31152b9ed0fe5dd939",
+        "pngBytes": 66444
+      },
+      "sourceModule": "scripts/icons/families/user-added-ciders-and-juice.mjs"
     },
     {
       "slug": "harmless-harvest-coconut-water",
@@ -5711,6 +6432,37 @@
       "sourceModule": "scripts/icons/families/redraw-root-beers.mjs"
     },
     {
+      "slug": "honest-tea-honey-green-tea",
+      "family": "honest-tea-pet",
+      "packageChoice": "US 16.9 fl oz Honest Organic Honey Green Tea in the black-cap PET bottle.",
+      "uncertainty": "Historical package. Small seals and certification marks omitted.",
+      "status": "needs-review",
+      "references": [
+        {
+          "pageUrl": "https://www.sayweee.com/ko/product/Honest-Tea-Honey-Green-Tea/46143",
+          "imageUrl": "https://img06.weeecdn.com/item/image/353/976/43315D54CB7E0268.jpg",
+          "observations": "Pale gold tea with a black cap, white label edged in green, large Honest wordmark and honeycomb-and-leaf T.",
+          "inspectedAt": "2026-11-19",
+          "visuallyInspected": true
+        }
+      ],
+      "bevId": "7a10e003-6498-5d95-bbd2-6d2654e22e85",
+      "name": "Honest Tea Honey Green Tea",
+      "brand": "Honest Tea",
+      "isStarter": false,
+      "styleVersion": "bevi-dimensional-v1",
+      "assets": {
+        "svg": "svg/honest-tea-honey-green-tea.svg",
+        "portableSvg": "portable-svg/honest-tea-honey-green-tea.svg",
+        "png": "png/honest-tea-honey-green-tea.png",
+        "svgSha256": "368f426df8099e0d01d327cc4615cd6de6133cee08eb99b59b780f43fe2956d3",
+        "portableSvgSha256": "1b9f614c688ab4ab8f9037c9e356e9157df104a4db7fa6b712f019cfdfdb8456",
+        "pngSha256": "4ae8036558a40ad1119ab8d7afe14cdfc9551f1c8a6825866f49e6108418dcf3",
+        "pngBytes": 88170
+      },
+      "sourceModule": "scripts/icons/families/packaged-tea.mjs"
+    },
+    {
       "slug": "honeydew-milk-tea-with-boba",
       "family": "served-boba-glass",
       "packageChoice": "Pale yellow-green honeydew milk tea with ice, tapioca pearls and a white straw in an unbranded glass.",
@@ -5878,6 +6630,37 @@
         "pngBytes": 106209
       },
       "sourceModule": "scripts/icons/families/redraw-glass-bottles.mjs"
+    },
+    {
+      "slug": "peets-iced-coffee-classic",
+      "family": "cafe-iced-coffee-cup",
+      "status": "needs-review",
+      "packageChoice": "US Peet’s café Cold Brew Iced Coffee in a clear flat-lid cup.",
+      "references": [
+        {
+          "pageUrl": "https://restaurantguru.com/Peets-Coffee-at-the-ARC-Davis/menu",
+          "imageUrl": "https://img3.restaurantguru.com/w550/h367/r3ab-design-Peets-Coffee-2025-03-24.jpg",
+          "observations": "Dark over-ice cold brew, transparent flat lid, white Peet’s lettering and patterned base.",
+          "inspectedAt": "2026-11-26",
+          "visuallyInspected": true
+        }
+      ],
+      "uncertainty": "The catalog cold brew subtype supports the café Cold Brew Iced Coffee listed at https://www.peets.com/products/cold-brew-iced-coffee. Cup print varies by venue.",
+      "bevId": "c359364e-9256-55c9-acb1-53a0b7d39c53",
+      "name": "Iced Coffee Classic",
+      "brand": "Peet's",
+      "isStarter": false,
+      "styleVersion": "bevi-dimensional-v1",
+      "assets": {
+        "svg": "svg/peets-iced-coffee-classic.svg",
+        "portableSvg": "portable-svg/peets-iced-coffee-classic.svg",
+        "png": "png/peets-iced-coffee-classic.png",
+        "svgSha256": "e8224681e98d9722d7964977203f8d14cc828bf505f5c96bf50b635fee5e132d",
+        "portableSvgSha256": "a4ed2d888875e26e7b4813e741b0ef21079a2e13a70e412021d7f689e1dd9453",
+        "pngSha256": "c7ca7e1057a82597458da7f72ab1d0265a93af3583f8ef01ebc3153a6e028981",
+        "pngBytes": 111719
+      },
+      "sourceModule": "scripts/icons/families/catalog-gap-five.mjs"
     },
     {
       "slug": "essentia-ionized-alkaline-water",
@@ -6054,6 +6837,37 @@
         "pngBytes": 132091
       },
       "sourceModule": "scripts/icons/families/redraw-lagers-jack-coke.mjs"
+    },
+    {
+      "slug": "jahs-chai",
+      "packageChoice": "Milky chai served in a white ceramic mug.",
+      "family": "catalog-photo-match",
+      "status": "needs-review",
+      "uncertainty": "Label details and serving vessel art are simplified. Catalog photography establishes the product or serving.",
+      "references": [
+        {
+          "pageUrl": "https://tgfyqgqbqxhsxvbelect.supabase.co/storage/v1/object/public/bev-photos/8eb9781f-55e8-4dd8-824b-cbb96b9ede78/9db56474-e586-40a0-b725-882f4ead6163.jpg",
+          "imageUrl": "https://tgfyqgqbqxhsxvbelect.supabase.co/storage/v1/object/public/bev-photos/8eb9781f-55e8-4dd8-824b-cbb96b9ede78/9db56474-e586-40a0-b725-882f4ead6163.jpg",
+          "observations": "Catalog photograph shows tan milky chai in a broad white handled mug, with no visible toppings.",
+          "inspectedAt": "2026-11-19",
+          "visuallyInspected": true
+        }
+      ],
+      "bevId": "3513cb17-7abb-4afe-b19c-836a5038a247",
+      "name": "Jah’s Chai",
+      "brand": "Jah’s Chai",
+      "isStarter": false,
+      "styleVersion": "bevi-dimensional-v1",
+      "assets": {
+        "svg": "svg/jahs-chai.svg",
+        "portableSvg": "portable-svg/jahs-chai.svg",
+        "png": "png/jahs-chai.png",
+        "svgSha256": "9f1f912a09107c32f1795cd9d9c7a5acdc964102b4a767054efe233b6ce0cf19",
+        "portableSvgSha256": "80e9df336b5e7a0c3fa6d412785eed19561d051b3b5026027e00d54403d74c74",
+        "pngSha256": "a66d361a506792a064cc7e15f35f8d5f8f3029e9f7566ba8d2c446bb75300789",
+        "pngBytes": 105913
+      },
+      "sourceModule": "scripts/icons/families/catalog-photo-matches.mjs"
     },
     {
       "slug": "jarritos-fruit-punch",
@@ -6351,6 +7165,68 @@
         "pngBytes": 105929
       },
       "sourceModule": "scripts/icons/families/redraw-r6-jarritos.mjs"
+    },
+    {
+      "slug": "jarritos-mandarin-zero",
+      "family": "production-packages",
+      "packageChoice": "US 12.5 fl oz glass bottle",
+      "references": [
+        {
+          "pageUrl": "https://shop.cardenasmarkets.com/store/cardenas-marketplace/products/52931414-jarritos-mandarin-zero-sugar",
+          "imageUrl": "https://d2lnr5mha7bycj.cloudfront.net/product-image/file/large_b2f85d00-aa0a-41f0-8c46-763bcf0b6b08.png",
+          "observations": "Clear long-neck glass, dark closure, orange drink, three green jugs and a compact black ZERO below the Jarritos wordmark.",
+          "inspectedAt": "2026-11-19",
+          "visuallyInspected": true
+        }
+      ],
+      "uncertainty": "Representative package. Brand lettering and decorative details are simplified for tile-size recognition.",
+      "status": "needs-review",
+      "bevId": "13a8c027-f2ce-4c72-a731-1fbb48467169",
+      "name": "Jarritos Zero Mandarin",
+      "brand": "Jarritos",
+      "isStarter": false,
+      "styleVersion": "bevi-dimensional-v1",
+      "assets": {
+        "svg": "svg/jarritos-mandarin-zero.svg",
+        "portableSvg": "portable-svg/jarritos-mandarin-zero.svg",
+        "png": "png/jarritos-mandarin-zero.png",
+        "svgSha256": "8ae342e5fec5682bcff16b73b5df67c1775986bb2044825818e42837e6194192",
+        "portableSvgSha256": "0de58e0d8ccd836a21762b953cc035cf29b6f06708ddaf2afaeb9cbde66f7d28",
+        "pngSha256": "3598b6d0bb1ae2f2fcc61187e36f6f3962871cf94ee5650f6bea775afa5ce995",
+        "pngBytes": 76897
+      },
+      "sourceModule": "scripts/icons/families/production-packages.mjs"
+    },
+    {
+      "slug": "joes-unsweetened-black-tea",
+      "family": "production-packages",
+      "packageChoice": "US 20 fl oz bottle",
+      "references": [
+        {
+          "pageUrl": "https://www.beverageboyz.com/products/joe-tea-unsweetened-black-tea20oz",
+          "imageUrl": "https://www.beverageboyz.com/cdn/shop/files/JOETEA_UNSWEETENED_BLACK_TEA_2.webp?v=1739729765",
+          "observations": "Deep amber tea, black cap, blue label with a green pickup against orange and a dark Black Tea footer.",
+          "inspectedAt": "2026-11-19",
+          "visuallyInspected": true
+        }
+      ],
+      "uncertainty": "Representative package. Brand lettering and decorative details are simplified for tile-size recognition.",
+      "status": "needs-review",
+      "bevId": "da47ab9c-5ac6-4867-abaa-106e3aa363f2",
+      "name": "Joe’s Unsweetened Black Tea",
+      "brand": "Joe Tea",
+      "isStarter": false,
+      "styleVersion": "bevi-dimensional-v1",
+      "assets": {
+        "svg": "svg/joes-unsweetened-black-tea.svg",
+        "portableSvg": "portable-svg/joes-unsweetened-black-tea.svg",
+        "png": "png/joes-unsweetened-black-tea.png",
+        "svgSha256": "c92b1ea244356a41a815450666437b102887a3e241936698d5eb89470809cf39",
+        "portableSvgSha256": "5b95da635429f40eb0a4a07180a1bcfbf203393885d84c866324b979a99336a0",
+        "pngSha256": "2af0eaab760139ea51e67cd4e1fd5f7329dba8091af37854cf434bdec4db9bcb",
+        "pngBytes": 93508
+      },
+      "sourceModule": "scripts/icons/families/production-packages.mjs"
     },
     {
       "slug": "josh-cellars-chardonnay",
@@ -6918,6 +7794,68 @@
       "sourceModule": "scripts/icons/families/redraw-bottled-teas.mjs"
     },
     {
+      "slug": "verlaine-lychee-martini",
+      "family": "unbranded-served-drink",
+      "status": "needs-review",
+      "packageChoice": "Verlaine’s bar presentation, in a rounded coupe with pale golden liquid and lychee garnish.",
+      "uncertainty": "The illustration uses the signature bar serving in the venue photo. The venue also sells a canned version.",
+      "references": [
+        {
+          "pageUrl": "https://www.verlainenyc.com/",
+          "imageUrl": "https://static.wixstatic.com/media/e59387_b5fa394c2e8f4f80a3018e8ff778946d~mv2.jpg",
+          "inspectedAt": "2026-11-19",
+          "visuallyInspected": true,
+          "observations": "Rounded coupe, long slender stem, a lychee in the bowl and pale, slightly cloudy liquid in warm candlelight."
+        }
+      ],
+      "bevId": "10aacd3e-10b0-439b-977a-ae780aca1ffe",
+      "name": "Lychee Martini",
+      "brand": "Verlaine",
+      "isStarter": false,
+      "styleVersion": "bevi-dimensional-v1",
+      "assets": {
+        "svg": "svg/verlaine-lychee-martini.svg",
+        "portableSvg": "portable-svg/verlaine-lychee-martini.svg",
+        "png": "png/verlaine-lychee-martini.png",
+        "svgSha256": "36c8b7939f1b5b0019f14ad2d9d634c847d54eba489433b9f5999994fb30bc2a",
+        "portableSvgSha256": "0374e888f93deb7ae1757158a9b9bfbec18bdf20e4b1c64aa72128d704a5a7d0",
+        "pngSha256": "283e369b13fa924205342493a9209b0f8c79a7832856a25f80e5d60818cc39e7",
+        "pngBytes": 73235
+      },
+      "sourceModule": "scripts/icons/families/lychee-and-caramel.mjs"
+    },
+    {
+      "slug": "lychee-martini",
+      "family": "served-martini",
+      "packageChoice": "Unbranded lychee martini in a V-shaped glass with a peeled lychee on a pick.",
+      "status": "needs-review",
+      "references": [
+        {
+          "pageUrl": "https://www.coloradosakeco.com/sake-insights/the-ultimate-guide-to-lychee-martinis-recipes-tips-and-modern-twists",
+          "imageUrl": "https://images.squarespace-cdn.com/content/v1/6577869aa516271c8d1425ee/0acd14ad-ba1e-4e96-8b50-06686f13b8a8/lychee-martini-hero.jpg?format=750w",
+          "observations": "Pale translucent drink in a V-shaped glass with a single peeled lychee on a gold pick.",
+          "inspectedAt": "2026-11-26",
+          "visuallyInspected": true
+        }
+      ],
+      "uncertainty": "Representative documented packaging or serving. Small label and garnish details are simplified.",
+      "bevId": "b4115f1f-a5a5-4824-ace7-46b976db4ee0",
+      "name": "Lychee Martini",
+      "brand": null,
+      "isStarter": false,
+      "styleVersion": "bevi-dimensional-v1",
+      "assets": {
+        "svg": "svg/lychee-martini.svg",
+        "portableSvg": "portable-svg/lychee-martini.svg",
+        "png": "png/lychee-martini.png",
+        "svgSha256": "223939d4b1fc32dc38e482db5b8facbc3ace1fd974bf3bcd734cf00d3760e9e1",
+        "portableSvgSha256": "341bfa408f6e3b20d3c3a5c15c67647250fa57e1791b532922e36b84813749b0",
+        "pngSha256": "92e8efeaecc5a1cdf4a279b1b03d757fc888b301e0854a4cb2f1e5cfb13066a6",
+        "pngBytes": 75381
+      },
+      "sourceModule": "scripts/icons/families/user-added-alcohol.mjs"
+    },
+    {
       "slug": "mango-green-tea-with-boba",
       "family": "generic-served-fruit-tea",
       "packageChoice": "Golden mango green tea with clear ice and dark tapioca pearls in an unbranded tall glass.",
@@ -7056,6 +7994,37 @@
       "sourceModule": "scripts/icons/families/pilot.mjs"
     },
     {
+      "slug": "cafe-alphabet-freddo-matcha",
+      "family": "served-iced-matcha",
+      "packageChoice": "Representative Café Alphabet Freddo Matcha from its Montréal café.",
+      "status": "needs-review",
+      "references": [
+        {
+          "pageUrl": "https://fr.restaurantguru.com/Cafe-Alphabet-Montreal",
+          "imageUrl": "https://img02.restaurantguru.com/c069-Restaurant-Cafe-Alphabet-matcha.jpg",
+          "observations": "The public venue photo shows a dark green drink under a thick pale foam cap, in a small fluted cup with a straw. The café documents Freddo Matcha at https://alphabetcafe.ca/.",
+          "inspectedAt": "2026-11-28",
+          "visuallyInspected": true
+        }
+      ],
+      "uncertainty": "The linked Montréal venue matches the reference. The submission says matcha, so the café’s signature Freddo Matcha is used as a representative serving.",
+      "bevId": "30de488f-a626-490e-bd0d-0562a1d43632",
+      "name": "matcha!!",
+      "brand": "alphabet cafe",
+      "isStarter": false,
+      "styleVersion": "bevi-dimensional-v1",
+      "assets": {
+        "svg": "svg/cafe-alphabet-freddo-matcha.svg",
+        "portableSvg": "portable-svg/cafe-alphabet-freddo-matcha.svg",
+        "png": "png/cafe-alphabet-freddo-matcha.png",
+        "svgSha256": "3e36eeb9f2ba4ecc9610eb731958106415f55073179a636f426745d64b3837dd",
+        "portableSvgSha256": "04f9eb0b10a858aeb06a7622c551c6c1d6aa5957882ddca5ada3c90380e6a3e3",
+        "pngSha256": "dce5cd0f4c35e03104f6bcb720900c5af1d3aa7ab1f9c3dfc6d28631329f072b",
+        "pngBytes": 93613
+      },
+      "sourceModule": "scripts/icons/families/user-added-ciders-and-juice.mjs"
+    },
+    {
       "slug": "mexican-coca-cola",
       "family": "mexican-cola-contour-glass-bottle",
       "packageChoice": "The 355 mL (12 fl oz) Mexican Coca-Cola contour glass bottle with the current red rectangular paper label (thin white border, white Coca-Cola script, small MR) and red crown cap, front on: near-black cola at the edges with a red-amber glow, clear green-tinted empty neck, faceted flutes. Outline measured from the packshot: crown cap, long tapering neck, the bulge at the label, the waist at about 78 percent of the height, the lower bulge and the rounded base.",
@@ -7123,6 +8092,37 @@
         "pngBytes": 129070
       },
       "sourceModule": "scripts/icons/families/redraw-naked.mjs"
+    },
+    {
+      "slug": "mikes-harder-lemonade",
+      "packageChoice": "US 23.5 fl oz tall can of Mike’s Harder Original Lemonade.",
+      "family": "catalog-photo-match",
+      "status": "needs-review",
+      "uncertainty": "Label details and serving vessel art are simplified. Catalog photography establishes the product or serving.",
+      "references": [
+        {
+          "pageUrl": "https://www.walmart.com/ip/Mike-s-HARDER-Lemonade-Single-23-5oz-Can/50618097",
+          "imageUrl": "https://i5.walmartimages.com/asr/3d1fc60e-0c09-408c-acc3-78d34963ca77_1.74f9604670321f8b2049a99a9ea7066a.jpeg",
+          "observations": "The catalog photo confirms Original Lemonade. Packshot shows the dark tall can, yellow lightning and angled white HARDER lettering.",
+          "inspectedAt": "2026-11-19",
+          "visuallyInspected": true
+        }
+      ],
+      "bevId": "5ab31f8b-6316-49c1-a86a-a594cb296fd6",
+      "name": "Mike’s Harder",
+      "brand": "Mike’s",
+      "isStarter": false,
+      "styleVersion": "bevi-dimensional-v1",
+      "assets": {
+        "svg": "svg/mikes-harder-lemonade.svg",
+        "portableSvg": "portable-svg/mikes-harder-lemonade.svg",
+        "png": "png/mikes-harder-lemonade.png",
+        "svgSha256": "a62855e1584cbb38639f806ac312ee451ae34329fb0e9d996ddd036fbd451a83",
+        "portableSvgSha256": "516bcd216e6e4060dc04bc55195e5471f8c3231077637e93465d6cf6033a09f9",
+        "pngSha256": "e21f55a3c73f84f079b745d6194af820db0158fc43b05f42bf329ddece2225c6",
+        "pngBytes": 116993
+      },
+      "sourceModule": "scripts/icons/families/catalog-photo-matches.mjs"
     },
     {
       "slug": "miller-lite",
@@ -7625,6 +8625,37 @@
       "sourceModule": "scripts/icons/families/redraw-mug-rc-aw.mjs"
     },
     {
+      "slug": "natalies-orange-pineapple-juice",
+      "family": "production-packages",
+      "packageChoice": "US 16 fl oz plastic bottle",
+      "references": [
+        {
+          "pageUrl": "https://www.instacart.com/products/2762701-natalie-s-juice-orange-pineapple-16-oz",
+          "imageUrl": "https://www.instacart.com/image-server/1200x1200/www.instacart.com/assets/domains/product-image/file/large_0a8dc6ff-5772-4967-8bca-0e251b8e7c81.png",
+          "observations": "Golden juice, red lid and narrow white vertical label with circular Natalie’s portrait and pale green flavor text.",
+          "inspectedAt": "2026-11-19",
+          "visuallyInspected": true
+        }
+      ],
+      "uncertainty": "Representative package. Brand lettering and decorative details are simplified for tile-size recognition.",
+      "status": "needs-review",
+      "bevId": "585b8510-dc9c-49b6-8388-80306042e1f3",
+      "name": "Natalie’s Orange and Pineapple Juice",
+      "brand": "Natalie’s",
+      "isStarter": false,
+      "styleVersion": "bevi-dimensional-v1",
+      "assets": {
+        "svg": "svg/natalies-orange-pineapple-juice.svg",
+        "portableSvg": "portable-svg/natalies-orange-pineapple-juice.svg",
+        "png": "png/natalies-orange-pineapple-juice.png",
+        "svgSha256": "c950d54b71adbecc23fab0de640cc6b6ba4d20545017bd11dec4b14d4f06f500",
+        "portableSvgSha256": "e368893911c3795a0fe5acd8eb19f1fe0ed80cab6403a903957320e65b185c1f",
+        "pngSha256": "90864c4bda8206ed6d2e0622e543dce8c4756efce44dceda23480b4764c3777e",
+        "pngBytes": 71888
+      },
+      "sourceModule": "scripts/icons/families/production-packages.mjs"
+    },
+    {
       "slug": "fiji-natural-artesian-water",
       "family": "square-pet-bottle",
       "packageChoice": "US 500 mL Natural Artesian Water bottle.",
@@ -7899,6 +8930,37 @@
         "pngBytes": 106576
       },
       "sourceModule": "scripts/icons/families/redraw-r6-waters-b.mjs"
+    },
+    {
+      "slug": "oikos-vanilla-protein-shake",
+      "family": "production-packages",
+      "packageChoice": "US 12 fl oz bottle",
+      "references": [
+        {
+          "pageUrl": "https://www.hy-vee.com/aisles-online/p/4096590/oikos-vanilla-protein-shake-12-fl-oz",
+          "imageUrl": "https://68136a0cdc4fc8e03144-4f53ad8a42f2ace069a6df50c7ca2a3d.ssl.cf2.rackcdn.com/c1f3abfb-a54c-4319-b4a3-99d9198c0707_large.jpg",
+          "observations": "Black cap and shoulder, white Oikos lettering, white lower body, gold 30g and vanilla flower graphic.",
+          "inspectedAt": "2026-11-19",
+          "visuallyInspected": true
+        }
+      ],
+      "uncertainty": "Representative package. Brand lettering and decorative details are simplified for tile-size recognition.",
+      "status": "needs-review",
+      "bevId": "9025879f-9b85-4372-83ce-c91631d382f3",
+      "name": "Oikos Vanilla Protein Shake",
+      "brand": "Oikos",
+      "isStarter": false,
+      "styleVersion": "bevi-dimensional-v1",
+      "assets": {
+        "svg": "svg/oikos-vanilla-protein-shake.svg",
+        "portableSvg": "portable-svg/oikos-vanilla-protein-shake.svg",
+        "png": "png/oikos-vanilla-protein-shake.png",
+        "svgSha256": "f883d6699df86bc20bbfad7a64eeb9477287df733f492c4a472f1a4a2be876bd",
+        "portableSvgSha256": "542913756ac26727b67112a995ec075230be7380fb7b29cd127c18c8ff2b4945",
+        "pngSha256": "9e980fb6bbc753eff340f9b0ad7b0e2b4c459c7d8e71ba1f3758a6880b381afb",
+        "pngBytes": 101541
+      },
+      "sourceModule": "scripts/icons/families/production-packages.mjs"
     },
     {
       "slug": "generic-old-fashioned",
@@ -8280,6 +9342,68 @@
       "sourceModule": "scripts/icons/families/redraw-pacifico-clara.mjs"
     },
     {
+      "slug": "suntory-196-peach-mango",
+      "family": "vodka-seltzer-can",
+      "packageChoice": "US -196 Peach & Mango vodka seltzer 355 mL can from the Combo Flavors variety pack.",
+      "status": "needs-review",
+      "references": [
+        {
+          "pageUrl": "https://alabcboard.gov/sites/default/files/inline-files/May%202026%20Alabama%20Select%20Spirits_1.pdf#page=25",
+          "imageUrl": "https://alabcboard.gov/sites/default/files/inline-files/May%202026%20Alabama%20Select%20Spirits_1.pdf#page=25",
+          "observations": "Page 25 shows the silver US can with peach and cut mango above the large diagonal black -196 mark, orange and gold flavor sash and dark base.",
+          "inspectedAt": "2026-11-26",
+          "visuallyInspected": true
+        }
+      ],
+      "uncertainty": "Representative documented packaging or serving. Small label and garnish details are simplified.",
+      "bevId": "d72f7e7d-b0f4-41df-b735-bb0d2c4c2107",
+      "name": "Peach & Mango Suntory",
+      "brand": "Suntory",
+      "isStarter": false,
+      "styleVersion": "bevi-dimensional-v1",
+      "assets": {
+        "svg": "svg/suntory-196-peach-mango.svg",
+        "portableSvg": "portable-svg/suntory-196-peach-mango.svg",
+        "png": "png/suntory-196-peach-mango.png",
+        "svgSha256": "da9063cb54140af4233076cc849815610cf93b5eaca81989a992eab75919adc9",
+        "portableSvgSha256": "aa30ee5854338909b74021924c14760e2f724b97c819396685fecadc8e693ef2",
+        "pngSha256": "b9cdcc0af156a7efc228914ddf5bc42e0b94e526a081887c3936424d6be5b32a",
+        "pngBytes": 143584
+      },
+      "sourceModule": "scripts/icons/families/user-added-alcohol.mjs"
+    },
+    {
+      "slug": "chatime-peach-oolong-tea",
+      "family": "cafe-milk-tea-cup",
+      "packageChoice": "Taiwan Peach Light Oolong Tea (蜜桃春芽), with peach pieces and clear konjac pearls in a purple-logo cup.",
+      "references": [
+        {
+          "pageUrl": "https://www.chatime.com.tw/zh/menu/%E8%9C%9C%E6%A1%83%E6%98%A5%E8%8A%BD/",
+          "imageUrl": "https://cdn.chatime.com.tw/2025/02/16%E8%9C%9C%E6%A1%83%E5%9B%9B%E5%AD%A3%E6%98%A5-549x1024.png",
+          "inspectedAt": "2026-11-19",
+          "visuallyInspected": true,
+          "observations": "Pale gold tea with orange diced peach throughout and at the rim, clear pearls at the top, and a large purple Chatime badge."
+        }
+      ],
+      "uncertainty": "Cup artwork is simplified for small-size legibility. Drink size and optional toppings can vary by location.",
+      "status": "needs-review",
+      "bevId": "80078016-41a1-55c4-9194-cd50cb2a69e7",
+      "name": "Peach Oolong Tea (Chatime)",
+      "brand": "Chatime",
+      "isStarter": false,
+      "styleVersion": "bevi-dimensional-v1",
+      "assets": {
+        "svg": "svg/chatime-peach-oolong-tea.svg",
+        "portableSvg": "portable-svg/chatime-peach-oolong-tea.svg",
+        "png": "png/chatime-peach-oolong-tea.png",
+        "svgSha256": "a248179ee149e74f160d2f9079a790d5cbc956777ab64d08e4a02554b916bf67",
+        "portableSvgSha256": "7e143a86527a733eb42fc1d3aeebd5fdfc7ec1650f11dd01b791fba0ebe41191",
+        "pngSha256": "d882200babdf36db76a99a974f5d4df22ad9a42bb7dddccda82ec717355b76eb",
+        "pngBytes": 147743
+      },
+      "sourceModule": "scripts/icons/families/branded-boba.mjs"
+    },
+    {
       "slug": "pepsi",
       "family": "standard-cola-can",
       "packageChoice": "US 12 fl oz / 355mL Pepsi aluminum can; representative package for the size-unspecified catalog row.",
@@ -8309,6 +9433,37 @@
         "pngBytes": 101163
       },
       "sourceModule": "scripts/icons/families/colas.mjs"
+    },
+    {
+      "slug": "pepsi-max",
+      "family": "pepsi-max-can",
+      "packageChoice": "UK 330 mL standard can from the vertical red MAX packaging generation.",
+      "references": [
+        {
+          "pageUrl": "https://www.officestationery.co.uk/product/pepsi-max-soft-drink-can-330ml-ref-203387-pack-of-24-815403/",
+          "imageUrl": "https://cdn.officestationery.co.uk/products/815403-809004-500/pepsi-max-soft-drink-can-330ml-ref-203387-pack-24-815403.jpg",
+          "inspectedAt": "2026-11-19",
+          "visuallyInspected": true,
+          "observations": "Gloss black standard can, silver rims, vertical red outlined MAX, small white Pepsi and no-sugar text, and a globe over a blue burst."
+        }
+      ],
+      "uncertainty": "The catalog does not specify a market or packaging generation. This uses a documented UK Pepsi MAX design.",
+      "status": "needs-review",
+      "bevId": "34f26c46-aef3-5a25-ab73-925618cc4b74",
+      "name": "Pepsi Max",
+      "brand": "Pepsi",
+      "isStarter": false,
+      "styleVersion": "bevi-dimensional-v1",
+      "assets": {
+        "svg": "svg/pepsi-max.svg",
+        "portableSvg": "portable-svg/pepsi-max.svg",
+        "png": "png/pepsi-max.png",
+        "svgSha256": "4d0a0256c22019aeaa962cae0ea431efdfb56d17b88a708efa4c21296f91f96c",
+        "portableSvgSha256": "c887992bf35e0100f04fb11aa63ef7d134b22798d60ba5b1387dd7a7e698a09d",
+        "pngSha256": "3710cd96ef5855a55036ea33c03e33779c206dc15525921da06850b057835faf",
+        "pngBytes": 115065
+      },
+      "sourceModule": "scripts/icons/families/pepsi-max.mjs"
     },
     {
       "slug": "pepsi-wild-cherry",
@@ -8371,6 +9526,37 @@
         "pngBytes": 111249
       },
       "sourceModule": "scripts/icons/families/colas.mjs"
+    },
+    {
+      "slug": "bolthouse-farms-perfectly-protein-vanilla-chai",
+      "family": "bolthouse-smoothie-bottle",
+      "packageChoice": "US 15.2 fl oz Bolthouse Farms Vanilla Chai bottle with Perfectly Protein printed on its front.",
+      "uncertainty": "The inspected label directly establishes the product-line and flavor match. No equivalence asserted across protein amounts or package revisions.",
+      "status": "needs-review",
+      "references": [
+        {
+          "pageUrl": "https://www.walmart.com/ip/Bolthouse-Farms-Perfectly-Protein-Vanilla-Chai-Tea-Drink-15-2-fl-oz-Bottle/10402902",
+          "imageUrl": "https://i5.walmartimages.com/asr/d081d8bd-ca52-410e-9135-10e789443329.6d32f778318c8c46367210ea4731f07f.jpeg",
+          "observations": "Cream cap, white field, black Bolthouse Farms script, gold Vanilla Chai lettering, chai glass, green leaves, vanilla flower and pods. Perfectly Protein appears above the volume at the bottom.",
+          "inspectedAt": "2026-11-19",
+          "visuallyInspected": true
+        }
+      ],
+      "bevId": "228e535d-3b76-5cd8-b5e0-ac7a5bc70fb4",
+      "name": "Perfectly Protein",
+      "brand": "Bolthouse Farms",
+      "isStarter": false,
+      "styleVersion": "bevi-dimensional-v1",
+      "assets": {
+        "svg": "svg/bolthouse-farms-perfectly-protein-vanilla-chai.svg",
+        "portableSvg": "portable-svg/bolthouse-farms-perfectly-protein-vanilla-chai.svg",
+        "png": "png/bolthouse-farms-perfectly-protein-vanilla-chai.png",
+        "svgSha256": "f34985719cc0f77cce2c96aa476faa1dcd8d437cc296a31059cbcb2f1cc491e2",
+        "portableSvgSha256": "917da1786a0ace0c426867be749489543106523f024bd0e9bd6afc293cd566fe",
+        "pngSha256": "f31141eb32a0426279a834e1124ad378278f2aa2165afc63178f8affeebcf4ae",
+        "pngBytes": 104481
+      },
+      "sourceModule": "scripts/icons/families/packaged-tea.mjs"
     },
     {
       "slug": "perrier-lorange",
@@ -8464,6 +9650,37 @@
         "pngBytes": 75901
       },
       "sourceModule": "scripts/icons/families/served-drinks.mjs"
+    },
+    {
+      "slug": "tropicana-pink-lemonade",
+      "packageChoice": "US 20 fl oz Tropicana Pink Lemonade, pink liquid in a green-cap PET bottle.",
+      "family": "catalog-coffee-and-lemonade",
+      "status": "needs-review",
+      "references": [
+        {
+          "pageUrl": "https://www.instacart.com/products/2807705-tropicana-pink-lemonade-flavored-juice-drink-20-fl-oz",
+          "imageUrl": "https://www.instacart.com/image-server/1864x1864/www.instacart.com/assets/domains/product-image/file/large_690f9db5-681e-4dbc-961d-f317b68020aa.JPG",
+          "observations": "Green lid, molded PET base, pink liquid, pale label with green stripes and lemon illustration.",
+          "inspectedAt": "2026-11-19",
+          "visuallyInspected": true
+        }
+      ],
+      "uncertainty": "Representative documented US package. Fine print and small artwork are simplified.",
+      "bevId": "ddc4cce4-30d8-5843-9826-8c4f5354464a",
+      "name": "Pink Lemonade",
+      "brand": "Tropicana",
+      "isStarter": false,
+      "styleVersion": "bevi-dimensional-v1",
+      "assets": {
+        "svg": "svg/tropicana-pink-lemonade.svg",
+        "portableSvg": "portable-svg/tropicana-pink-lemonade.svg",
+        "png": "png/tropicana-pink-lemonade.png",
+        "svgSha256": "95802fcac899c6fdd656cc3a62dc1cc41e2f2683d69856341d0e847f4cde843b",
+        "portableSvgSha256": "c43b51bbfffb000390101de7e7991a2503ab0be47e51fb5e310548922b7d55b8",
+        "pngSha256": "c4da844126f74b21be145cc7df479ee68706d168a3b83cdf0a9a08677dfe42c8",
+        "pngBytes": 85752
+      },
+      "sourceModule": "scripts/icons/families/catalog-coffee-and-lemonade.mjs"
     },
     {
       "slug": "generic-pinot-grigio",
@@ -9214,6 +10431,37 @@
       "sourceModule": "scripts/icons/families/redraw-waters.mjs"
     },
     {
+      "slug": "rambler-satsuma",
+      "family": "sparkling-water-standard-can",
+      "packageChoice": "US 12 fl oz Rambler Satsuma can.",
+      "status": "needs-review",
+      "references": [
+        {
+          "pageUrl": "https://www.walmart.com/ip/1019871599",
+          "imageUrl": "https://i5.walmartimages.com/asr/bf001689-d050-45aa-8c5c-2580a4d72a85.df8a3c96a13b4bad7b6e33feaa58c6f1.png",
+          "observations": "Yellow can with a red Rambler script, dark green flavor lettering and a river landscape across the lower label.",
+          "inspectedAt": "2026-11-28",
+          "visuallyInspected": true
+        }
+      ],
+      "uncertainty": "Small label and artwork details are simplified.",
+      "bevId": "0455e5a4-c62d-4c8d-a001-1e59dcb7abd7",
+      "name": "Rambler Sparkling Water Satsuma",
+      "brand": "Rambler",
+      "isStarter": false,
+      "styleVersion": "bevi-dimensional-v1",
+      "assets": {
+        "svg": "svg/rambler-satsuma.svg",
+        "portableSvg": "portable-svg/rambler-satsuma.svg",
+        "png": "png/rambler-satsuma.png",
+        "svgSha256": "995ace946dca7946b10a4e18e96cdf12f013572459cfb60ce2606b47eb2c964d",
+        "portableSvgSha256": "0038177af3a65b34012d42617a31a36d3c52d652d4171cb2711c4e56bb0acce7",
+        "pngSha256": "6fef304c4fd4676963a07f5ad5a888abe66490dc3f99586a4de01e3f7f2f3705",
+        "pngBytes": 123375
+      },
+      "sourceModule": "scripts/icons/families/user-added-packages.mjs"
+    },
+    {
       "slug": "ramune-original",
       "family": "ramune-codd-neck-glass",
       "packageChoice": "The Hata Kosen Ramune Original 200 mL Codd-neck glass bottle (the owner kept this package): pale blue glass, pinched chamber, white cap ring with the paper seal, white body label with the blue dot screen.",
@@ -9407,6 +10655,37 @@
       "sourceModule": "scripts/icons/families/recoup.mjs"
     },
     {
+      "slug": "red-bull-fuji-apple-ginger",
+      "family": "production-packages",
+      "packageChoice": "US 12 fl oz slim Winter Edition can",
+      "references": [
+        {
+          "pageUrl": "https://www.shipt.com/shop/products/4bf65114-9319-11f0-b250-97e8310bd71f",
+          "imageUrl": "https://dsom-imager-prod.shipt.com/4bf65114-9319-11f0-b250-97e8310bd71f/09df58d2-0541-448f-ba62-e00c408cc90c.jpeg",
+          "observations": "Silver rims, red upper panel fading through orange to gold, pale facing bulls and stacked Winter Edition lettering.",
+          "inspectedAt": "2026-11-19",
+          "visuallyInspected": true
+        }
+      ],
+      "uncertainty": "Representative package. Brand lettering and decorative details are simplified for tile-size recognition.",
+      "status": "needs-review",
+      "bevId": "b344bcb4-89cf-4ea2-a934-b8fa5565d419",
+      "name": "Red Bull Fuji Apple & Ginger",
+      "brand": "Red Bull",
+      "isStarter": false,
+      "styleVersion": "bevi-dimensional-v1",
+      "assets": {
+        "svg": "svg/red-bull-fuji-apple-ginger.svg",
+        "portableSvg": "portable-svg/red-bull-fuji-apple-ginger.svg",
+        "png": "png/red-bull-fuji-apple-ginger.png",
+        "svgSha256": "32320b936808fc0021723cdfb65a407d0a571cab73638870b0d90692e2825676",
+        "portableSvgSha256": "0b5798b2b918f824264d8ddb246d89f80dbc1d0fb8ddc1bd7d611a492d08d557",
+        "pngSha256": "f6e58b8cd680c6dcd23a1584774be2b312239a90876414f2e2c66283f1961c0c",
+        "pngBytes": 96046
+      },
+      "sourceModule": "scripts/icons/families/production-packages.mjs"
+    },
+    {
       "slug": "red-bull-original",
       "family": "slim-can",
       "packageChoice": "US 8.4 fl oz / 250 mL original energy drink.",
@@ -9560,6 +10839,37 @@
         "pngBytes": 98221
       },
       "sourceModule": "scripts/icons/families/soda-final-expansion.mjs"
+    },
+    {
+      "slug": "river-mile-reel-logger",
+      "packageChoice": "US 16 fl oz River Mile 38 Reel Logger Pilsner-Style Lager can.",
+      "uncertainty": "The submission spells the brand River Mike. The brewery lists the exact product at https://www.rivermile38.com/beers. The small seal and botanical label art are simplified.",
+      "family": "beer-standard-can",
+      "status": "needs-review",
+      "references": [
+        {
+          "pageUrl": "https://untappd.com/Rivermile/photos",
+          "imageUrl": "https://assets.untappd.com/photos/2025_11_21/ff96b8ad852878c29299c366f53c4278_c_1529765391_raw.jpg",
+          "observations": "The public product photo shows an ivory tall can with a black numeral 1, the River Mile 38 round seal, purple flowers and dark green label bands.",
+          "inspectedAt": "2026-11-28",
+          "visuallyInspected": true
+        }
+      ],
+      "bevId": "4f7d2ec8-3b2b-46d5-80da-2381de950d03",
+      "name": "Reel Logger",
+      "brand": "River Mike",
+      "isStarter": false,
+      "styleVersion": "bevi-dimensional-v1",
+      "assets": {
+        "svg": "svg/river-mile-reel-logger.svg",
+        "portableSvg": "portable-svg/river-mile-reel-logger.svg",
+        "png": "png/river-mile-reel-logger.png",
+        "svgSha256": "9040659edfa106df7ca5c583adbbca63078419947edb3472bf9392bc9263a9d6",
+        "portableSvgSha256": "df4e9d9060aa26e06e0cc5ec623e6e0fa56b8b3df8f187d7b72a9cc7f228548d",
+        "pngSha256": "aeb50341b6d2e55776034b5ccfd133b55a203332b8580d806a5242170fe4518c",
+        "pngBytes": 133795
+      },
+      "sourceModule": "scripts/icons/families/coastal-pils-and-reel-logger.mjs"
     },
     {
       "slug": "reign-melon-mania",
@@ -9779,6 +11089,37 @@
       "sourceModule": "scripts/icons/families/sparkling-starters.mjs"
     },
     {
+      "slug": "seagrams-zero-sugar-ginger-ale",
+      "family": "production-packages",
+      "packageChoice": "US 12 fl oz standard can",
+      "references": [
+        {
+          "pageUrl": "https://www.instacart.com/products/2911347-seagram-s-diet-ginger-ale-soda-soft-drink-12-oza",
+          "imageUrl": "https://www.instacart.com/image-server/1200x1200/www.instacart.com/assets/domains/product-image/file/large_eaf74d04-e974-4953-abfc-ddc6d37a0fb4.jpg",
+          "observations": "Silver can and centered green oval with yellow flourishes, dark script and a stacked Zero Sugar Ginger Ale lockup.",
+          "inspectedAt": "2026-11-19",
+          "visuallyInspected": true
+        }
+      ],
+      "uncertainty": "Representative package. Brand lettering and decorative details are simplified for tile-size recognition.",
+      "status": "needs-review",
+      "bevId": "f861ccdf-b8fd-4765-b2c8-73ad012e2428",
+      "name": "Seagram’s Zero Sugar Ginger Ale",
+      "brand": "Seagram",
+      "isStarter": false,
+      "styleVersion": "bevi-dimensional-v1",
+      "assets": {
+        "svg": "svg/seagrams-zero-sugar-ginger-ale.svg",
+        "portableSvg": "portable-svg/seagrams-zero-sugar-ginger-ale.svg",
+        "png": "png/seagrams-zero-sugar-ginger-ale.png",
+        "svgSha256": "00ff66f581323914738ebd2a9952db401db8896c1ef32a12fd4cd70b27517e3b",
+        "portableSvgSha256": "b8c192a1828645d183bb12039d2eebf7b88462652a51c88d2965db9e3f4c76b1",
+        "pngSha256": "78190b2df22e3d760f8a95e190f1c936df82dda33770d15e273e042cd866c870",
+        "pngBytes": 137078
+      },
+      "sourceModule": "scripts/icons/families/production-packages.mjs"
+    },
+    {
       "slug": "shasta-cola",
       "family": "shasta-soda-can",
       "packageChoice": "Current US 12 fl oz / 355 mL Shasta Cola can (the regular range on shastapop.com).",
@@ -9870,6 +11211,37 @@
         "pngBytes": 191722
       },
       "sourceModule": "scripts/icons/families/redraw-shasta-sprite.mjs"
+    },
+    {
+      "slug": "smirnoff-ice-original",
+      "packageChoice": "US 11.2 fl oz Smirnoff Ice Original clear glass longneck.",
+      "family": "catalog-photo-match",
+      "status": "needs-review",
+      "uncertainty": "Label details and serving vessel art are simplified. Catalog photography establishes the product or serving.",
+      "references": [
+        {
+          "pageUrl": "https://sml-uncorked.com/products/smirnoff-ice-original-6-pack-bottles",
+          "imageUrl": "https://sml-uncorked.com/cdn/shop/products/3496ef9a4fde87072e8e7c13021cd5f1_1200x1200.png?v=1770247949",
+          "observations": "The catalog photo confirms Original. Clear bottle, pale cloudy liquid, red cap, pale silver-blue label and red Smirnoff banner.",
+          "inspectedAt": "2026-11-19",
+          "visuallyInspected": true
+        }
+      ],
+      "bevId": "92f1bb13-f012-4e66-b8cc-42f9140d144a",
+      "name": "Smirnoff Ice",
+      "brand": "Smirnoff",
+      "isStarter": false,
+      "styleVersion": "bevi-dimensional-v1",
+      "assets": {
+        "svg": "svg/smirnoff-ice-original.svg",
+        "portableSvg": "portable-svg/smirnoff-ice-original.svg",
+        "png": "png/smirnoff-ice-original.png",
+        "svgSha256": "7eeedc16d41a74fd2ebf0f8c876c19abf4701c00c77d164a61d23d5545c999c9",
+        "portableSvgSha256": "2af28df6eea926d4edd970973c3f9b8d0570204f5c8d9df2492af4c4e22c9a97",
+        "pngSha256": "387309e547593d01304b99f32294fd854c6084bd754d281f511036f6c2ebf5da",
+        "pngBytes": 78851
+      },
+      "sourceModule": "scripts/icons/families/catalog-photo-matches.mjs"
     },
     {
       "slug": "snapple-diet-peach-tea",
@@ -9994,6 +11366,161 @@
         "pngBytes": 136223
       },
       "sourceModule": "scripts/icons/families/tea-expansion.mjs"
+    },
+    {
+      "slug": "jinro-plum-soju",
+      "packageChoice": "Jinro Plum Soju in its 360 mL green glass bottle.",
+      "family": "catalog-photo-match",
+      "status": "needs-review",
+      "uncertainty": "Label details and serving vessel art are simplified. Catalog photography establishes the product or serving.",
+      "references": [
+        {
+          "pageUrl": "https://redbottle.com.au/jinro-plum-soju-360ml/",
+          "imageUrl": "https://cdn11.bigcommerce.com/s-x3kq5bcr0e/images/stencil/1280x1280/products/11400/7887/hitejinro-plum-soju-360ml__38532.1740298711.png?c=1",
+          "observations": "The catalog photo confirms Jinro Plum. The label layout varies by market, with cream label, plum artwork, green glass and magenta screw cap.",
+          "inspectedAt": "2026-11-19",
+          "visuallyInspected": true
+        }
+      ],
+      "bevId": "d014902b-2b7d-4597-bac0-9a0d0b6a6c3d",
+      "name": "Soju",
+      "brand": "Jinro",
+      "isStarter": false,
+      "styleVersion": "bevi-dimensional-v1",
+      "assets": {
+        "svg": "svg/jinro-plum-soju.svg",
+        "portableSvg": "portable-svg/jinro-plum-soju.svg",
+        "png": "png/jinro-plum-soju.png",
+        "svgSha256": "946755c3bfb0c3c776456d6d1de137f2d5657200f671a2025c16c70f35d16177",
+        "portableSvgSha256": "ac00e963896449c741764ceb650cfda4bc15413a235507462217ded0f98ccb39",
+        "pngSha256": "71153e6ffece0e85651ba5f353d5d16077764d24a32cce8a9ea6c23737ae1a98",
+        "pngBytes": 78383
+      },
+      "sourceModule": "scripts/icons/families/catalog-photo-matches.mjs"
+    },
+    {
+      "slug": "sour-apple-martini",
+      "family": "served-martini",
+      "packageChoice": "Unbranded sour apple martini in a rounded stemmed glass.",
+      "status": "needs-review",
+      "references": [
+        {
+          "pageUrl": "https://www.totalwine.com/cocktail-recipes/sour-apple-martini",
+          "imageUrl": "https://www.totalwine.com/site/binaries/t1619210189003/content/gallery/cocktail-recipe-images/recipe-detail-images/vodka-images/sour-apple-martini.jpg",
+          "observations": "Light green drink in a stemmed bowl with a decorative green apple slice.",
+          "inspectedAt": "2026-11-26",
+          "visuallyInspected": true
+        }
+      ],
+      "uncertainty": "Representative documented packaging or serving. Small label and garnish details are simplified.",
+      "bevId": "35780287-553b-4aa1-9790-461da328a581",
+      "name": "Sour Apple Martini",
+      "brand": null,
+      "isStarter": false,
+      "styleVersion": "bevi-dimensional-v1",
+      "assets": {
+        "svg": "svg/sour-apple-martini.svg",
+        "portableSvg": "portable-svg/sour-apple-martini.svg",
+        "png": "png/sour-apple-martini.png",
+        "svgSha256": "d992a63dde6aa83ff0c147e1c28b85c6f42d19131ae223ed2522a8fd5a2ddf08",
+        "portableSvgSha256": "9c1cec9c4ce6fb8c1f63c062ab26eb7ee7c9d789d76fcf69e94f576eadc73e59",
+        "pngSha256": "db440963cda0be1caec65d06acee6e13b5b104238bf507270f1da6a8deff3564",
+        "pngBytes": 87335
+      },
+      "sourceModule": "scripts/icons/families/user-added-alcohol.mjs"
+    },
+    {
+      "slug": "martinellis-sparkling-cider",
+      "family": "sparkling-cider-bottle",
+      "packageChoice": "US 25.4 fl oz Martinelli’s Gold Medal Sparkling Cider in the flagship green bottle.",
+      "status": "needs-review",
+      "references": [
+        {
+          "pageUrl": "https://www.martinellis.com/products/sparkling-cider/",
+          "imageUrl": "https://www.martinellis.com/wp-content/uploads/2016/11/Sparkling-Cider-750-PDP_750x934-480x0-c-default.png",
+          "observations": "Green champagne-style bottle with white foil, red and gold neck seal and red script on an ivory label.",
+          "inspectedAt": "2026-11-28",
+          "visuallyInspected": true
+        }
+      ],
+      "uncertainty": "Representative documented package. Small label art is simplified. The Shiraz submission gives no vintage.",
+      "bevId": "981cf1ae-3754-4432-bd5d-2ef70eff8877",
+      "name": "Sparkling Cider",
+      "brand": "Martinellis",
+      "isStarter": false,
+      "styleVersion": "bevi-dimensional-v1",
+      "assets": {
+        "svg": "svg/martinellis-sparkling-cider.svg",
+        "portableSvg": "portable-svg/martinellis-sparkling-cider.svg",
+        "png": "png/martinellis-sparkling-cider.png",
+        "svgSha256": "09817f5b34b0b669369385af86b0102d5a7faa50bd1cb9afb39c711698f6f6a5",
+        "portableSvgSha256": "e2425f0672cc4de1f31d14749df72d3aec402d4f6b46beda9eca2dbd9236ec87",
+        "pngSha256": "1cf75493de63a730bacb74a5b1df8b9d978e942c81708fcc61481cb672d00cd8",
+        "pngBytes": 81866
+      },
+      "sourceModule": "scripts/icons/families/user-added-ciders-and-juice.mjs"
+    },
+    {
+      "slug": "celsius-sparkling-cranberry-apple",
+      "family": "celsius-slim-can",
+      "packageChoice": "US 12 fl oz can from the Costco Cheers Pack.",
+      "status": "needs-review",
+      "references": [
+        {
+          "pageUrl": "https://www.costcobusinessdelivery.com/p/-/celsius-sparkling-energy-drink-winter-edition-variety-pack-12-fl-oz-18-ct/4201118097",
+          "imageUrl": "https://gdx-assets.costco.com/adobe/assets/urn:aaid:aem:930da539-17c8-4a4c-90e3-e9bac33a8aa0/as/2109197__1.avif?width=1100",
+          "observations": "Right-hand can has a black rim, white body, red and silver Celsius mark, cranberry and apple artwork and black lower band.",
+          "inspectedAt": "2026-11-28",
+          "visuallyInspected": true
+        }
+      ],
+      "uncertainty": "Small label and artwork details are simplified.",
+      "bevId": "8c7e9136-f11f-4dde-8dee-510764ae0648",
+      "name": "Sparkling Cranberry Apple",
+      "brand": "Celsius",
+      "isStarter": false,
+      "styleVersion": "bevi-dimensional-v1",
+      "assets": {
+        "svg": "svg/celsius-sparkling-cranberry-apple.svg",
+        "portableSvg": "portable-svg/celsius-sparkling-cranberry-apple.svg",
+        "png": "png/celsius-sparkling-cranberry-apple.png",
+        "svgSha256": "af65366b21aa4bcc8dd775a7d91474ab7cacfced9049f47fe021669501209b9a",
+        "portableSvgSha256": "a6208f4212920c5f5d9cdf7e732c5db92c7f93101a99a561ce1654bd8f064f97",
+        "pngSha256": "52f7417422e5e6dddf773547e3ded82b76bdedfbd241ec9768039287c685faa7",
+        "pngBytes": 96871
+      },
+      "sourceModule": "scripts/icons/families/user-added-packages.mjs"
+    },
+    {
+      "slug": "mollydooker-miss-molly",
+      "family": "sparkling-wine-bottle",
+      "packageChoice": "Representative 750 mL Miss Molly Sparkling Shiraz bottle.",
+      "status": "needs-review",
+      "references": [
+        {
+          "pageUrl": "https://www.bswliquor.com/products/mollydooker-miss-molly-sparkling-shiraz",
+          "imageUrl": "https://www.bswliquor.com/cdn/shop/files/MissMolly.png?v=1753126356&width=500",
+          "observations": "Dark sparkling-wine bottle, rose pattern on the neck, red and cream label with a dark-haired dancer.",
+          "inspectedAt": "2026-11-28",
+          "visuallyInspected": true
+        }
+      ],
+      "uncertainty": "Representative documented package. Small label art is simplified. The Shiraz submission gives no vintage.",
+      "bevId": "849ce694-90e5-46ff-a7e3-5b13b083ead2",
+      "name": "Sparkling Shiraz",
+      "brand": "Mollydooker",
+      "isStarter": false,
+      "styleVersion": "bevi-dimensional-v1",
+      "assets": {
+        "svg": "svg/mollydooker-miss-molly.svg",
+        "portableSvg": "portable-svg/mollydooker-miss-molly.svg",
+        "png": "png/mollydooker-miss-molly.png",
+        "svgSha256": "ad02152a8ebf2f8549a04284cc4568edfe425b83757377dd5e7255bcbd21fa0a",
+        "portableSvgSha256": "ae914be3a00b1f115cf17c5e0eb5b8a4b5012256b98838373d562868c170e2f0",
+        "pngSha256": "aeb955f58d64e43127d3141af866e228355ff6405b3302a837dbc9d0d638c96c",
+        "pngBytes": 76942
+      },
+      "sourceModule": "scripts/icons/families/user-added-ciders-and-juice.mjs"
     },
     {
       "slug": "liquid-death-sparkling-severed-lime",
@@ -10741,6 +12268,37 @@
       "sourceModule": "scripts/icons/families/redraw-r6-served.mjs"
     },
     {
+      "slug": "suja-green-delight",
+      "family": "smoothie-pet-bottle",
+      "packageChoice": "US 12 fl oz Suja Organic Green Delight fruit and vegetable smoothie.",
+      "status": "needs-review",
+      "references": [
+        {
+          "pageUrl": "https://www.smartandfinal.com/product/suja-organic-fruit-%26-vegetable-juice-smoothie-green-delight-id-00854208005035",
+          "imageUrl": "https://images.cdn.smartandfinal.com/zoom/f65d359b-3477-4e20-9c54-ce69389f8514.jpeg",
+          "observations": "Olive smoothie, white cap and green label with white Suja lettering and vertical ingredient names.",
+          "inspectedAt": "2026-11-28",
+          "visuallyInspected": true
+        }
+      ],
+      "uncertainty": "Representative documented package. Small label art is simplified. The Shiraz submission gives no vintage.",
+      "bevId": "63b3da38-eb55-4186-b998-374fa99db8aa",
+      "name": "Suja Organic",
+      "brand": "Suja",
+      "isStarter": false,
+      "styleVersion": "bevi-dimensional-v1",
+      "assets": {
+        "svg": "svg/suja-green-delight.svg",
+        "portableSvg": "portable-svg/suja-green-delight.svg",
+        "png": "png/suja-green-delight.png",
+        "svgSha256": "362bbd06a8f15da4cb912051808dd3418cacf27f8cce60ff01b786bb8d79aa34",
+        "portableSvgSha256": "af1e5be7596dd7ebf7d1ef509e480d6ba6df94285655f7ac91f1f6a13e45bac2",
+        "pngSha256": "2d2deb5178a4a09487f345a4303d15dc1f1c5c121b5ece1829f0f3e581970b67",
+        "pngBytes": 85857
+      },
+      "sourceModule": "scripts/icons/families/user-added-ciders-and-juice.mjs"
+    },
+    {
       "slug": "sunkist-orange",
       "family": "sunkist-soda-can",
       "packageChoice": "Current US 12 fl oz can of Sunkist Orange. The rejected icon was a 20 oz PET bottle; the can is the single-serve package sold everywhere and the same package as the Good sibling diet-sunkist-orange (Sunkist Zero Sugar, redrawn as a 12 oz can in round 2), so the regular drink sits beside it as the same can.",
@@ -10810,6 +12368,44 @@
       "sourceModule": "scripts/icons/families/redraw-coffee-bottles.mjs"
     },
     {
+      "slug": "odwalla-superfood-juice",
+      "family": "odwalla-smoothie-bottle",
+      "packageChoice": "Historical, discontinued 2020: the last US retail 15.2 fl oz (450 mL) PET bottle of Odwalla Original Superfood fruit smoothie (dark green cap, clear shoulder, white-and-green label with the blue odwalla oval).",
+      "references": [
+        {
+          "pageUrl": "https://www.fredmeyer.com/p/odwalla-original-superfood-100-juice-smoothie/0001405406405",
+          "imageUrl": "https://www.kroger.com/product/images/xlarge/front/0001405406405",
+          "inspectedAt": "2026-11-16",
+          "visuallyInspected": true,
+          "observations": "1000 px front-on packshot: dark green cap, clear neck, dark olive smoothie in the shoulder; label from mid-shoulder: white panel with original superfood (dark green) and fruit smoothie (green), apple, mango, peach slice, bananas and leaves, non GMO / NO added sugar box; white odwalla wordmark in a navy oval with a light blue rim; green lower panel with dark strip 100% juice smoothie, three ingredient lines, Non-GMO Project badge, 15.2 FL OZ (450 mL), 240 CALORIES PER BOTTLE box."
+        },
+        {
+          "pageUrl": "https://www.cokesolutions.com/products/brands/odwalla/odwalla-smoothie.html",
+          "imageUrl": "https://www.cokesolutions.com/content/dam/cokesolutions/us/images/Products/Odwalla-Smoothie-Refreshers-Original-Superfood-PET.jpg",
+          "inspectedAt": "2026-11-16",
+          "visuallyInspected": true,
+          "observations": "Smaller Coca-Cola image of the same label (without the Non-GMO Project badge)."
+        }
+      ],
+      "uncertainty": "The photographed Original Superfood label calls this product both fruit smoothie and 100% juice smoothie. Reuses the same package artwork across the juice and smoothie catalog rows.",
+      "status": "needs-review",
+      "bevId": "cc0f8605-dbe3-54e1-a2f1-bdc217579407",
+      "name": "Superfood",
+      "brand": "Odwalla",
+      "isStarter": false,
+      "styleVersion": "bevi-dimensional-v1",
+      "assets": {
+        "svg": "svg/odwalla-superfood-juice.svg",
+        "portableSvg": "portable-svg/odwalla-superfood-juice.svg",
+        "png": "png/odwalla-superfood-juice.png",
+        "svgSha256": "d2b30ca00b70841b62112dac28c3f3ff9eeffe6ee46779eb501d9d3eb751dbb0",
+        "portableSvgSha256": "4197162e799504a5cd0ce2cb34f55be606e6e8e4ba55faf7e81d084bd0d417af",
+        "pngSha256": "4e219cebd1b1aa08a7391da03c58c4e3793e2c0cb318497c593e733f6b340ba5",
+        "pngBytes": 116919
+      },
+      "sourceModule": "scripts/icons/families/matched-products-and-brewed-coffee.mjs"
+    },
+    {
       "slug": "odwalla-superfood-smoothie",
       "family": "odwalla-smoothie-bottle",
       "packageChoice": "Historical, discontinued 2020: the last US retail 15.2 fl oz (450 mL) PET bottle of Odwalla Original Superfood fruit smoothie (dark green cap, clear shoulder, white-and-green label with the blue odwalla oval).",
@@ -10846,6 +12442,99 @@
         "pngBytes": 116919
       },
       "sourceModule": "scripts/icons/families/redraw-bolthouse-odwalla.mjs"
+    },
+    {
+      "slug": "synergy-guava-goddess",
+      "family": "synergy-kombucha-glass-bottle",
+      "packageChoice": "US 16 fl oz / 473mL GT's SYNERGY Guava Goddess clear glass bottle; current manufacturer package for size-unspecified catalog row.",
+      "references": [
+        {
+          "pageUrl": "https://gtslivingfoods.com/products/gts-kombucha-guava-goddess",
+          "imageUrl": "https://gtslivingfoods.com/cdn/shop/files/SYN_FLAVORS_9.png?v=1735706670&width=1100",
+          "inspectedAt": "2026-11-02",
+          "visuallyInspected": true,
+          "observations": "Manufacturer Guava Goddess 16oz bottle independently inspected: coral-pink liquid, white ribbed cap and short clear glass neck; ornate silver upper shield with pink beaded border and pink SYNERGY, silver-edged magenta flower, pink/magenta lower field with white two-line GUAVA GODDESS and silver probiotic footer. Separate from rainbow Trilogy and orange Gingerade."
+        }
+      ],
+      "uncertainty": "Production row lists Synergy Guava Goddess and guava flavor. GT’s identifies this exact product as SYNERGY Guava Goddess. Reuses the package art for the seeded row under the production UUID.",
+      "status": "needs-review",
+      "bevId": "f05f1abe-518b-45d9-9e46-38ea150f566d",
+      "name": "Synergy Guava Goddess",
+      "brand": "Synergy",
+      "isStarter": false,
+      "styleVersion": "bevi-dimensional-v1",
+      "assets": {
+        "svg": "svg/synergy-guava-goddess.svg",
+        "portableSvg": "portable-svg/synergy-guava-goddess.svg",
+        "png": "png/synergy-guava-goddess.png",
+        "svgSha256": "55f24d195cf79a95a7a3bf3226b9934a1740450448f0fa5772f8eb9d95fb8b2a",
+        "portableSvgSha256": "15135506f901c43a0c4e2f8d5aa16701aa920f6d4d697a86813ec24a0c3f0cf1",
+        "pngSha256": "2eff3913a5cd8ec9a878c5ca2bab6f9873b89fdcf6c8258e90318ffdd32f89f8",
+        "pngBytes": 132447
+      },
+      "sourceModule": "scripts/icons/families/matched-products-and-brewed-coffee.mjs"
+    },
+    {
+      "slug": "gong-cha-taro-milk-tea",
+      "family": "cafe-milk-tea-cup",
+      "packageChoice": "French Gong cha Taro Milk Tea, iced in the café’s red-seal cup with black tapioca.",
+      "references": [
+        {
+          "pageUrl": "https://gongcha-rennes.fr/",
+          "imageUrl": "https://gongcha-rennes.fr/images/produits/produit_4.jpg",
+          "inspectedAt": "2026-11-19",
+          "visuallyInspected": true,
+          "observations": "Muted purple tea with large ice at the surface, a clear band below the rim, black tapioca at the foot and the red vertically stacked brand seal."
+        }
+      ],
+      "uncertainty": "Cup artwork is simplified for small-size legibility. Drink size and optional toppings can vary by location.",
+      "status": "needs-review",
+      "bevId": "6361a355-65a2-54c6-85b6-9057141e20bb",
+      "name": "Taro Milk Tea (Gong Cha)",
+      "brand": "Gong Cha",
+      "isStarter": false,
+      "styleVersion": "bevi-dimensional-v1",
+      "assets": {
+        "svg": "svg/gong-cha-taro-milk-tea.svg",
+        "portableSvg": "portable-svg/gong-cha-taro-milk-tea.svg",
+        "png": "png/gong-cha-taro-milk-tea.png",
+        "svgSha256": "be34167a6938ac1efaed5b1cb52a83b5f8a0deba881591b103a307dc3db3319d",
+        "portableSvgSha256": "c0c9ce5398664ea4d73eabc83f90e4033275648dd16c16051b261aff43e53929",
+        "pngSha256": "69d0f1f0b232b3b314b7687e25514dcd8666b606ec090060993275d5f56ae783",
+        "pngBytes": 139332
+      },
+      "sourceModule": "scripts/icons/families/branded-boba.mjs"
+    },
+    {
+      "slug": "sharetea-taro-milk-tea",
+      "family": "cafe-milk-tea-cup",
+      "packageChoice": "Canadian Sharetea Taro Pearl Milk Tea, iced in the tall branded cup.",
+      "references": [
+        {
+          "pageUrl": "https://www.skipthedishes.com/sharetea-sunridge",
+          "imageUrl": "https://menu-images-static.skipthedishes.com/images/resized/item-cc50c44257f0940b542e.jpg",
+          "inspectedAt": "2026-11-19",
+          "visuallyInspected": true,
+          "observations": "Tall narrow cup with subdued gray-lavender milk tea, dense small tapioca at the base and a small black-and-red Sharetea wordmark."
+        }
+      ],
+      "uncertainty": "Cup artwork is simplified for small-size legibility. Drink size and optional toppings can vary by location.",
+      "status": "needs-review",
+      "bevId": "cb6d6d59-00ff-5b2e-83a5-46a413b9f4f8",
+      "name": "Taro Milk Tea (Sharetea)",
+      "brand": "Sharetea",
+      "isStarter": false,
+      "styleVersion": "bevi-dimensional-v1",
+      "assets": {
+        "svg": "svg/sharetea-taro-milk-tea.svg",
+        "portableSvg": "portable-svg/sharetea-taro-milk-tea.svg",
+        "png": "png/sharetea-taro-milk-tea.png",
+        "svgSha256": "1a8fc8d8ea3bdac9be9b89d3dc7708d36930d1744a75748dc36c291c9382ddee",
+        "portableSvgSha256": "a08f9e221b0f06fde4ceefd976c7d2f48b49d9764d3ece576b9b57b8dadcd389",
+        "pngSha256": "718b4b63088a9f2e42737f72ecfd1afc27993692022e74f23e09bce0cd68390a",
+        "pngBytes": 139738
+      },
+      "sourceModule": "scripts/icons/families/branded-boba.mjs"
     },
     {
       "slug": "thai-milk-tea-boba",
@@ -11510,6 +13199,44 @@
       "sourceModule": "scripts/icons/families/redraw-white-claw-truly.mjs"
     },
     {
+      "slug": "white-claw-lime",
+      "family": "white-claw-slim-can",
+      "packageChoice": "Current US White Claw Hard Seltzer Natural Lime 12 fl oz (355 mL) slim can, the standard retail single can shown on the manufacturer product page.",
+      "references": [
+        {
+          "pageUrl": "https://shop.whiteclaw.com/products/white-claw_lime_6pk_12oz_can_5_0_abv",
+          "imageUrl": "https://shop.whiteclaw.com/cdn/shop/files/ae4f14b4-81f5-4fce-9431-bb4b4ecd3d03.png?v=1712089613&width=520",
+          "inspectedAt": "2026-11-26",
+          "visuallyInspected": true,
+          "observations": "The store listing titled White Claw Lime shows NATURAL LIME on both its US 12 fl oz can and six-pack carton. The pictured can has the same green pull tab, wave emblem and lime sash as the Natural Lime product-page packshot."
+        },
+        {
+          "pageUrl": "https://www.whiteclaw.com/products/natural-lime",
+          "imageUrl": "https://www.whiteclaw.com/wp-content/uploads/2025/05/Natural-Lime_383-x-800_1.png?t=1772622408420",
+          "inspectedAt": "2026-11-15",
+          "visuallyInspected": true,
+          "observations": "Manufacturer front packshot, 543x1135 transparent PNG; the can measures about 0.356 wide to tall. Matte white slim can. The hero is a round emblem in black line art, about 85% of the can width, centred a third of the way down: WHITE CLAW in heavy geometric caps on an arc over the top (rotated a little anticlockwise), an engraved illustration of three cresting waves with a gull, and a ring around the lower half with HARD SELTZER set inside it. Below it a brushed swash rises to the right across the full width: a yellow-green swash (#c3d344) over a greener streak (#accc52), green neck band and a lime-green pull tab. The flavor name NATURAL LIME is set level on the swash in black caps. A black disc reading 5% ALC/VOL, ringed by 100 CALORIES and GLUTEN FREE, sits on the lower edge of the swash, then SPIKED SPARKLING WATER / WITH A HINT OF NATURAL LIME. The neck has a flavor-colored band, a white band of small black copy (MADE PURE, 100 CALORIES, 2g CARBS) and a thin flavor-colored line."
+        }
+      ],
+      "uncertainty": "The two catalog UUIDs share the manufacturer-documented US Natural Lime packaging. The can body is drawn 72 units wide against 66 for the Good narrow cans, to hold the measured 0.356 proportion. The wave is a hand-drawn simplification of the engraving: about 43 tapered strokes where the original has several times that, same composition. The lettering is a purpose-drawn geometric alphabet matched to the can by eye, not the brand typeface. The emblem is drawn flat, without the foreshortening of the cylinder. The neck copy and badge ring text are set in Arial Bold; the grey line near the base (HARD SELTZER WITH FLAVORS) is omitted; condensation and the vertical ABV/deposit copy at the sides are omitted. Pull-tab color follows the packshot render and may be silver on shelf cans.",
+      "status": "needs-review",
+      "bevId": "40b879d0-2350-5517-a4cd-d030e0de72c3",
+      "name": "White Claw Hard Seltzer",
+      "brand": "White Claw",
+      "isStarter": false,
+      "styleVersion": "bevi-dimensional-v1",
+      "assets": {
+        "svg": "svg/white-claw-lime.svg",
+        "portableSvg": "portable-svg/white-claw-lime.svg",
+        "png": "png/white-claw-lime.png",
+        "svgSha256": "f8220bd6ebc1d57f3848c7ace7717749106b11b1f4ece741353bf6a8d7a1a991",
+        "portableSvgSha256": "1831cea06a3e23b871c10c760864736a789b2c4855f33f62ecd88fc7eb6602af",
+        "pngSha256": "c690a4c7028e7b1bc335811819b81868e7ab1798a49ad592a23ccce852aec93d",
+        "pngBytes": 124341
+      },
+      "sourceModule": "scripts/icons/families/redraw-white-claw-truly.mjs"
+    },
+    {
       "slug": "welchs-white-grape-juice",
       "family": "welchs-juice-bottle",
       "packageChoice": "US 64 fl oz Welch's 100% White Grape Juice PET bottle.",
@@ -11577,6 +13304,37 @@
         "pngBytes": 164284
       },
       "sourceModule": "scripts/icons/families/generic-milk-fruit-teas.mjs"
+    },
+    {
+      "slug": "kung-fu-tea-wintermelon-milk-tea",
+      "family": "cafe-milk-tea-cup",
+      "packageChoice": "US Winter Melon Milk Green Tea, iced without add-on toppings, in the stepped Kung Fu Tea cup.",
+      "references": [
+        {
+          "pageUrl": "https://www.kungfutea.com/milk-tea-series/",
+          "imageUrl": "https://www.kungfutea.com/wp-content/uploads/2026/10/kung-fu-tea-winter-melon-milk-green-tea.jpg",
+          "inspectedAt": "2026-11-19",
+          "visuallyInspected": true,
+          "observations": "Pale golden milk tea with exposed ice and a black round Kung Fu Tea logo on a stepped cup."
+        }
+      ],
+      "uncertainty": "Cup artwork is simplified for small-size legibility. Drink size and optional toppings can vary by location.",
+      "status": "needs-review",
+      "bevId": "d99f2497-bf98-5403-8ab4-17d973bd198c",
+      "name": "Wintermelon Milk Tea (Kung Fu Tea)",
+      "brand": "Kung Fu Tea",
+      "isStarter": false,
+      "styleVersion": "bevi-dimensional-v1",
+      "assets": {
+        "svg": "svg/kung-fu-tea-wintermelon-milk-tea.svg",
+        "portableSvg": "portable-svg/kung-fu-tea-wintermelon-milk-tea.svg",
+        "png": "png/kung-fu-tea-wintermelon-milk-tea.png",
+        "svgSha256": "bc0838908fb23541ab9e2c8b40c4574b76061e2db0573ec65e1c45607d0c76f7",
+        "portableSvgSha256": "c746b8cd1031ec171dc119dad92f2f493f79a291147179f47b96abdaebdde0d2",
+        "pngSha256": "76b39eb8605b9e86a544c2671c4045ee9fbeb869ef1faa1db70edc531ffc8118",
+        "pngBytes": 134658
+      },
+      "sourceModule": "scripts/icons/families/branded-boba.mjs"
     },
     {
       "slug": "yakult-original",

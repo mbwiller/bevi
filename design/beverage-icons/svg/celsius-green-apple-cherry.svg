@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 260" role="img" aria-labelledby="bev-celsius-green-apple-cherry-title"><title id="bev-celsius-green-apple-cherry-title">Celsius Green Apple Cherry</title><defs>
+<linearGradient id="bev-celsius-green-apple-cherry-metal"><stop stop-color="#aeb4b3"/><stop offset=".2" stop-color="#f8f8f1"/><stop offset=".48" stop-color="#d3d8d5"/><stop offset=".8" stop-color="#9ba5a1"/><stop offset="1" stop-color="#dce2dd"/></linearGradient>
+<linearGradient id="bev-celsius-green-apple-cherry-glass"><stop stop-color="#fff" stop-opacity=".65"/><stop offset=".18" stop-color="#fff" stop-opacity=".12"/><stop offset=".65" stop-color="#fff" stop-opacity=".02"/><stop offset="1" stop-color="#75867c" stop-opacity=".35"/></linearGradient>
+<linearGradient id="bev-celsius-green-apple-cherry-shade"><stop stop-color="#000" stop-opacity=".12"/><stop offset=".2" stop-color="#fff" stop-opacity=".16"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset=".86" stop-color="#000" stop-opacity=".14"/><stop offset="1" stop-color="#fff" stop-opacity=".09"/></linearGradient>
+<radialGradient id="bev-celsius-green-apple-cherry-shadow"><stop stop-color="#3c372d" stop-opacity=".18"/><stop offset="1" stop-color="#3c372d" stop-opacity="0"/></radialGradient><linearGradient id="bev-celsius-green-apple-cherry-body"><stop offset="0" stop-color="#aeb3ad"/><stop offset="0.3333333333333333" stop-color="#fbfcf5"/><stop offset="0.6666666666666666" stop-color="#e7e8df"/><stop offset="1" stop-color="#919a96"/></linearGradient><clipPath id="bev-celsius-green-apple-cherry-can-clip"><path d="M70 30h60q0 10 6 17v174q-1 12-36 12t-36-12V47q6-7 6-17Z"/></clipPath></defs><ellipse cx="100" cy="239" rx="45.36" ry="11" fill="url(#bev-celsius-green-apple-cherry-shadow)"/><path d="M70 30h60q0 10 6 17v174q-1 12-36 12t-36-12V47q6-7 6-17Z" fill="url(#bev-celsius-green-apple-cherry-body)" stroke="#666760" stroke-opacity=".54"/>
+<g clip-path="url(#bev-celsius-green-apple-cherry-can-clip)">
+<path d="M114 48q-22-6-30 11 12-6 27-6Z" fill="#75a643"/><path d="M109 56q-20 1-20 13 3 9 20 7-7 12-22 7-13-5-10-15 3-11 14-15Z" fill="#898b83"/>
+<text x="100" y="104" text-anchor="middle" font-family="Arial,sans-serif" font-size="13" fill="#20251f" font-weight="bold">CELSIUS</text><g transform="translate(91 132) scale(0.75)">
+<path d="M0-8C-17-17-23-1-17 14q5 13 17 9 12 4 17-9C23-1 17-17 0-8Z" fill="#75ac37" stroke="#542f26" stroke-opacity=".24"/>
+<path d="M0-8q5-9 14-9-1 8-14 9Z" fill="#286539"/><path d="M0-8q-4-9-1-13m-10 17q-6 3-5 11" fill="none" stroke="#fff7dd" stroke-opacity=".58" stroke-width="2" stroke-linecap="round"/></g><g transform="translate(111 145) scale(0.53)">
+<path d="M-9 12Q1 3 10-15q-3 11 7 30" fill="none" stroke="#296b33" stroke-width="2"/>
+<path d="M10-15q17-4 19 7-14 3-19-7Z" fill="#176037"/>
+<circle cx="-9" cy="13" r="10" fill="#981b57"/><circle cx="17" cy="15" r="9" fill="#bd235e"/>
+<path d="M-15 11q2-4 6-4m20 5q2-4 5-4" stroke="#f77696" stroke-width="2" stroke-linecap="round" fill="none"/></g>
+<text x="100" y="169" text-anchor="middle" font-family="Arial,sans-serif" font-size="6.3" fill="#292c28" font-weight="bold">GREEN APPLE</text><text x="100" y="177" text-anchor="middle" font-family="Arial,sans-serif" font-size="6.3" fill="#292c28" font-weight="bold">CHERRY</text>
+<path d="M64 183h72v21H64Z" fill="#252c26"/><path d="M66 183h68v3H66Z" fill="#84a839"/>
+<text x="100" y="196" text-anchor="middle" font-family="Arial,sans-serif" font-size="6" fill="#f4f0df" font-weight="bold">SPARKLING</text><path d="M70 30h60q0 10 6 17v174q-1 12-36 12t-36-12V47q6-7 6-17Z" fill="url(#bev-celsius-green-apple-cherry-shade)" opacity=".47"/></g>
+<ellipse cx="100" cy="30" rx="30" ry="5.4" fill="url(#bev-celsius-green-apple-cherry-metal)" stroke="#8f9791"/>
+<ellipse cx="100" cy="29" rx="26" ry="3.5" fill="none" stroke="#f6f7e9"/>
+<ellipse cx="100" cy="29" rx="6" ry="1.8" fill="none" stroke="#777e77"/>
+<path d="M64 221q36 10 72 0v4q-36 15-72 0Z" fill="url(#bev-celsius-green-apple-cherry-metal)"/></svg>

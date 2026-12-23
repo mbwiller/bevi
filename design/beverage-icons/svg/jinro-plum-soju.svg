@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 260" role="img" aria-labelledby="bev-jinro-plum-soju-title"><title id="bev-jinro-plum-soju-title">Jinro Plum Soju</title><defs>
+<linearGradient id="bev-jinro-plum-soju-metal"><stop stop-color="#aeb4b3"/><stop offset=".2" stop-color="#f8f8f1"/><stop offset=".48" stop-color="#d3d8d5"/><stop offset=".8" stop-color="#9ba5a1"/><stop offset="1" stop-color="#dce2dd"/></linearGradient>
+<linearGradient id="bev-jinro-plum-soju-glass"><stop stop-color="#fff" stop-opacity=".65"/><stop offset=".18" stop-color="#fff" stop-opacity=".12"/><stop offset=".65" stop-color="#fff" stop-opacity=".02"/><stop offset="1" stop-color="#75867c" stop-opacity=".35"/></linearGradient>
+<linearGradient id="bev-jinro-plum-soju-shade"><stop stop-color="#000" stop-opacity=".12"/><stop offset=".2" stop-color="#fff" stop-opacity=".16"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset=".86" stop-color="#000" stop-opacity=".14"/><stop offset="1" stop-color="#fff" stop-opacity=".09"/></linearGradient>
+<radialGradient id="bev-jinro-plum-soju-shadow"><stop stop-color="#3c372d" stop-opacity=".18"/><stop offset="1" stop-color="#3c372d" stop-opacity="0"/></radialGradient><linearGradient id="bev-jinro-plum-soju-liquid"><stop offset="0" stop-color="#14452a"/><stop offset="0.3333333333333333" stop-color="#80ad48"/><stop offset="0.6666666666666666" stop-color="#47883c"/><stop offset="1" stop-color="#173f29"/></linearGradient><linearGradient id="bev-jinro-plum-soju-closure"><stop offset="0" stop-color="#8a1a3f"/><stop offset="0.3333333333333333" stop-color="#e75678"/><stop offset="0.6666666666666666" stop-color="#b72351"/><stop offset="1" stop-color="#821c41"/></linearGradient><clipPath id="bev-jinro-plum-soju-bottle"><path d="M84 44h32v38q0 13 13 27 12 13 12 32v77q0 13-41 15t-41-15v-77q0-19 12-32 13-14 13-27Z"/></clipPath></defs><ellipse cx="100" cy="239" rx="52" ry="11" fill="url(#bev-jinro-plum-soju-shadow)"/><path d="M84 44h32v38q0 13 13 27 12 13 12 32v77q0 13-41 15t-41-15v-77q0-19 12-32 13-14 13-27Z" fill="url(#bev-jinro-plum-soju-liquid)" stroke="#796c58" stroke-opacity=".55"/>
+<g clip-path="url(#bev-jinro-plum-soju-bottle)">
+<path d="M83 62q17 5 34 0m-34 5q17 5 34 0" fill="none" stroke="#1c5530" stroke-opacity=".63"/>
+<path d="M61 132q39-6 78 0v67q-39 9-78 0Z" fill="#f5eed4"/>
+<text x="100" y="154" text-anchor="middle" font-family="Arial,sans-serif" font-size="19" fill="#8a2447" style="font-family:Georgia,serif" font-weight="bold">JINRO</text>
+<text x="100" y="168" text-anchor="middle" font-family="Arial,sans-serif" font-size="8.2" fill="#852848" font-weight="bold">PLUM SOJU</text>
+<circle cx="91" cy="184" r="10" fill="#b84361"/><circle cx="107" cy="185" r="9" fill="#d96c70"/>
+<path d="M96 175q8-11 14-11 4 8-14 11Z" fill="#608848"/>
+<path d="M111 180q18 0 10 12-8 7-14 0Z" fill="#f4c578"/><path d="M84 44h32v38q0 13 13 27 12 13 12 32v77q0 13-41 15t-41-15v-77q0-19 12-32 13-14 13-27Z" fill="url(#bev-jinro-plum-soju-glass)" opacity=".62"/>
+<path d="M70 97q-4 9-4 22v94" stroke="#fff8e5" stroke-opacity=".48" stroke-width="2.3" fill="none" stroke-linecap="round"/>
+<path d="M69 221q31 11 62 0" stroke="#fff4d7" opacity=".44" fill="none"/></g>
+<rect x="81" y="29" width="38" height="16" rx="4" fill="url(#bev-jinro-plum-soju-closure)" stroke="#2f2924" stroke-opacity=".48"/>
+<ellipse cx="100" cy="30" rx="17" ry="3.3" fill="#e75678"/>
+<path d="M83 42h34" stroke="#121410" stroke-opacity=".35"/></svg>

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 260" role="img" aria-labelledby="bev-ayrloom-root-beer-title"><title id="bev-ayrloom-root-beer-title">Ayrloom Root Beer</title><defs>
+<linearGradient id="bev-ayrloom-root-beer-metal"><stop stop-color="#aeb4b3"/><stop offset=".2" stop-color="#f8f8f1"/><stop offset=".48" stop-color="#d3d8d5"/><stop offset=".8" stop-color="#9ba5a1"/><stop offset="1" stop-color="#dce2dd"/></linearGradient>
+<linearGradient id="bev-ayrloom-root-beer-glass"><stop stop-color="#fff" stop-opacity=".65"/><stop offset=".18" stop-color="#fff" stop-opacity=".12"/><stop offset=".65" stop-color="#fff" stop-opacity=".02"/><stop offset="1" stop-color="#75867c" stop-opacity=".35"/></linearGradient>
+<linearGradient id="bev-ayrloom-root-beer-shade"><stop stop-color="#000" stop-opacity=".12"/><stop offset=".2" stop-color="#fff" stop-opacity=".16"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset=".86" stop-color="#000" stop-opacity=".14"/><stop offset="1" stop-color="#fff" stop-opacity=".09"/></linearGradient>
+<radialGradient id="bev-ayrloom-root-beer-shadow"><stop stop-color="#3c372d" stop-opacity=".18"/><stop offset="1" stop-color="#3c372d" stop-opacity="0"/></radialGradient><linearGradient id="bev-ayrloom-root-beer-body"><stop offset="0" stop-color="#bba99b"/><stop offset="0.3333333333333333" stop-color="#fff4e5"/><stop offset="0.6666666666666666" stop-color="#e1d2c3"/><stop offset="1" stop-color="#b8a79b"/></linearGradient><clipPath id="bev-ayrloom-root-beer-can-clip"><path d="M67.5 30h65q0 10 6 17v174q-1 12-38.5 12t-38.5-12V47q6-7 6-17Z"/></clipPath></defs><ellipse cx="100" cy="239" rx="48.51" ry="11" fill="url(#bev-ayrloom-root-beer-shadow)"/><path d="M67.5 30h65q0 10 6 17v174q-1 12-38.5 12t-38.5-12V47q6-7 6-17Z" fill="url(#bev-ayrloom-root-beer-body)" stroke="#666760" stroke-opacity=".54"/>
+<g clip-path="url(#bev-ayrloom-root-beer-can-clip)">
+<path d="M62 49q20-14 33 0 8 14-34 20Zm76-8q-25 1-29 14 5 16 29 11Z" fill="#d3c0af"/>
+<path d="M62 65h76v19H62Z" fill="#ab7262"/>
+<path d="M62 92h76v24H62Z" fill="#bca881"/>
+<path d="M62 82q14-11 23 3 6 10-1 22-11 11-22 2Z" fill="#e88b70"/>
+<path d="M76 88q10-3 16-11 7-6 11-1 5-7 14-10 5-1 2 5l-10 13h17q-9 6-23 5Z" fill="#f8f2e7"/>
+<path d="M78 110q-4-5-1-9 8-8 12 1 3 6-5 13Z" fill="#fcf6e9"/>
+<path d="M71 140q14-7 21 2t-5 12l-5 13q-10 4-11-6Z" fill="#d4c2b3"/>
+<text x="100" y="132" text-anchor="middle" font-family="Arial,sans-serif" font-size="18" fill="#553730" style="font-family:Georgia,serif" font-weight="bold" font-style="italic">ayrloom</text>
+<path d="M68 174q32 4 64-1v14q-32 6-64-1Z" fill="#ddd0bd"/>
+<text x="100" y="183" text-anchor="middle" font-family="Arial,sans-serif" font-size="13" fill="#553730" style="font-family:Georgia,serif" font-weight="bold" font-style="italic">root beer</text>
+<text x="100" y="196" text-anchor="middle" font-family="Arial,sans-serif" font-size="4.2" fill="#553730" font-weight="bold">Cannabis Infused Beverage</text>
+<ellipse cx="67" cy="209" rx="10" ry="11" fill="#dc896b"/>
+<text x="67" y="211" text-anchor="middle" font-family="Arial,sans-serif" font-size="5" fill="#fff2e6" font-weight="bold">10mg</text><path d="M67.5 30h65q0 10 6 17v174q-1 12-38.5 12t-38.5-12V47q6-7 6-17Z" fill="url(#bev-ayrloom-root-beer-shade)" opacity=".47"/></g>
+<ellipse cx="100" cy="30" rx="32.5" ry="5.4" fill="url(#bev-ayrloom-root-beer-metal)" stroke="#8f9791"/>
+<ellipse cx="100" cy="29" rx="28.5" ry="3.5" fill="none" stroke="#f6f7e9"/>
+<ellipse cx="100" cy="29" rx="6" ry="1.8" fill="none" stroke="#777e77"/>
+<path d="M61.5 221q38.5 10 77 0v4q-38.5 15-77 0Z" fill="url(#bev-ayrloom-root-beer-metal)"/></svg>

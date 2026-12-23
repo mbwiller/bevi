@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 260" role="img" aria-labelledby="bev-tropicana-pink-lemonade-title"><title id="bev-tropicana-pink-lemonade-title">Tropicana Pink Lemonade</title><defs>
+<linearGradient id="bev-tropicana-pink-lemonade-metal"><stop stop-color="#aeb4b3"/><stop offset=".2" stop-color="#f8f8f1"/><stop offset=".48" stop-color="#d3d8d5"/><stop offset=".8" stop-color="#9ba5a1"/><stop offset="1" stop-color="#dce2dd"/></linearGradient>
+<linearGradient id="bev-tropicana-pink-lemonade-glass"><stop stop-color="#fff" stop-opacity=".65"/><stop offset=".18" stop-color="#fff" stop-opacity=".12"/><stop offset=".65" stop-color="#fff" stop-opacity=".02"/><stop offset="1" stop-color="#75867c" stop-opacity=".35"/></linearGradient>
+<linearGradient id="bev-tropicana-pink-lemonade-shade"><stop stop-color="#000" stop-opacity=".12"/><stop offset=".2" stop-color="#fff" stop-opacity=".16"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset=".86" stop-color="#000" stop-opacity=".14"/><stop offset="1" stop-color="#fff" stop-opacity=".09"/></linearGradient>
+<radialGradient id="bev-tropicana-pink-lemonade-shadow"><stop stop-color="#3c372d" stop-opacity=".18"/><stop offset="1" stop-color="#3c372d" stop-opacity="0"/></radialGradient><linearGradient id="bev-tropicana-pink-lemonade-pink"><stop offset="0" stop-color="#c97794"/><stop offset="0.3333333333333333" stop-color="#ffd2dc"/><stop offset="0.6666666666666666" stop-color="#ef9db7"/><stop offset="1" stop-color="#c07894"/></linearGradient><linearGradient id="bev-tropicana-pink-lemonade-green"><stop offset="0" stop-color="#216744"/><stop offset="0.5" stop-color="#54a66b"/><stop offset="1" stop-color="#23774a"/></linearGradient></defs><ellipse cx="100" cy="239" rx="53" ry="11" fill="url(#bev-tropicana-pink-lemonade-shadow)"/>
+<path d="M81 47h38v12q1 9 11 19 11 12 11 37v85l-4 19q-2 13-10 13-7 0-10-4-6 5-17 5t-17-5q-4 4-10 4-8 0-10-13l-4-19v-85q0-25 11-37 10-10 11-19Z" fill="url(#bev-tropicana-pink-lemonade-pink)" stroke="#c78998"/>
+<rect x="78" y="30" width="44" height="20" rx="4" fill="url(#bev-tropicana-pink-lemonade-green)" stroke="#28673d"/>
+<ellipse cx="100" cy="31" rx="21" ry="3" fill="#4aa46b"/>
+<path d="M79 46h42M81 53h38" stroke="#287148" opacity=".7"/>
+<path d="M74 76q-8 14-8 31m67-19 2 18m-67 89 9 25m8-26 6 25m26-25-8 25m22-23-6 24" fill="none" stroke="#fff0eb" stroke-width="2.2" opacity=".66"/>
+<path d="M59 111q41 4 82 0v80q-41 7-82 0Z" fill="#fff4d9"/>
+<path d="M59 111h82v6H59Zm0 75q41 7 82 0v6q-41 7-82 0Z" fill="#208566"/>
+<text x="100" y="128" text-anchor="middle" font-family="Arial,sans-serif" font-size="13" fill="#258352" font-weight="bold">Tropicana</text>
+<text x="100" y="143" text-anchor="middle" font-family="Arial,sans-serif" font-size="8" fill="#aa416b" font-weight="bold">PINK</text>
+<text x="100" y="154" text-anchor="middle" font-family="Arial,sans-serif" font-size="8" fill="#a73d65" font-weight="bold">LEMONADE</text>
+<path d="M74 164h51q-5 17-25 17t-26-17Z" fill="#e1b23b"/>
+<path d="M78 166h43q-4 12-21 12t-22-12Z" fill="#f8d862"/>
+<path d="m100 166-13 8m13-8v12m0-12 13 8" fill="none" stroke="#fff2b7"/>
+<path d="M119 164q5-9 12-6-3 8-12 6Z" fill="#458944"/></svg>

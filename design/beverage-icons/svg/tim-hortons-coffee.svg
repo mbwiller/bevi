@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 260" role="img" aria-labelledby="bev-tim-hortons-coffee-title"><title id="bev-tim-hortons-coffee-title">Tim Hortons Original Blend Coffee</title><defs>
+<linearGradient id="bev-tim-hortons-coffee-metal"><stop stop-color="#aeb4b3"/><stop offset=".2" stop-color="#f8f8f1"/><stop offset=".48" stop-color="#d3d8d5"/><stop offset=".8" stop-color="#9ba5a1"/><stop offset="1" stop-color="#dce2dd"/></linearGradient>
+<linearGradient id="bev-tim-hortons-coffee-glass"><stop stop-color="#fff" stop-opacity=".65"/><stop offset=".18" stop-color="#fff" stop-opacity=".12"/><stop offset=".65" stop-color="#fff" stop-opacity=".02"/><stop offset="1" stop-color="#75867c" stop-opacity=".35"/></linearGradient>
+<linearGradient id="bev-tim-hortons-coffee-shade"><stop stop-color="#000" stop-opacity=".12"/><stop offset=".2" stop-color="#fff" stop-opacity=".16"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset=".86" stop-color="#000" stop-opacity=".14"/><stop offset="1" stop-color="#fff" stop-opacity=".09"/></linearGradient>
+<radialGradient id="bev-tim-hortons-coffee-shadow"><stop stop-color="#3c372d" stop-opacity=".18"/><stop offset="1" stop-color="#3c372d" stop-opacity="0"/></radialGradient><linearGradient id="bev-tim-hortons-coffee-cup"><stop offset="0" stop-color="#ac1f2b"/><stop offset="0.3333333333333333" stop-color="#f44747"/><stop offset="0.6666666666666666" stop-color="#db2433"/><stop offset="1" stop-color="#a90e25"/></linearGradient></defs><ellipse cx="100" cy="239" rx="61" ry="11" fill="url(#bev-tim-hortons-coffee-shadow)"/>
+<path d="M45 63h110l-13 152q-2 18-42 18t-42-18Z" fill="url(#bev-tim-hortons-coffee-cup)" stroke="#932528"/>
+<path d="M51 86l14 121m79-122-9 117" fill="none" stroke="#ffb0a1" stroke-opacity=".35" stroke-width="2.5" stroke-linecap="round"/>
+<ellipse cx="100" cy="64" rx="56" ry="13" fill="#e6d2a9" stroke="#fff8e8" stroke-width="3"/>
+<ellipse cx="100" cy="65" rx="50" ry="9" fill="#392016"/>
+<path d="M70 65q22-4 47-1m-36 5q17 1 34-1" fill="none" stroke="#97673d" stroke-width="1.2" opacity=".68"/>
+<g transform="rotate(-14 100 141)">
+<text x="100" y="134" text-anchor="middle" font-family="Arial,sans-serif" font-size="33" fill="#fff8e9" style="font-family:Georgia,serif" font-weight="bold" font-style="italic">Tim</text>
+<text x="100" y="158" text-anchor="middle" font-family="Arial,sans-serif" font-size="24" fill="#fff8e9" style="font-family:Georgia,serif" font-weight="bold" font-style="italic">Hortons</text>
+<path d="M64 118 106 109m-33 51q25-3 52-8" fill="none" stroke="#fff8e9" stroke-linecap="round" stroke-width="1.4"/>
+</g></svg>

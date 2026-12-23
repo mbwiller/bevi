@@ -1,0 +1,240 @@
+[
+ {
+  "slug": "celsius-green-apple-cherry",
+  "bevId": "26f77b3d-12be-4b47-8a75-555d8d5efb89",
+  "name": "Celsius Green Apple Cherry",
+  "brand": "Celsius",
+  "isStarter": false
+ },
+ {
+  "slug": "red-bull-fuji-apple-ginger",
+  "bevId": "b344bcb4-89cf-4ea2-a934-b8fa5565d419",
+  "name": "Red Bull Fuji Apple & Ginger",
+  "brand": "Red Bull",
+  "isStarter": false
+ },
+ {
+  "slug": "jarritos-mandarin-zero",
+  "bevId": "13a8c027-f2ce-4c72-a731-1fbb48467169",
+  "name": "Jarritos Zero Mandarin",
+  "brand": "Jarritos",
+  "isStarter": false
+ },
+ {
+  "slug": "seagrams-zero-sugar-ginger-ale",
+  "bevId": "f861ccdf-b8fd-4765-b2c8-73ad012e2428",
+  "name": "Seagram\u2019s Zero Sugar Ginger Ale",
+  "brand": "Seagram",
+  "isStarter": false
+ },
+ {
+  "slug": "angry-orchard-crisp-imperial",
+  "bevId": "ca78870e-d5ee-467a-b261-c7b3fe4c365a",
+  "name": "Angry Orchard Crisp Imperial",
+  "brand": "Angry Orchard",
+  "isStarter": false
+ },
+ {
+  "slug": "natalies-orange-pineapple-juice",
+  "bevId": "585b8510-dc9c-49b6-8388-80306042e1f3",
+  "name": "Natalie\u2019s Orange and Pineapple Juice",
+  "brand": "Natalie\u2019s",
+  "isStarter": false
+ },
+ {
+  "slug": "oikos-vanilla-protein-shake",
+  "bevId": "9025879f-9b85-4372-83ce-c91631d382f3",
+  "name": "Oikos Vanilla Protein Shake",
+  "brand": "Oikos",
+  "isStarter": false
+ },
+ {
+  "slug": "bai-kula-watermelon",
+  "bevId": "d9058fa3-5d16-4155-8670-dbfcd0164072",
+  "name": "Bai Kula Watermelon",
+  "brand": "Bai",
+  "isStarter": false
+ },
+ {
+  "slug": "joes-unsweetened-black-tea",
+  "bevId": "da47ab9c-5ac6-4867-abaa-106e3aa363f2",
+  "name": "Joe\u2019s Unsweetened Black Tea",
+  "brand": "Joe Tea",
+  "isStarter": false
+ },
+ {
+  "slug": "bloom-pop-crisp-apple",
+  "bevId": "c10350bf-8ab2-4443-9a8e-195262350f13",
+  "name": "Crisp Apple Bloom Pop",
+  "brand": "Bloom",
+  "isStarter": false
+ },
+ {
+  "slug": "verlaine-lychee-martini",
+  "bevId": "10aacd3e-10b0-439b-977a-ae780aca1ffe",
+  "name": "Lychee Martini",
+  "brand": "Verlaine",
+  "isStarter": false
+ },
+ {
+  "slug": "synergy-guava-goddess",
+  "bevId": "f05f1abe-518b-45d9-9e46-38ea150f566d",
+  "name": "Synergy Guava Goddess",
+  "brand": "Synergy",
+  "isStarter": false
+ },
+ {
+  "slug": "grande-starbucks-coffee",
+  "bevId": "f7ec8fa8-e15c-4979-9ef5-96b4244e5fce",
+  "name": "Grande Starbucks Coffee",
+  "brand": "Starbucks",
+  "isStarter": false
+ },
+ {
+  "slug": "jahs-chai",
+  "bevId": "3513cb17-7abb-4afe-b19c-836a5038a247",
+  "name": "Jah\u2019s Chai",
+  "brand": "Jah\u2019s Chai",
+  "isStarter": false
+ },
+ {
+  "slug": "mikes-harder-lemonade",
+  "bevId": "5ab31f8b-6316-49c1-a86a-a594cb296fd6",
+  "name": "Mike\u2019s Harder",
+  "brand": "Mike\u2019s",
+  "isStarter": false
+ },
+ {
+  "slug": "smirnoff-ice-original",
+  "bevId": "92f1bb13-f012-4e66-b8cc-42f9140d144a",
+  "name": "Smirnoff Ice",
+  "brand": "Smirnoff",
+  "isStarter": false
+ },
+ {
+  "slug": "jinro-plum-soju",
+  "bevId": "d014902b-2b7d-4597-bac0-9a0d0b6a6c3d",
+  "name": "Soju",
+  "brand": "Jinro",
+  "isStarter": false
+ },
+ {
+  "slug": "guinness-on-tap",
+  "bevId": "067d4751-8cd7-4cd9-80ee-42092ff81869",
+  "name": "Guinness On Tap",
+  "brand": "Guinnness",
+  "isStarter": false
+ },
+ {
+  "slug": "schilling-excelsior-imperial-apple",
+  "bevId": "ed958214-ffeb-48d8-b765-66b568e3830c",
+  "name": "Excelsior Shilling Apple",
+  "brand": null,
+  "isStarter": false
+ },
+ {
+  "slug": "suntory-196-peach-mango",
+  "bevId": "d72f7e7d-b0f4-41df-b735-bb0d2c4c2107",
+  "name": "Peach & Mango Suntory",
+  "brand": "Suntory",
+  "isStarter": false
+ },
+ {
+  "slug": "sour-apple-martini",
+  "bevId": "35780287-553b-4aa1-9790-461da328a581",
+  "name": "Sour Apple Martini",
+  "brand": null,
+  "isStarter": false
+ },
+ {
+  "slug": "lychee-martini",
+  "bevId": "b4115f1f-a5a5-4824-ace7-46b976db4ee0",
+  "name": "Lychee Martini",
+  "brand": null,
+  "isStarter": false
+ },
+ {
+  "slug": "tim-hortons-coffee",
+  "bevId": "7edb221f-8a27-4b39-9976-aae6fccb53eb",
+  "name": "Coffee",
+  "brand": "Tim Hortons",
+  "isStarter": false
+ },
+ {
+  "slug": "celsius-sparkling-cranberry-apple",
+  "bevId": "8c7e9136-f11f-4dde-8dee-510764ae0648",
+  "name": "Sparkling Cranberry Apple",
+  "brand": "Celsius",
+  "isStarter": false
+ },
+ {
+  "slug": "metier-double-play-lager",
+  "bevId": "37a824ca-0d79-4a77-9e0c-8e937faa10a8",
+  "name": "Double play Lager",
+  "brand": "Double play",
+  "isStarter": false
+ },
+ {
+  "slug": "rambler-satsuma",
+  "bevId": "0455e5a4-c62d-4c8d-a001-1e59dcb7abd7",
+  "name": "Rambler Sparkling Water Satsuma",
+  "brand": "Rambler",
+  "isStarter": false
+ },
+ {
+  "slug": "ayrloom-root-beer",
+  "bevId": "5e770a44-04f0-41f8-9ae9-d188045b8295",
+  "name": "Aryloom Rootbeer",
+  "brand": "aryloom",
+  "isStarter": false
+ },
+ {
+  "slug": "aslan-coastal-pils",
+  "bevId": "6b921473-047e-4a13-b22a-70413a1c6ba0",
+  "name": "Coastal pils",
+  "brand": null,
+  "isStarter": false
+ },
+ {
+  "slug": "river-mile-reel-logger",
+  "bevId": "4f7d2ec8-3b2b-46d5-80da-2381de950d03",
+  "name": "Reel Logger",
+  "brand": "River Mike",
+  "isStarter": false
+ },
+ {
+  "slug": "suja-green-delight",
+  "bevId": "63b3da38-eb55-4186-b998-374fa99db8aa",
+  "name": "Suja Organic",
+  "brand": "Suja",
+  "isStarter": false
+ },
+ {
+  "slug": "mollydooker-miss-molly",
+  "bevId": "849ce694-90e5-46ff-a7e3-5b13b083ead2",
+  "name": "Sparkling Shiraz",
+  "brand": "Mollydooker",
+  "isStarter": false
+ },
+ {
+  "slug": "one-tree-apple-snowglobe",
+  "bevId": "80c2ffde-a868-42ea-85e5-e5d942e61508",
+  "name": "Hard Cider",
+  "brand": "One Tree",
+  "isStarter": false
+ },
+ {
+  "slug": "martinellis-sparkling-cider",
+  "bevId": "981cf1ae-3754-4432-bd5d-2ef70eff8877",
+  "name": "Sparkling Cider",
+  "brand": "Martinellis",
+  "isStarter": false
+ },
+ {
+  "slug": "cafe-alphabet-freddo-matcha",
+  "bevId": "30de488f-a626-490e-bd0d-0562a1d43632",
+  "name": "matcha!!",
+  "brand": "alphabet cafe",
+  "isStarter": false
+ }
+]

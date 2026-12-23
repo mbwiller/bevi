@@ -39,7 +39,8 @@ for page, start in enumerate(range(0,len(records),6),1):
     draw = ImageDraw.Draw(sheet)
     for row, background in enumerate(['#eee9f2','#292630']):
         for i, record in enumerate(batch):
-            draw.text((i*210+10,row*425+8),record['brand']+' / '+record['slug'].split('-')[-1],font=font,fill='#493657')
+            label = f"{record['brand']} / {record['slug'].split('-')[-1]}" if record['brand'] else record['name'][:27]
+            draw.text((i*210+10,row*425+8),label,font=font,fill='#493657')
             y=row*425+35
             for size in [40,56,96,155]:
                 sheet.paste(tile(record,size,background),(i*210+(210-size)//2,y))

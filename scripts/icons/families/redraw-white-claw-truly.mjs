@@ -336,4 +336,24 @@ const trulyRecords=trulyFlavors.map(c=>({
   references:[{pageUrl:c.page,imageUrl:c.image,inspectedAt:date,visuallyInspected:true,observations:trulyNotes[c.slug].obs}],
   uncertainty:trulyNotes[c.slug].unc,status:'needs-review',svg:truly(c),
 }));
-export const records=[...clawRecords,...trulyRecords];
+// The US store uses Lime as shorthand for the Natural Lime can.
+const naturalLime = clawRecords.find(({ slug }) => slug === 'white-claw-natural-lime');
+const limeSlug = 'white-claw-lime';
+const lime = {
+  ...naturalLime,
+  slug: limeSlug,
+  svg: naturalLime.svg.replaceAll(naturalLime.slug, limeSlug),
+  references: [
+    {
+      pageUrl:'https://shop.whiteclaw.com/products/white-claw_lime_6pk_12oz_can_5_0_abv',
+      imageUrl:'https://shop.whiteclaw.com/cdn/shop/files/ae4f14b4-81f5-4fce-9431-bb4b4ecd3d03.png?v=1712089613&width=520',
+      inspectedAt:'2026-11-26',
+      visuallyInspected:true,
+      observations:'The store listing titled White Claw Lime shows NATURAL LIME on both its US 12 fl oz can and six-pack carton. The pictured can has the same green pull tab, wave emblem and lime sash as the Natural Lime product-page packshot.',
+    },
+    ...naturalLime.references,
+  ],
+  uncertainty:'The two catalog UUIDs share the manufacturer-documented US Natural Lime packaging. '+naturalLime.uncertainty,
+};
+
+export const records=[...clawRecords,lime,...trulyRecords];

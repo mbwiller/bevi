@@ -1,0 +1,30 @@
+<svg width="200" height="260" viewBox="0 0 200 260" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+        <radialGradient id="bev-jahs-chai-shadow" cx="0.5" cy="0.5" r="0.5" fx="0.5" fy="0.5">
+            <stop offset="0" stop-color="#3c372d" stop-opacity="0.18"/>
+            <stop offset="1" stop-color="#3c372d" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="bev-jahs-chai-ceramic" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#d6c8b1"/>
+            <stop offset="0.25" stop-color="#fff9eb"/>
+            <stop offset="0.65" stop-color="#f2e9d9"/>
+            <stop offset="1" stop-color="#cec0a8"/>
+        </linearGradient>
+        <linearGradient id="bev-jahs-chai-chai" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#ac794d"/>
+            <stop offset="0.35" stop-color="#dfab76"/>
+            <stop offset="0.75" stop-color="#c99464"/>
+            <stop offset="1" stop-color="#a16e49"/>
+        </linearGradient>
+    </defs>
+    <path fill="url(#bev-jahs-chai-shadow)" stroke="none" d="M 164 239 C 164 245.07513 135.34622 250 100 250 C 64.65378 250 36 245.07513 36 239 C 36 232.92485 64.65378 228 100 228 C 135.34622 228 164 232.92485 164 239 Z"/>
+    <g transform="matrix(1 0 0 1 -8 27)">
+        <path fill="url(#bev-jahs-chai-ceramic)" stroke="#b6ab98" stroke-width="1.15" d="M 145 103 Q 173 86 182 110 Q 192 135 170 153 Q 159 162 141 160 L 142 148 Q 156 148 164 141 Q 179 128 172 115 Q 167 106 149 115 Z"/>
+        <path fill="url(#bev-jahs-chai-ceramic)" stroke="#b9ad99" stroke-width="1.25" d="M 42 96 Q 44 175 73 199 Q 99 217 125 199 Q 153 174 157 96 Z"/>
+        <path fill="#ede0c8" stroke="#fff8e8" stroke-width="2" d="M 157.5 96 C 157.5 107.32184 131.53252 116.5 99.5 116.5 C 67.46748 116.5 41.5 107.32184 41.5 96 C 41.5 84.67816 67.46748 75.5 99.5 75.5 C 131.53252 75.5 157.5 84.67816 157.5 96 Z"/>
+        <path fill="url(#bev-jahs-chai-chai)" stroke="none" d="M 151.5 100 C 151.5 108.00812 128.21881 114.50001 99.5 114.50001 C 70.7812 114.50001 47.5 108.00812 47.5 100 C 47.5 91.99188 70.7812 85.5 99.5 85.5 C 128.21881 85.5 151.5 91.99188 151.5 100 Z"/>
+        <path fill="none" stroke="#fff0d4" stroke-opacity="0.4" stroke-width="1.2" d="M 49 103 Q 83 115 149 103"/>
+        <path fill="none" stroke="#fff9ed" stroke-width="2.2" d="M 42 97 Q 100 136 157 97"/>
+        <path fill="none" stroke="#ffffff" stroke-opacity="0.68" stroke-width="2.9" stroke-linecap="round" d="M 51 118 Q 59 163 75 183"/>
+    </g>
+</svg>

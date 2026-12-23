@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 260" role="img" aria-labelledby="bev-smirnoff-ice-original-title"><title id="bev-smirnoff-ice-original-title">Smirnoff Ice Original</title><defs>
+<linearGradient id="bev-smirnoff-ice-original-metal"><stop stop-color="#aeb4b3"/><stop offset=".2" stop-color="#f8f8f1"/><stop offset=".48" stop-color="#d3d8d5"/><stop offset=".8" stop-color="#9ba5a1"/><stop offset="1" stop-color="#dce2dd"/></linearGradient>
+<linearGradient id="bev-smirnoff-ice-original-glass"><stop stop-color="#fff" stop-opacity=".65"/><stop offset=".18" stop-color="#fff" stop-opacity=".12"/><stop offset=".65" stop-color="#fff" stop-opacity=".02"/><stop offset="1" stop-color="#75867c" stop-opacity=".35"/></linearGradient>
+<linearGradient id="bev-smirnoff-ice-original-shade"><stop stop-color="#000" stop-opacity=".12"/><stop offset=".2" stop-color="#fff" stop-opacity=".16"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset=".86" stop-color="#000" stop-opacity=".14"/><stop offset="1" stop-color="#fff" stop-opacity=".09"/></linearGradient>
+<radialGradient id="bev-smirnoff-ice-original-shadow"><stop stop-color="#3c372d" stop-opacity=".18"/><stop offset="1" stop-color="#3c372d" stop-opacity="0"/></radialGradient><linearGradient id="bev-smirnoff-ice-original-liquid"><stop offset="0" stop-color="#9caeac"/><stop offset="0.3333333333333333" stop-color="#f6f7e9"/><stop offset="0.6666666666666666" stop-color="#dce6da"/><stop offset="1" stop-color="#93a7a6"/></linearGradient><linearGradient id="bev-smirnoff-ice-original-closure"><stop offset="0" stop-color="#902b2d"/><stop offset="0.3333333333333333" stop-color="#f25551"/><stop offset="0.6666666666666666" stop-color="#b72936"/><stop offset="1" stop-color="#7f232e"/></linearGradient><clipPath id="bev-smirnoff-ice-original-bottle"><path d="M84 42h32v34q1 22 14 35 9 10 9 24v82q0 14-39 15t-39-15v-82q0-14 9-24 13-13 14-35Z"/></clipPath></defs><ellipse cx="100" cy="239" rx="52" ry="11" fill="url(#bev-smirnoff-ice-original-shadow)"/><path d="M84 42h32v34q1 22 14 35 9 10 9 24v82q0 14-39 15t-39-15v-82q0-14 9-24 13-13 14-35Z" fill="url(#bev-smirnoff-ice-original-liquid)" stroke="#796c58" stroke-opacity=".55"/>
+<g clip-path="url(#bev-smirnoff-ice-original-bottle)">
+<path d="M80 58h40v39q-20 5-40 0Z" fill="#e9f0ef"/>
+<path d="M82 65h36v7H82Z" fill="#a82b35"/>
+<path d="M65 134h70v61q-35 8-70 0Z" fill="#dbe9ed" stroke="#b2c4c7"/>
+<path d="M66 135h68v14H66Z" fill="#b62731"/>
+<text x="100" y="146" text-anchor="middle" font-family="Arial,sans-serif" font-size="10" fill="#fff7ef" font-weight="bold">SMIRNOFF</text>
+<text x="100" y="172" text-anchor="middle" font-family="Arial,sans-serif" font-size="26" fill="#fbfffa" font-weight="bold" stroke="#90a8b1" stroke-width=".85" paint-order="stroke">ICE</text>
+<text x="100" y="185" text-anchor="middle" font-family="Arial,sans-serif" font-size="7" fill="#ad343b" font-weight="bold">ORIGINAL</text>
+<path d="M119 188q13-19 14-7-3 11-14 7Z" fill="#e0d56e"/><path d="M84 42h32v34q1 22 14 35 9 10 9 24v82q0 14-39 15t-39-15v-82q0-14 9-24 13-13 14-35Z" fill="url(#bev-smirnoff-ice-original-glass)" opacity=".62"/>
+<path d="M70 97q-4 9-4 22v94" stroke="#fff8e5" stroke-opacity=".48" stroke-width="2.3" fill="none" stroke-linecap="round"/>
+<path d="M69 221q31 11 62 0" stroke="#fff4d7" opacity=".44" fill="none"/></g>
+<rect x="81" y="28" width="38" height="16" rx="4" fill="url(#bev-smirnoff-ice-original-closure)" stroke="#2f2924" stroke-opacity=".48"/>
+<ellipse cx="100" cy="29" rx="17" ry="3.3" fill="#f25551"/>
+<path d="M83 41h34" stroke="#121410" stroke-opacity=".35"/></svg>

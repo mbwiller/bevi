@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 260" role="img" aria-labelledby="bev-arizona-half-and-half-title"><title id="bev-arizona-half-and-half-title">AriZona Arnold Palmer Half &amp; Half</title><defs>
+<linearGradient id="bev-arizona-half-and-half-metal"><stop stop-color="#aeb4b3"/><stop offset=".2" stop-color="#f8f8f1"/><stop offset=".48" stop-color="#d3d8d5"/><stop offset=".8" stop-color="#9ba5a1"/><stop offset="1" stop-color="#dce2dd"/></linearGradient>
+<linearGradient id="bev-arizona-half-and-half-glass"><stop stop-color="#fff" stop-opacity=".65"/><stop offset=".18" stop-color="#fff" stop-opacity=".12"/><stop offset=".65" stop-color="#fff" stop-opacity=".02"/><stop offset="1" stop-color="#75867c" stop-opacity=".35"/></linearGradient>
+<linearGradient id="bev-arizona-half-and-half-shade"><stop stop-color="#000" stop-opacity=".12"/><stop offset=".2" stop-color="#fff" stop-opacity=".16"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset=".86" stop-color="#000" stop-opacity=".14"/><stop offset="1" stop-color="#fff" stop-opacity=".09"/></linearGradient>
+<radialGradient id="bev-arizona-half-and-half-shadow"><stop stop-color="#3c372d" stop-opacity=".18"/><stop offset="1" stop-color="#3c372d" stop-opacity="0"/></radialGradient><linearGradient id="bev-arizona-half-and-half-tea" ><stop offset="0" stop-color="#75492e"/><stop offset="0.3333333333333333" stop-color="#ba8659"/><stop offset="0.6666666666666666" stop-color="#9a603b"/><stop offset="1" stop-color="#613a23"/></linearGradient><linearGradient id="bev-arizona-half-and-half-cap" ><stop offset="0" stop-color="#d0cfc7"/><stop offset="0.3333333333333333" stop-color="#faf9f4"/><stop offset="0.6666666666666666" stop-color="#e5e4db"/><stop offset="1" stop-color="#cfcec7"/></linearGradient><linearGradient id="bev-arizona-half-and-half-label" ><stop offset="0" stop-color="#232522"/><stop offset="0.3333333333333333" stop-color="#4e504b"/><stop offset="0.6666666666666666" stop-color="#282a26"/><stop offset="1" stop-color="#171917"/></linearGradient></defs><ellipse cx="100" cy="239" rx="49" ry="11" fill="url(#bev-arizona-half-and-half-shadow)"/>
+<path d="M79 49h42v42q0 12 10 20 9 8 9 24v78q0 19-40 20-40-1-40-20v-78q0-16 9-24 10-8 10-20Z" fill="url(#bev-arizona-half-and-half-tea)" stroke="#79513c"/>
+<path d="M79 55h42m-42 5h42" stroke="#fbe6c9" opacity=".52"/>
+<rect x="76.5" y="28" width="47" height="23" rx="6" fill="url(#bev-arizona-half-and-half-cap)"/>
+<ellipse cx="100" cy="28" rx="21" ry="3.7" fill="#f8f6ef"/>
+<path d="M78 45h44" fill="none" stroke="#cbcbc5"/>
+<path d="M60 126q40 7 80 0v85q-40 12-80 0Z" fill="url(#bev-arizona-half-and-half-label)"/>
+<path d="M62 132q8 3 12 2l-2 76-10-3Z" fill="#953b30"/>
+<path d="M67 130q-1-13 10-25m-7 29v69m63-88 2 9" fill="none" stroke="#ffe6cc" stroke-opacity=".62" stroke-width="2.1" stroke-linecap="round"/>
+<path d="M95 166q3-11 10-12h14q10 4 15 12l-2 17H88Z" fill="#909392"/>
+<path d="M104 155l1 9 9 6 8-11-3-14Z" fill="#a4a7a6"/>
+<path d="M100 139q1-10 12-12 14-1 15 10l-1 9-5 10q-7 9-14 2l-4-7Z" fill="#c8cac6"/>
+<path d="M101 141q-3-8 2-13 8-6 18-2 5 2 6 9-6-6-12-3-6-2-14 9Z" fill="#8e928e"/>
+<path d="m106 140 6-1m7 0 4 1m-7 1-2 7 4 1m-8 4q5 3 11-1" fill="none" stroke="#646764" stroke-width=".85" stroke-linecap="round"/>
+<path d="m104 161-5 8 7 12 8-11 8 10 7-15-8-5-7 10Z" fill="#e5e5de"/>
+<text x="100" y="181" text-anchor="middle" font-family="Georgia,serif" font-size="8" fill="#f6f3e8" font-style="italic">Arnold Palmer</text>
+<path d="M73 185q28 5 56 0l-2 8q-26 5-52 0Z" fill="#aa3128"/>
+<text x="101" y="192" text-anchor="middle" font-family="Arial,sans-serif" font-size="5.5" fill="#fff4e4" font-weight="bold">100% NATURAL</text>
+<text x="100" y="204" text-anchor="middle" font-family="Georgia,serif" font-size="10" fill="#f4ca64" font-weight="bold">HALF &amp; HALF</text>
+<text x="100" y="214" text-anchor="middle" font-family="Arial,sans-serif" font-size="4.6" fill="#f1e2ba" font-weight="bold">ICED TEA &amp; LEMONADE</text></svg>

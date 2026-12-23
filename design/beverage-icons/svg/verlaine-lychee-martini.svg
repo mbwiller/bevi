@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 260" role="img" aria-labelledby="bev-verlaine-lychee-martini-title"><title id="bev-verlaine-lychee-martini-title">Verlaine Lychee Martini</title><defs>
+<linearGradient id="bev-verlaine-lychee-martini-metal"><stop stop-color="#aeb4b3"/><stop offset=".2" stop-color="#f8f8f1"/><stop offset=".48" stop-color="#d3d8d5"/><stop offset=".8" stop-color="#9ba5a1"/><stop offset="1" stop-color="#dce2dd"/></linearGradient>
+<linearGradient id="bev-verlaine-lychee-martini-glass"><stop stop-color="#fff" stop-opacity=".65"/><stop offset=".18" stop-color="#fff" stop-opacity=".12"/><stop offset=".65" stop-color="#fff" stop-opacity=".02"/><stop offset="1" stop-color="#75867c" stop-opacity=".35"/></linearGradient>
+<linearGradient id="bev-verlaine-lychee-martini-shade"><stop stop-color="#000" stop-opacity=".12"/><stop offset=".2" stop-color="#fff" stop-opacity=".16"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset=".86" stop-color="#000" stop-opacity=".14"/><stop offset="1" stop-color="#fff" stop-opacity=".09"/></linearGradient>
+<radialGradient id="bev-verlaine-lychee-martini-shadow"><stop stop-color="#3c372d" stop-opacity=".18"/><stop offset="1" stop-color="#3c372d" stop-opacity="0"/></radialGradient><linearGradient id="bev-verlaine-lychee-martini-drink"><stop stop-color="#bf8545"/><stop offset=".24" stop-color="#fff0bc"/><stop offset=".65" stop-color="#f4ce8a"/><stop offset="1" stop-color="#cd9a58"/></linearGradient></defs><ellipse cx="100" cy="239" rx="50" ry="11" fill="url(#bev-verlaine-lychee-martini-shadow)"/>
+<ellipse cx="100" cy="225" rx="36" ry="8" fill="url(#bev-verlaine-lychee-martini-metal)" fill-opacity=".55" stroke="#9da89a" stroke-width="1.1"/>
+<ellipse cx="100" cy="224" rx="30" ry="4.5" fill="none" stroke="#fff9e6"/>
+<path d="M96 127h8l-.5 88q1 5 13 9-16 4-33 0 13-4 13-9Z" fill="url(#bev-verlaine-lychee-martini-metal)" fill-opacity=".65" stroke="#9da89a" stroke-width="1.1"/>
+<path d="M98 141v74" stroke="#fffaf0" stroke-opacity=".75" stroke-width="1.5"/>
+<path d="M41 70q0 36 28 52 30 19 62 0 28-16 28-52Z" fill="url(#bev-verlaine-lychee-martini-glass)" stroke="#9da89a" stroke-width="1.1"/>
+<path d="M43 75q1 30 28 46 29 17 58 0 27-16 28-46Z" fill="url(#bev-verlaine-lychee-martini-drink)"/>
+<ellipse cx="100" cy="75" rx="57" ry="9" fill="#f6daa0"/>
+<path d="M43 73q56 14 114 0" stroke="#fff8dc" stroke-width="2" opacity=".84" fill="none"/>
+<path d="M46 82q5 21 21 32m82-32q-2 12-11 21" fill="none" stroke="#fff8e0" opacity=".68" stroke-width="2.6" stroke-linecap="round"/>
+<path d="M100 89q17-4 21 8 2 9-11 12-16 0-17-10-1-7 7-10Z" fill="#f4e0b5" fill-opacity=".83" stroke="#cf9b57" stroke-opacity=".55"/>
+<path d="M100 97q3-4 8-4" fill="none" stroke="#fff7dc" stroke-width="1.5"/>
+<ellipse cx="100" cy="70" rx="59" ry="9.5" fill="none" stroke="#a2ab9d" stroke-width="1.5"/>
+<ellipse cx="100" cy="70" rx="59" ry="9.5" fill="none" stroke="#fffdf4" stroke-width=".85"/></svg>
