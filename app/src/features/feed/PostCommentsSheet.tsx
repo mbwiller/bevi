@@ -15,6 +15,7 @@ import {
 import { keys } from '@/api/keys';
 import { CommentsSheet } from '@/components/CommentsSheet';
 
+import { useOpenProfile } from '../profile/useOpenProfile';
 import { SafetyFlow } from '../safety/SafetyFlow';
 import { useSafetyTarget } from '../safety/useSafetyTarget';
 import { commentErrorMessage } from './commentError';
@@ -66,6 +67,7 @@ export function PostCommentsSheet({ eventId, onClose, onGone }: PostCommentsShee
   const [deleting, setDeleting] = useState<string[]>([]);
   // Someone else's comment whose More menu is open. Its sheet opens over this one, never in the root layout.
   const safety = useSafetyTarget();
+  const openProfile = useOpenProfile();
 
   // Each opening starts without the last one's error, and with every thread folded.
   useEffect(() => {
@@ -142,6 +144,11 @@ export function PostCommentsSheet({ eventId, onClose, onGone }: PostCommentsShee
       onPost={post}
       onDelete={(id) => void del(id)}
       onMore={(c) => safety.open({ kind: 'comment', id: c.id, author: c.author })}
+      // The sheet is a Modal over the screen: it closes as the profile pushes beneath it.
+      onOpenProfile={(id) => {
+        onClose();
+        openProfile(id);
+      }}
       error={error}
       posting={add.isPending || addReply.isPending}
       deleting={deleting}

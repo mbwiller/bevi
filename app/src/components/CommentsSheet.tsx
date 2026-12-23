@@ -18,6 +18,7 @@ import { ErrorState } from './ErrorState';
 import { IconButton } from './IconButton';
 import { HitTarget, TARGET_MIN } from './HitTarget';
 import { Icon } from './Icon';
+import { NameLink } from './NameLink';
 import { Skeleton } from './Skeleton';
 import { Sheet, SheetScrollView } from './Sheet';
 
@@ -70,6 +71,11 @@ export interface CommentsSheetProps {
    * the end of the row. Never on your own comments, which end in Delete. Without it no row has one.
    */
   onMore?: (comment: Comment) => void;
+  /**
+   * Opens a person's profile, by `Profile.id`: a comment's avatar and handle, and a reply's
+   * "@handle". Without it they are plain, not links.
+   */
+  onOpenProfile?: (id: string) => void;
   /** Why the last post or delete failed, in a `scoreLow` caption under the composer. */
   error?: string | null;
   /** A post is in flight: Post is disabled. */
@@ -166,6 +172,7 @@ export function CommentsSheet({
   onPost,
   onDelete,
   onMore,
+  onOpenProfile,
   error,
   posting = false,
   deleting = [],
@@ -328,24 +335,48 @@ export function CommentsSheet({
     const asking = confirming === item.id;
     const busy = deleting.includes(item.id);
     const meta = [type.caption, styles.strong, { color: colors.textSecondary }];
+    const avatarSize = row.reply ? REPLY_AVATAR : COMMENT_AVATAR;
+    const avatar = <Avatar name={item.author.displayName || item.author.handle} src={item.author.avatarUrl ?? undefined} size={avatarSize} />;
     return (
       <View style={[styles.row, row.reply && styles.replyRow]} testID={`comment-row-${item.id}`}>
-        <Avatar
-          name={item.author.displayName || item.author.handle}
-          src={item.author.avatarUrl ?? undefined}
-          size={row.reply ? REPLY_AVATAR : COMMENT_AVATAR}
-        />
+        {onOpenProfile ? (
+          <Pressable
+            onPress={() => onOpenProfile(item.author.id)}
+            accessibilityRole="link"
+            accessibilityLabel={`${item.author.displayName || item.author.handle}, @${item.author.handle}`}
+            testID={`comment-avatar-${item.id}`}
+          >
+            <HitTarget height={avatarSize} width={avatarSize} />
+            {avatar}
+          </Pressable>
+        ) : (
+          avatar
+        )}
         <View style={styles.text}>
           <Text style={[type.body, { color: colors.text }]}>
-            <Text style={styles.bold}>{item.author.handle}</Text>
+            <NameLink
+              onPress={onOpenProfile ? () => onOpenProfile(item.author.id) : undefined}
+              label={`${item.author.displayName || item.author.handle}, @${item.author.handle}`}
+              style={styles.bold}
+              testID="comment-author"
+            >
+              {item.author.handle}
+            </NameLink>
             <Text style={{ color: colors.textSecondary }}>{`  ${formatRelativeTime(item.createdAt)}`}</Text>
           </Text>
           <Text style={[type.body, WRAP, { color: colors.text }]} testID="comment-body">
             {item.replyTo
               ? [
-                  <Text key="mention" style={[styles.bold, { color: colors.primary }]} testID="comment-mention">
-                    {`@${item.replyTo.handle} `}
-                  </Text>,
+                  <NameLink
+                    key="mention"
+                    onPress={onOpenProfile ? () => onOpenProfile(item.replyTo!.id) : undefined}
+                    label={`@${item.replyTo.handle}`}
+                    style={[styles.bold, { color: colors.primary }]}
+                    testID="comment-mention"
+                  >
+                    {`@${item.replyTo.handle}`}
+                  </NameLink>,
+                  ' ',
                   item.body,
                 ]
               : item.body}

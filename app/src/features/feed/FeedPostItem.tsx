@@ -22,8 +22,10 @@ export interface FeedPostItemProps {
   /** Opens the post's comments (the comment bubble and "View all N comments"). */
   onComment: () => void;
   onOpenBev: () => void;
-  /** Omitted on the actor's own profile, where the avatar has nowhere to go. */
+  /** Omitted on the actor's own profile, where the avatar and their name have nowhere to go. */
   onOpenActor?: () => void;
+  /** Opens the profile of someone else the post names ("Bev'd it too", comment authors), by id. */
+  onOpenPerson?: (id: string) => void;
   /** Opens the post's More menu: Report post and Block account, or Delete post on the viewer's own post. */
   onMore?: () => void;
   /** Opens where the Bev was had (the Map tab). The place line shows without it, as text. */
@@ -31,8 +33,9 @@ export interface FeedPostItemProps {
 }
 
 /**
- * One feed post. FeedPost has no prop for opening the actor, so a transparent target over its
- * avatar (`POST_AVATAR`, 44pt, at the post's top-left padding) opens the actor's profile. The
+ * One feed post. A transparent target over its avatar (`POST_AVATAR`, 44pt, at the post's top-left
+ * padding) opens the actor's profile, and so does their name in the sentence (FeedPost's
+ * `onOpenActor`); the other names on the post open theirs (`onOpenPerson`). The
  * divider is drawn here so a like error sits inside the post, above it.
  */
 export const FeedPostItem = memo(function FeedPostItem({
@@ -45,6 +48,7 @@ export const FeedPostItem = memo(function FeedPostItem({
   onComment,
   onOpenBev,
   onOpenActor,
+  onOpenPerson,
   onMore,
   onOpenPlace,
 }: FeedPostItemProps) {
@@ -79,6 +83,8 @@ export const FeedPostItem = memo(function FeedPostItem({
         onOpen={onOpenBev}
         onMore={onMore}
         moreLabel={you ? 'More actions, your post' : `More actions, post by @${item.actor.handle}`}
+        onOpenActor={onOpenActor}
+        onOpenPerson={onOpenPerson}
         avatarPressStyle={onOpenActor ? actorPress.style : undefined}
         divider={false}
       />

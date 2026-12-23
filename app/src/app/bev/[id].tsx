@@ -26,6 +26,8 @@ import { OrderSuggestion } from '@/features/recommendations/OrderSuggestion';
 import { QuickLog, useCanQuickLog } from '@/features/tastings/QuickLog';
 import { categoryById } from '@/lib/categories';
 import { useBack } from '@/lib/useBack';
+import { HitTarget } from '@/components/HitTarget';
+import { useOpenProfile } from '@/features/profile/useOpenProfile';
 import { radius, size, spacing, type, useTheme } from '@/theme';
 
 const HERO = size.bevImageStrip;
@@ -50,6 +52,7 @@ export default function BevDetailScreen() {
   // A pushed screen has no tab bar: its scroll end clears the home indicator itself.
   const bottomInset = useContext(SafeAreaInsetsContext)?.bottom ?? 0;
   const router = useRouter();
+  const openProfile = useOpenProfile();
   const back = useBack();
   const { id } = useLocalSearchParams<{ id: string }>();
   const query = useBev(id);
@@ -167,7 +170,7 @@ export default function BevDetailScreen() {
           </View>
         ) : null}
 
-        <FriendsRow friends={bev.friends} />
+        <FriendsRow friends={bev.friends} onOpenProfile={openProfile} />
         {bev.myRanking && canLog && me.data ? (
           <View style={styles.log}>
             <Text style={[type.caption, { color: colors.textSecondary }]}>Add a post with your current score</Text>
@@ -228,9 +231,22 @@ export default function BevDetailScreen() {
         <SimilarBevs bevId={bev.id} />
 
         {bev.createdBy ? (
-          <Text style={[type.caption, styles.center, styles.footer, { color: colors.textSecondary }]}>
-            {`Added by @${bev.createdBy.handle}`}
-          </Text>
+          // The whole line opens the person who added it, with a 44pt target around the caption.
+          <View style={styles.footer}>
+            <FeedbackPressable
+              onPress={() => openProfile(bev.createdBy!.id)}
+              accessibilityRole="link"
+              accessibilityLabel={`Added by @${bev.createdBy.handle}. Open their profile`}
+              style={styles.addedBy}
+              testID="bev-added-by"
+            >
+              <HitTarget height={type.caption.lineHeight} />
+              <Text style={[type.caption, styles.center, { color: colors.textSecondary }]}>
+                {'Added by '}
+                <Text style={[styles.addedByName, { color: colors.text }]}>{`@${bev.createdBy.handle}`}</Text>
+              </Text>
+            </FeedbackPressable>
+          </View>
         ) : null}
 
         <ReportSheet bevId={bev.id} name={bev.name} open={reporting} onClose={() => setReporting(false)} />
@@ -275,4 +291,6 @@ const styles = StyleSheet.create({
   nutrition: { paddingHorizontal: spacing.gutter, paddingTop: spacing.xl },
   label: { alignSelf: 'center', marginTop: spacing.xl },
   footer: { paddingHorizontal: spacing.gutter, paddingTop: spacing.xxl },
+  addedBy: { alignSelf: 'center' },
+  addedByName: { fontWeight: '600' },
 });

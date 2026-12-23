@@ -8,6 +8,8 @@ import { keys } from '@/api/keys';
 import { categoryById } from '@/lib/categories';
 import { openPlace } from '@/features/places/openPlace';
 
+import { useOpenProfile } from '@/features/profile/useOpenProfile';
+
 import { FeedPostItem } from './FeedPostItem';
 import { useSafetyTarget } from '../safety/useSafetyTarget';
 import { likeErrorMessage } from './likeError';
@@ -77,6 +79,7 @@ export function useFeedPostActions({ linkActors = true }: { linkActors?: boolean
   }, [notice]);
 
   const meId = me.data?.id;
+  const openProfile = useOpenProfile();
   const canSeeAlcohol = me.data?.canSeeAlcohol ?? false;
   const renderItem = useCallback(
     ({ item }: { item: FeedItem }) => {
@@ -97,15 +100,12 @@ export function useFeedPostActions({ linkActors = true }: { linkActors?: boolean
           onOpenBev={() => router.push({ pathname: '/bev/[id]', params: { id: item.bev.id } })}
           onMore={() => (you ? setOwnPost(item) : openSafety({ kind: 'post', id: item.id, author: item.actor }))}
           onOpenPlace={openPlace(router, item.venue, you ? 'mine' : 'friends', item.id)}
-          onOpenActor={
-            linkActors
-              ? () => (you ? router.push('/profile') : router.push({ pathname: '/user/[id]', params: { id: item.actor.id } }))
-              : undefined
-          }
+          onOpenActor={linkActors ? () => openProfile(item.actor.id) : undefined}
+          onOpenPerson={openProfile}
         />
       );
     },
-    [add, remove, like, likeErrors, openComments, router, meId, canSeeAlcohol, linkActors, openSafety],
+    [add, remove, like, likeErrors, openComments, router, meId, canSeeAlcohol, linkActors, openSafety, openProfile],
   );
 
   return {

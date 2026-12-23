@@ -133,6 +133,7 @@ export const COMPONENT_FILES: Readonly<Record<string, string>> = {
   MarkDetail: 'app/src/features/bug-report/ReportNote.tsx',
   Markdown: 'app/src/features/settings/Markdown.tsx',
   MoveView: 'app/src/components/MoveScene.tsx',
+  NameLink: 'app/src/components/NameLink.tsx',
   NamedListScreen: 'app/src/features/lists/NamedListScreen.tsx',
   NamedListsScreen: 'app/src/features/lists/NamedListsScreen.tsx',
   NearbySetting: 'app/src/features/notifications/nearby/NearbySetting.web.tsx',

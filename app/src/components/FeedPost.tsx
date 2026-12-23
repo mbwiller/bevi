@@ -27,11 +27,13 @@ import { HitTarget, PRESSED } from './HitTarget';
 import { Icon } from './Icon';
 import { IconButton } from './IconButton';
 import { LikeButton } from './LikeButton';
+import { NameLink } from './NameLink';
 import { FeedbackPressable, type PressFeedback } from './PressFeedback';
 import { ScoreBubble } from './ScoreBubble';
 import { FollowPill } from './UserRow';
 
-export type FeedActor = Pick<Profile, 'displayName' | 'handle' | 'avatarUrl'>;
+/** A person a post names. With an `id`, their name is a link to their profile (`onOpenPerson`). */
+export type FeedActor = Pick<Profile, 'displayName' | 'handle' | 'avatarUrl'> & { id?: string };
 
 export interface FeedPostProps {
   actor?: FeedActor;
@@ -105,6 +107,13 @@ export interface FeedPostProps {
   onMore?: () => void;
   /** The More button's accessible name; say whose post it is ("More actions, post by @friend_a"). */
   moreLabel?: string;
+  /** Opens the actor's profile from their name in the sentence. Without it the name is plain text. */
+  onOpenActor?: () => void;
+  /**
+   * Opens someone else the post names: the "Bev'd it too" names and the inline comments' authors,
+   * by `Profile.id`. Without it those names are plain text.
+   */
+  onOpenPerson?: (id: string) => void;
   /**
    * The press feedback of a target laid over the avatar from outside (FeedPostItem's actor link):
    * the avatar gives way while that target is held.
@@ -192,7 +201,8 @@ export function alsoBevdParts(people: FeedActor[] | undefined, count?: number): 
  * tiles, so a double-tap on a photo never likes.
  *
  * Inline comments and the "Bev'd it too" line are plain text, not controls, so a double-tap on them
- * likes like anywhere else outside the photos.
+ * likes like anywhere else outside the photos; only the names in them (and the actor's name in the
+ * sentence) are links, to that person's profile (NameLink), with `onOpenActor` / `onOpenPerson`.
  */
 export function FeedPost({
   actor,
@@ -223,6 +233,8 @@ export function FeedPost({
   onOpen,
   onMore,
   moreLabel = 'More actions',
+  onOpenActor,
+  onOpenPerson,
   avatarPressStyle,
   divider = true,
   style,
@@ -267,6 +279,18 @@ export function FeedPost({
     <FeedbackPressable onPress={onOpen} accessibilityRole="button" accessibilityLabel={`Open ${bev.name}`} style={styles.iconTarget} testID="post-icon">
       <BevImage size={POST_ICON} {...image} alt={`${bev.name} icon`} />
     </FeedbackPressable>
+  );
+
+  // A name the post mentions, bold, and a link to that person's profile when it can be opened.
+  const personLink = (person: FeedActor | undefined, text: string, testID: string) => (
+    <NameLink
+      onPress={person?.id && onOpenPerson ? () => onOpenPerson(person.id!) : undefined}
+      label={person ? `${person.displayName || person.handle}, @${person.handle}` : undefined}
+      style={styles.bold}
+      testID={testID}
+    >
+      {text}
+    </NameLink>
   );
 
   const onBackgroundTap = () => {
@@ -331,7 +355,13 @@ export function FeedPost({
         <View style={styles.headText}>
           {/* A long Bev name wraps to two lines at most, and the bubble keeps its place. */}
           <Text style={[type.heading, styles.regular, textColor]} numberOfLines={2}>
-            <Text style={styles.bold}>{who}</Text>
+            <NameLink
+              onPress={onOpenActor}
+              style={styles.bold}
+              testID="post-actor-name"
+            >
+              {who}
+            </NameLink>
             <Text>{" Bev'd "}</Text>
             <Text style={styles.bold}>{bev.name}</Text>
           </Text>
@@ -414,11 +444,11 @@ export function FeedPost({
             />
           </View>
           <Text style={[type.caption, styles.shrink, secondary]}>
-            <Text style={styles.bold}>{also.names[0]}</Text>
+            {personLink(alsoBevdBy![0], also.names[0]!, 'post-also-name-1')}
             {also.names[1] ? (
               <>
                 {also.others > 0 ? ', ' : ' and '}
-                <Text style={styles.bold}>{also.names[1]}</Text>
+                {personLink(alsoBevdBy![1], also.names[1], 'post-also-name-2')}
               </>
             ) : null}
             {also.others > 0 ? ` and ${also.others} ${also.others === 1 ? 'other' : 'others'}` : ''}
@@ -442,13 +472,13 @@ export function FeedPost({
       {commentCount > INLINE_COMMENTS || (onComment && commentCount > 0 && !comments.length) ? (
         viewAll
       ) : comments.length ? (
-        // Text, not controls: a double-tap here likes the post like anywhere else outside the photos.
+        // Text, not controls (but the authors' names): a double-tap here likes the post like anywhere else outside the photos.
         <View style={styles.comments} role="list" aria-label="Comments" testID="feed-post-comments">
           {comments.slice(0, INLINE_COMMENTS).map((c) => (
             <View key={c.id} role="listitem" style={styles.commentRow} testID={`feed-post-comment-${c.id}`}>
               <Avatar name={c.author.displayName || c.author.handle} src={c.author.avatarUrl ?? undefined} size={24} />
               <Text style={[type.body, styles.comment, styles.wrap, textColor]}>
-                <Text style={styles.bold}>{c.author.handle}</Text> {c.body}
+                {personLink(c.author, c.author.handle, `post-comment-author-${c.id}`)} {c.body}
               </Text>
             </View>
           ))}

@@ -15,6 +15,7 @@ import { NotificationRow } from '@/components/NotificationRow';
 import { SectionHeader } from '@/components/SectionHeader';
 import { Skeleton } from '@/components/Skeleton';
 import { useFollowToggle } from '@/features/people/FollowButton';
+import { useOpenProfile } from '@/features/profile/useOpenProfile';
 import { useBack } from '@/lib/useBack';
 import { usePullToRefresh } from '@/lib/usePullToRefresh';
 import { NOTIFICATION_SECTION_TITLES, notificationSection, type NotificationSection } from '@/lib/time';
@@ -91,6 +92,7 @@ function NotificationsSkeleton({ count = 6 }: { count?: number }) {
 export function NotificationsScreen() {
   const { colors } = useTheme();
   const router = useRouter();
+  const openProfile = useOpenProfile();
   const back = useBack();
   const qc = useQueryClient();
   const query = useNotifications();
@@ -174,10 +176,11 @@ export function NotificationsScreen() {
           following={n.kind === 'follow' && actor ? actor.isFollowing : undefined}
           onFollow={actor ? () => toggle(actor.id, actor.isFollowing) : undefined}
           onPress={() => open(n)}
+          onOpenActor={openProfile}
         />
       );
     },
-    [open, toggle],
+    [open, toggle, openProfile],
   );
 
   const { refreshing, onRefresh } = usePullToRefresh(() =>

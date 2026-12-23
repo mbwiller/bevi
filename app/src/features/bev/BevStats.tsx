@@ -1,9 +1,10 @@
 import { MIN_N_USER } from '@bevi/ranking';
 import type { Bev } from '@bevi/shared';
-import type { ReactNode } from 'react';
+import { Fragment, type ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { AvatarStack } from '@/components/AvatarStack';
+import { NameLink } from '@/components/NameLink';
 import { ScoreBubble } from '@/components/ScoreBubble';
 import { BUCKET_SHORT, MIN_CONFIDENCE, PREDICTION_LOCKED } from '@/features/lists/copy';
 import { formatRatings, formatScore } from '@/lib/format';
@@ -66,14 +67,16 @@ export function BevStats({ bev, myRankingCount }: { bev: Bev; myRankingCount: nu
   );
 }
 
-/** "Friends who've had it": first two with scores, then "N more", and an AvatarStack. */
-export function FriendsRow({ friends }: { friends: Bev['friends'] }) {
+/**
+ * "Friends who've had it": first two with scores, then "N more", and an AvatarStack. With
+ * `onOpenProfile` the two names are links to those friends' profiles.
+ */
+export function FriendsRow({ friends, onOpenProfile }: { friends: Bev['friends']; onOpenProfile?: (id: string) => void }) {
   const { colors } = useTheme();
   if (friends.length === 0) return null;
   const firstName = (name: string) => name.trim().split(/\s+/)[0] ?? name;
-  const named = friends.slice(0, 2).map((f) => `${firstName(f.profile.displayName)} ${formatScore(f.score)}`);
+  const named = friends.slice(0, 2);
   const more = friends.length - named.length;
-  const line = [...named, ...(more > 0 ? [`${more} more`] : [])].join(' · ');
   return (
     <View style={styles.friends}>
       <View style={styles.friendsText}>
@@ -81,7 +84,20 @@ export function FriendsRow({ friends }: { friends: Bev['friends'] }) {
           Friends who've had it
         </Text>
         <Text {...DENSE} style={[type.body, { color: colors.textSecondary }]} numberOfLines={1}>
-          {line}
+          {named.map((f, i) => (
+            <Fragment key={f.profile.id}>
+              {i > 0 ? ' · ' : ''}
+              <NameLink
+                onPress={onOpenProfile ? () => onOpenProfile(f.profile.id) : undefined}
+                label={`${f.profile.displayName}, @${f.profile.handle}`}
+                testID={`friend-name-${i + 1}`}
+              >
+                {firstName(f.profile.displayName)}
+              </NameLink>
+              {` ${formatScore(f.score)}`}
+            </Fragment>
+          ))}
+          {more > 0 ? ` · ${more} more` : ''}
         </Text>
       </View>
       <AvatarStack

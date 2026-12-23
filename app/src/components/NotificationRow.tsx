@@ -6,13 +6,15 @@ import { formatRelativeTime, formatShortAge } from '@/lib/time';
 import { MAX_FONT_SCALE_DENSE, radius, size, spacing, type, useTheme } from '@/theme';
 
 import { Avatar } from './Avatar';
+import { NameLink } from './NameLink';
 import { BevImage } from './BevImage';
 import { bevImageProps } from './BevParts';
 import { FeedbackPressable } from './PressFeedback';
 import { FollowPill } from './UserRow';
 
 /** A person a row names: by handle, with their photo or initials. */
-export type NotificationRowActor = Pick<Profile, 'displayName' | 'handle' | 'avatarUrl'>;
+/** With an `id`, the actor's handle in the sentence links to their profile (`onOpenActor`). */
+export type NotificationRowActor = Pick<Profile, 'displayName' | 'handle' | 'avatarUrl'> & { id?: string };
 
 export interface NotificationRowProps {
   /** A new follower, a like on your post or a comment on it, or a reply to or a like on your comment. */
@@ -34,6 +36,8 @@ export interface NotificationRowProps {
   onFollow?: () => void;
   /** Opens the post (a like, or a comment with its comments up) or the person's profile (a follow). */
   onPress?: () => void;
+  /** Opens a named actor's profile from their handle in the sentence, by `Profile.id`. Without it the handles are text. */
+  onOpenActor?: (id: string) => void;
   divider?: boolean;
   style?: StyleProp<ViewStyle>;
 }
@@ -118,6 +122,7 @@ export function NotificationRow({
   following,
   onFollow,
   onPress,
+  onOpenActor,
   divider = true,
   style,
 }: NotificationRowProps) {
@@ -160,7 +165,14 @@ export function NotificationRow({
             {names.map((name, i) => (
               <Fragment key={i}>
                 {i > 0 ? (others ? ', ' : ' and ') : ''}
-                <Text style={bold}>{name}</Text>
+                <NameLink
+                  onPress={shown[i]?.id && onOpenActor ? () => onOpenActor(shown[i]!.id!) : undefined}
+                  label={`@${name}`}
+                  style={bold}
+                  testID={`notification-actor-${i + 1}`}
+                >
+                  {name}
+                </NameLink>
               </Fragment>
             ))}
             {others ? ` and ${othersText(others)}` : ''}
