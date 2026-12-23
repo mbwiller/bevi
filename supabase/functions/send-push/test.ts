@@ -196,6 +196,10 @@ Deno.test('a like, a comment, a post: the sentence and the route', () => {
   assertEquals(routeFor(row({ id: 1, kind: 'comment' })), '/post/900?comments=1');
   assertEquals(sentence(row({ id: 1, kind: 'post' })), "ana Bev'd Coke Zero");
   assertEquals(routeFor(row({ id: 1, kind: 'post' })), '/post/900');
+  assertEquals(sentence(row({ id: 1, kind: 'reply', comment_id: 78, comment_body: 'same' })), 'ana replied to your comment: same');
+  assertEquals(routeFor(row({ id: 1, kind: 'reply' })), '/post/900?comments=1');
+  assertEquals(sentence(row({ id: 1, kind: 'comment_like', comment_id: 77, comment_body: 'so good' })), 'ana liked your comment: so good');
+  assertEquals(routeFor(row({ id: 1, kind: 'comment_like' })), '/post/900?comments=1');
 });
 
 Deno.test('the Bev is named as the feed post names it: the name alone, not the brand or the flavor', () => {
@@ -208,6 +212,18 @@ Deno.test('grouped likes: one, two, three ("1 other") and four ("2 others")', ()
   assertEquals(likeSentence(['ana', 'ben'], 'Coke'), 'ana and ben liked your Coke');
   assertEquals(likeSentence(['ana', 'ben', 'cat'], 'Coke'), 'ana, ben and 1 other liked your Coke');
   assertEquals(likeSentence(['ana', 'ben', 'cat', 'dan'], 'Coke'), 'ana, ben and 2 others liked your Coke');
+});
+
+Deno.test('likes on one comment in one batch are ONE push, apart from likes on the post', () => {
+  const plans = planPushes([
+    row({ id: 20, kind: 'comment_like', actor_id: B, actor_handle: 'ben', comment_id: 77, comment_body: 'so good' }),
+    row({ id: 21, kind: 'like', actor_id: C, actor_handle: 'cat' }),
+    row({ id: 22, kind: 'comment_like', actor_id: C, actor_handle: 'cat', comment_id: 77, comment_body: 'so good' }),
+  ]);
+  assertEquals(plans.map((p) => [p.outboxIds, p.body, p.url]), [
+    [[20, 22], 'cat and ben liked your comment: so good', '/post/900?comments=1'],
+    [[21], 'cat liked your Coke Zero', '/post/900'],
+  ]);
 });
 
 Deno.test('likes on one post in one batch are ONE push, newest liker first, settling every row', () => {

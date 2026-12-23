@@ -58,6 +58,7 @@ export const COMPONENT_FILES: Readonly<Record<string, string>> = {
   CategorySheet: 'app/src/features/create-bev/Sheets.tsx',
   CollectionSheet: 'app/src/components/CollectionSheet.tsx',
   CommentButton: 'app/src/components/CommentButton.tsx',
+  CommentHeart: 'app/src/components/CommentsSheet.tsx',
   CommentsSheet: 'app/src/components/CommentsSheet.tsx',
   Compare: 'app/src/features/ranking/Compare.tsx',
   CompareCard: 'app/src/components/CompareCard.tsx',

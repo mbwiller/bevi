@@ -108,8 +108,8 @@ select ok(
 select is(
   (select count(*)::int
      from pg_proc p
-    where p.oid in ('public.get_notifications(int, bigint)'::regprocedure,
-                    'public.get_unread_notification_count()'::regprocedure,
+    where p.oid in ('public.get_notifications(int, bigint, boolean)'::regprocedure,
+                    'public.get_unread_notification_count(boolean)'::regprocedure,
                     'public.mark_notifications_read(bigint)'::regprocedure,
                     'public.get_post(bigint)'::regprocedure)
       and p.prosecdef
@@ -119,15 +119,15 @@ select is(
   'the four RPCs are security definer, owned by postgres, with a pinned search_path'
 );
 select ok(
-  has_function_privilege('authenticated', 'public.get_notifications(int, bigint)', 'EXECUTE')
-  and has_function_privilege('authenticated', 'public.get_unread_notification_count()', 'EXECUTE')
+  has_function_privilege('authenticated', 'public.get_notifications(int, bigint, boolean)', 'EXECUTE')
+  and has_function_privilege('authenticated', 'public.get_unread_notification_count(boolean)', 'EXECUTE')
   and has_function_privilege('authenticated', 'public.mark_notifications_read(bigint)', 'EXECUTE')
   and has_function_privilege('authenticated', 'public.get_post(bigint)', 'EXECUTE'),
   'authenticated may call the four RPCs'
 );
 select ok(
-  not has_function_privilege('anon', 'public.get_notifications(int, bigint)', 'EXECUTE')
-  and not has_function_privilege('anon', 'public.get_unread_notification_count()', 'EXECUTE')
+  not has_function_privilege('anon', 'public.get_notifications(int, bigint, boolean)', 'EXECUTE')
+  and not has_function_privilege('anon', 'public.get_unread_notification_count(boolean)', 'EXECUTE')
   and not has_function_privilege('anon', 'public.mark_notifications_read(bigint)', 'EXECUTE')
   and not has_function_privilege('anon', 'public.get_post(bigint)', 'EXECUTE'),
   'anon may call none of them'
@@ -136,8 +136,8 @@ select ok(
 select ok(
   not exists (
     select 1 from pg_proc p, aclexplode(p.proacl) a
-     where p.oid in ('public.get_notifications(int, bigint)'::regprocedure,
-                     'public.get_unread_notification_count()'::regprocedure,
+     where p.oid in ('public.get_notifications(int, bigint, boolean)'::regprocedure,
+                     'public.get_unread_notification_count(boolean)'::regprocedure,
                      'public.mark_notifications_read(bigint)'::regprocedure,
                      'public.get_post(bigint)'::regprocedure,
                      'public.visible_notifications()'::regprocedure)

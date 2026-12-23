@@ -107,3 +107,19 @@ it('marks an unread row with the tint, the dot, and "Unread." in its spoken sent
   expect(screen.queryByTestId('notification-unread-dot')).toBeNull();
   expect(flat(screen.getByTestId('notification-row').props.style).backgroundColor).toBe(colors.light.surface);
 });
+
+it('a reply to your comment, quoting the reply (3.30.0)', async () => {
+  await render(<NotificationRow kind="reply" actors={[LENA]} bev={BEV} comment="Same, it lingers." time={ago(2)} />);
+  expect(
+    screen.getByRole('button', { name: 'lenap replied to your comment on Diet Coke, 2 minutes ago. “Same, it lingers.”' }),
+  ).toBeTruthy();
+});
+
+it('likes on your comment share a row with "and N others", quoting your comment (3.30.0)', async () => {
+  await render(
+    <NotificationRow kind="comment_like" actors={[PRIYA, SAMO]} actorCount={4} bev={BEV} comment="So good cold." time={ago(2)} />,
+  );
+  expect(
+    screen.getByRole('button', { name: 'priya, samo and 2 others liked your comment on Diet Coke, 2 minutes ago. “So good cold.”' }),
+  ).toBeTruthy();
+});

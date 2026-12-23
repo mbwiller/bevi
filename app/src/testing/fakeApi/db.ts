@@ -130,6 +130,16 @@ export interface FakeComment {
   createdAt: string;
   /** Soft delete, as `delete_comment` does: a removed comment stays so a second remove is a no-op. */
   deleted?: boolean;
+  /** 3.30.0: the top-level comment a reply sits under. Absent on a top-level comment. */
+  parentId?: string;
+  /** 3.30.0: whom a reply answers (`Comment.replyTo`). Absent on a top-level comment and a reply to yourself. */
+  replyToUserId?: string;
+}
+
+/** 3.30.0: one like on a comment (`comment_likes`). */
+export interface FakeCommentLike {
+  commentId: string;
+  userId: string;
 }
 
 export interface FakeFeatured {
@@ -236,6 +246,8 @@ export interface FakeDb {
   likes?: FakeLike[];
   /** Optional so a db stored before comments existed still loads. */
   comments?: FakeComment[];
+  /** Optional so a db stored before comment likes existed still loads. */
+  commentLikes?: FakeCommentLike[];
   featured: FakeFeatured[];
   assets: FakeAsset[];
   reports: FakeReport[];

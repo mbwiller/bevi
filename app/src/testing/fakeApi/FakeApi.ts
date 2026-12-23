@@ -795,7 +795,14 @@ export class FakeApi implements BeviApi {
     if (!me) return [];
     const settings = this.notificationSettingsOf(userId);
     if (settings.paused) return [];
-    const on = { follow: settings.follows, like: settings.likes, comment: settings.comments, post: settings.posts };
+    const on = {
+      follow: settings.follows,
+      like: settings.likes,
+      comment: settings.comments,
+      post: settings.posts,
+      reply: settings.comments,
+      comment_like: settings.likes,
+    };
     const visible = this.visibleNotifications(me);
     return this.pushOutbox
       .filter((p) => p.recipientId === userId && on[p.kind] && !this.blockedBetween(userId, p.actorId))
@@ -1593,6 +1600,10 @@ export class FakeApi implements BeviApi {
     const events = new Set(db.feed.map((e) => e.id));
     db.likes = (db.likes ?? []).filter((l) => l.userId !== userId && events.has(l.feedEventId));
     db.comments = (db.comments ?? []).filter((c) => c.userId !== userId && events.has(c.feedEventId));
+    const comments = new Set(db.comments.map((c) => c.id));
+    db.comments = db.comments.filter((c) => !c.parentId || comments.has(c.parentId));
+    for (const c of db.comments) if (c.replyToUserId === userId) delete c.replyToUserId;
+    db.commentLikes = (db.commentLikes ?? []).filter((l) => l.userId !== userId && comments.has(l.commentId));
     // user_category_picks cascades from profiles; and a first-run user (emptyUser) has none yet.
     if (db.categoryPicks) delete db.categoryPicks[userId];
   }
@@ -1621,7 +1632,38 @@ export class FakeApi implements BeviApi {
   }
 
   private toComment(c: FakeComment, viewer: FakeUser): Comment {
-    return { id: c.id, author: this.toProfile(this.user(c.userId), viewer), body: c.body, createdAt: c.createdAt };
+    const likes = (this.db.commentLikes ?? []).filter((l) => l.commentId === c.id);
+    const replyTo = c.replyToUserId ? this.db.users.find((u) => u.id === c.replyToUserId) : undefined;
+    return {
+      id: c.id,
+      author: this.toProfile(this.user(c.userId), viewer),
+      body: c.body,
+      createdAt: c.createdAt,
+      parentId: c.parentId ?? null,
+      replyTo: replyTo ? { id: replyTo.id, handle: replyTo.handle } : null,
+      likeCount: likes.length,
+      likedByMe: likes.some((l) => l.userId === viewer.id),
+      replyCount: c.parentId ? 0 : this.liveComments(c.feedEventId, viewer).filter((r) => r.parentId === c.id).length,
+    };
+  }
+
+  /**
+   * private.visible_comment: a live comment, on a post the viewer can see, by nobody on the other
+   * side of a block; else not_found.
+   */
+  private visibleComment(id: string, viewer: FakeUser): FakeComment {
+    const c = (this.db.comments ?? []).find((x) => x.id === id && !x.deleted);
+    if (!c || this.blockedBetween(viewer.id, c.userId)) fail('not_found', 'No such comment');
+    this.visibleFeedEvent(c.feedEventId, viewer);
+    return c;
+  }
+
+  /** A comment body as add_comment and add_reply take it: btrim(E' \t\n\r'), then 1–280 code points. */
+  private commentBody(body: string): string {
+    const text = (body ?? '').replace(/^[ \t\n\r]+|[ \t\n\r]+$/g, '');
+    const length = Array.from(text).length;
+    if (length < 1 || length > COMMENT_MAX) invalid('body', `A comment is 1 to ${COMMENT_MAX} characters`);
+    return text;
   }
 
   /**
@@ -1633,9 +1675,11 @@ export class FakeApi implements BeviApi {
     const exists = this.notificationRows.some(
       (n) =>
         n.kind === kind &&
-        (kind === 'comment'
+        (kind === 'comment' || kind === 'reply'
           ? n.commentId === commentId
-          : n.recipientId === recipientId && n.actorId === actorId && (kind === 'follow' || n.feedEventId === feedEventId)),
+          : kind === 'comment_like'
+            ? n.recipientId === recipientId && n.actorId === actorId && n.commentId === commentId
+            : n.recipientId === recipientId && n.actorId === actorId && (kind === 'follow' || n.feedEventId === feedEventId)),
     );
     if (exists) return;
     this.notificationRows.push({
@@ -1669,7 +1713,9 @@ export class FakeApi implements BeviApi {
       if (!bev || !this.visible(bev, me)) return false;
       if (n.fixture) return true;
       if (n.kind === 'like') return (this.db.likes ?? []).some((l) => l.userId === n.actorId && l.feedEventId === n.feedEventId);
-      return (this.db.comments ?? []).some((c) => c.id === n.commentId && !c.deleted);
+      const live = (this.db.comments ?? []).some((c) => c.id === n.commentId && !c.deleted);
+      if (n.kind === 'comment_like') return live && (this.db.commentLikes ?? []).some((l) => l.userId === n.actorId && l.commentId === n.commentId);
+      return live;
     });
   }
 
@@ -1678,7 +1724,8 @@ export class FakeApi implements BeviApi {
     const groups = new Map<string, FakeNotification[]>();
     // Newest first, so each group's first member is its head and the map's order is the rows'.
     for (const n of this.visibleNotifications(me).sort((x, z) => z.id - x.id)) {
-      const key = n.kind === 'like' ? `like:${n.feedEventId}` : `${n.kind}:${n.id}`;
+      const key =
+        n.kind === 'like' ? `like:${n.feedEventId}` : n.kind === 'comment_like' ? `comment_like:${n.commentId}` : `${n.kind}:${n.id}`;
       const members = groups.get(key);
       if (members) members.push(n);
       else groups.set(key, [n]);
@@ -1690,7 +1737,7 @@ export class FakeApi implements BeviApi {
     const event = head.feedEventId ? this.db.feed.find((x) => x.id === head.feedEventId) : undefined;
     const bev = event ? this.db.bevs.find((x) => x.id === event.bevId) : undefined;
     const body =
-      head.kind === 'comment'
+      head.kind === 'comment' || head.kind === 'reply' || head.kind === 'comment_like'
         ? (head.fixture?.commentBody ?? (this.db.comments ?? []).find((c) => c.id === head.commentId)?.body ?? '')
         : null;
     return {
@@ -2917,7 +2964,11 @@ export class FakeApi implements BeviApi {
         likedByMe: likes.some((l) => l.feedEventId === e.id && l.userId === me.id),
         commentCount: this.liveComments(e.id, me).length,
         // The first seven, oldest first, as get_feed returns them.
-        comments: this.liveComments(e.id, me).slice(0, FEED_INLINE_COMMENTS).map((c) => this.toComment(c, me)),
+        // 3.30.0: top-level comments only; commentCount above still counts replies.
+        comments: this.liveComments(e.id, me)
+          .filter((c) => !c.parentId)
+          .slice(0, FEED_INLINE_COMMENTS)
+          .map((c) => this.toComment(c, me)),
         // Relative to the caller, whoever's page this is. The Bev is visible to `me` (checked
         // above), which is the only age gate the SQL applies to it too.
         ...this.alsoBevd(me, e.actorId, bev.id),
@@ -3139,10 +3190,7 @@ export class FakeApi implements BeviApi {
         () => {
           const me = this.requireUser();
           const e = this.visibleFeedEvent(eventId, me);
-          // btrim(body, E' \t\n\r'), then 1–280 characters (code points, like char_length).
-          const text = (body ?? '').replace(/^[ \t\n\r]+|[ \t\n\r]+$/g, '');
-          const length = Array.from(text).length;
-          if (length < 1 || length > COMMENT_MAX) invalid('body', `A comment is 1 to ${COMMENT_MAX} characters`);
+          const text = this.commentBody(body);
           const row: FakeComment = { id: this.nextId('comment'), feedEventId: eventId, userId: me.id, body: text, createdAt: this.nowIso() };
           (this.db.comments ??= []).push(row);
           this.notify(e.actorId, me.id, 'comment', eventId, row.id);
@@ -3159,7 +3207,110 @@ export class FakeApi implements BeviApi {
           // Own comments only; removing one already removed is a no-op.
           const row = (this.db.comments ?? []).find((c) => c.id === id && c.userId === me.id);
           if (!row) fail('not_found', 'No such comment');
+          // 3.30.0: a top-level comment takes its replies with it.
+          if (!row.deleted) for (const c of this.db.comments ?? []) if (c.parentId === row.id) c.deleted = true;
           row.deleted = true;
+        },
+        true,
+      ),
+
+    threads: (eventId: string, page?: PageParams) =>
+      this.call('comments.threads', () => {
+        const me = this.requireUser();
+        this.visibleFeedEvent(eventId, me);
+        // Newest first, keyset-paged like get_comment_threads (`p_before_id`).
+        const limit = clamp(Math.floor(page?.limit ?? 20), 1, 50);
+        let before = Infinity;
+        if (page?.cursor) {
+          const m = /^t:(\d+)$/.exec(page.cursor);
+          if (!m) invalid('cursor', 'Malformed cursor');
+          before = Number(m[1]);
+        }
+        const rows = this.liveComments(eventId, me)
+          .filter((c) => !c.parentId)
+          .reverse()
+          .filter((c) => commentSeq(c) < before)
+          .slice(0, limit);
+        const last = rows[rows.length - 1];
+        return {
+          items: rows.map((c) => this.toComment(c, me)),
+          nextCursor: rows.length === limit && last ? `t:${commentSeq(last)}` : null,
+        };
+      }),
+
+    replies: (commentId: string, page?: PageParams) =>
+      this.call('comments.replies', () => {
+        const me = this.requireUser();
+        const parent = this.visibleComment(commentId, me);
+        if (parent.parentId) fail('not_found', 'A reply has no thread of its own');
+        // Oldest first, keyset-paged like get_comment_replies (`p_after_id`).
+        const limit = clamp(Math.floor(page?.limit ?? 20), 1, 50);
+        let after = -Infinity;
+        if (page?.cursor) {
+          const m = /^r:(\d+)$/.exec(page.cursor);
+          if (!m) invalid('cursor', 'Malformed cursor');
+          after = Number(m[1]);
+        }
+        const rows = this.liveComments(parent.feedEventId, me)
+          .filter((c) => c.parentId === parent.id && commentSeq(c) > after)
+          .slice(0, limit);
+        const last = rows[rows.length - 1];
+        return {
+          items: rows.map((c) => this.toComment(c, me)),
+          nextCursor: rows.length === limit && last ? `r:${commentSeq(last)}` : null,
+        };
+      }),
+
+    reply: (commentId: string, body: string) =>
+      this.call(
+        'comments.reply',
+        () => {
+          const me = this.requireUser();
+          const target = this.visibleComment(commentId, me);
+          const rootId = target.parentId ?? target.id;
+          if (rootId !== target.id) this.visibleComment(rootId, me);
+          const text = this.commentBody(body);
+          const row: FakeComment = {
+            id: this.nextId('comment'),
+            feedEventId: target.feedEventId,
+            userId: me.id,
+            body: text,
+            createdAt: this.nowIso(),
+            parentId: rootId,
+            ...(target.userId !== me.id ? { replyToUserId: target.userId } : {}),
+          };
+          (this.db.comments ??= []).push(row);
+          // notify_on_comment tells the post's author, unless the reply answers them: then
+          // notify_on_reply's 'reply' says it instead.
+          const e = this.visibleFeedEvent(target.feedEventId, me);
+          if (e.actorId !== row.replyToUserId) this.notify(e.actorId, me.id, 'comment', target.feedEventId, row.id);
+          if (row.replyToUserId) this.notify(row.replyToUserId, me.id, 'reply', target.feedEventId, row.id);
+          return this.toComment(row, me);
+        },
+        true,
+      ),
+
+    like: (commentId: string) =>
+      this.call(
+        'comments.like',
+        () => {
+          const me = this.requireUser();
+          const c = this.visibleComment(commentId, me);
+          const likes = (this.db.commentLikes ??= []);
+          if (likes.some((l) => l.commentId === commentId && l.userId === me.id)) return;
+          likes.push({ commentId, userId: me.id });
+          // notify_on_comment_like.
+          this.notify(c.userId, me.id, 'comment_like', c.feedEventId, c.id);
+        },
+        true,
+      ),
+
+    unlike: (commentId: string) =>
+      this.call(
+        'comments.unlike',
+        () => {
+          const me = this.requireUser();
+          this.db.commentLikes = (this.db.commentLikes ?? []).filter((l) => !(l.commentId === commentId && l.userId === me.id));
         },
         true,
       ),

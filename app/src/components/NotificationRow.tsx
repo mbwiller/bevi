@@ -15,7 +15,7 @@ import { FollowPill } from './UserRow';
 export type NotificationRowActor = Pick<Profile, 'displayName' | 'handle' | 'avatarUrl'>;
 
 export interface NotificationRowProps {
-  /** A new follower, a like on your post, or a comment on it. */
+  /** A new follower, a like on your post or a comment on it, or a reply to or a like on your comment. */
   kind: NotificationKind;
   /** Who did it, newest first. One person shows a 44pt avatar; two show a pair of 32pt avatars. Only the first two are named. */
   actors: NotificationRowActor[];
@@ -23,7 +23,7 @@ export interface NotificationRowProps {
   actorCount?: number;
   /** The post's Bev, for a like or a comment: its name ends the sentence and its image is the 40pt thumbnail. */
   bev?: BevSummary | null;
-  /** The comment, quoted in `textSecondary` on up to two lines. */
+  /** The comment (the reply, on a reply; yours, on a comment like), quoted in `textSecondary` on up to two lines. */
   comment?: string | null;
   /** When it happened (ISO): shown as a short age ("2m", "3d", "2w"), spoken in words. */
   time: string;
@@ -42,6 +42,8 @@ const VERB: Record<NotificationKind, string> = {
   follow: 'started following you',
   like: 'liked your',
   comment: 'commented on your',
+  reply: 'replied to your comment on',
+  comment_like: 'liked your comment on',
 };
 
 const DENSE = { maxFontSizeMultiplier: MAX_FONT_SCALE_DENSE } as const;

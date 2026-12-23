@@ -158,7 +158,11 @@ select is(
         'valid_drink_order', 'visible_usuals',
         -- Ranking media helpers validate auth.uid() ownership and attach only to its new post.
         -- Neither reads blocks or is client-executable (74_ranking_post_photos.test.sql).
-        'assert_ranking_post_photos', 'attach_ranking_post_photos', 'is_legacy_ranking_post', 'reserve_tasting_photos')),
+        'assert_ranking_post_photos', 'attach_ranking_post_photos', 'is_legacy_ranking_post', 'reserve_tasting_photos',
+        -- Comment threads (20261222000100). They read blocks only to HIDE a
+        -- blocked person's comments, never to report one, and none is
+        -- client-executable (80_comment_likes_replies.test.sql).
+        'comment_rows', 'inline_comments', 'visible_comment')),
   0,
   'schema private holds only explicitly reviewed helpers (including the non-client diagnostics scrubber)'
 );

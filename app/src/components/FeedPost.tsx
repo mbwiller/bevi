@@ -65,8 +65,9 @@ export interface FeedPostProps {
    */
   onLike?: () => void;
   /**
-   * Comments on the post (the contract's first seven, oldest first), shown under the foot as the
-   * author's Avatar 24 and "**handle** text" while `commentCount` ≤ `INLINE_COMMENTS`.
+   * Comments on the post (the contract's first seven top-level ones, oldest first), shown under the
+   * foot as the author's Avatar 24 and "**handle** text" while `commentCount` ≤ `INLINE_COMMENTS`,
+   * followed by "View all N comments" when replies make the count larger than the list.
    */
   comments?: Comment[];
   /** All comments on the post: beside the comment icon (hidden at 0); above 7 the post shows "View all N comments". */
@@ -244,6 +245,17 @@ export function FeedPost({
   const beviLine = beviScoreLine(bev);
   const also = alsoBevdParts(alsoBevdBy, alsoBevdCount);
   const social = !!(onFollow || onLike || onComment);
+  const viewAll = (
+    <Pressable
+      onPress={onComment}
+      disabled={!onComment}
+      accessibilityRole="button"
+      accessibilityLabel={`View all ${commentCount} comments`}
+      style={styles.allComments}
+    >
+      <Text style={[type.body, secondary]}>{`View all ${commentCount} comments`}</Text>
+    </Pressable>
+  );
   const hasFoot = social || !!(onRank || onSave);
   const drinkIcon = (
     <FeedbackPressable onPress={onOpen} accessibilityRole="button" accessibilityLabel={`Open ${bev.name}`} style={styles.iconTarget} testID="post-icon">
@@ -421,16 +433,8 @@ export function FeedPost({
           {onRank || onSave ? <BevActions name={bev.name} saved={saved} onRank={onRank} onSave={onSave} /> : null}
         </View>
       ) : null}
-      {commentCount > INLINE_COMMENTS ? (
-        <Pressable
-          onPress={onComment}
-          disabled={!onComment}
-          accessibilityRole="button"
-          accessibilityLabel={`View all ${commentCount} comments`}
-          style={styles.allComments}
-        >
-          <Text style={[type.body, secondary]}>{`View all ${commentCount} comments`}</Text>
-        </Pressable>
+      {commentCount > INLINE_COMMENTS || (onComment && commentCount > 0 && !comments.length) ? (
+        viewAll
       ) : comments.length ? (
         // Text, not controls: a double-tap here likes the post like anywhere else outside the photos.
         <View style={styles.comments} role="list" aria-label="Comments" testID="feed-post-comments">
@@ -442,6 +446,8 @@ export function FeedPost({
               </Text>
             </View>
           ))}
+          {/* Replies stay in their threads (contract 3.30.0), so a count above what shows opens them. */}
+          {onComment && commentCount > comments.length ? viewAll : null}
         </View>
       ) : null}
       {burst && media === 'none' ? <LikeBurst key={burst} /> : null}

@@ -214,7 +214,7 @@ export interface NotificationRpcRow {
   comment_body: string | null;
 }
 
-const NOTIFICATION_KINDS: readonly NotificationKind[] = ['follow', 'like', 'comment'];
+const NOTIFICATION_KINDS: readonly NotificationKind[] = ['follow', 'like', 'comment', 'reply', 'comment_like'];
 
 function notificationKindFromDb(kind: string): NotificationKind {
   if ((NOTIFICATION_KINDS as readonly string[]).includes(kind)) return kind as NotificationKind;
@@ -763,6 +763,17 @@ export interface CommentRpcRow {
   author_timezone: string;
   author_onboarded: boolean;
   author_created_at: string;
+  /**
+   * 3.30.0 (20261222000100). Optional because get_comments, which installed
+   * clients still call, and a backend without that migration do not return
+   * them; mapComment reads their absence as a top-level comment with no likes.
+   */
+  parent_id?: number | null;
+  reply_to_id?: string | null;
+  reply_to_handle?: string | null;
+  like_count?: number | null;
+  liked_by_me?: boolean | null;
+  reply_count?: number | null;
 }
 
 export function mapComment(client: SupabaseClient, row: CommentRpcRow): Comment {
@@ -783,6 +794,11 @@ export function mapComment(client: SupabaseClient, row: CommentRpcRow): Comment 
     },
     body: row.body,
     createdAt: row.created_at,
+    parentId: row.parent_id == null ? null : String(row.parent_id),
+    replyTo: row.reply_to_id && row.reply_to_handle ? { id: row.reply_to_id, handle: row.reply_to_handle } : null,
+    likeCount: row.like_count ?? 0,
+    likedByMe: row.liked_by_me ?? false,
+    replyCount: row.reply_count ?? 0,
   };
 }
 

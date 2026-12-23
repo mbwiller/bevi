@@ -464,7 +464,7 @@ describe('comments', () => {
     onboarded: true,
   });
   const thread = (n: number): Comment[] =>
-    Array.from({ length: n }, (_, i) => ({ id: `c${i + 1}`, author: person(`user${i + 1}`), body: `comment ${i + 1}`, createdAt: FIVE_HOURS_AGO() }));
+    Array.from({ length: n }, (_, i) => ({ id: `c${i + 1}`, author: person(`user${i + 1}`), body: `comment ${i + 1}`, createdAt: FIVE_HOURS_AGO(), parentId: null, replyTo: null, likeCount: 0, likedByMe: false, replyCount: 0 }));
 
   it('the comment bubble sits right after the heart, before Rank and Want to Try', async () => {
     await render(
@@ -520,8 +520,8 @@ describe('comments', () => {
   it("each inline comment draws its author's avatar: the photo when they have one, else initials", async () => {
     const withPhoto = { ...person('sam'), displayName: 'Sam Okafor', avatarUrl: 'https://example.com/sam.png' };
     const comments: Comment[] = [
-      { id: 'c1', author: withPhoto, body: 'love it', createdAt: FIVE_HOURS_AGO() },
-      { id: 'c2', author: person('jo'), body: 'same', createdAt: FIVE_HOURS_AGO() },
+      { id: 'c1', author: withPhoto, body: 'love it', createdAt: FIVE_HOURS_AGO(), parentId: null, replyTo: null, likeCount: 0, likedByMe: false, replyCount: 0 },
+      { id: 'c2', author: person('jo'), body: 'same', createdAt: FIVE_HOURS_AGO(), parentId: null, replyTo: null, likeCount: 0, likedByMe: false, replyCount: 0 },
     ];
     await render(<FeedPost actor={ARJUN} bev={BEV} score={7} commentCount={2} comments={comments} onComment={() => {}} />);
     const rows = within(screen.getByTestId('feed-post-comments')).getAllByTestId(/^feed-post-comment-/);

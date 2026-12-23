@@ -151,7 +151,7 @@ export function NotificationsScreen() {
         const actor = n.actors[0];
         if (actor) router.push({ pathname: '/user/[id]', params: { id: actor.id } });
       } else if (n.postId) {
-        router.push({ pathname: '/post/[id]', params: n.kind === 'comment' ? { id: n.postId, comments: '1' } : { id: n.postId } });
+        router.push({ pathname: '/post/[id]', params: n.kind === 'like' ? { id: n.postId } : { id: n.postId, comments: '1' } });
       }
     },
     [router],
