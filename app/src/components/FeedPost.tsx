@@ -82,8 +82,9 @@ export interface FeedPostProps {
    */
   onFollow?: () => void;
   /**
-   * Personal photos fill 4:3 frames, with the note below. Omit or pass [] for
-   * icon and text only. Catalog art always appears beside the rating.
+   * Personal photos fill 4:3 frames, with the note below. Without them, a Bev whose picture is its
+   * own photo (someone photographed it and no icon exists yet) shows that photo in the frame, as
+   * posts did before the 3.26 redesign; otherwise icon and text only.
    */
   photos?: { src?: string; art?: BevArtProps }[];
   /**
@@ -235,7 +236,12 @@ export function FeedPost({
   const who = you ? 'You' : actor ? firstName(actor) : '';
   const image = bevImageProps({ ...bev, photoUrl: null, photoStatus: 'ready' });
   const photoWidth = Math.max(size.bevImageStrip, useColumnWidth() - spacing.gutter * 2);
-  const media = photos?.length ? 'strip' : 'none';
+  // The Bev's own photo is its picture until an icon exists (bevImageProps' precedence). Forcing
+  // the icon here left every photographed Bev without an icon on category art, so the photo fills
+  // the post's frame whenever the post brings no personal photos.
+  const bevPhoto: FeedPostProps['photos'] = !bev.iconUrl && bev.photoUrl ? [{ src: bev.photoUrl }] : undefined;
+  const framed = photos?.length ? photos : bevPhoto;
+  const media = framed ? 'strip' : 'none';
   const limit = NOTE_FULL;
   const long = !!note && note.length > limit.max;
   const shown = note && long && !open ? `${note.slice(0, limit.cut).replace(/\s+\S*$/, '')} …` : note;
@@ -376,7 +382,7 @@ export function FeedPost({
           <Pressable onPress={swallowTap} accessible={false} focusable={false} tabIndex={-1} testID="feed-post-strip" style={styles.sink}>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.stripContent}
               snapToInterval={photoWidth + spacing.sm} decelerationRate="fast">
-              {photos!.map((photo, index) => (
+              {framed!.map((photo, index) => (
                 <FeedbackPressable key={photo.src ?? index} onPress={onOpen} accessibilityRole="button"
                   accessibilityLabel={`Open ${bev.name}, photo ${index + 1}`} testID={`post-photo-${index + 1}`}
                   style={[styles.photo, { width: photoWidth, aspectRatio: PHOTO_ASPECT_RATIO, backgroundColor: colors.input }]}>
