@@ -207,6 +207,24 @@ describe('the body with people’s photos', () => {
     expect(within(screen.getByTestId('feed-post-strip')).queryByText(BEV.brand!, hidden)).toBeNull();
   });
 
+  it("a photographed Bev with no icon yet shows its photo in the frame when the post has none (build 16 regression)", async () => {
+    const photoUrl = 'https://example.com/catalog-photo.jpg';
+    await render(<FeedPost actor={ARJUN} bev={{ ...SCORED, iconUrl: null, photoUrl }} score={9.5} />);
+    expect(screen.getByTestId('post-photo-image-1', hidden).props.source).toEqual([{ uri: photoUrl }]);
+  });
+
+  it('a Bev with an icon keeps icon and text only when the post has no photos', async () => {
+    await render(
+      <FeedPost actor={ARJUN} bev={{ ...SCORED, iconUrl: 'https://example.com/icon.png', photoUrl: 'https://example.com/p.jpg' }} score={9.5} />,
+    );
+    expect(screen.queryByTestId('feed-post-strip')).toBeNull();
+  });
+
+  it('personal photos win over the Bev\'s own photo', async () => {
+    await render(<FeedPost actor={ARJUN} bev={{ ...SCORED, iconUrl: null, photoUrl: 'https://example.com/catalog.jpg' }} score={9.5} photos={PHOTOS} />);
+    expect(screen.getByTestId('post-photo-image-1', hidden).props.source).toEqual([{ uri: PHOTOS[0]!.src }]);
+  });
+
   it('personal photos open the Bev and keep the caption and comparison below', async () => {
     const onOpen = jest.fn();
     await render(<FeedPost actor={ARJUN} bev={SCORED} score={9.5} note="oat milk, half sweet" photos={PHOTOS} onOpen={onOpen} />);
