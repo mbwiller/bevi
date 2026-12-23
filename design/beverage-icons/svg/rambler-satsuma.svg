@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 260" role="img" aria-labelledby="bev-rambler-satsuma-title"><title id="bev-rambler-satsuma-title">Rambler Satsuma Sparkling Water</title><defs>
+<linearGradient id="bev-rambler-satsuma-metal"><stop stop-color="#aeb4b3"/><stop offset=".2" stop-color="#f8f8f1"/><stop offset=".48" stop-color="#d3d8d5"/><stop offset=".8" stop-color="#9ba5a1"/><stop offset="1" stop-color="#dce2dd"/></linearGradient>
+<linearGradient id="bev-rambler-satsuma-glass"><stop stop-color="#fff" stop-opacity=".65"/><stop offset=".18" stop-color="#fff" stop-opacity=".12"/><stop offset=".65" stop-color="#fff" stop-opacity=".02"/><stop offset="1" stop-color="#75867c" stop-opacity=".35"/></linearGradient>
+<linearGradient id="bev-rambler-satsuma-shade"><stop stop-color="#000" stop-opacity=".12"/><stop offset=".2" stop-color="#fff" stop-opacity=".16"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset=".86" stop-color="#000" stop-opacity=".14"/><stop offset="1" stop-color="#fff" stop-opacity=".09"/></linearGradient>
+<radialGradient id="bev-rambler-satsuma-shadow"><stop stop-color="#3c372d" stop-opacity=".18"/><stop offset="1" stop-color="#3c372d" stop-opacity="0"/></radialGradient><linearGradient id="bev-rambler-satsuma-body"><stop offset="0" stop-color="#cf9406"/><stop offset="0.3333333333333333" stop-color="#ffdc39"/><stop offset="0.6666666666666666" stop-color="#f3c21d"/><stop offset="1" stop-color="#c99611"/></linearGradient><clipPath id="bev-rambler-satsuma-can-clip"><path d="M56.5 30h87q0 10 6 17v174q-1 12-49.5 12t-49.5-12V47q6-7 6-17Z"/></clipPath></defs><ellipse cx="100" cy="239" rx="62.37" ry="11" fill="url(#bev-rambler-satsuma-shadow)"/><path d="M56.5 30h87q0 10 6 17v174q-1 12-49.5 12t-49.5-12V47q6-7 6-17Z" fill="url(#bev-rambler-satsuma-body)" stroke="#666760" stroke-opacity=".54"/>
+<g clip-path="url(#bev-rambler-satsuma-can-clip)">
+<path d="M49 110q51 1 102-5v115H49Z" fill="#e2dc7c"/>
+<path d="M48 196q11-13 25-14t23-7q9 3 15-3 14 1 39-12v59H48Z" fill="#5f994f"/>
+<path d="M50 197q25-14 43-8l18-1 21 8 18-7v29H50Z" fill="#00a8d0"/>
+<path d="m54 203 19-2m6 8 19-3m18-3 15-2m-22 13 22-5m9 1 9-2" stroke="#d9df72" stroke-width="2" fill="none"/>
+<path d="M56 187l16-11 15 3 11-6 16 5 10-7 15 1 8-7" fill="none" stroke="#315c3d" stroke-width="2.4"/>
+<path d="m58 190 12-4 12 1 12-6 15 5 11-5 13 4 15-3" fill="none" stroke="#e66c25" stroke-width="3"/>
+<text x="100" y="62" text-anchor="middle" font-family="Arial,sans-serif" font-size="7" fill="#315935" font-weight="bold">LIMESTONE</text>
+<text x="100" y="72" text-anchor="middle" font-family="Arial,sans-serif" font-size="6" fill="#315935" font-weight="bold">MINERAL BLEND</text>
+<g transform="rotate(-9 100 113)"><text x="100" y="119" text-anchor="middle" font-family="Arial,sans-serif" font-size="20" fill="#cc421d" style="font-family:Georgia,serif" font-weight="bold" font-style="italic">Rambler</text></g>
+<text x="100" y="139" text-anchor="middle" font-family="Arial,sans-serif" font-size="6" fill="#315935" font-weight="bold">SPARKLING WATER</text>
+<text x="100" y="153" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" fill="#315935" style="font-family:Georgia,serif" font-weight="bold" font-style="italic">Satsuma</text><path d="M56.5 30h87q0 10 6 17v174q-1 12-49.5 12t-49.5-12V47q6-7 6-17Z" fill="url(#bev-rambler-satsuma-shade)" opacity=".47"/></g>
+<ellipse cx="100" cy="30" rx="43.5" ry="5.4" fill="url(#bev-rambler-satsuma-metal)" stroke="#8f9791"/>
+<ellipse cx="100" cy="29" rx="39.5" ry="3.5" fill="none" stroke="#f6f7e9"/>
+<ellipse cx="100" cy="29" rx="6" ry="1.8" fill="none" stroke="#777e77"/>
+<path d="M50.5 221q49.5 10 99 0v4q-49.5 15-99 0Z" fill="url(#bev-rambler-satsuma-metal)"/></svg>

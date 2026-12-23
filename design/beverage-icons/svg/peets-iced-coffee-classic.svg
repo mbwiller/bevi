@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 260" role="img" aria-labelledby="bev-peets-iced-coffee-classic-title"><title id="bev-peets-iced-coffee-classic-title">Peet’s Cold Brew Iced Coffee</title><defs>
+<linearGradient id="bev-peets-iced-coffee-classic-metal"><stop stop-color="#aeb4b3"/><stop offset=".2" stop-color="#f8f8f1"/><stop offset=".48" stop-color="#d3d8d5"/><stop offset=".8" stop-color="#9ba5a1"/><stop offset="1" stop-color="#dce2dd"/></linearGradient>
+<linearGradient id="bev-peets-iced-coffee-classic-glass"><stop stop-color="#fff" stop-opacity=".65"/><stop offset=".18" stop-color="#fff" stop-opacity=".12"/><stop offset=".65" stop-color="#fff" stop-opacity=".02"/><stop offset="1" stop-color="#75867c" stop-opacity=".35"/></linearGradient>
+<linearGradient id="bev-peets-iced-coffee-classic-shade"><stop stop-color="#000" stop-opacity=".12"/><stop offset=".2" stop-color="#fff" stop-opacity=".16"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset=".86" stop-color="#000" stop-opacity=".14"/><stop offset="1" stop-color="#fff" stop-opacity=".09"/></linearGradient>
+<radialGradient id="bev-peets-iced-coffee-classic-shadow"><stop stop-color="#3c372d" stop-opacity=".18"/><stop offset="1" stop-color="#3c372d" stop-opacity="0"/></radialGradient><linearGradient id="bev-peets-iced-coffee-classic-coffee" ><stop offset="0" stop-color="#67351f"/><stop offset="0.3333333333333333" stop-color="#9b5b32"/><stop offset="0.6666666666666666" stop-color="#62331f"/><stop offset="1" stop-color="#371c15"/></linearGradient><clipPath id="bev-peets-iced-coffee-classic-cup"><path d="M49 71h102l-12 147q-2 12-39 13-37-1-39-13Z"/></clipPath></defs><ellipse cx="100" cy="239" rx="55" ry="11" fill="url(#bev-peets-iced-coffee-classic-shadow)"/>
+<path d="M49 71h102l-12 147q-2 12-39 13-37-1-39-13Z" fill="url(#bev-peets-iced-coffee-classic-coffee)" stroke="#785848"/>
+<g clip-path="url(#bev-peets-iced-coffee-classic-cup)">
+  <ellipse cx="100" cy="82" rx="51" ry="9" fill="#bc793a"/>
+  <g fill="#f7cd91" fill-opacity=".24" stroke="#f6d1a0" stroke-opacity=".42">
+    <rect x="61" y="76" width="24" height="23" rx="5" transform="rotate(-14 73 88)"/>
+    <rect x="86" y="77" width="24" height="26" rx="5" transform="rotate(12 98 90)"/>
+    <rect x="115" y="72" width="24" height="24" rx="5" transform="rotate(18 127 84)"/>
+  </g>
+  <path d="M49 71h102l-12 147q-2 12-39 13-37-1-39-13Z" fill="url(#bev-peets-iced-coffee-classic-glass)" opacity=".44"/>
+  <path d="m58 91 12 117m71-114-8 112" stroke="#fff0d8" stroke-opacity=".36" stroke-width="2" stroke-linecap="round"/>
+  <path d="M62 188l8-8 8 8-8 8zm15 0 9-9 9 9-9 9zm17 1 9-9 9 9-9 9zm17 0 9-9 9 9-9 9zm17-1 8-8 8 8-8 8z" fill="none" stroke="#e6dbca" stroke-width="1.75"/>
+</g>
+<ellipse cx="100" cy="71" rx="53" ry="8" fill="#ffead4" fill-opacity=".35" stroke="#f0e0c9" stroke-width="2"/>
+<path d="M49 76q51 12 102 0" fill="none" stroke="#e6cbb0" stroke-width="2"/>
+<path d="M96 110h8q8 4 0 9h-3v5h-5Zm5 3v3h3q2-2 0-3Z" fill="#f4ebda" fill-rule="evenodd"/>
+<text x="100" y="147" text-anchor="middle" font-family="Georgia,serif" font-size="23" fill="#f4ebda" >Peet’s</text>
+<text x="100" y="160" text-anchor="middle" font-family="Arial,sans-serif" font-size="6" fill="#f4ebda" letter-spacing="2">COFFEE</text></svg>

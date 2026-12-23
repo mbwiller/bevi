@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 260" role="img" aria-labelledby="bev-gong-cha-classic-milk-tea-title"><title id="bev-gong-cha-classic-milk-tea-title">Gong Cha Classic Milk Tea</title><defs>
+<linearGradient id="bev-gong-cha-classic-milk-tea-metal"><stop stop-color="#aeb4b3"/><stop offset=".2" stop-color="#f8f8f1"/><stop offset=".48" stop-color="#d3d8d5"/><stop offset=".8" stop-color="#9ba5a1"/><stop offset="1" stop-color="#dce2dd"/></linearGradient>
+<linearGradient id="bev-gong-cha-classic-milk-tea-glass"><stop stop-color="#fff" stop-opacity=".65"/><stop offset=".18" stop-color="#fff" stop-opacity=".12"/><stop offset=".65" stop-color="#fff" stop-opacity=".02"/><stop offset="1" stop-color="#75867c" stop-opacity=".35"/></linearGradient>
+<linearGradient id="bev-gong-cha-classic-milk-tea-shade"><stop stop-color="#000" stop-opacity=".12"/><stop offset=".2" stop-color="#fff" stop-opacity=".16"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset=".86" stop-color="#000" stop-opacity=".14"/><stop offset="1" stop-color="#fff" stop-opacity=".09"/></linearGradient>
+<radialGradient id="bev-gong-cha-classic-milk-tea-shadow"><stop stop-color="#3c372d" stop-opacity=".18"/><stop offset="1" stop-color="#3c372d" stop-opacity="0"/></radialGradient><clipPath id="bev-gong-cha-classic-milk-tea-cup"><path d="M48 56 61 218Q64 230 100 232Q136 230 139 218L152 56Z"/></clipPath>
+<linearGradient id="bev-gong-cha-classic-milk-tea-drink"><stop offset="0" stop-color="#b69a74"/><stop offset="0.23" stop-color="#f7e4bd"/><stop offset="0.65" stop-color="#e4c89c"/><stop offset="1" stop-color="#b59870"/></linearGradient>
+<linearGradient id="bev-gong-cha-classic-milk-tea-ice" x2=".8" y2="1"><stop stop-color="#fff" stop-opacity=".8"/><stop offset="1" stop-color="#f7e5c6" stop-opacity=".22"/></linearGradient>
+
+<radialGradient id="bev-gong-cha-classic-milk-tea-pearl" cx=".3" cy=".25"><stop stop-color="#64504c"/><stop offset="1" stop-color="#2e2025"/></radialGradient>
+</defs><ellipse cx="100" cy="239" rx="56" ry="11" fill="url(#bev-gong-cha-classic-milk-tea-shadow)"/>
+<path d="M48 56 61 218Q64 230 100 232Q136 230 139 218L152 56Z" fill="url(#bev-gong-cha-classic-milk-tea-drink)"/>
+<g clip-path="url(#bev-gong-cha-classic-milk-tea-cup)">
+  <rect x="-12" y="-8" width="24" height="16" rx="4" transform="translate(69 72) rotate(-18)" fill="url(#bev-gong-cha-classic-milk-tea-ice)" stroke="#fff8e4" stroke-opacity=".65"/><rect x="-12" y="-8" width="24" height="16" rx="4" transform="translate(104 73) rotate(10)" fill="url(#bev-gong-cha-classic-milk-tea-ice)" stroke="#fff8e4" stroke-opacity=".65"/><rect x="-12" y="-8" width="24" height="16" rx="4" transform="translate(132 81) rotate(-19)" fill="url(#bev-gong-cha-classic-milk-tea-ice)" stroke="#fff8e4" stroke-opacity=".65"/><rect x="-12" y="-8" width="24" height="16" rx="4" transform="translate(90 99) rotate(19)" fill="url(#bev-gong-cha-classic-milk-tea-ice)" stroke="#fff8e4" stroke-opacity=".65"/>
+  
+  
+  
+  <path d="M48 56 61 218Q64 230 100 232Q136 230 139 218L152 56Z" fill="url(#bev-gong-cha-classic-milk-tea-glass)" opacity=".45"/>
+  <path d="M55 74q4 64 13 136m89-132q-1 55-11 128" fill="none" stroke="#fff" stroke-width="2.7" stroke-opacity=".45" stroke-linecap="round"/>
+  <rect x="89" y="118" width="22" height="40" rx="4" fill="#bd2736"/>
+<g fill="none" stroke="#fff6ea" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+<path d="M94 125h12m-6 0v4m-6 0h12m-10 3h8v8h-8z M96 135h8m-8 3h8m-7 3-4 3m10-3 4 3"/>
+<path d="M93 147h14m-10-2v4m6-4v4m-3-1q-4 4-8 5m8-5q4 4 8 5m-12 0h8m-4-1v5m-3-3-3 3m9-3 3 3"/>
+</g><text x="100" y="169" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" fill="#382620" style="font-family:Georgia,serif">Gong cha</text>
+</g>
+<path d="M48 56 61 218Q64 230 100 232Q136 230 139 218L152 56Z" fill="none" stroke="#b7ab9a" stroke-opacity=".65"/>
+<ellipse cx="100" cy="56" rx="53" ry="9" fill="#f7e4bd" stroke="#fff9ec" stroke-width="2.4"/>
+<circle cx="57" cy="59" r="4" fill="url(#bev-gong-cha-classic-milk-tea-pearl)"/><circle cx="66" cy="65" r="4" fill="url(#bev-gong-cha-classic-milk-tea-pearl)"/><circle cx="77" cy="68" r="4" fill="url(#bev-gong-cha-classic-milk-tea-pearl)"/><circle cx="94" cy="69" r="4" fill="url(#bev-gong-cha-classic-milk-tea-pearl)"/><circle cx="107" cy="68" r="4" fill="url(#bev-gong-cha-classic-milk-tea-pearl)"/><circle cx="123" cy="67" r="4" fill="url(#bev-gong-cha-classic-milk-tea-pearl)"/><circle cx="137" cy="62" r="4" fill="url(#bev-gong-cha-classic-milk-tea-pearl)"/><circle cx="61" cy="51" r="5" fill="url(#bev-gong-cha-classic-milk-tea-pearl)"/><circle cx="76" cy="52" r="5" fill="url(#bev-gong-cha-classic-milk-tea-pearl)"/><circle cx="88" cy="47" r="5" fill="url(#bev-gong-cha-classic-milk-tea-pearl)"/><circle cx="100" cy="45" r="5" fill="url(#bev-gong-cha-classic-milk-tea-pearl)"/><circle cx="113" cy="49" r="5" fill="url(#bev-gong-cha-classic-milk-tea-pearl)"/><circle cx="126" cy="54" r="5" fill="url(#bev-gong-cha-classic-milk-tea-pearl)"/><circle cx="140" cy="55" r="4" fill="url(#bev-gong-cha-classic-milk-tea-pearl)"/><circle cx="72" cy="58" r="5" fill="url(#bev-gong-cha-classic-milk-tea-pearl)"/><circle cx="85" cy="59" r="5" fill="url(#bev-gong-cha-classic-milk-tea-pearl)"/><circle cx="99" cy="61" r="5" fill="url(#bev-gong-cha-classic-milk-tea-pearl)"/><circle cx="113" cy="59" r="5" fill="url(#bev-gong-cha-classic-milk-tea-pearl)"/><circle cx="129" cy="60" r="5" fill="url(#bev-gong-cha-classic-milk-tea-pearl)"/>
+
+<path d="M47 57q53 15 106 0" fill="none" stroke="#fff" stroke-width="1.55" stroke-opacity=".8"/>
+<path d="M72 222q28 10 56 0" fill="none" stroke="#fff" stroke-opacity=".48" stroke-width="1.9"/></svg>

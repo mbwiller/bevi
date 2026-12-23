@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 260" role="img" aria-labelledby="bev-metier-double-play-lager-title"><title id="bev-metier-double-play-lager-title">Métier Double Play Lager</title><defs>
+<linearGradient id="bev-metier-double-play-lager-metal"><stop stop-color="#aeb4b3"/><stop offset=".2" stop-color="#f8f8f1"/><stop offset=".48" stop-color="#d3d8d5"/><stop offset=".8" stop-color="#9ba5a1"/><stop offset="1" stop-color="#dce2dd"/></linearGradient>
+<linearGradient id="bev-metier-double-play-lager-glass"><stop stop-color="#fff" stop-opacity=".65"/><stop offset=".18" stop-color="#fff" stop-opacity=".12"/><stop offset=".65" stop-color="#fff" stop-opacity=".02"/><stop offset="1" stop-color="#75867c" stop-opacity=".35"/></linearGradient>
+<linearGradient id="bev-metier-double-play-lager-shade"><stop stop-color="#000" stop-opacity=".12"/><stop offset=".2" stop-color="#fff" stop-opacity=".16"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset=".86" stop-color="#000" stop-opacity=".14"/><stop offset="1" stop-color="#fff" stop-opacity=".09"/></linearGradient>
+<radialGradient id="bev-metier-double-play-lager-shadow"><stop stop-color="#3c372d" stop-opacity=".18"/><stop offset="1" stop-color="#3c372d" stop-opacity="0"/></radialGradient><linearGradient id="bev-metier-double-play-lager-body"><stop offset="0" stop-color="#83acc1"/><stop offset="0.3333333333333333" stop-color="#9ad2e7"/><stop offset="0.6666666666666666" stop-color="#6098b4"/><stop offset="1" stop-color="#3d6e87"/></linearGradient><clipPath id="bev-metier-double-play-lager-can-clip"><path d="M58 30h84q0 10 6 17v174q-1 12-48 12t-48-12V47q6-7 6-17Z"/></clipPath></defs><ellipse cx="100" cy="239" rx="60.480000000000004" ry="11" fill="url(#bev-metier-double-play-lager-shadow)"/><path d="M58 30h84q0 10 6 17v174q-1 12-48 12t-48-12V47q6-7 6-17Z" fill="url(#bev-metier-double-play-lager-body)" stroke="#666760" stroke-opacity=".54"/>
+<g clip-path="url(#bev-metier-double-play-lager-can-clip)">
+<path d="m50 92 11-9 4 5 7-4 7 6 8-5 14 7 14-1 6-7 9 4 5-6 15 7v132H50Z" fill="#314d43"/>
+<path d="M49 102q48-4 102 2v116H49Z" fill="#557044"/>
+<path d="M49 106q50-6 102 0l-13 9-37-2-51 11Z" fill="#738448"/>
+<path d="M47 168 98 128l56 37-49 30Z" fill="#ccaa96"/>
+<path d="M53 167 98 132l51 34-44 23Z" fill="#e0d8c4"/>
+<path d="m65 166 33-23 38 23-32 17Z" fill="#5d7444"/>
+<ellipse cx="98" cy="152" rx="18" ry="3" fill="#d6d4c8"/>
+<g fill="#ebe9dc"><path d="M97 122q6-5 8 4l-3 12 4 9-5 4-5-12-6 9-4-3 6-11-3-7Z"/><path d="M120 153q3-8 8-6l4 10 12 3-4 4-15-3-7 13-4-4Z"/><path d="m69 155 8 2 4 11 12 2-1 5-16-2-9-10Z"/></g>
+<g fill="#2b3c4b"><circle cx="101" cy="119" r="3"/><circle cx="128" cy="146" r="3"/><circle cx="69" cy="154" r="3"/></g>
+<path d="M58 57q12-6 22 0m45-5q8-4 18-1" fill="none" stroke="#dce8e4" stroke-width="1.8" stroke-linecap="round"/>
+<text x="100" y="72" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" fill="#243b45" font-weight="bold">DOUBLE PLAY</text>
+<text x="100" y="84" text-anchor="middle" font-family="Arial,sans-serif" font-size="7" fill="#a33a28" font-weight="bold" letter-spacing="2">LAGER</text>
+<text x="100" y="207" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" fill="#f3ecd5" font-weight="bold">MBC</text>
+<text x="100" y="215" text-anchor="middle" font-family="Arial,sans-serif" font-size="4.6" fill="#eee8d7" font-weight="bold">MÉTIER BREWING CO.</text><path d="M58 30h84q0 10 6 17v174q-1 12-48 12t-48-12V47q6-7 6-17Z" fill="url(#bev-metier-double-play-lager-shade)" opacity=".47"/></g>
+<ellipse cx="100" cy="30" rx="42" ry="5.4" fill="url(#bev-metier-double-play-lager-metal)" stroke="#8f9791"/>
+<ellipse cx="100" cy="29" rx="38" ry="3.5" fill="none" stroke="#f6f7e9"/>
+<ellipse cx="100" cy="29" rx="6" ry="1.8" fill="none" stroke="#777e77"/>
+<path d="M52 221q48 10 96 0v4q-48 15-96 0Z" fill="url(#bev-metier-double-play-lager-metal)"/></svg>

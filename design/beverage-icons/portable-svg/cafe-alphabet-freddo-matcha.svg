@@ -1,0 +1,34 @@
+<svg width="200" height="260" viewBox="0 0 200 260" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+        <radialGradient id="bev-cafe-alphabet-freddo-matcha-shadow" cx="0.5" cy="0.5" r="0.5" fx="0.5" fy="0.5">
+            <stop offset="0" stop-color="#3c372d" stop-opacity="0.18"/>
+            <stop offset="1" stop-color="#3c372d" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="bev-cafe-alphabet-freddo-matcha-matcha" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#243f25"/>
+            <stop offset="0.29" stop-color="#6a8f51"/>
+            <stop offset="0.67" stop-color="#41613a"/>
+            <stop offset="1" stop-color="#203f2e"/>
+        </linearGradient>
+        <linearGradient id="bev-cafe-alphabet-freddo-matcha-foam" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#c5c7a0"/>
+            <stop offset="0.31" stop-color="#f0eed0"/>
+            <stop offset="1" stop-color="#d2d3aa"/>
+        </linearGradient>
+        <clipPath id="bev-cafe-alphabet-freddo-matcha-cup">
+            <path fill="#000000" stroke="none" d="M 51 68 L 149 68 L 135 213 Q 133 232 100 232 Q 67 232 65 213 Z"/>
+        </clipPath>
+    </defs>
+    <path fill="url(#bev-cafe-alphabet-freddo-matcha-shadow)" stroke="none" d="M 154 239 C 154 245.07513 129.82338 250 100 250 C 70.17662 250 46 245.07513 46 239 C 46 232.92485 70.17662 228 100 228 C 129.82338 228 154 232.92485 154 239 Z"/>
+    <path fill="#000000" stroke="#e7d19a" stroke-width="5" stroke-linecap="round" d="M 111 82 L 131 27"/>
+    <path fill="url(#bev-cafe-alphabet-freddo-matcha-matcha)" stroke="#80916b" d="M 51 68 L 149 68 L 135 213 Q 133 232 100 232 Q 67 232 65 213 Z"/>
+    <g clip-path="url(#bev-cafe-alphabet-freddo-matcha-cup)">
+        <path fill="url(#bev-cafe-alphabet-freddo-matcha-foam)" stroke="none" d="M 47 67 L 153 67 L 153 125 Q 141 129 129 127 Q 108 123 100 133 Q 81 138 70 130 Q 60 131 47 129 Z"/>
+        <path fill="none" stroke="#c4c99c" stroke-opacity="0.7" stroke-width="4" d="M 52 132 Q 70 134 80 138 Q 103 144 120 131 Q 129 125 150 130"/>
+        <path fill="#000000" stroke="#fffbe5" stroke-opacity="0.42" stroke-width="2.4" stroke-linecap="round" d="M 57 89 L 72 209 M 142 90 L 130 208"/>
+        <path fill="none" stroke="#f6f5d3" stroke-opacity="0.29" stroke-width="2" d="M 68 164 L 71 215 M 80 172 L 81 221 M 91 178 L 92 224 M 107 178 L 106 224 M 119 172 L 116 220 M 127 165 L 123 215"/>
+    </g>
+    <path fill="#f4f1d9" stroke="#fff8e5" stroke-width="1.9" d="M 150 68 C 150 72.970566 127.614235 77 100 77 C 72.385765 77 50 72.970566 50 68 C 50 63.029438 72.385765 59 100 59 C 127.614235 59 150 63.029438 150 68 Z"/>
+    <path fill="none" stroke="#fffced" stroke-width="1.45" d="M 62 69 Q 91 61 126 66"/>
+    <path fill="#000000" stroke="#e7d19a" stroke-width="5" stroke-linecap="round" d="M 116 65 L 131 27"/>
+</svg>

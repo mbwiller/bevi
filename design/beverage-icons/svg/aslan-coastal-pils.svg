@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 260" role="img" aria-labelledby="bev-aslan-coastal-pils-title"><title id="bev-aslan-coastal-pils-title">Aslan Coastal Pils</title><defs>
+<linearGradient id="bev-aslan-coastal-pils-metal"><stop stop-color="#aeb4b3"/><stop offset=".2" stop-color="#f8f8f1"/><stop offset=".48" stop-color="#d3d8d5"/><stop offset=".8" stop-color="#9ba5a1"/><stop offset="1" stop-color="#dce2dd"/></linearGradient>
+<linearGradient id="bev-aslan-coastal-pils-glass"><stop stop-color="#fff" stop-opacity=".65"/><stop offset=".18" stop-color="#fff" stop-opacity=".12"/><stop offset=".65" stop-color="#fff" stop-opacity=".02"/><stop offset="1" stop-color="#75867c" stop-opacity=".35"/></linearGradient>
+<linearGradient id="bev-aslan-coastal-pils-shade"><stop stop-color="#000" stop-opacity=".12"/><stop offset=".2" stop-color="#fff" stop-opacity=".16"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset=".86" stop-color="#000" stop-opacity=".14"/><stop offset="1" stop-color="#fff" stop-opacity=".09"/></linearGradient>
+<radialGradient id="bev-aslan-coastal-pils-shadow"><stop stop-color="#3c372d" stop-opacity=".18"/><stop offset="1" stop-color="#3c372d" stop-opacity="0"/></radialGradient><linearGradient id="bev-aslan-coastal-pils-body"><stop offset="0" stop-color="#18191e"/><stop offset="0.3333333333333333" stop-color="#383a40"/><stop offset="0.6666666666666666" stop-color="#24272e"/><stop offset="1" stop-color="#15171d"/></linearGradient><clipPath id="bev-aslan-coastal-pils-can-clip"><path d="M58 30h84q0 10 6 17v174q-1 12-48 12t-48-12V47q6-7 6-17Z"/></clipPath></defs><ellipse cx="100" cy="239" rx="60.480000000000004" ry="11" fill="url(#bev-aslan-coastal-pils-shadow)"/><path d="M58 30h84q0 10 6 17v174q-1 12-48 12t-48-12V47q6-7 6-17Z" fill="url(#bev-aslan-coastal-pils-body)" stroke="#666760" stroke-opacity=".54"/>
+<g clip-path="url(#bev-aslan-coastal-pils-can-clip)">
+<path d="M51 30h98v22H51Z" fill="#d5d8d8"/>
+<path d="M51 49q49 5 98 0v8q-49 5-98 0Zm0 163q49 7 98 0v11H51Z" fill="#b43b40"/>
+<path d="M51 123l98-40v48l-98 41Z" fill="#947451"/>
+<path d="M51 128l98-40v38l-98 41Z" fill="#f8ead0"/>
+<path d="M51 132l98-40m-98 71 98-40" stroke="#af8b62" stroke-width=".9"/>
+<path d="M91 82q9-9 18 0v8q-3 8-9 11-6-3-9-11Z" fill="none" stroke="#aa895d" stroke-width="1.15"/>
+<path d="m96 85 2 2h4l2-2-1 6-3 2-3-2Z" fill="#b2956b"/>
+<g transform="rotate(-23 100 128)">
+<text x="100" y="115" text-anchor="middle" font-family="Arial,sans-serif" font-size="8.5" fill="#a62c37" style="font-family:Georgia,serif" font-weight="bold" font-style="italic">Aslan</text>
+<text x="100" y="132" text-anchor="middle" font-family="Arial,sans-serif" font-size="13" fill="#6a5038" style="font-family:Georgia,serif" font-weight="bold">COASTAL PILS</text>
+<text x="100" y="143" text-anchor="middle" font-family="Arial,sans-serif" font-size="4.9" fill="#a62c37" font-weight="bold" letter-spacing=".7">GERMAN-STYLE PILSNER</text>
+</g>
+<text x="100" y="188" text-anchor="middle" font-family="Arial,sans-serif" font-size="5.4" fill="#dbc39d" font-weight="bold">4.8% ALC. BY VOL.</text>
+<text x="100" y="198" text-anchor="middle" font-family="Arial,sans-serif" font-size="5" fill="#dbc39d" font-weight="bold">12 FL OZ</text><path d="M58 30h84q0 10 6 17v174q-1 12-48 12t-48-12V47q6-7 6-17Z" fill="url(#bev-aslan-coastal-pils-shade)" opacity=".47"/></g>
+<ellipse cx="100" cy="30" rx="42" ry="5.4" fill="url(#bev-aslan-coastal-pils-metal)" stroke="#8f9791"/>
+<ellipse cx="100" cy="29" rx="38" ry="3.5" fill="none" stroke="#f6f7e9"/>
+<ellipse cx="100" cy="29" rx="6" ry="1.8" fill="none" stroke="#777e77"/>
+<path d="M52 221q48 10 96 0v4q-48 15-96 0Z" fill="url(#bev-aslan-coastal-pils-metal)"/></svg>

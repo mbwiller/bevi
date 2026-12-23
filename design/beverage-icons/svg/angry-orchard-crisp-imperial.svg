@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 260" role="img" aria-labelledby="bev-angry-orchard-crisp-imperial-title"><title id="bev-angry-orchard-crisp-imperial-title">Angry Orchard Crisp Imperial</title><defs>
+<linearGradient id="bev-angry-orchard-crisp-imperial-metal"><stop stop-color="#aeb4b3"/><stop offset=".2" stop-color="#f8f8f1"/><stop offset=".48" stop-color="#d3d8d5"/><stop offset=".8" stop-color="#9ba5a1"/><stop offset="1" stop-color="#dce2dd"/></linearGradient>
+<linearGradient id="bev-angry-orchard-crisp-imperial-glass"><stop stop-color="#fff" stop-opacity=".65"/><stop offset=".18" stop-color="#fff" stop-opacity=".12"/><stop offset=".65" stop-color="#fff" stop-opacity=".02"/><stop offset="1" stop-color="#75867c" stop-opacity=".35"/></linearGradient>
+<linearGradient id="bev-angry-orchard-crisp-imperial-shade"><stop stop-color="#000" stop-opacity=".12"/><stop offset=".2" stop-color="#fff" stop-opacity=".16"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset=".86" stop-color="#000" stop-opacity=".14"/><stop offset="1" stop-color="#fff" stop-opacity=".09"/></linearGradient>
+<radialGradient id="bev-angry-orchard-crisp-imperial-shadow"><stop stop-color="#3c372d" stop-opacity=".18"/><stop offset="1" stop-color="#3c372d" stop-opacity="0"/></radialGradient><linearGradient id="bev-angry-orchard-crisp-imperial-body"><stop offset="0" stop-color="#17263e"/><stop offset="0.3333333333333333" stop-color="#335574"/><stop offset="0.6666666666666666" stop-color="#142d49"/><stop offset="1" stop-color="#121c31"/></linearGradient><clipPath id="bev-angry-orchard-crisp-imperial-can-clip"><path d="M56.5 30h87q0 10 6 17v174q-1 12-49.5 12t-49.5-12V47q6-7 6-17Z"/></clipPath></defs><ellipse cx="100" cy="239" rx="62.37" ry="11" fill="url(#bev-angry-orchard-crisp-imperial-shadow)"/><path d="M56.5 30h87q0 10 6 17v174q-1 12-49.5 12t-49.5-12V47q6-7 6-17Z" fill="url(#bev-angry-orchard-crisp-imperial-body)" stroke="#666760" stroke-opacity=".54"/>
+<g clip-path="url(#bev-angry-orchard-crisp-imperial-can-clip)">
+<path d="M50 151q14-11 29 9 13 12 23-4t18-5l30-13v91H50Z" fill="#136588"/>
+<path d="M50 200q16-19 30-7t22-12q13-6 32 6l16-22v57H50Z" fill="#2785a5" opacity=".65"/>
+<path d="M54 88q24 0 41-12 9-6 33-6m-27 3q9-11 36-13m-22 14q17 4 31 19M77 85q-4-7-16-10m69-6 10 2 10 7" stroke="#978361" stroke-width="2.1" fill="none" stroke-linecap="round"/><g transform="translate(99 88) scale(0.39)">
+<path d="M0-8C-17-17-23-1-17 14q5 13 17 9 12 4 17-9C23-1 17-17 0-8Z" fill="#ba3436" stroke="#542f26" stroke-opacity=".24"/>
+<path d="M0-8q5-9 14-9-1 8-14 9Z" fill="#286539"/><path d="M0-8q-4-9-1-13m-10 17q-6 3-5 11" fill="none" stroke="#fff7dd" stroke-opacity=".58" stroke-width="2" stroke-linecap="round"/></g>
+<text x="100" y="117" text-anchor="middle" font-family="Arial,sans-serif" font-size="16" fill="#fff4de" style="font-family:Georgia,serif" font-weight="bold">ANGRY</text><text x="100" y="135" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" fill="#fff4de" style="font-family:Georgia,serif" font-weight="bold">ORCHARD</text>
+<text x="100" y="151" text-anchor="middle" font-family="Arial,sans-serif" font-size="8" fill="#edcd66" font-weight="bold">IMPERIAL</text>
+<path d="M57 173q43 5 86 0l-4 17q-39 5-78 0Z" fill="#e9bf52"/>
+<text x="100" y="185" text-anchor="middle" font-family="Arial,sans-serif" font-size="8" fill="#24364b" font-weight="bold">CRISP IMPERIAL</text><path d="M56.5 30h87q0 10 6 17v174q-1 12-49.5 12t-49.5-12V47q6-7 6-17Z" fill="url(#bev-angry-orchard-crisp-imperial-shade)" opacity=".47"/></g>
+<ellipse cx="100" cy="30" rx="43.5" ry="5.4" fill="url(#bev-angry-orchard-crisp-imperial-metal)" stroke="#8f9791"/>
+<ellipse cx="100" cy="29" rx="39.5" ry="3.5" fill="none" stroke="#f6f7e9"/>
+<ellipse cx="100" cy="29" rx="6" ry="1.8" fill="none" stroke="#777e77"/>
+<path d="M50.5 221q49.5 10 99 0v4q-49.5 15-99 0Z" fill="url(#bev-angry-orchard-crisp-imperial-metal)"/></svg>

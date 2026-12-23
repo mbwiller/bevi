@@ -1,0 +1,50 @@
+<svg width="200" height="260" viewBox="0 0 200 260" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+        <radialGradient id="bev-lychee-martini-shadow" cx="0.5" cy="0.5" r="0.5" fx="0.5" fy="0.5">
+            <stop offset="0" stop-color="#3c372d" stop-opacity="0.18"/>
+            <stop offset="1" stop-color="#3c372d" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="bev-lychee-martini-metal" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#aeb4b3"/>
+            <stop offset="0.2" stop-color="#f8f8f1"/>
+            <stop offset="0.48" stop-color="#d3d8d5"/>
+            <stop offset="0.8" stop-color="#9ba5a1"/>
+            <stop offset="1" stop-color="#dce2dd"/>
+        </linearGradient>
+        <linearGradient id="bev-lychee-martini-glass" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#ffffff" stop-opacity="0.65"/>
+            <stop offset="0.18" stop-color="#ffffff" stop-opacity="0.12"/>
+            <stop offset="0.65" stop-color="#ffffff" stop-opacity="0.02"/>
+            <stop offset="1" stop-color="#75867c" stop-opacity="0.35"/>
+        </linearGradient>
+        <linearGradient id="bev-lychee-martini-drink" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#b9a78e"/>
+            <stop offset="0.33333334" stop-color="#fff0d4"/>
+            <stop offset="0.6666667" stop-color="#e7d3af"/>
+            <stop offset="1" stop-color="#a79580"/>
+        </linearGradient>
+        <clipPath id="bev-lychee-martini-bowl">
+            <path fill="#000000" stroke="none" d="M 35 71 Q 71 121 92 150 Q 100 160 108 150 Q 129 121 165 71 Z"/>
+        </clipPath>
+    </defs>
+    <path fill="url(#bev-lychee-martini-shadow)" stroke="none" d="M 151 239 C 151 245.07513 128.16652 250 100 250 C 71.83348 250 49 245.07513 49 239 C 49 232.92485 71.83348 228 100 228 C 128.16652 228 151 232.92485 151 239 Z"/>
+    <path fill="url(#bev-lychee-martini-metal)" fill-opacity="0.57" stroke="#87988e" d="M 138 229 C 138 232.866 120.98683 236 100 236 C 79.013176 236 62 232.866 62 229 C 62 225.134 79.013176 222 100 222 C 120.98683 222 138 225.134 138 229 Z"/>
+    <g opacity="0.8">
+        <path fill="none" stroke="#ffffff" d="M 133 228 C 133.00002 229.22 129.52324 230.39003 123.33454 231.2527 C 117.145836 232.11536 108.75215 232.6 100 232.6 C 91.24785 232.6 82.854164 232.11536 76.66546 231.2527 C 70.47676 230.39003 66.999985 229.22 67 228 C 66.999985 226.78 70.47676 225.60997 76.66546 224.7473 C 82.854164 223.88464 91.24785 223.4 100 223.4 C 108.75215 223.4 117.145836 223.88464 123.33454 224.7473 C 129.52324 225.60997 133.00002 226.78 133 228 Z"/>
+    </g>
+    <g opacity="0.87">
+        <path fill="url(#bev-lychee-martini-metal)" stroke="#a2b0a5" d="M 95 151 L 105 151 Q 100 172 102 220 Q 103 226 111 228 Q 100 231 89 228 Q 97 226 98 220 Q 100 172 95 151 Z"/>
+    </g>
+    <path fill="url(#bev-lychee-martini-glass)" stroke="none" d="M 35 71 Q 71 121 92 150 Q 100 160 108 150 Q 129 121 165 71 Z"/>
+    <g clip-path="url(#bev-lychee-martini-bowl)">
+        <path fill="url(#bev-lychee-martini-drink)" stroke="none" d="M 35 85 L 165 85 L 165 180 L 35 180 Z"/>
+        <path fill="#fff0d4" stroke="#fff8e4" stroke-opacity="0.64" d="M 154 85 C 154 90.52285 129.82338 95 100 95 C 70.17662 95 46 90.52285 46 85 C 46 79.47715 70.17662 75 100 75 C 129.82338 75 154 79.47715 154 85 Z"/>
+        <path fill="none" stroke="#ffffff" stroke-opacity="0.64" stroke-width="3" stroke-linecap="round" d="M 51 82 Q 66 125 94 150"/>
+    </g>
+    <path fill="none" stroke="#a2b0a5" stroke-opacity="0.8" stroke-width="1.4" d="M 35 71 Q 71 121 92 150 Q 100 160 108 150 Q 129 121 165 71 Z"/>
+    <path fill="none" stroke="#dfe6da" stroke-width="2" d="M 165 71 C 165 76.52285 135.89851 81 100 81 C 64.101494 81 35 76.52285 35 71 C 35 65.47715 64.101494 61 100 61 C 135.89851 61 165 65.47715 165 71 Z"/>
+    <path fill="#000000" stroke="#ad8444" stroke-width="2" d="M 110 83 L 146 54"/>
+    <path fill="none" stroke="#bd9957" stroke-width="1.4" d="M 152.4 52 C 152.4 54.43005 150.43005 56.4 148 56.4 C 145.56995 56.4 143.6 54.43005 143.6 52 C 143.6 49.56995 145.56995 47.6 148 47.6 C 150.43005 47.6 152.4 49.56995 152.4 52 Z"/>
+    <path fill="#f7e2b7" stroke="#c6a46f" d="M 100 78 Q 103 62 117 61 Q 132 60 136 73 Q 139 82 127 85 Q 111 90 100 78 Z"/>
+    <path fill="#d4a368" stroke="none" d="M 118 64 Q 128 65 128 74 Q 127 80 121 79 Q 114 76 118 64 Z"/>
+</svg>

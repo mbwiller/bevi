@@ -1,0 +1,45 @@
+<svg width="200" height="260" viewBox="0 0 200 260" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+        <radialGradient id="bev-verlaine-lychee-martini-shadow" cx="0.5" cy="0.5" r="0.5" fx="0.5" fy="0.5">
+            <stop offset="0" stop-color="#3c372d" stop-opacity="0.18"/>
+            <stop offset="1" stop-color="#3c372d" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="bev-verlaine-lychee-martini-metal" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#aeb4b3"/>
+            <stop offset="0.2" stop-color="#f8f8f1"/>
+            <stop offset="0.48" stop-color="#d3d8d5"/>
+            <stop offset="0.8" stop-color="#9ba5a1"/>
+            <stop offset="1" stop-color="#dce2dd"/>
+        </linearGradient>
+        <linearGradient id="bev-verlaine-lychee-martini-glass" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#ffffff" stop-opacity="0.65"/>
+            <stop offset="0.18" stop-color="#ffffff" stop-opacity="0.12"/>
+            <stop offset="0.65" stop-color="#ffffff" stop-opacity="0.02"/>
+            <stop offset="1" stop-color="#75867c" stop-opacity="0.35"/>
+        </linearGradient>
+        <linearGradient id="bev-verlaine-lychee-martini-drink" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#bf8545"/>
+            <stop offset="0.24" stop-color="#fff0bc"/>
+            <stop offset="0.65" stop-color="#f4ce8a"/>
+            <stop offset="1" stop-color="#cd9a58"/>
+        </linearGradient>
+    </defs>
+    <path fill="url(#bev-verlaine-lychee-martini-shadow)" stroke="none" d="M 150 239 C 150 245.07513 127.614235 250 100 250 C 72.385765 250 50 245.07513 50 239 C 50 232.92485 72.385765 228 100 228 C 127.614235 228 150 232.92485 150 239 Z"/>
+    <path fill="url(#bev-verlaine-lychee-martini-metal)" fill-opacity="0.55" stroke="#9da89a" stroke-width="1.1" d="M 136 225 C 136 229.41827 119.88225 233 100 233 C 80.11775 233 64 229.41827 64 225 C 64 220.58173 80.11775 217 100 217 C 119.88225 217 136 220.58173 136 225 Z"/>
+    <path fill="none" stroke="#fff9e6" d="M 130 224 C 130 226.48528 116.56854 228.50002 100 228.50002 C 83.43146 228.50002 70 226.48528 70 224 C 70 221.51472 83.43146 219.49998 100 219.49998 C 116.56854 219.49998 130 221.51472 130 224 Z"/>
+    <path fill="url(#bev-verlaine-lychee-martini-metal)" fill-opacity="0.65" stroke="#9da89a" stroke-width="1.1" d="M 96 127 L 104 127 L 103.5 215 Q 104.5 220 116.5 224 Q 100.5 228 83.5 224 Q 96.5 220 96.5 215 Z"/>
+    <path fill="#000000" stroke="#fffaf0" stroke-opacity="0.75" stroke-width="1.5" d="M 98 141 L 98 215"/>
+    <path fill="url(#bev-verlaine-lychee-martini-glass)" stroke="#9da89a" stroke-width="1.1" d="M 41 70 Q 41 106 69 122 Q 99 141 131 122 Q 159 106 159 70 Z"/>
+    <path fill="url(#bev-verlaine-lychee-martini-drink)" stroke="none" d="M 43 75 Q 44 105 71 121 Q 100 138 129 121 Q 156 105 157 75 Z"/>
+    <path fill="#f6daa0" stroke="none" d="M 157 75 C 157 79.970566 131.48022 84 100 84 C 68.51977 84 43 79.970566 43 75 C 43 70.029434 68.51977 66 100 66 C 131.48022 66 157 70.029434 157 75 Z"/>
+    <g opacity="0.84">
+        <path fill="none" stroke="#fff8dc" stroke-width="2" d="M 43 73 Q 99 87 157 73"/>
+    </g>
+    <g opacity="0.68">
+        <path fill="none" stroke="#fff8e0" stroke-width="2.6" stroke-linecap="round" d="M 46 82 Q 51 103 67 114 M 149 82 Q 147 94 138 103"/>
+    </g>
+    <path fill="#f4e0b5" fill-opacity="0.83" stroke="#cf9b57" stroke-opacity="0.55" d="M 100 89 Q 117 85 121 97 Q 123 106 110 109 Q 94 109 93 99 Q 92 92 100 89 Z"/>
+    <path fill="none" stroke="#fff7dc" stroke-width="1.5" d="M 100 97 Q 103 93 108 93"/>
+    <path fill="none" stroke="#a2ab9d" stroke-width="1.5" d="M 159 70 C 159 75.246704 132.5848 79.5 100 79.5 C 67.4152 79.5 41 75.246704 41 70 C 41 64.753296 67.4152 60.5 100 60.5 C 132.5848 60.5 159 64.753296 159 70 Z"/>
+    <path fill="none" stroke="#fffdf4" stroke-width="0.85" d="M 159 70 C 159 75.246704 132.5848 79.5 100 79.5 C 67.4152 79.5 41 75.246704 41 70 C 41 64.753296 67.4152 60.5 100 60.5 C 132.5848 60.5 159 64.753296 159 70 Z"/>
+</svg>

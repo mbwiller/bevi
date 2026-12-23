@@ -1,0 +1,65 @@
+<svg width="200" height="260" viewBox="0 0 200 260" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+        <radialGradient id="bev-nescafe-frappe-caramel-shadow" cx="0.5" cy="0.5" r="0.5" fx="0.5" fy="0.5">
+            <stop offset="0" stop-color="#3c372d" stop-opacity="0.18"/>
+            <stop offset="1" stop-color="#3c372d" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="bev-nescafe-frappe-caramel-coffee" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#af8758"/>
+            <stop offset="0.27" stop-color="#e2c393"/>
+            <stop offset="0.62" stop-color="#caa677"/>
+            <stop offset="1" stop-color="#a6845c"/>
+        </linearGradient>
+        <linearGradient id="bev-nescafe-frappe-caramel-cream" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#fff9e6"/>
+            <stop offset="0.7" stop-color="#fff1d0"/>
+            <stop offset="1" stop-color="#dfc098"/>
+        </linearGradient>
+        <clipPath id="bev-nescafe-frappe-caramel-cup">
+            <path fill="#000000" stroke="none" d="M 57 70 L 143 70 L 138 217 Q 138 231 100 233 Q 62 231 62 217 Z"/>
+        </clipPath>
+    </defs>
+    <path fill="url(#bev-nescafe-frappe-caramel-shadow)" stroke="none" d="M 155 239 C 155 245.07513 130.37566 250 100 250 C 69.62434 250 45 245.07513 45 239 C 45 232.92485 69.62434 228 100 228 C 130.37566 228 155 232.92485 155 239 Z"/>
+    <path fill="url(#bev-nescafe-frappe-caramel-coffee)" stroke="#aa9271" stroke-width="1.15" d="M 57 70 L 143 70 L 138 217 Q 138 231 100 233 Q 62 231 62 217 Z"/>
+    <g clip-path="url(#bev-nescafe-frappe-caramel-cup)">
+        <path fill="#fff5d6" fill-opacity="0.12" stroke="#fff9e7" stroke-opacity="0.29" stroke-width="0.8" d="M 61 103 Q 69 106 77 103 L 74 119 Q 68 122 64 119 Z"/>
+        <path fill="#fff5d6" fill-opacity="0.12" stroke="#fff9e7" stroke-opacity="0.29" stroke-width="0.8" d="M 77 103 Q 85 106 93 103 L 90 119 Q 84 122 80 119 Z"/>
+        <path fill="#fff5d6" fill-opacity="0.12" stroke="#fff9e7" stroke-opacity="0.29" stroke-width="0.8" d="M 93 103 Q 101 106 109 103 L 106 119 Q 100 122 96 119 Z"/>
+        <path fill="#fff5d6" fill-opacity="0.12" stroke="#fff9e7" stroke-opacity="0.29" stroke-width="0.8" d="M 109 103 Q 117 106 125 103 L 122 119 Q 116 122 112 119 Z"/>
+        <path fill="#fff5d6" fill-opacity="0.12" stroke="#fff9e7" stroke-opacity="0.29" stroke-width="0.8" d="M 125 103 Q 133 106 141 103 L 138 119 Q 132 122 128 119 Z"/>
+        <path fill="#fff5d6" fill-opacity="0.12" stroke="#fff9e7" stroke-opacity="0.29" stroke-width="0.8" d="M 61 123 Q 69 126 77 123 L 74 139 Q 68 142 64 139 Z"/>
+        <path fill="#fff5d6" fill-opacity="0.12" stroke="#fff9e7" stroke-opacity="0.29" stroke-width="0.8" d="M 77 123 Q 85 126 93 123 L 90 139 Q 84 142 80 139 Z"/>
+        <path fill="#fff5d6" fill-opacity="0.12" stroke="#fff9e7" stroke-opacity="0.29" stroke-width="0.8" d="M 93 123 Q 101 126 109 123 L 106 139 Q 100 142 96 139 Z"/>
+        <path fill="#fff5d6" fill-opacity="0.12" stroke="#fff9e7" stroke-opacity="0.29" stroke-width="0.8" d="M 109 123 Q 117 126 125 123 L 122 139 Q 116 142 112 139 Z"/>
+        <path fill="#fff5d6" fill-opacity="0.12" stroke="#fff9e7" stroke-opacity="0.29" stroke-width="0.8" d="M 125 123 Q 133 126 141 123 L 138 139 Q 132 142 128 139 Z"/>
+        <path fill="#fff5d6" fill-opacity="0.12" stroke="#fff9e7" stroke-opacity="0.29" stroke-width="0.8" d="M 61 143 Q 69 146 77 143 L 74 159 Q 68 162 64 159 Z"/>
+        <path fill="#fff5d6" fill-opacity="0.12" stroke="#fff9e7" stroke-opacity="0.29" stroke-width="0.8" d="M 77 143 Q 85 146 93 143 L 90 159 Q 84 162 80 159 Z"/>
+        <path fill="#fff5d6" fill-opacity="0.12" stroke="#fff9e7" stroke-opacity="0.29" stroke-width="0.8" d="M 93 143 Q 101 146 109 143 L 106 159 Q 100 162 96 159 Z"/>
+        <path fill="#fff5d6" fill-opacity="0.12" stroke="#fff9e7" stroke-opacity="0.29" stroke-width="0.8" d="M 109 143 Q 117 146 125 143 L 122 159 Q 116 162 112 159 Z"/>
+        <path fill="#fff5d6" fill-opacity="0.12" stroke="#fff9e7" stroke-opacity="0.29" stroke-width="0.8" d="M 125 143 Q 133 146 141 143 L 138 159 Q 132 162 128 159 Z"/>
+        <path fill="#fff5d6" fill-opacity="0.12" stroke="#fff9e7" stroke-opacity="0.29" stroke-width="0.8" d="M 61 163 Q 69 166 77 163 L 74 179 Q 68 182 64 179 Z"/>
+        <path fill="#fff5d6" fill-opacity="0.12" stroke="#fff9e7" stroke-opacity="0.29" stroke-width="0.8" d="M 77 163 Q 85 166 93 163 L 90 179 Q 84 182 80 179 Z"/>
+        <path fill="#fff5d6" fill-opacity="0.12" stroke="#fff9e7" stroke-opacity="0.29" stroke-width="0.8" d="M 93 163 Q 101 166 109 163 L 106 179 Q 100 182 96 179 Z"/>
+        <path fill="#fff5d6" fill-opacity="0.12" stroke="#fff9e7" stroke-opacity="0.29" stroke-width="0.8" d="M 109 163 Q 117 166 125 163 L 122 179 Q 116 182 112 179 Z"/>
+        <path fill="#fff5d6" fill-opacity="0.12" stroke="#fff9e7" stroke-opacity="0.29" stroke-width="0.8" d="M 125 163 Q 133 166 141 163 L 138 179 Q 132 182 128 179 Z"/>
+        <path fill="#fff5d6" fill-opacity="0.12" stroke="#fff9e7" stroke-opacity="0.29" stroke-width="0.8" d="M 61 183 Q 69 186 77 183 L 74 199 Q 68 202 64 199 Z"/>
+        <path fill="#fff5d6" fill-opacity="0.12" stroke="#fff9e7" stroke-opacity="0.29" stroke-width="0.8" d="M 77 183 Q 85 186 93 183 L 90 199 Q 84 202 80 199 Z"/>
+        <path fill="#fff5d6" fill-opacity="0.12" stroke="#fff9e7" stroke-opacity="0.29" stroke-width="0.8" d="M 93 183 Q 101 186 109 183 L 106 199 Q 100 202 96 199 Z"/>
+        <path fill="#fff5d6" fill-opacity="0.12" stroke="#fff9e7" stroke-opacity="0.29" stroke-width="0.8" d="M 109 183 Q 117 186 125 183 L 122 199 Q 116 202 112 199 Z"/>
+        <path fill="#fff5d6" fill-opacity="0.12" stroke="#fff9e7" stroke-opacity="0.29" stroke-width="0.8" d="M 125 183 Q 133 186 141 183 L 138 199 Q 132 202 128 199 Z"/>
+        <path fill="#fff5d6" fill-opacity="0.12" stroke="#fff9e7" stroke-opacity="0.29" stroke-width="0.8" d="M 61 203 Q 69 206 77 203 L 74 219 Q 68 222 64 219 Z"/>
+        <path fill="#fff5d6" fill-opacity="0.12" stroke="#fff9e7" stroke-opacity="0.29" stroke-width="0.8" d="M 77 203 Q 85 206 93 203 L 90 219 Q 84 222 80 219 Z"/>
+        <path fill="#fff5d6" fill-opacity="0.12" stroke="#fff9e7" stroke-opacity="0.29" stroke-width="0.8" d="M 93 203 Q 101 206 109 203 L 106 219 Q 100 222 96 219 Z"/>
+        <path fill="#fff5d6" fill-opacity="0.12" stroke="#fff9e7" stroke-opacity="0.29" stroke-width="0.8" d="M 109 203 Q 117 206 125 203 L 122 219 Q 116 222 112 219 Z"/>
+        <path fill="#fff5d6" fill-opacity="0.12" stroke="#fff9e7" stroke-opacity="0.29" stroke-width="0.8" d="M 125 203 Q 133 206 141 203 L 138 219 Q 132 222 128 219 Z"/>
+        <path fill="#ead2a7" stroke="none" d="M 62 83 L 138 83 L 138 102 Q 104 109 62 102 Z"/>
+        <path fill="#000000" stroke="#fff9e6" stroke-opacity="0.54" stroke-width="2.5" stroke-linecap="round" d="M 65 94 L 69 213 M 135 94 L 130 212"/>
+        <g opacity="0.64">
+            <path fill="#faf0d7" stroke="none" d="M 65 219 Q 100 231 135 219 L 135 229 Q 100 241 65 229 Z"/>
+        </g>
+    </g>
+    <path fill="#ecd7b0" stroke="#fff7df" stroke-width="1.7" d="M 143 70 C 143 74.63919 123.74825 78.4 100 78.4 C 76.251755 78.4 56.999996 74.63919 57 70 C 56.999996 65.36081 76.251755 61.6 100 61.6 C 123.74825 61.6 143 65.36081 143 70 Z"/>
+    <path fill="url(#bev-nescafe-frappe-caramel-cream)" stroke="#dfc7a0" stroke-width="0.8" d="M 62 70 Q 61 63 72 60 Q 71 51 89 47 Q 86 42 97 37 Q 104 33 103 26 Q 112 36 112 41 Q 123 45 122 51 Q 132 54 133 61 Q 139 65 137 70 Q 98 81 62 70 Z"/>
+    <path fill="none" stroke="#bd752c" stroke-width="2.6" stroke-linecap="round" d="M 93 42 Q 103 44 112 41 M 82 53 Q 105 57 121 52 M 71 63 Q 102 71 131 61"/>
+    <path fill="none" stroke="#fff7de" stroke-width="1.7" d="M 63 72 Q 97 82 137 72"/>
+</svg>

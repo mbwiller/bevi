@@ -13,7 +13,9 @@ import { STYLE_VERSION, esc } from './style.mjs';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const out = join(root, 'design/beverage-icons');
 const inventory = JSON.parse(readFileSync(join(out,'catalog-inventory.json'),'utf8'));
-const catalog = new Map(inventory.beverages.map(row=>[row.slug,row]));
+const liveOnly = JSON.parse(readFileSync(join(out, 'live-only-inventory.json'), 'utf8'));
+const catalog = new Map([...inventory.beverages, ...liveOnly].map(row => [row.slug, row]));
+if (catalog.size !== inventory.beverages.length + liveOnly.length) throw new Error('Duplicate inventory slug');
 const require = createRequire(import.meta.url);
 const rendererModule = process.env.BEVI_RESVG_MODULE || '/tmp/bevi-icon-tools/node_modules/@resvg/resvg-js';
 const { Resvg } = require(rendererModule);
@@ -53,7 +55,8 @@ for (const file of readdirSync(join(root,'scripts/icons/families')).filter(f=>f.
 }
 records.sort((a,b)=>a.name.localeCompare(b.name));
 const pending = inventory.beverages.filter(row=>!seen.has(row.slug));
-const summary={catalog:catalog.size,authored:records.length,pending:pending.length,starterAuthored:records.filter(r=>r.isStarter).length,starterTotal:inventory.summary.starters,livePostgresReconciled:false};
+if (liveOnly.some(row => !seen.has(row.slug))) throw new Error('A live-only row is missing its recipe');
+const summary={catalog:inventory.beverages.length,authored:records.length,pending:pending.length,liveOnlyAuthored:records.filter(r=>liveOnly.some(row=>row.bevId===r.bevId)).length,starterAuthored:records.filter(r=>r.isStarter).length,starterTotal:inventory.summary.starters,livePostgresReconciled:false};
 const manifest={schemaVersion:1,styleVersion:STYLE_VERSION,renderer,summary,records};
 writeFileSync(join(out,'manifest.json'),JSON.stringify(manifest,null,2)+'\n');
 writeFileSync(join(out,'coverage.json'),JSON.stringify({summary,pending:pending.map(({bevId,slug,name,brand,isStarter})=>({bevId,slug,name,brand,isStarter,status:'needs-reference'}))},null,2)+'\n');

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 260" role="img" aria-labelledby="bev-califia-farms-cold-brew-almond-milk-title"><title id="bev-califia-farms-cold-brew-almond-milk-title">Califia Farms Cold Brew with Almondmilk</title><defs>
+<linearGradient id="bev-califia-farms-cold-brew-almond-milk-metal"><stop stop-color="#aeb4b3"/><stop offset=".2" stop-color="#f8f8f1"/><stop offset=".48" stop-color="#d3d8d5"/><stop offset=".8" stop-color="#9ba5a1"/><stop offset="1" stop-color="#dce2dd"/></linearGradient>
+<linearGradient id="bev-califia-farms-cold-brew-almond-milk-glass"><stop stop-color="#fff" stop-opacity=".65"/><stop offset=".18" stop-color="#fff" stop-opacity=".12"/><stop offset=".65" stop-color="#fff" stop-opacity=".02"/><stop offset="1" stop-color="#75867c" stop-opacity=".35"/></linearGradient>
+<linearGradient id="bev-califia-farms-cold-brew-almond-milk-shade"><stop stop-color="#000" stop-opacity=".12"/><stop offset=".2" stop-color="#fff" stop-opacity=".16"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset=".86" stop-color="#000" stop-opacity=".14"/><stop offset="1" stop-color="#fff" stop-opacity=".09"/></linearGradient>
+<radialGradient id="bev-califia-farms-cold-brew-almond-milk-shadow"><stop stop-color="#3c372d" stop-opacity=".18"/><stop offset="1" stop-color="#3c372d" stop-opacity="0"/></radialGradient><linearGradient id="bev-califia-farms-cold-brew-almond-milk-coffee"><stop offset="0" stop-color="#ab8b71"/><stop offset="0.3333333333333333" stop-color="#f2ddc6"/><stop offset="0.6666666666666666" stop-color="#c7a88c"/><stop offset="1" stop-color="#9f7f66"/></linearGradient><linearGradient id="bev-califia-farms-cold-brew-almond-milk-cap"><stop offset="0" stop-color="#11110f"/><stop offset="0.5" stop-color="#434038"/><stop offset="1" stop-color="#171715"/></linearGradient></defs><ellipse cx="100" cy="239" rx="52" ry="11" fill="url(#bev-califia-farms-cold-brew-almond-milk-shadow)"/>
+<path d="M79 51h42v15q2 12 13 24 9 12 7 32l-6 35 7 50q3 25-42 26t-42-26l7-50-6-35q-2-20 7-32 11-12 13-24Z" fill="url(#bev-califia-farms-cold-brew-almond-milk-coffee)" stroke="#ad9079"/>
+<rect x="76" y="29" width="48" height="24" rx="4" fill="url(#bev-califia-farms-cold-brew-almond-milk-cap)"/>
+<ellipse cx="100" cy="30" rx="23" ry="4.2" fill="#35342e"/>
+<path d="M78 48h44M80 57h40" stroke="#816e5a"/>
+<path d="M61 125q39-12 78 0l-5 32 5 47q-39 10-78 0l5-47Z" fill="#26211e"/>
+<path d="M66 99q0-7 9-17m-6 115 7-44" fill="none" stroke="#fff0dc" stroke-width="2.2" opacity=".54"/>
+<circle cx="100" cy="78" r="9.5" fill="#ede1ce" stroke="#59463b"/>
+<path d="M95 84q-4-9 4-13 8 1 6 12l-4-2-2 4Z" fill="#5c463a"/>
+<text x="100" y="104" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" fill="#332820" font-weight="bold">CALIFIA</text>
+<path d="M70 113q30-4 60 0v13H70Z" fill="#a28265"/>
+<text x="100" y="122" text-anchor="middle" font-family="Arial,sans-serif" font-size="6.3" fill="#fff1da" font-weight="bold">BLACK &amp; WHITE</text>
+<text x="100" y="148" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" fill="#fff5e1" font-weight="bold">COLD BREW</text>
+<path d="M75 159h50l-6 16-19 5-19-5Z" fill="#b59575" stroke="#f3d9b9" stroke-width=".7"/>
+<text x="100" y="170" text-anchor="middle" font-family="Arial,sans-serif" font-size="10" fill="#fff4db" font-style="italic">Coffee</text>
+<text x="100" y="196" text-anchor="middle" font-family="Arial,sans-serif" font-size="7" fill="#fff3dc" font-weight="bold">ALMONDMILK</text></svg>

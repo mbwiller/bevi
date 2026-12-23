@@ -1,0 +1,48 @@
+<svg width="200" height="260" viewBox="0 0 200 260" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+        <radialGradient id="bev-sour-apple-martini-shadow" cx="0.5" cy="0.5" r="0.5" fx="0.5" fy="0.5">
+            <stop offset="0" stop-color="#3c372d" stop-opacity="0.18"/>
+            <stop offset="1" stop-color="#3c372d" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="bev-sour-apple-martini-metal" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#aeb4b3"/>
+            <stop offset="0.2" stop-color="#f8f8f1"/>
+            <stop offset="0.48" stop-color="#d3d8d5"/>
+            <stop offset="0.8" stop-color="#9ba5a1"/>
+            <stop offset="1" stop-color="#dce2dd"/>
+        </linearGradient>
+        <linearGradient id="bev-sour-apple-martini-glass" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#ffffff" stop-opacity="0.65"/>
+            <stop offset="0.18" stop-color="#ffffff" stop-opacity="0.12"/>
+            <stop offset="0.65" stop-color="#ffffff" stop-opacity="0.02"/>
+            <stop offset="1" stop-color="#75867c" stop-opacity="0.35"/>
+        </linearGradient>
+        <linearGradient id="bev-sour-apple-martini-drink" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#91ad59"/>
+            <stop offset="0.33333334" stop-color="#dcf1a6"/>
+            <stop offset="0.6666667" stop-color="#b3d078"/>
+            <stop offset="1" stop-color="#8fb058"/>
+        </linearGradient>
+        <clipPath id="bev-sour-apple-martini-bowl">
+            <path fill="#000000" stroke="none" d="M 39 75 Q 49 137 85 153 Q 100 160 115 153 Q 151 137 161 75 Z"/>
+        </clipPath>
+    </defs>
+    <path fill="url(#bev-sour-apple-martini-shadow)" stroke="none" d="M 151 239 C 151 245.07513 128.16652 250 100 250 C 71.83348 250 49 245.07513 49 239 C 49 232.92485 71.83348 228 100 228 C 128.16652 228 151 232.92485 151 239 Z"/>
+    <path fill="url(#bev-sour-apple-martini-metal)" fill-opacity="0.57" stroke="#87988e" d="M 138 229 C 138 232.866 120.98683 236 100 236 C 79.013176 236 62 232.866 62 229 C 62 225.134 79.013176 222 100 222 C 120.98683 222 138 225.134 138 229 Z"/>
+    <g opacity="0.8">
+        <path fill="none" stroke="#ffffff" d="M 133 228 C 133.00002 229.22 129.52324 230.39003 123.33454 231.2527 C 117.145836 232.11536 108.75215 232.6 100 232.6 C 91.24785 232.6 82.854164 232.11536 76.66546 231.2527 C 70.47676 230.39003 66.999985 229.22 67 228 C 66.999985 226.78 70.47676 225.60997 76.66546 224.7473 C 82.854164 223.88464 91.24785 223.4 100 223.4 C 108.75215 223.4 117.145836 223.88464 123.33454 224.7473 C 129.52324 225.60997 133.00002 226.78 133 228 Z"/>
+    </g>
+    <g opacity="0.87">
+        <path fill="url(#bev-sour-apple-martini-metal)" stroke="#a2b0a5" d="M 95 151 L 105 151 Q 100 172 102 220 Q 103 226 111 228 Q 100 231 89 228 Q 97 226 98 220 Q 100 172 95 151 Z"/>
+    </g>
+    <path fill="url(#bev-sour-apple-martini-glass)" stroke="none" d="M 39 75 Q 49 137 85 153 Q 100 160 115 153 Q 151 137 161 75 Z"/>
+    <g clip-path="url(#bev-sour-apple-martini-bowl)">
+        <path fill="url(#bev-sour-apple-martini-drink)" stroke="none" d="M 35 85 L 165 85 L 165 180 L 35 180 Z"/>
+        <path fill="#dcf1a6" stroke="#fff8e4" stroke-opacity="0.64" d="M 155 85 C 155 90.52285 130.37566 95 100 95 C 69.62434 95 45 90.52285 45 85 C 45 79.47715 69.62434 75 100 75 C 130.37566 75 155 79.47715 155 85 Z"/>
+        <path fill="none" stroke="#ffffff" stroke-opacity="0.64" stroke-width="3" stroke-linecap="round" d="M 51 82 Q 66 125 94 150"/>
+    </g>
+    <path fill="none" stroke="#a2b0a5" stroke-opacity="0.8" stroke-width="1.4" d="M 39 75 Q 49 137 85 153 Q 100 160 115 153 Q 151 137 161 75 Z"/>
+    <path fill="none" stroke="#dfe6da" stroke-width="2" d="M 161 75 C 161 80.52285 133.68938 85 100 85 C 66.31063 85 39 80.52285 39 75 C 39 69.47715 66.31063 65 100 65 C 133.68938 65 161 69.47715 161 75 Z"/>
+    <path fill="#f1efb8" stroke="#87a343" stroke-width="1.25" d="M 111 82 C 99 73 97 66 103 64 C 107 63 111 67 116 71 C 116 63 119 57 124 58 C 128 60 127 67 126 71 C 132 64 139 60 142 65 C 144 69 137 75 132 78 C 139 75 147 77 147 81 C 146 86 137 86 131 85 C 136 91 139 97 135 100 C 130 102 125 95 123 90 C 119 98 113 101 110 97 C 108 94 111 89 115 85 C 106 88 99 86 99 82 C 99 78 106 77 111 82 Z"/>
+    <path fill="#000000" stroke="#879342" stroke-width="1.3" d="M 121 81 L 124 84 M 118 82 L 120 86"/>
+</svg>

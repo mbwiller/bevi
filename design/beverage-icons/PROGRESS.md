@@ -1,5 +1,97 @@
 # Beverage icon production checkpoint
 
+## Backlog published onto main, 2026-12-23
+
+The batches drawn from 2026-11-19 to 2026-11-28 were carried from the working checkout onto `main` and rebuilt with `main`'s later icons. Twelve slugs had been drawn on both sides (two Bloom Sparkling Energy flavours, four served wines, six boba drinks); `main`'s published versions stay and the duplicate recipes (`served-wine-and-boba.mjs`, the two Bloom rows of `production-packages.mjs`) are gone. Two live-only rows pointed user-made "Bloom Sparkling Energy" Bevs at those Bloom slugs; they are dropped here because the catalog now has those drinks, so those Bevs are duplicates to merge rather than to draw. The build has 413 icons; every one of the 357 published objects keeps its path, and 56 are new. Asset validation and the publisher dry run passed.
+
+## Five newer user submissions, 2026-11-28
+
+Added Suja Green Delight, Mollydooker Miss Molly Sparkling Shiraz, One Tree Apple Snowglobe, Martinelli’s Sparkling Cider and Café Alphabet Freddo Matcha. The Montréal café is linked in production. Its signature Freddo Matcha represents the submission named “matcha!!”. The Shiraz submission has no vintage, so the illustration follows the documented retailer bottle. [Review sheet](review/user-added-ciders-and-juice-2026-11-28.png).
+
+A read-only production query found eight active user submissions without live or repository artwork. This batch covered five. Wheat Ale, Renton Gurdwara Chai and Matsu Matcha still need product or serving confirmation. The build contains 406 icons, including 36 live-only entries. All 401 prior asset records match the starting manifest. The new batch awaits human review and publication.
+
+## Coastal Pils and Reel Logger, 2026-11-28
+
+Added Aslan Coastal Pils and River Mile 38 Reel Logger for two live UUIDs from the November 26 audit. The product photos establish the 12 fl oz Aslan can and 16 fl oz Reel Logger can. [Review sheet](review/coastal-pils-and-reel-logger-2026-11-28.png).
+
+Three audited submissions still need artwork. Wheat Ale has no maker, flavor, UPC or linked venue. Renton Gurdwara Chai has no verified public image of the tea as served. The Matsu Matcha submission links to the Santa Clara shop, whose menu lists several matcha drinks; the submission gives no variant. Build, asset validation, review rendering, verdict report and publication dry run passed. All 399 prior assets retain their recorded hashes. The two new icons await human review and publication.
+
+## Five user-added packages and café servings, 2026-11-28
+
+Added Tim Hortons Original Blend Coffee, CELSIUS Sparkling Cranberry Apple, Rambler Satsuma, Ayrloom Root Beer and Métier Double Play Lager. The red Tim Hortons café cup represents the generic Coffee submission. The Double Play name is mapped to the documented Métier can; the submission’s brand field repeats the product name. [Review sheet](review/user-added-packages-2026-11-28.png).
+
+Five submissions from the November 26 audit still need drafts: Wheat Ale, Coastal pils, Reel Logger, Renton Gurdwara Chai and Matsu Matcha. The build now has 399 authored icons, including 29 live-only entries. The previous 394 asset hashes are unchanged. Asset validation and the publisher dry run passed. Human review and publication are pending.
+
+## User-added alcoholic drinks, 2026-11-26
+
+Added five live UUIDs and icons for Guinness Draught on tap, Schilling Excelsior Imperial Apple, Suntory -196 Peach & Mango, Sour Apple Martini and Lychee Martini. References were public product and serving photos. The two martini entries have no brand, so their icons depict documented unbranded servings. [Review sheet](review/user-added-alcohol-2026-11-26.png).
+
+A read-only production check found 34 active user submissions without a published or generated icon. Nineteen already had authored artwork at the start of this batch. Five of the remaining 15 now have drafts. Ten still need artwork, including Wheat Ale, Coastal pils, Reel Logger and Double play Lager. Build, validation, review rendering, publisher dry run and verdict report passed. The 389 previous asset records are identical. Drafts await human review and publication.
+
+## Alcoholic catalog coverage, 2026-11-26
+
+Added artwork for the White Claw Lime catalog entry. White Claw’s US store lists it as Lime and shows the Natural Lime 12 fl oz can on the product page. Both UUIDs now use the same can artwork. [Review sheet](review/white-claw-lime-2026-11-26.png).
+
+All beer, wine and spirits/cocktails entries in the repository catalog now have artwork. Build, validation, review rendering, publisher dry run and verdict report passed. All 388 previous asset records stayed byte-identical. The new catalog entry awaits human review and publication. The repository has 11 other catalog gaps. Current live coverage was not measured.
+
+## Five catalog gaps, 2026-11-26
+
+Added four drawings for Tiger Sugar Brown Sugar Boba Milk Tea, Peet’s Cold Brew Iced Coffee, Starbucks Vanilla Bean Crème Frappuccino and AriZona Arnold Palmer Half & Half. The two Bolthouse Green Goodness entries now share the documented 100% Juice Smoothie bottle artwork. The café and full-sugar packaging choices are recorded in the recipes.
+
+The [review sheet](review/catalog-gap-five-2026-11-26.png) shows the five entries at full size and at 40, 56, 96 and 155 px on light and dark surfaces. Build, asset validation, review rendering, publisher dry run and verdict report passed. All 383 prior asset hashes match the starting manifest. The five entries await human review and publication.
+
+The repository now covers 369 of 381 seed rows and 19 production-only rows from the prior audit. Twelve seed rows still need artwork, including the Lipton Iced Tea starter, which lacks a flavor or formulation in the catalog. Current live coverage was not measured.
+
+## Catalog photo matches — 2026-11-19
+
+The photos attached to the production rows identified Mike’s Harder Original Lemonade, Smirnoff Ice Original and Jinro Plum Soju. Jah’s Chai is drawn as the photographed white mug of milky chai. [Review sheet](review/catalog-photo-matches-2026-11-19.png).
+
+All 19 production-only gaps now have drafts. The project has 383 authored icons, with 45 of the original 62 gaps drafted and 17 seed rows remaining. Drafts await human review and publication.
+
+## Matched packages and brewed coffee — 2026-11-19
+
+Added a hot brewed Starbucks cup for the Grande Starbucks Coffee production row. Reused the verified Odwalla Original Superfood and GT’s SYNERGY Guava Goddess package art for the additional catalog UUIDs, retaining the existing records and assets. [Review sheet](review/matched-products-and-coffee-2026-11-19.png).
+
+379 authored icons cover 364 seed rows and 15 production-only rows. Of the 62 audited gaps, 41 have drafts awaiting review and publication. Seventeen seed rows and four production-only rows still need artwork.
+
+## Café coffee and pink lemonade — 2026-11-19
+
+Added Starbucks café Mocha, Caramel and Coffee Frappuccino based on the catalog’s blended-coffee subtype and inspected café references. Added Tropicana Pink Lemonade 20 fl oz and Califia Farms Black & White Cold Brew with Almondmilk 10.5 fl oz. [Review sheet](review/catalog-coffee-and-lemonade-2026-11-19.png).
+
+376 icons are authored, covering 363 seed rows and 13 production-only rows. Of the original 62 production gaps, 38 now have drafts awaiting review and publication. Eighteen seed rows and six production-only rows still need artwork.
+
+## Bloom Pop and two served drinks — 2026-11-19
+
+Added Crisp Apple Bloom Pop, the coupe serving of Verlaine’s Lychee Martini and Nescafé Caramel Frappé in the company’s faceted recipe glass. The Bloom Pop label establishes a separate soda from the existing Bloom Crisp Apple energy can. Starbucks Mocha Light remains pending because Starbucks documented both bottled and café blended versions. [Review sheet](review/servings-and-bloom-pop-2026-11-19.png).
+
+The build now has 371 icons. Of the 62 audited gaps, 33 have drafts awaiting review and publication. 23 seed entries and six production-only entries still need artwork.
+
+## Production package batch — 2026-11-19
+
+Added eleven drafts for verified live-only UUIDs. The production query included the flavor column, which distinguished both Bloom Sparkling Energy products, the Fuji Apple & Ginger Red Bull and Vanilla Oikos. The representative packaging is recorded in each icon recipe. The icon build and validator now accept a curated [live-only inventory](live-only-inventory.json) alongside the generated seed inventory. No database writes were performed.
+
+The [review sheet](review/production-packages-2026-11-19.png) shows the 11 new icons. Of the 62 production gaps, 30 have drafts, 24 still need seed-catalog artwork and eight still need production-only artwork. The build contains 368 icons, including 357 seed-catalog icons. Earlier publishable asset hashes were preserved.
+
+## Packaged tea batch — 2026-11-19
+
+Added Guayakí Yerba Mate Lemon Elation, Honest Tea Honey Green Tea and Bolthouse Farms Perfectly Protein Vanilla Chai. The inspected Vanilla Chai package explicitly carries the Perfectly Protein line name, resolving its catalog identity for artwork. Guayakí and Honest use historical US packaging. [Review sheet](review/packaged-tea-2026-11-19.png).
+
+357 of 381 catalog beverages have icons. Of the 62 production gaps from the earlier audit, 19 have drafts awaiting review and publication, 24 still need catalog artwork and 19 have production-only UUIDs.
+
+## Branded boba batch — 2026-11-19
+
+Added Gong Cha Classic Milk Tea and Taro Milk Tea, Sharetea Taro Milk Tea, Chatime Peach Oolong Tea and Kung Fu Tea Wintermelon Milk Tea. The recipes use the documented café presentations in Canada, France, Taiwan and the US. [Review sheet](review/branded-boba-2026-11-19.png) shows the large renders and four tile sizes. Exact asset hashes are in the review record. Boba Guys Taro remains pending while its US product identity is confirmed.
+
+Repository coverage is 354 of 381. Of the 62 production gaps found in the earlier audit, 16 now have drafts, 27 still need catalog artwork and 19 have live-only UUIDs. The drafts await human review and production publication.
+
+## Production gap audit and 11 drafts — 2026-11-19
+
+A read-only UUID join of the linked production `bevs` and `bev_icons` tables found 400 active beverages, 338 published icons and 62 active beverages without a published icon. 43 gaps match the repository catalog and 19 have live-only UUIDs.
+
+Added six unbranded boba servings (Thai, Wintermelon, Honeydew, Oolong, Strawberry Fruit and Mango Green), four unbranded wine servings (House Chardonnay, Pinot Grigio, Rosé and Prosecco), and the UK Pepsi Max 330 mL can. Reference and rendering choices are recorded in the recipe modules. [Review sheet](review/missing-icons-2026-11-19.png) and exact review hashes are available. 349 authored icons cover 381 seed beverages with 32 seed entries still pending. The live-only rows need identity reconciliation with the seed-based build. Three starter identities still require confirmation.
+
+Icon build, SVG/PNG validation, review rendering, publisher dry run and verdict report passed. The eleven drafts await human review and production publication. All 338 prior portable SVG and PNG hashes were preserved.
+
 ## Generic drink coverage — 2026-12-09
 
 Added the 10 missing Generic catalog icons: Thai, wintermelon, honeydew and oolong milk teas with boba; strawberry fruit tea and mango green tea with boba; house Chardonnay, Pinot Grigio, Prosecco and rosé served in unbranded glasses. **All 21 Generic catalog rows now have authored art.** Repository coverage is **348 of 381**, with 33 entries still pending; starter coverage remains 40 of 43. This is repository coverage, not a verified live-backend count.

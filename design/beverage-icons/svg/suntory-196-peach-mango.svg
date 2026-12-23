@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 260" role="img" aria-labelledby="bev-suntory-196-peach-mango-title"><title id="bev-suntory-196-peach-mango-title">Suntory -196 Peach &amp; Mango</title><defs>
+<linearGradient id="bev-suntory-196-peach-mango-metal"><stop stop-color="#aeb4b3"/><stop offset=".2" stop-color="#f8f8f1"/><stop offset=".48" stop-color="#d3d8d5"/><stop offset=".8" stop-color="#9ba5a1"/><stop offset="1" stop-color="#dce2dd"/></linearGradient>
+<linearGradient id="bev-suntory-196-peach-mango-glass"><stop stop-color="#fff" stop-opacity=".65"/><stop offset=".18" stop-color="#fff" stop-opacity=".12"/><stop offset=".65" stop-color="#fff" stop-opacity=".02"/><stop offset="1" stop-color="#75867c" stop-opacity=".35"/></linearGradient>
+<linearGradient id="bev-suntory-196-peach-mango-shade"><stop stop-color="#000" stop-opacity=".12"/><stop offset=".2" stop-color="#fff" stop-opacity=".16"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset=".86" stop-color="#000" stop-opacity=".14"/><stop offset="1" stop-color="#fff" stop-opacity=".09"/></linearGradient>
+<radialGradient id="bev-suntory-196-peach-mango-shadow"><stop stop-color="#3c372d" stop-opacity=".18"/><stop offset="1" stop-color="#3c372d" stop-opacity="0"/></radialGradient><linearGradient id="bev-suntory-196-peach-mango-body"><stop offset="0" stop-color="#a8adac"/><stop offset="0.3333333333333333" stop-color="#faf8f0"/><stop offset="0.6666666666666666" stop-color="#d5d7d5"/><stop offset="1" stop-color="#a6a9a9"/></linearGradient><clipPath id="bev-suntory-196-peach-mango-can-clip"><path d="M59 30h82q0 10 6 17v174q-1 12-47 12t-47-12V47q6-7 6-17Z"/></clipPath></defs><ellipse cx="100" cy="239" rx="59.22" ry="11" fill="url(#bev-suntory-196-peach-mango-shadow)"/><path d="M59 30h82q0 10 6 17v174q-1 12-47 12t-47-12V47q6-7 6-17Z" fill="url(#bev-suntory-196-peach-mango-body)" stroke="#666760" stroke-opacity=".54"/>
+<g clip-path="url(#bev-suntory-196-peach-mango-can-clip)">
+<path d="M50 171l100-38v91H50Z" fill="#222527"/>
+<text x="100" y="51" text-anchor="middle" font-family="Arial,sans-serif" font-size="10" fill="#282725" font-weight="bold" font-style="italic">SUNTORY</text>
+<path d="M79 64q-20-5-18 19 1 21 21 15 18 5 21-12 5-26-24-22Z" fill="#f89a58" stroke="#faca83" stroke-width="2"/>
+<path d="M81 67q-10 13-6 25" fill="none" stroke="#e46b4d" stroke-width="2"/>
+<path d="M108 69q15-12 28 2 12 14-4 30l-24-4q-10-10 0-28Z" fill="#f1ad33" stroke="#ffd460" stroke-width="2"/>
+<path d="m108 78 25 10m-23-2 21 11m-11-25-7 24m17-22-7 24" stroke="#7b4a29" stroke-opacity=".30" fill="none"/>
+<g transform="rotate(-17 100 138)">
+  <text x="100" y="143" text-anchor="middle" font-family="Arial,sans-serif" font-size="44" fill="#151616" font-weight="bold" letter-spacing="-2" stroke="#fbf5e9" stroke-width=".8">-196</text>
+  <path d="M49 151h102v19H49Z" fill="#f59242"/>
+  <path d="M49 170h102v6H49Z" fill="#f4cb59"/>
+  <text x="100" y="164" text-anchor="middle" font-family="Arial,sans-serif" font-size="9" fill="#23201c" font-weight="bold">PEACH &amp; MANGO</text>
+</g>
+<text x="100" y="207" text-anchor="middle" font-family="Arial,sans-serif" font-size="8.5" fill="#fbf5e9" font-weight="bold">VODKA SELTZER</text><path d="M59 30h82q0 10 6 17v174q-1 12-47 12t-47-12V47q6-7 6-17Z" fill="url(#bev-suntory-196-peach-mango-shade)" opacity=".47"/></g>
+<ellipse cx="100" cy="30" rx="41" ry="5.4" fill="url(#bev-suntory-196-peach-mango-metal)" stroke="#8f9791"/>
+<ellipse cx="100" cy="29" rx="37" ry="3.5" fill="none" stroke="#f6f7e9"/>
+<ellipse cx="100" cy="29" rx="6" ry="1.8" fill="none" stroke="#777e77"/>
+<path d="M53 221q47 10 94 0v4q-47 15-94 0Z" fill="url(#bev-suntory-196-peach-mango-metal)"/></svg>

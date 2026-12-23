@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 260" role="img" aria-labelledby="bev-cafe-alphabet-freddo-matcha-title"><title id="bev-cafe-alphabet-freddo-matcha-title">Café Alphabet Freddo Matcha</title><defs>
+<linearGradient id="bev-cafe-alphabet-freddo-matcha-metal"><stop stop-color="#aeb4b3"/><stop offset=".2" stop-color="#f8f8f1"/><stop offset=".48" stop-color="#d3d8d5"/><stop offset=".8" stop-color="#9ba5a1"/><stop offset="1" stop-color="#dce2dd"/></linearGradient>
+<linearGradient id="bev-cafe-alphabet-freddo-matcha-glass"><stop stop-color="#fff" stop-opacity=".65"/><stop offset=".18" stop-color="#fff" stop-opacity=".12"/><stop offset=".65" stop-color="#fff" stop-opacity=".02"/><stop offset="1" stop-color="#75867c" stop-opacity=".35"/></linearGradient>
+<linearGradient id="bev-cafe-alphabet-freddo-matcha-shade"><stop stop-color="#000" stop-opacity=".12"/><stop offset=".2" stop-color="#fff" stop-opacity=".16"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset=".86" stop-color="#000" stop-opacity=".14"/><stop offset="1" stop-color="#fff" stop-opacity=".09"/></linearGradient>
+<radialGradient id="bev-cafe-alphabet-freddo-matcha-shadow"><stop stop-color="#3c372d" stop-opacity=".18"/><stop offset="1" stop-color="#3c372d" stop-opacity="0"/></radialGradient><clipPath id="bev-cafe-alphabet-freddo-matcha-cup"><path d="M51 68h98l-14 145q-2 19-35 19t-35-19Z"/></clipPath>
+<linearGradient id="bev-cafe-alphabet-freddo-matcha-matcha"><stop stop-color="#243f25"/><stop offset=".29" stop-color="#6a8f51"/><stop offset=".67" stop-color="#41613a"/><stop offset="1" stop-color="#203f2e"/></linearGradient>
+<linearGradient id="bev-cafe-alphabet-freddo-matcha-foam"><stop stop-color="#c5c7a0"/><stop offset=".31" stop-color="#f0eed0"/><stop offset="1" stop-color="#d2d3aa"/></linearGradient></defs><ellipse cx="100" cy="239" rx="54" ry="11" fill="url(#bev-cafe-alphabet-freddo-matcha-shadow)"/>
+<path d="m111 82 20-55" stroke="#e7d19a" stroke-width="5" stroke-linecap="round"/>
+<path d="M51 68h98l-14 145q-2 19-35 19t-35-19Z" fill="url(#bev-cafe-alphabet-freddo-matcha-matcha)" stroke="#80916b"/>
+<g clip-path="url(#bev-cafe-alphabet-freddo-matcha-cup)">
+<path d="M47 67h106v58q-12 4-24 2-21-4-29 6-19 5-30-3-10 1-23-1Z" fill="url(#bev-cafe-alphabet-freddo-matcha-foam)"/>
+<path d="M52 132q18 2 28 6 23 6 40-7 9-6 30-1" fill="none" stroke="#c4c99c" stroke-opacity=".7" stroke-width="4"/>
+<path d="m57 89 15 120m70-119-12 118" stroke="#fffbe5" stroke-opacity=".42" stroke-width="2.4" stroke-linecap="round"/>
+<path d="m68 164 3 51m9-43 1 49m10-43 1 46m15-46-1 46m13-52-3 48m11-55-4 50" fill="none" stroke="#f6f5d3" stroke-opacity=".29" stroke-width="2"/>
+</g>
+<ellipse cx="100" cy="68" rx="50" ry="9" fill="#f4f1d9" stroke="#fff8e5" stroke-width="1.9"/>
+<path d="M62 69q29-8 64-3" fill="none" stroke="#fffced" stroke-width="1.45"/>
+<path d="m116 65 15-38" stroke="#e7d19a" stroke-width="5" stroke-linecap="round"/></svg>

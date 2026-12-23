@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 260" role="img" aria-labelledby="bev-mikes-harder-lemonade-title"><title id="bev-mikes-harder-lemonade-title">Mike’s Harder Lemonade</title><defs>
+<linearGradient id="bev-mikes-harder-lemonade-metal"><stop stop-color="#aeb4b3"/><stop offset=".2" stop-color="#f8f8f1"/><stop offset=".48" stop-color="#d3d8d5"/><stop offset=".8" stop-color="#9ba5a1"/><stop offset="1" stop-color="#dce2dd"/></linearGradient>
+<linearGradient id="bev-mikes-harder-lemonade-glass"><stop stop-color="#fff" stop-opacity=".65"/><stop offset=".18" stop-color="#fff" stop-opacity=".12"/><stop offset=".65" stop-color="#fff" stop-opacity=".02"/><stop offset="1" stop-color="#75867c" stop-opacity=".35"/></linearGradient>
+<linearGradient id="bev-mikes-harder-lemonade-shade"><stop stop-color="#000" stop-opacity=".12"/><stop offset=".2" stop-color="#fff" stop-opacity=".16"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset=".86" stop-color="#000" stop-opacity=".14"/><stop offset="1" stop-color="#fff" stop-opacity=".09"/></linearGradient>
+<radialGradient id="bev-mikes-harder-lemonade-shadow"><stop stop-color="#3c372d" stop-opacity=".18"/><stop offset="1" stop-color="#3c372d" stop-opacity="0"/></radialGradient><linearGradient id="bev-mikes-harder-lemonade-body"><stop offset="0" stop-color="#141414"/><stop offset="0.3333333333333333" stop-color="#50504a"/><stop offset="0.6666666666666666" stop-color="#242523"/><stop offset="1" stop-color="#141513"/></linearGradient><clipPath id="bev-mikes-harder-lemonade-can-clip"><path d="M65.5 30h69q0 10 6 17v174q-1 12-40.5 12t-40.5-12V47q6-7 6-17Z"/></clipPath></defs><ellipse cx="100" cy="239" rx="51.03" ry="11" fill="url(#bev-mikes-harder-lemonade-shadow)"/><path d="M65.5 30h69q0 10 6 17v174q-1 12-40.5 12t-40.5-12V47q6-7 6-17Z" fill="url(#bev-mikes-harder-lemonade-body)" stroke="#666760" stroke-opacity=".54"/>
+<g clip-path="url(#bev-mikes-harder-lemonade-can-clip)">
+<path d="M59 36h82v17H59Z" fill="#edbf45"/>
+<path d="M54 166 117 52 90 132l41-21-61 112 21-74Z" fill="#ecc329"/>
+<path d="M63 48q25-15 49 5l-25 17-24-9Z" fill="#292927" stroke="#dbb447"/>
+<text x="87" y="59" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" fill="#fff6e3" style="font-family:Georgia,serif" font-weight="bold">mike’s</text>
+<g transform="translate(97 135) rotate(-63)">
+<text x="0" y="0" text-anchor="middle" font-family="Arial,sans-serif" font-size="23" fill="#fff9e8" style="font-family:Georgia,serif" font-weight="bold">HARDER</text>
+<rect x="-54" y="5" width="108" height="15" fill="#eebf24"/>
+<text x="0" y="16" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" fill="#20201b" font-weight="bold">LEMONADE</text>
+</g>
+<path d="M67 211q33 8 66 0" fill="none" stroke="#d9b329" stroke-width="1"/><path d="M65.5 30h69q0 10 6 17v174q-1 12-40.5 12t-40.5-12V47q6-7 6-17Z" fill="url(#bev-mikes-harder-lemonade-shade)" opacity=".47"/></g>
+<ellipse cx="100" cy="30" rx="34.5" ry="5.4" fill="url(#bev-mikes-harder-lemonade-metal)" stroke="#8f9791"/>
+<ellipse cx="100" cy="29" rx="30.5" ry="3.5" fill="none" stroke="#f6f7e9"/>
+<ellipse cx="100" cy="29" rx="6" ry="1.8" fill="none" stroke="#777e77"/>
+<path d="M59.5 221q40.5 10 81 0v4q-40.5 15-81 0Z" fill="url(#bev-mikes-harder-lemonade-metal)"/></svg>
