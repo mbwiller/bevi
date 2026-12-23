@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 260" role="img" aria-labelledby="bev-polar-strawberry-watermelon-seltzer-title"><title id="bev-polar-strawberry-watermelon-seltzer-title">Polar Strawberry Watermelon Seltzer</title><defs>
+<linearGradient id="bev-polar-strawberry-watermelon-seltzer-metal"><stop stop-color="#aeb4b3"/><stop offset=".2" stop-color="#f8f8f1"/><stop offset=".48" stop-color="#d3d8d5"/><stop offset=".8" stop-color="#9ba5a1"/><stop offset="1" stop-color="#dce2dd"/></linearGradient>
+<linearGradient id="bev-polar-strawberry-watermelon-seltzer-glass"><stop stop-color="#fff" stop-opacity=".65"/><stop offset=".18" stop-color="#fff" stop-opacity=".12"/><stop offset=".65" stop-color="#fff" stop-opacity=".02"/><stop offset="1" stop-color="#75867c" stop-opacity=".35"/></linearGradient>
+<linearGradient id="bev-polar-strawberry-watermelon-seltzer-shade"><stop stop-color="#000" stop-opacity=".12"/><stop offset=".2" stop-color="#fff" stop-opacity=".16"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset=".86" stop-color="#000" stop-opacity=".14"/><stop offset="1" stop-color="#fff" stop-opacity=".09"/></linearGradient>
+<radialGradient id="bev-polar-strawberry-watermelon-seltzer-shadow"><stop stop-color="#3c372d" stop-opacity=".18"/><stop offset="1" stop-color="#3c372d" stop-opacity="0"/></radialGradient><linearGradient id="bev-polar-strawberry-watermelon-seltzer-body"><stop offset="0" stop-color="#b52a52"/><stop offset="0.3333333333333333" stop-color="#f07d98"/><stop offset="0.6666666666666666" stop-color="#de4f74"/><stop offset="1" stop-color="#9c2045"/></linearGradient><clipPath id="bev-polar-strawberry-watermelon-seltzer-can-clip"><path d="M56.5 30h87q0 10 6 17v174q-1 12-49.5 12t-49.5-12V47q6-7 6-17Z"/></clipPath></defs><ellipse cx="100" cy="239" rx="62.37" ry="11" fill="url(#bev-polar-strawberry-watermelon-seltzer-shadow)"/><path d="M56.5 30h87q0 10 6 17v174q-1 12-49.5 12t-49.5-12V47q6-7 6-17Z" fill="url(#bev-polar-strawberry-watermelon-seltzer-body)" stroke="#666760" stroke-opacity=".54"/>
+<g clip-path="url(#bev-polar-strawberry-watermelon-seltzer-can-clip)">
+<text x="100" y="50" text-anchor="middle" font-family="Arial,sans-serif" font-size="5" fill="#ffffff" font-weight="bold">REFRESHINGLY NATURAL</text>
+<text x="100" y="94" text-anchor="middle" font-family="Arial,sans-serif" font-size="28" fill="#ffffff" font-weight="bold" style="font-family:Arial Narrow,Arial,sans-serif">POLAR</text>
+<text x="100" y="112" text-anchor="middle" font-family="Arial,sans-serif" font-size="10" fill="#ffffff" font-weight="bold">SELTZER</text>
+<rect x="50" y="120" width="100" height="12" fill="#ffffff"/><text x="100" y="129.5" text-anchor="middle" font-family="Arial,sans-serif" font-size="6.4" fill="#c32d58" font-weight="bold">STRAWBERRY WATERMELON</text>
+<g transform="translate(78 160) scale(1.1)">
+<path d="M-12-6q12-6 24 0 2 14-12 26-14-12-12-26Z" fill="#d8263a"/>
+<path d="M-11-7q5-7 11-2 6-5 11 2-6 0-11 2-5-2-11-2Z" fill="#3d8a2f"/>
+<ellipse cx="-5" cy="0" rx="1" ry="1.5" fill="#ffe08a"/><ellipse cx="4" cy="1" rx="1" ry="1.5" fill="#ffe08a"/><ellipse cx="-1" cy="7" rx="1" ry="1.5" fill="#ffe08a"/><ellipse cx="5" cy="9" rx="1" ry="1.5" fill="#ffe08a"/><ellipse cx="-6" cy="9" rx="1" ry="1.5" fill="#ffe08a"/><ellipse cx="0" cy="14" rx="1" ry="1.5" fill="#ffe08a"/></g><g transform="translate(112 170) scale(1.1)">
+<path d="M-20 0h40A20 20 0 0 1-20 0Z" fill="#3e8a3a"/><path d="M-17 0h34A17 17 0 0 1-17 0Z" fill="#f04a5a"/>
+<ellipse cx="-8" cy="5" rx="1.2" ry="2" fill="#2a1a1a"/><ellipse cx="0" cy="9" rx="1.2" ry="2" fill="#2a1a1a"/><ellipse cx="8" cy="5" rx="1.2" ry="2" fill="#2a1a1a"/><ellipse cx="-3" cy="3" rx="1.2" ry="2" fill="#2a1a1a"/><ellipse cx="4" cy="3" rx="1.2" ry="2" fill="#2a1a1a"/></g><g transform="translate(126 150) scale(0.8)">
+<path d="M-12-6q12-6 24 0 2 14-12 26-14-12-12-26Z" fill="#d8263a"/>
+<path d="M-11-7q5-7 11-2 6-5 11 2-6 0-11 2-5-2-11-2Z" fill="#3d8a2f"/>
+<ellipse cx="-5" cy="0" rx="1" ry="1.5" fill="#ffe08a"/><ellipse cx="4" cy="1" rx="1" ry="1.5" fill="#ffe08a"/><ellipse cx="-1" cy="7" rx="1" ry="1.5" fill="#ffe08a"/><ellipse cx="5" cy="9" rx="1" ry="1.5" fill="#ffe08a"/><ellipse cx="-6" cy="9" rx="1" ry="1.5" fill="#ffe08a"/><ellipse cx="0" cy="14" rx="1" ry="1.5" fill="#ffe08a"/></g>
+<circle cx="138" cy="196" r="9" fill="#ffffff"/><path d="M133 199q2-7 8-6 3 1 3 4l-3 3Z" fill="#c32d58"/><path d="M56.5 30h87q0 10 6 17v174q-1 12-49.5 12t-49.5-12V47q6-7 6-17Z" fill="url(#bev-polar-strawberry-watermelon-seltzer-shade)" opacity=".47"/></g>
+<ellipse cx="100" cy="30" rx="43.5" ry="5.4" fill="url(#bev-polar-strawberry-watermelon-seltzer-metal)" stroke="#8f9791"/>
+<ellipse cx="100" cy="29" rx="39.5" ry="3.5" fill="none" stroke="#f6f7e9"/>
+<ellipse cx="100" cy="29" rx="6" ry="1.8" fill="none" stroke="#777e77"/>
+<path d="M50.5 221q49.5 10 99 0v4q-49.5 15-99 0Z" fill="url(#bev-polar-strawberry-watermelon-seltzer-metal)"/></svg>

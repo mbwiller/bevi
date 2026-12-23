@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 260" role="img" aria-labelledby="bev-gina-mango-nectar-title"><title id="bev-gina-mango-nectar-title">Gina Mango Nectar</title><defs>
+<linearGradient id="bev-gina-mango-nectar-metal"><stop stop-color="#aeb4b3"/><stop offset=".2" stop-color="#f8f8f1"/><stop offset=".48" stop-color="#d3d8d5"/><stop offset=".8" stop-color="#9ba5a1"/><stop offset="1" stop-color="#dce2dd"/></linearGradient>
+<linearGradient id="bev-gina-mango-nectar-glass"><stop stop-color="#fff" stop-opacity=".65"/><stop offset=".18" stop-color="#fff" stop-opacity=".12"/><stop offset=".65" stop-color="#fff" stop-opacity=".02"/><stop offset="1" stop-color="#75867c" stop-opacity=".35"/></linearGradient>
+<linearGradient id="bev-gina-mango-nectar-shade"><stop stop-color="#000" stop-opacity=".12"/><stop offset=".2" stop-color="#fff" stop-opacity=".16"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset=".86" stop-color="#000" stop-opacity=".14"/><stop offset="1" stop-color="#fff" stop-opacity=".09"/></linearGradient>
+<radialGradient id="bev-gina-mango-nectar-shadow"><stop stop-color="#3c372d" stop-opacity=".18"/><stop offset="1" stop-color="#3c372d" stop-opacity="0"/></radialGradient><linearGradient id="bev-gina-mango-nectar-body"><stop offset="0" stop-color="#183f98"/><stop offset="0.3333333333333333" stop-color="#4f8ff0"/><stop offset="0.6666666666666666" stop-color="#2c66d0"/><stop offset="1" stop-color="#12347e"/></linearGradient><clipPath id="bev-gina-mango-nectar-can-clip"><path d="M70 30h60q0 10 6 17v174q-1 12-36 12t-36-12V47q6-7 6-17Z"/></clipPath></defs><ellipse cx="100" cy="239" rx="45.36" ry="11" fill="url(#bev-gina-mango-nectar-shadow)"/><path d="M70 30h60q0 10 6 17v174q-1 12-36 12t-36-12V47q6-7 6-17Z" fill="url(#bev-gina-mango-nectar-body)" stroke="#666760" stroke-opacity=".54"/>
+<g clip-path="url(#bev-gina-mango-nectar-can-clip)">
+<text x="100" y="76" text-anchor="middle" font-family="Arial,sans-serif" font-size="24" fill="#ffffff" font-weight="bold" stroke="#d8261c" stroke-width=".8">Gina</text>
+<rect x="64" y="86" width="72" height="13" fill="#ffd23a"/><text x="100" y="96" text-anchor="middle" font-family="Arial,sans-serif" font-size="7.4" fill="#d8261c" font-weight="bold">MANGO NECTAR</text>
+<g transform="translate(88 146) rotate(-15) scale(1.2)">
+<path d="M-12-14q22-8 24 14 2 20-16 20-14-2-14-16 0-12 6-18Z" fill="#f6c330"/>
+<path d="M-6-10q10-2 13 8" stroke="#fff4b0" stroke-opacity=".7" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+<path d="M-12-14q-4-6 2-10" stroke="#4f7a22" stroke-width="2" fill="none"/></g><g transform="translate(96 172) rotate(10) scale(1.1)">
+<path d="M-12-14q22-8 24 14 2 20-16 20-14-2-14-16 0-12 6-18Z" fill="#f6c330"/>
+<path d="M-6-10q10-2 13 8" stroke="#fff4b0" stroke-opacity=".7" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+<path d="M-12-14q-4-6 2-10" stroke="#4f7a22" stroke-width="2" fill="none"/></g>
+<path d="M112 136h18l-3 34q-6 3-12 0Z" fill="#ffffff" opacity=".6"/><path d="M113 146h16l-2 23q-6 3-12 0Z" fill="#f6b21f"/>
+<text x="100" y="208" text-anchor="middle" font-family="Arial,sans-serif" font-size="4.2" fill="#ffffff" font-weight="bold">NET CONTENTS 240mL</text><path d="M70 30h60q0 10 6 17v174q-1 12-36 12t-36-12V47q6-7 6-17Z" fill="url(#bev-gina-mango-nectar-shade)" opacity=".47"/></g>
+<ellipse cx="100" cy="30" rx="30" ry="5.4" fill="url(#bev-gina-mango-nectar-metal)" stroke="#8f9791"/>
+<ellipse cx="100" cy="29" rx="26" ry="3.5" fill="none" stroke="#f6f7e9"/>
+<ellipse cx="100" cy="29" rx="6" ry="1.8" fill="none" stroke="#777e77"/>
+<path d="M64 221q36 10 72 0v4q-36 15-72 0Z" fill="url(#bev-gina-mango-nectar-metal)"/></svg>

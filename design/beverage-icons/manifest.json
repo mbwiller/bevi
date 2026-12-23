@@ -55,9 +55,9 @@
   },
   "summary": {
     "catalog": 390,
-    "authored": 413,
-    "pending": 11,
-    "liveOnlyAuthored": 34,
+    "authored": 449,
+    "pending": 8,
+    "liveOnlyAuthored": 67,
     "starterAuthored": 76,
     "starterTotal": 77,
     "livePostgresReconciled": false
@@ -614,6 +614,37 @@
         "pngBytes": 127440
       },
       "sourceModule": "scripts/icons/families/production-packages.mjs"
+    },
+    {
+      "slug": "angry-orchard-green-apple",
+      "family": "packaged-user-drinks",
+      "packageChoice": "US 12 fl oz brown glass bottle",
+      "references": [
+        {
+          "pageUrl": "https://www.kroger.com/p/angry-orchard-green-apple-hard-cider-beer/0008769200149",
+          "imageUrl": "https://www.kroger.com/product/images/large/front/0008769200149",
+          "observations": "Brown longneck, green cap and neck label, green body label with the gnarled tree, white ANGRY ORCHARD and a Green Apple panel.",
+          "inspectedAt": "2026-12-23",
+          "visuallyInspected": true
+        }
+      ],
+      "uncertainty": "Representative package. Brand lettering and decorative details are simplified for tile-size recognition.",
+      "status": "needs-review",
+      "bevId": "dfe7316c-523e-4f1f-9ca8-9aeb4e68b7e1",
+      "name": "Angry Orchard Green Apple",
+      "brand": "Angry Orchard",
+      "isStarter": false,
+      "styleVersion": "bevi-dimensional-v1",
+      "assets": {
+        "svg": "svg/angry-orchard-green-apple.svg",
+        "portableSvg": "portable-svg/angry-orchard-green-apple.svg",
+        "png": "png/angry-orchard-green-apple.png",
+        "svgSha256": "5884a481f08a01aa1fb1d65a71871a477bce29a87836861225b65480cf93a4ad",
+        "portableSvgSha256": "74f2e4103f8d95606c975d44e50aa33473f488d6b44fb49d3eb230921efbf998",
+        "pngSha256": "04d58a235c670250955dfe5dcf8b2a975c9d220429c50ed107c219ef86deee2b",
+        "pngBytes": 76410
+      },
+      "sourceModule": "scripts/icons/families/packaged-user-drinks.mjs"
     },
     {
       "slug": "simply-apple",
@@ -1664,6 +1695,37 @@
       "sourceModule": "scripts/icons/families/beer-expansion.mjs"
     },
     {
+      "slug": "bodyarmor-flash-iv-strawberry-kiwi",
+      "family": "packaged-user-drinks",
+      "packageChoice": "US 20 fl oz bottle",
+      "references": [
+        {
+          "pageUrl": "https://www.kroger.com/p/p/0081011383058",
+          "imageUrl": "https://www.kroger.com/product/images/large/front/0081011383058",
+          "observations": "Clear bottle of pink drink, black cap, white wrap with a black vertical BODYARMOR band and a green-to-pink panel lettered FLASH I.V.",
+          "inspectedAt": "2026-12-23",
+          "visuallyInspected": true
+        }
+      ],
+      "uncertainty": "Representative package. Brand lettering and decorative details are simplified for tile-size recognition.",
+      "status": "needs-review",
+      "bevId": "66d72445-05ae-4e57-b4a8-f3df6c244c8a",
+      "name": "BODYARMOR Flash I.V. Strawberry Kiwi",
+      "brand": "BODYARMOR",
+      "isStarter": false,
+      "styleVersion": "bevi-dimensional-v1",
+      "assets": {
+        "svg": "svg/bodyarmor-flash-iv-strawberry-kiwi.svg",
+        "portableSvg": "portable-svg/bodyarmor-flash-iv-strawberry-kiwi.svg",
+        "png": "png/bodyarmor-flash-iv-strawberry-kiwi.png",
+        "svgSha256": "2d310867663f5963b37deb7db9ca42985cb4166c28f29de9bd6149ee6224c447",
+        "portableSvgSha256": "274fed42315bd97d9004e7f95e51ef21961f8e0bf210735f121537e4fbdddf44",
+        "pngSha256": "bee8d8e031272dd2137d324fe4b935ca2854375bb3ffe331a14dc0381be21025",
+        "pngBytes": 84984
+      },
+      "sourceModule": "scripts/icons/families/packaged-user-drinks.mjs"
+    },
+    {
       "slug": "bodyarmor-fruit-punch",
       "family": "bodyarmor-sports-bottle",
       "packageChoice": "US 16 fl oz BODYARMOR FRUIT PUNCH original Sports Drink bottle.",
@@ -2622,6 +2684,37 @@
       "sourceModule": "scripts/icons/families/energy-variants.mjs"
     },
     {
+      "slug": "celsius-sparkling-watermelon-lemonade",
+      "family": "packaged-user-drinks",
+      "packageChoice": "US 12 fl oz slim can",
+      "references": [
+        {
+          "pageUrl": "https://www.kroger.com/p/p/0088939200156",
+          "imageUrl": "https://www.kroger.com/product/images/large/front/0088939200156",
+          "observations": "Silver slim can, black C with a red flick, CELSIUS, watermelon slice and lemon, red Watermelon Lemonade and a black claims footer.",
+          "inspectedAt": "2026-12-23",
+          "visuallyInspected": true
+        }
+      ],
+      "uncertainty": "Representative package. Brand lettering and decorative details are simplified for tile-size recognition.",
+      "status": "needs-review",
+      "bevId": "d87d8879-cabc-4122-b0c9-9b4930ab68aa",
+      "name": "Celsius Sparkling Watermelon Lemonade",
+      "brand": "Celsius",
+      "isStarter": false,
+      "styleVersion": "bevi-dimensional-v1",
+      "assets": {
+        "svg": "svg/celsius-sparkling-watermelon-lemonade.svg",
+        "portableSvg": "portable-svg/celsius-sparkling-watermelon-lemonade.svg",
+        "png": "png/celsius-sparkling-watermelon-lemonade.png",
+        "svgSha256": "2b88c2c9d01103afd1f02c9b3d4e4e7485b5bd1b0dc86ad01b5e4e25d42ee345",
+        "portableSvgSha256": "f3ed0c2bf5f05f932774dd7051d463a1ef8a08e1990a9dc39b474abfae827a62",
+        "pngSha256": "3afe70b18508c0e722b0111ebc04969c44cc951280a484ab041cbf0596217332",
+        "pngBytes": 87179
+      },
+      "sourceModule": "scripts/icons/families/packaged-user-drinks.mjs"
+    },
+    {
       "slug": "celsius-sparkling-wild-berry",
       "family": "celsius-slim-can",
       "packageChoice": "Representative US 12 fl oz / 355mL CELSIUS WILD BERRY aluminum can, exact inspected package.",
@@ -2682,6 +2775,37 @@
         "pngBytes": 107793
       },
       "sourceModule": "scripts/icons/families/soda-expansion.mjs"
+    },
+    {
+      "slug": "chobani-30g-protein-mango",
+      "family": "packaged-user-drinks",
+      "packageChoice": "US 14 fl oz bottle",
+      "references": [
+        {
+          "pageUrl": "https://www.kroger.com/p/chobani-30g-protein-lowfat-greek-yogurt-drink-mango-14-fl-oz/0081829001565",
+          "imageUrl": "https://www.kroger.com/product/images/large/front/0081829001565",
+          "observations": "Navy bottle, orange cap, white 30G Protein and Zero Added Sugar, mango illustrations and a white Chobani wordmark.",
+          "inspectedAt": "2026-12-23",
+          "visuallyInspected": true
+        }
+      ],
+      "uncertainty": "Representative package. Brand lettering and decorative details are simplified for tile-size recognition.",
+      "status": "needs-review",
+      "bevId": "605a778b-2eca-4403-87af-3d939d8e233c",
+      "name": "Chobani 30g Protein Drink Mango",
+      "brand": "Chobani",
+      "isStarter": false,
+      "styleVersion": "bevi-dimensional-v1",
+      "assets": {
+        "svg": "svg/chobani-30g-protein-mango.svg",
+        "portableSvg": "portable-svg/chobani-30g-protein-mango.svg",
+        "png": "png/chobani-30g-protein-mango.png",
+        "svgSha256": "60b05a09d1b6cbcea47f236a0295ca328842dfe59335f0046fca0b36338298b1",
+        "portableSvgSha256": "9330033ae6071e96546a628b03a69bc558bbb0ca734b4125ee96ddf88a9aba34",
+        "pngSha256": "5550a97d7b02404df5fddc5b5208abfe3d80f8e8405a69109624d22752fa1a95",
+        "pngBytes": 94555
+      },
+      "sourceModule": "scripts/icons/families/packaged-user-drinks.mjs"
     },
     {
       "slug": "gong-cha-classic-milk-tea",
@@ -3274,6 +3398,37 @@
       "sourceModule": "scripts/icons/families/redraw-coffee-bottles.mjs"
     },
     {
+      "slug": "coors-banquet",
+      "family": "packaged-user-drinks",
+      "packageChoice": "US 12 fl oz can, the standard yellow Banquet can",
+      "references": [
+        {
+          "pageUrl": "https://www.marianos.com/p/coors-banquet-beer/0007199017020",
+          "imageUrl": "https://www.kroger.com/product/images/large/front/0007199017020",
+          "observations": "Gold Coors script and red Banquet banner. The page shows the 150th-anniversary bottle; the drawing follows the standard yellow can with the mountain oval.",
+          "inspectedAt": "2026-12-23",
+          "visuallyInspected": true
+        }
+      ],
+      "uncertainty": "Representative package. Brand lettering and decorative details are simplified for tile-size recognition.",
+      "status": "needs-review",
+      "bevId": "ec07cdc2-b3d4-4908-afd7-b53596db2df8",
+      "name": "Coors Banquet",
+      "brand": "Coors",
+      "isStarter": false,
+      "styleVersion": "bevi-dimensional-v1",
+      "assets": {
+        "svg": "svg/coors-banquet.svg",
+        "portableSvg": "portable-svg/coors-banquet.svg",
+        "png": "png/coors-banquet.png",
+        "svgSha256": "507cadba78b4aa4f9691889c742e0eec5869f909793a710b39c596104c8ff9fb",
+        "portableSvgSha256": "706293611987e7329bb80b941e6c77ac5035473c20da3648b8d61e138364e2e1",
+        "pngSha256": "f9eb7daa8b09c8da7d4f0924d67f4e640df07b262c3a772762a8f0fcad6cf7bc",
+        "pngBytes": 119981
+      },
+      "sourceModule": "scripts/icons/families/packaged-user-drinks.mjs"
+    },
+    {
       "slug": "coors-light",
       "family": "beer-standard-can",
       "packageChoice": "Representative US 12 fl oz / 355mL Coors Light aluminum can; exact individually inspected package.",
@@ -3303,6 +3458,37 @@
         "pngBytes": 120112
       },
       "sourceModule": "scripts/icons/families/beer-cans-expansion.mjs"
+    },
+    {
+      "slug": "core-power-chocolate-26g",
+      "family": "packaged-user-drinks",
+      "packageChoice": "US 14 fl oz bottle",
+      "references": [
+        {
+          "pageUrl": "https://www.kroger.com/p/core-power-protein-chocolate-26g-bottle-14-fl-oz/0081162002195",
+          "imageUrl": "https://www.kroger.com/product/images/large/front/0081162002195",
+          "observations": "Dark chocolate-brown bottle, silver cap, fairlife wordmark, CORE POWER in a ring, Chocolate and a large 26g.",
+          "inspectedAt": "2026-12-23",
+          "visuallyInspected": true
+        }
+      ],
+      "uncertainty": "Representative package. Brand lettering and decorative details are simplified for tile-size recognition.",
+      "status": "needs-review",
+      "bevId": "88811a0d-9ca3-4c6d-a620-0be7c2834c00",
+      "name": "Core Power Chocolate 26g Protein Shake",
+      "brand": "fairlife",
+      "isStarter": false,
+      "styleVersion": "bevi-dimensional-v1",
+      "assets": {
+        "svg": "svg/core-power-chocolate-26g.svg",
+        "portableSvg": "portable-svg/core-power-chocolate-26g.svg",
+        "png": "png/core-power-chocolate-26g.png",
+        "svgSha256": "080b63200c40de28224fd04644f9e25395843a03b265034539ac98b34b7dee45",
+        "portableSvgSha256": "521c331c16562f06e509aeba6c6d87898320d10968ad7bf0f841bc691fe40a8f",
+        "pngSha256": "f185b04fe0961f40677bfdce283fefac997fb53a0c1a7c011c0f7f4e19ae0e98",
+        "pngBytes": 95473
+      },
+      "sourceModule": "scripts/icons/families/packaged-user-drinks.mjs"
     },
     {
       "slug": "corona-extra",
@@ -4681,6 +4867,37 @@
       "sourceModule": "scripts/icons/families/coffee-batch.mjs"
     },
     {
+      "slug": "einstok-icelandic-white-ale",
+      "family": "packaged-user-drinks",
+      "packageChoice": "330 mL can",
+      "references": [
+        {
+          "pageUrl": "https://world.openfoodfacts.org/product/0856222006234",
+          "imageUrl": "https://images.openfoodfacts.org/images/products/085/622/200/6234/front_en.9.400.jpg",
+          "observations": "White can, navy Viking head, EINSTÖK ÖLGERÐ and WHITE ALE in navy, crossed wheat. The reference shows the bottle; the drawing follows the can.",
+          "inspectedAt": "2026-12-23",
+          "visuallyInspected": true
+        }
+      ],
+      "uncertainty": "Representative package. Brand lettering and decorative details are simplified for tile-size recognition.",
+      "status": "needs-review",
+      "bevId": "439f716a-7a25-477b-95b0-33d07c7c7eca",
+      "name": "Einstök Icelandic White Ale",
+      "brand": "Einstok Olgerd",
+      "isStarter": false,
+      "styleVersion": "bevi-dimensional-v1",
+      "assets": {
+        "svg": "svg/einstok-icelandic-white-ale.svg",
+        "portableSvg": "portable-svg/einstok-icelandic-white-ale.svg",
+        "png": "png/einstok-icelandic-white-ale.png",
+        "svgSha256": "dd54e17518a94cba966f277d342718fae08a858137df131e33b8e6a81b508ed5",
+        "portableSvgSha256": "32e137288c75648ef828fac8ec70d9ea3a7043e061de187b43107dc6e35d83a7",
+        "pngSha256": "8859d39e04c2af601d4628c5f5d1193b3284991d6d6645c4816b33f225888137",
+        "pngBytes": 102624
+      },
+      "sourceModule": "scripts/icons/families/packaged-user-drinks.mjs"
+    },
+    {
       "slug": "generic-espresso-martini",
       "family": "unbranded-served-drink",
       "packageChoice": "The IBA serve: a V-shaped cocktail glass filled to just under the rim, near-black coffee under a thick tan crema, garnished with three coffee beans.",
@@ -4741,6 +4958,37 @@
         "pngBytes": 146684
       },
       "sourceModule": "scripts/icons/families/user-added-alcohol.mjs"
+    },
+    {
+      "slug": "fairlife-strawberry-2-percent-milk",
+      "family": "packaged-user-drinks",
+      "packageChoice": "US 14 fl oz bottle",
+      "references": [
+        {
+          "pageUrl": "https://www.shoprite.com/sm/pickup/rsid/260/product/fairlife-yup-very-strawberry-2-reduced-fat-ultrafiltered-milk-14-fl-oz-id-00811620020404",
+          "imageUrl": "https://www.kroger.com/product/images/large/front/0081162002040",
+          "observations": "Pink bottle and cap, white fairlife wordmark, black and white cow face, 50% more protein and a red Strawberry band with berries.",
+          "inspectedAt": "2026-12-23",
+          "visuallyInspected": true
+        }
+      ],
+      "uncertainty": "Representative package. Brand lettering and decorative details are simplified for tile-size recognition.",
+      "status": "needs-review",
+      "bevId": "bf98c149-a736-4ec3-9c4e-d30a2d6970fe",
+      "name": "fairlife Strawberry 2% Milk",
+      "brand": "Fairlife",
+      "isStarter": false,
+      "styleVersion": "bevi-dimensional-v1",
+      "assets": {
+        "svg": "svg/fairlife-strawberry-2-percent-milk.svg",
+        "portableSvg": "portable-svg/fairlife-strawberry-2-percent-milk.svg",
+        "png": "png/fairlife-strawberry-2-percent-milk.png",
+        "svgSha256": "c65d878c91ff7dabb5665ff7169f38f28fb74da1dabbb9cc810eb0c0f23597b6",
+        "portableSvgSha256": "929554cd39ad6eca20fde9cf94d98334d7b89e8c037137b965f06c043b38ecc5",
+        "pngSha256": "e9ecc87e8f9b1be5bba4348f9283cc4c9b2de76e386b292fd56bdc2ab2d7f1cb",
+        "pngBytes": 95087
+      },
+      "sourceModule": "scripts/icons/families/packaged-user-drinks.mjs"
     },
     {
       "slug": "fanta-grape",
@@ -4974,6 +5222,68 @@
       "sourceModule": "scripts/icons/families/redraw-faygo-ramune.mjs"
     },
     {
+      "slug": "flrt-sunset-squeeze",
+      "family": "packaged-user-drinks",
+      "packageChoice": "US 12 fl oz slim can",
+      "references": [
+        {
+          "pageUrl": "https://www.kroger.com/p/flrt-zero-sugar-sunset-squeeze-energy-drink-can/0081515402741",
+          "imageUrl": "https://www.kroger.com/product/images/large/front/0081515402741",
+          "observations": "Teal slim can, green FLRT set vertically, a white flower, Sunset Squeeze and a green Vibrant Energy band.",
+          "inspectedAt": "2026-12-23",
+          "visuallyInspected": true
+        }
+      ],
+      "uncertainty": "Representative package. Brand lettering and decorative details are simplified for tile-size recognition.",
+      "status": "needs-review",
+      "bevId": "de25eed1-c2b6-4643-9ee2-232173e7fa30",
+      "name": "FLRT Sunset Squeeze",
+      "brand": "Flrt",
+      "isStarter": false,
+      "styleVersion": "bevi-dimensional-v1",
+      "assets": {
+        "svg": "svg/flrt-sunset-squeeze.svg",
+        "portableSvg": "portable-svg/flrt-sunset-squeeze.svg",
+        "png": "png/flrt-sunset-squeeze.png",
+        "svgSha256": "ebcb9eba33896c3f1f6855fb88b1ead41a5c7313b4026c5e7148e8f823b87802",
+        "portableSvgSha256": "620b291cb7571dd0f667b5641a0edba0829b2ebb0ac03b554cbe2229b8630bc4",
+        "pngSha256": "b9d22244c1d481d1e19dfdd397f2086dee93a42233a77aaffdff40e0d960c9e2",
+        "pngBytes": 96603
+      },
+      "sourceModule": "scripts/icons/families/packaged-user-drinks.mjs"
+    },
+    {
+      "slug": "founders-all-day-ipa",
+      "family": "packaged-user-drinks",
+      "packageChoice": "US 12 fl oz can",
+      "references": [
+        {
+          "pageUrl": "https://www.kroger.com/p/founders-brewing-all-day-ipa-craft-beer-cans/0064286090024",
+          "imageUrl": "https://www.kroger.com/product/images/large/front/0064286090024",
+          "observations": "Deep green can, cream ALL DAY IPA lettering over a red and cream camper in green hills, Session IPA footer.",
+          "inspectedAt": "2026-12-23",
+          "visuallyInspected": true
+        }
+      ],
+      "uncertainty": "Representative package. Brand lettering and decorative details are simplified for tile-size recognition.",
+      "status": "needs-review",
+      "bevId": "2cde085b-3d61-4404-9049-6305f77260e8",
+      "name": "Founders All Day IPA",
+      "brand": "Founders",
+      "isStarter": false,
+      "styleVersion": "bevi-dimensional-v1",
+      "assets": {
+        "svg": "svg/founders-all-day-ipa.svg",
+        "portableSvg": "portable-svg/founders-all-day-ipa.svg",
+        "png": "png/founders-all-day-ipa.png",
+        "svgSha256": "4730b208e85f4e00f987fa7ff03b77fa19fa1c6975a82b46ec3f668edf3dc484",
+        "portableSvgSha256": "8743f2f7912140626acf8500664b88c899f8930a9b89cf9d34605a94f10f94a1",
+        "pngSha256": "16d2f64f8ba88c9c730a66470001a8e1a8758200fbcf79b860455d920177f9b3",
+        "pngBytes": 114049
+      },
+      "sourceModule": "scripts/icons/families/packaged-user-drinks.mjs"
+    },
+    {
       "slug": "nescafe-frappe-caramel",
       "family": "served-blended-coffee",
       "status": "needs-review",
@@ -5098,6 +5408,37 @@
       "sourceModule": "scripts/icons/families/catalog-coffee-and-lemonade.mjs"
     },
     {
+      "slug": "starbucks-frappuccino-mocha-light",
+      "family": "packaged-user-drinks",
+      "packageChoice": "US 9.5 fl oz glass bottle",
+      "references": [
+        {
+          "pageUrl": "https://www.kroger.com/p/starbucks-frappuccino-mocha-light-iced-coffee-drink/0001200010950",
+          "imageUrl": "https://www.kroger.com/product/images/large/front/0001200010950",
+          "observations": "Glass bottle of light mocha, brown cap, cream neck band reading Mocha Light, cream wrap with the green siren and Frappuccino script.",
+          "inspectedAt": "2026-12-23",
+          "visuallyInspected": true
+        }
+      ],
+      "uncertainty": "Representative package. Brand lettering and decorative details are simplified for tile-size recognition.",
+      "status": "needs-review",
+      "bevId": "1a6377c6-429a-5460-a883-03a59c42ae89",
+      "name": "Frappuccino Mocha Light",
+      "brand": "Starbucks",
+      "isStarter": false,
+      "styleVersion": "bevi-dimensional-v1",
+      "assets": {
+        "svg": "svg/starbucks-frappuccino-mocha-light.svg",
+        "portableSvg": "portable-svg/starbucks-frappuccino-mocha-light.svg",
+        "png": "png/starbucks-frappuccino-mocha-light.png",
+        "svgSha256": "be9ece60a260cdfa77693df4a2f51b487e4445810e43cf8693d220bdaa574b65",
+        "portableSvgSha256": "a48c3a982f85d3b2e66cd99cdc356e0c7722e37b83e2b3d3ec83efde4c79a369",
+        "pngSha256": "c50f052a15147e9db200e9e7023b41fa0796cc858dd523ab5634171833d7fc67",
+        "pngBytes": 93837
+      },
+      "sourceModule": "scripts/icons/families/packaged-user-drinks.mjs"
+    },
+    {
       "slug": "starbucks-frappuccino-vanilla",
       "family": "catalog-coffee-and-lemonade",
       "status": "needs-review",
@@ -5189,6 +5530,37 @@
         "pngBytes": 146886
       },
       "sourceModule": "scripts/icons/families/fresca.mjs"
+    },
+    {
+      "slug": "fresca-prebiotic-grapefruit-citrus",
+      "family": "packaged-user-drinks",
+      "packageChoice": "US 12 fl oz slim can",
+      "references": [
+        {
+          "pageUrl": "https://www.coca-cola.com/us/en/brands/fresca-sparkling-soda/prebiotic",
+          "imageUrl": "https://www.coca-cola.com/content/dam/onexp/us/en/offerings/prebiotic-soda/fresca-plp-prod-prebiotic-desktop.jpg",
+          "observations": "Sky blue upper can with white FRESCA, yellow PREBIOTIC band, white lower half with a grapefruit slice and a navy 6g fiber badge.",
+          "inspectedAt": "2026-12-23",
+          "visuallyInspected": true
+        }
+      ],
+      "uncertainty": "Representative package. Brand lettering and decorative details are simplified for tile-size recognition.",
+      "status": "needs-review",
+      "bevId": "3c499967-0b46-436f-ae4e-e9d32370d43a",
+      "name": "Fresca Prebiotic Grapefruit Citrus",
+      "brand": "Fresca",
+      "isStarter": false,
+      "styleVersion": "bevi-dimensional-v1",
+      "assets": {
+        "svg": "svg/fresca-prebiotic-grapefruit-citrus.svg",
+        "portableSvg": "portable-svg/fresca-prebiotic-grapefruit-citrus.svg",
+        "png": "png/fresca-prebiotic-grapefruit-citrus.png",
+        "svgSha256": "95230d58558ac3cab49dc66225a46e3a3743d1110c22f6ffdbdeba6fad57dc63",
+        "portableSvgSha256": "027396fcdd3be8eb518a8bd68034c13242da6bda2ac464ef1de4d91450a0a9b7",
+        "pngSha256": "993a90c727c8773c8d2655d440bdf5adc266a60cc6ea18d8a54d1ca5f6ba744f",
+        "pngBytes": 91588
+      },
+      "sourceModule": "scripts/icons/families/packaged-user-drinks.mjs"
     },
     {
       "slug": "tropicana-fruit-punch",
@@ -5658,6 +6030,37 @@
         "pngBytes": 141722
       },
       "sourceModule": "scripts/icons/families/redraw-energy-a.mjs"
+    },
+    {
+      "slug": "gina-mango-nectar",
+      "family": "packaged-user-drinks",
+      "packageChoice": "240 mL tall slim can",
+      "references": [
+        {
+          "pageUrl": "https://www.food4less.com/p/gina-mango-nectar/0003374800012",
+          "imageUrl": "https://www.kroger.com/product/images/large/front/0003374800012",
+          "observations": "Blue tall can, white Gina with red outline, yellow Mango Nectar band, two mangoes and a glass of nectar.",
+          "inspectedAt": "2026-12-23",
+          "visuallyInspected": true
+        }
+      ],
+      "uncertainty": "Representative package. Brand lettering and decorative details are simplified for tile-size recognition.",
+      "status": "needs-review",
+      "bevId": "d885e91f-83d3-4da1-872c-93b6c2be89a3",
+      "name": "Gina Mango Nectar",
+      "brand": "Cenmaco Inc.",
+      "isStarter": false,
+      "styleVersion": "bevi-dimensional-v1",
+      "assets": {
+        "svg": "svg/gina-mango-nectar.svg",
+        "portableSvg": "portable-svg/gina-mango-nectar.svg",
+        "png": "png/gina-mango-nectar.png",
+        "svgSha256": "58ee12955e3007aa80ac0d2b6b997cf782a352b1aa112db8c3f42e6e84b4080f",
+        "portableSvgSha256": "05a70a468b28822bcc584d417ff05bab7768a32e28df55936ede6d9d5e2d0a56",
+        "pngSha256": "512b641eeefcacfe3adc0f0f22785238256ad75051cd8c98f3c8d2b80be91ab4",
+        "pngBytes": 102794
+      },
+      "sourceModule": "scripts/icons/families/packaged-user-drinks.mjs"
     },
     {
       "slug": "gold-peak-peach-tea",
@@ -6430,6 +6833,37 @@
         "pngBytes": 227324
       },
       "sourceModule": "scripts/icons/families/redraw-root-beers.mjs"
+    },
+    {
+      "slug": "hiyo-strawberry-guava",
+      "family": "packaged-user-drinks",
+      "packageChoice": "US 12 fl oz slim can",
+      "references": [
+        {
+          "pageUrl": "https://thrivemarket.com/p/hiyo-organic-social-tonic-strawberry-guava",
+          "imageUrl": "https://img.thrivemarket.com/store/full/h/i/hiyo-organic-social-tonic-strawberry-guava-860005332311-front-of-pack_3.jpg?w=256&jpg_quality=80",
+          "observations": "Slim can fading from red through orange to cream, white hiyo wordmark, organic strawberry guava social tonic in small serif type.",
+          "inspectedAt": "2026-12-23",
+          "visuallyInspected": true
+        }
+      ],
+      "uncertainty": "Representative package. Brand lettering and decorative details are simplified for tile-size recognition.",
+      "status": "needs-review",
+      "bevId": "ccb6030f-d576-49d6-b2bb-91eebf0150db",
+      "name": "Hiyo Strawberry Guava Social Tonic",
+      "brand": "Hiyo",
+      "isStarter": false,
+      "styleVersion": "bevi-dimensional-v1",
+      "assets": {
+        "svg": "svg/hiyo-strawberry-guava.svg",
+        "portableSvg": "portable-svg/hiyo-strawberry-guava.svg",
+        "png": "png/hiyo-strawberry-guava.png",
+        "svgSha256": "ce6df51821a2827961c70c18c65358e5f7d086a4f2996823d366bf8c33d65d6c",
+        "portableSvgSha256": "b1774d86fc905ce8fad0afa7c833367997319d698347830cb22734defca5e5d2",
+        "pngSha256": "71a45881768956ccbbbfdbe58af21b057142fd68bc555599f10938aae96d2ead",
+        "pngBytes": 96978
+      },
+      "sourceModule": "scripts/icons/families/packaged-user-drinks.mjs"
     },
     {
       "slug": "honest-tea-honey-green-tea",
@@ -7763,6 +8197,37 @@
       "sourceModule": "scripts/icons/families/juice-batch.mjs"
     },
     {
+      "slug": "lipton-diet-green-tea",
+      "family": "packaged-user-drinks",
+      "packageChoice": "US 20 fl oz bottle",
+      "references": [
+        {
+          "pageUrl": "https://www.kroger.com/p/lipton-diet-iced-green-tea-with-citrus-bottle/0001200001278",
+          "imageUrl": "https://www.kroger.com/product/images/large/front/0001200001278",
+          "observations": "Clear bottle of pale yellow-green tea, white cap, green and yellow label with the red and yellow Lipton badge, DIET Green Tea Citrus and a lemon slice.",
+          "inspectedAt": "2026-12-23",
+          "visuallyInspected": true
+        }
+      ],
+      "uncertainty": "Representative package. Brand lettering and decorative details are simplified for tile-size recognition.",
+      "status": "needs-review",
+      "bevId": "7fe7a045-cf4c-5673-a7c2-d19741ec8967",
+      "name": "Lipton Diet Green Tea",
+      "brand": "Lipton",
+      "isStarter": false,
+      "styleVersion": "bevi-dimensional-v1",
+      "assets": {
+        "svg": "svg/lipton-diet-green-tea.svg",
+        "portableSvg": "portable-svg/lipton-diet-green-tea.svg",
+        "png": "png/lipton-diet-green-tea.png",
+        "svgSha256": "3868c666057b41df42a0b14edfce9c826a545d27536dd0fc253ecf7f5157c867",
+        "portableSvgSha256": "68483ffd76f3d709b3d710502f4bfaea2929b49ff9e50c78391d483077281acc",
+        "pngSha256": "ccf243f2eb20b5fb8196b9fdef1f3bd8bd9a02f6f159dd21b251a2fccff0ab67",
+        "pngBytes": 68575
+      },
+      "sourceModule": "scripts/icons/families/packaged-user-drinks.mjs"
+    },
+    {
       "slug": "lipton-green-tea",
       "family": "tea-pet-bottle",
       "packageChoice": "Lipton Green Tea Citrus in the current US 16.9 fl oz (500 mL) ribbed PET bottle with the yellow cap and the green wrap label, drawn from PepsiCo's own front packshot.",
@@ -8525,6 +8990,68 @@
       "sourceModule": "scripts/icons/families/redraw-mountain-dew.mjs"
     },
     {
+      "slug": "mountain-dew-spark",
+      "family": "packaged-user-drinks",
+      "packageChoice": "US 12 fl oz can",
+      "references": [
+        {
+          "pageUrl": "https://www.kroger.com/p/mountain-dew-spark-soda/0001200021172",
+          "imageUrl": "https://www.kroger.com/product/images/large/front/0001200021172",
+          "observations": "Bright pop-art can with pink, teal and yellow zigzags, green mtn dew lettering and a raspberry SPARK panel.",
+          "inspectedAt": "2026-12-23",
+          "visuallyInspected": true
+        }
+      ],
+      "uncertainty": "Representative package. Brand lettering and decorative details are simplified for tile-size recognition.",
+      "status": "needs-review",
+      "bevId": "11f52e23-5357-58c1-94df-02644a5e6f98",
+      "name": "Mountain Dew Spark",
+      "brand": "Mountain Dew",
+      "isStarter": false,
+      "styleVersion": "bevi-dimensional-v1",
+      "assets": {
+        "svg": "svg/mountain-dew-spark.svg",
+        "portableSvg": "portable-svg/mountain-dew-spark.svg",
+        "png": "png/mountain-dew-spark.png",
+        "svgSha256": "7b025701d647ce8be3b17157e20b7cc6e38affdc121bb3a4a94f67136653c527",
+        "portableSvgSha256": "c98d0ccd37c6c8aa93b14893d2123c1234c078be0fcff5046ea91527cc0cad74",
+        "pngSha256": "029c9c175b1e103f8bf85c02cbf6430050e6df49059615fa3f2bb70a622b2819",
+        "pngBytes": 118757
+      },
+      "sourceModule": "scripts/icons/families/packaged-user-drinks.mjs"
+    },
+    {
+      "slug": "mountain-dew-zero-sugar-baja-cabo-citrus",
+      "family": "packaged-user-drinks",
+      "packageChoice": "US 12 fl oz can",
+      "references": [
+        {
+          "pageUrl": "https://www.kroger.com/p/mountain-dew-baja-cabo-citrus-zero-sugar-tropical-punch-soda-cans/0001200025065",
+          "imageUrl": "https://www.kroger.com/product/images/large/front/0001200025065",
+          "observations": "Retro can with navy, teal, orange and cream stripes, ZERO SUGAR, orange MTN DEW letters, Baja on teal and Cabo Citrus.",
+          "inspectedAt": "2026-12-23",
+          "visuallyInspected": true
+        }
+      ],
+      "uncertainty": "Representative package. Brand lettering and decorative details are simplified for tile-size recognition.",
+      "status": "needs-review",
+      "bevId": "b0e474ee-7b24-405d-84c4-0a9699598efc",
+      "name": "Mountain Dew Zero Sugar Baja Cabo Citrus",
+      "brand": "Mountain Dew",
+      "isStarter": false,
+      "styleVersion": "bevi-dimensional-v1",
+      "assets": {
+        "svg": "svg/mountain-dew-zero-sugar-baja-cabo-citrus.svg",
+        "portableSvg": "portable-svg/mountain-dew-zero-sugar-baja-cabo-citrus.svg",
+        "png": "png/mountain-dew-zero-sugar-baja-cabo-citrus.png",
+        "svgSha256": "a02bf522b1616b5f8d9b141ef775832efccb045ee1268bbaad9dd1835f4e60c5",
+        "portableSvgSha256": "2d111e0ac3ffe23ec8c3c9984b127721a1a44028c1c5b262fdd03a7ee2c20ca4",
+        "pngSha256": "b15d800f95de9f88f254f6a0fa2dce096df317d6f2456064c1f3e86890ac0c0d",
+        "pngBytes": 121845
+      },
+      "sourceModule": "scripts/icons/families/packaged-user-drinks.mjs"
+    },
+    {
       "slug": "arrowhead-mountain-spring-water",
       "family": "water-expansion",
       "packageChoice": "Arrowhead Mountain Spring Water 500 mL (16.9 fl oz) PET bottle, current US label with the arrowhead badge over a landscape band, front on, drawn at the house tall-bottle height.",
@@ -8994,6 +9521,68 @@
       "sourceModule": "scripts/icons/families/served-drinks.mjs"
     },
     {
+      "slug": "olipop-cherry-cola",
+      "family": "packaged-user-drinks",
+      "packageChoice": "US 12 fl oz can",
+      "references": [
+        {
+          "pageUrl": "https://www.kroger.com/p/olipop-cherry-cola-soda-can/0085002770226",
+          "imageUrl": "https://www.kroger.com/product/images/large/front/0085002770226",
+          "observations": "Red-orange can, cream OLIPOP arc, dark cherries and cream Cherry Cola serif lettering.",
+          "inspectedAt": "2026-12-23",
+          "visuallyInspected": true
+        }
+      ],
+      "uncertainty": "Representative package. Brand lettering and decorative details are simplified for tile-size recognition.",
+      "status": "needs-review",
+      "bevId": "6abc37f8-3c76-4d57-92bf-6d347e703121",
+      "name": "Olipop Cherry Cola",
+      "brand": "Olipop",
+      "isStarter": false,
+      "styleVersion": "bevi-dimensional-v1",
+      "assets": {
+        "svg": "svg/olipop-cherry-cola.svg",
+        "portableSvg": "portable-svg/olipop-cherry-cola.svg",
+        "png": "png/olipop-cherry-cola.png",
+        "svgSha256": "99655fc9afb97e536ee9e1795b0253dd10092dcac83845b6632c5ceb77bcca0d",
+        "portableSvgSha256": "aac2fb379fd9b65a46962f686bfd88a872bffffe7640fe12021b69f41eedaa82",
+        "pngSha256": "980a367d40ba32cc5926aa8769602a7da5605c7403c3dec1324783b5d61d860e",
+        "pngBytes": 134951
+      },
+      "sourceModule": "scripts/icons/families/packaged-user-drinks.mjs"
+    },
+    {
+      "slug": "olipop-cherry-vanilla",
+      "family": "packaged-user-drinks",
+      "packageChoice": "US 12 fl oz can",
+      "references": [
+        {
+          "pageUrl": "https://www.ralphs.com/p/olipop-cherry-vanilla-prebiotic-soda-can-refrigerated/0086000322330",
+          "imageUrl": "https://www.kroger.com/product/images/large/front/0086000322330",
+          "observations": "Pale pink can, red OLIPOP arc, red cherries with a white flower and dark red Cherry Vanilla serif lettering.",
+          "inspectedAt": "2026-12-23",
+          "visuallyInspected": true
+        }
+      ],
+      "uncertainty": "Representative package. Brand lettering and decorative details are simplified for tile-size recognition.",
+      "status": "needs-review",
+      "bevId": "2ad27bb9-3ead-4128-9785-7510e5c63f38",
+      "name": "Olipop Cherry Vanilla",
+      "brand": "Olipop",
+      "isStarter": false,
+      "styleVersion": "bevi-dimensional-v1",
+      "assets": {
+        "svg": "svg/olipop-cherry-vanilla.svg",
+        "portableSvg": "portable-svg/olipop-cherry-vanilla.svg",
+        "png": "png/olipop-cherry-vanilla.png",
+        "svgSha256": "aeb982663b7906ab663493cc7e03b64d673ce0fc7cade9f0439ebb24d48fb77a",
+        "portableSvgSha256": "f5af07cc9dcc69aaf4c754f4d6cb350995e4146f8127ab036a4f6a1846098cb2",
+        "pngSha256": "ea4927316d79bbdf1b89f57acd90a2f43031e497a23f43f177ba8d1bf965436a",
+        "pngBytes": 129192
+      },
+      "sourceModule": "scripts/icons/families/packaged-user-drinks.mjs"
+    },
+    {
       "slug": "olipop-classic-root-beer",
       "family": "olipop-standard-can",
       "packageChoice": "US 12 fl oz refrigerated 9g-fiber Classic Root Beer can; representative explicitly selected formula.",
@@ -9025,6 +9614,37 @@
       "sourceModule": "scripts/icons/families/soda-expansion.mjs"
     },
     {
+      "slug": "olipop-crisp-apple",
+      "family": "packaged-user-drinks",
+      "packageChoice": "US 12 fl oz can",
+      "references": [
+        {
+          "pageUrl": "https://www.kroger.com/p/olipop-crisp-apple-prebiotic-soda-can/0085002770219",
+          "imageUrl": "https://www.kroger.com/product/images/large/front/0085002770219",
+          "observations": "Yellow can, teal-green OLIPOP arc, red apple and red crisp apple lettering.",
+          "inspectedAt": "2026-12-23",
+          "visuallyInspected": true
+        }
+      ],
+      "uncertainty": "Representative package. Brand lettering and decorative details are simplified for tile-size recognition.",
+      "status": "needs-review",
+      "bevId": "35518059-c617-41aa-9f1e-c636256f5933",
+      "name": "Olipop Crisp Apple",
+      "brand": "Olipop",
+      "isStarter": false,
+      "styleVersion": "bevi-dimensional-v1",
+      "assets": {
+        "svg": "svg/olipop-crisp-apple.svg",
+        "portableSvg": "portable-svg/olipop-crisp-apple.svg",
+        "png": "png/olipop-crisp-apple.png",
+        "svgSha256": "1d1ecc8874e2a8399177b90bb82f6b97f9a2eda1d2ec886615df1b4be9d8178f",
+        "portableSvgSha256": "ff65d7ec5ff4ef018d64380fae6a0023a25d9450e01d94131173d66461fae6fc",
+        "pngSha256": "b812f6f8cc861f03234c37743a14900eecf905132ce05b9d96c0382273ccec94",
+        "pngBytes": 118266
+      },
+      "sourceModule": "scripts/icons/families/packaged-user-drinks.mjs"
+    },
+    {
       "slug": "olipop-orange-squeeze",
       "family": "olipop-standard-can",
       "packageChoice": "US 12 fl oz refrigerated 9g-fiber Orange Squeeze can; representative explicitly selected formula.",
@@ -9054,6 +9674,37 @@
         "pngBytes": 108465
       },
       "sourceModule": "scripts/icons/families/soda-expansion.mjs"
+    },
+    {
+      "slug": "olipop-peaches-and-cream",
+      "family": "packaged-user-drinks",
+      "packageChoice": "US 12 fl oz can",
+      "references": [
+        {
+          "pageUrl": "https://www.kroger.com/p/olipop-peaches-cream-prebiotic-soda-can-refrigerated/0085002770257",
+          "imageUrl": "https://www.kroger.com/product/images/large/front/0085002770257",
+          "observations": "Peach-cream can, pale OLIPOP arc, a peach and dark red Peaches & Cream lettering.",
+          "inspectedAt": "2026-12-23",
+          "visuallyInspected": true
+        }
+      ],
+      "uncertainty": "Representative package. Brand lettering and decorative details are simplified for tile-size recognition.",
+      "status": "needs-review",
+      "bevId": "6a81fdb8-2ee3-4a49-8f26-3a893dec458f",
+      "name": "Olipop Peaches & Cream",
+      "brand": "Olipop",
+      "isStarter": false,
+      "styleVersion": "bevi-dimensional-v1",
+      "assets": {
+        "svg": "svg/olipop-peaches-and-cream.svg",
+        "portableSvg": "portable-svg/olipop-peaches-and-cream.svg",
+        "png": "png/olipop-peaches-and-cream.png",
+        "svgSha256": "a9512d4c838bfb45bb5517c639ae7cfa782d5379adfd692bcff2044948e7c197",
+        "portableSvgSha256": "85e60b3d099ba2b66be2ec37d2d80d779cd5027dcc7094354d65a9c22478c88a",
+        "pngSha256": "a14d9dbb3621156b42653d18c9f14226c87fa268f2ee3755fe4e41d205be409a",
+        "pngBytes": 136078
+      },
+      "sourceModule": "scripts/icons/families/packaged-user-drinks.mjs"
     },
     {
       "slug": "olipop-strawberry-vanilla",
@@ -9528,6 +10179,37 @@
       "sourceModule": "scripts/icons/families/colas.mjs"
     },
     {
+      "slug": "pepsi-zero-sugar-wild-cherry-cream",
+      "family": "packaged-user-drinks",
+      "packageChoice": "US 12 fl oz can",
+      "references": [
+        {
+          "pageUrl": "https://www.kroger.com/p/pepsi-zero-sugar-wild-cherry-cream-soda-cans/0001200024058",
+          "imageUrl": "https://www.kroger.com/product/images/large/front/0001200024058",
+          "observations": "Black can, red white and blue Pepsi globe with PEPSI across it, Zero Sugar and red Wild Cherry & Cream with cherries.",
+          "inspectedAt": "2026-12-23",
+          "visuallyInspected": true
+        }
+      ],
+      "uncertainty": "Representative package. Brand lettering and decorative details are simplified for tile-size recognition.",
+      "status": "needs-review",
+      "bevId": "4bc983e0-208d-4be3-9fbc-5eec89b445e9",
+      "name": "Pepsi Zero Sugar Wild Cherry & Cream",
+      "brand": "Pepsi",
+      "isStarter": false,
+      "styleVersion": "bevi-dimensional-v1",
+      "assets": {
+        "svg": "svg/pepsi-zero-sugar-wild-cherry-cream.svg",
+        "portableSvg": "portable-svg/pepsi-zero-sugar-wild-cherry-cream.svg",
+        "png": "png/pepsi-zero-sugar-wild-cherry-cream.png",
+        "svgSha256": "c8e311a29a80b6afdde6eb05ac3d985a3531ff99d1a4f6beb90e5d15dd9a6a4d",
+        "portableSvgSha256": "156e6f6a15c848d99a38beaf50a7912e66893525b74a4cbf96892bb6be20a640",
+        "pngSha256": "ec5a267da9f95e50941e4c29656757e2663ff986eaba5354a6abd9df451618a9",
+        "pngBytes": 133634
+      },
+      "sourceModule": "scripts/icons/families/packaged-user-drinks.mjs"
+    },
+    {
       "slug": "bolthouse-farms-perfectly-protein-vanilla-chai",
       "family": "bolthouse-smoothie-bottle",
       "packageChoice": "US 15.2 fl oz Bolthouse Farms Vanilla Chai bottle with Perfectly Protein printed on its front.",
@@ -9783,6 +10465,37 @@
       "sourceModule": "scripts/icons/families/redraw-sparkling.mjs"
     },
     {
+      "slug": "polar-strawberry-watermelon-seltzer",
+      "family": "packaged-user-drinks",
+      "packageChoice": "US 12 fl oz can",
+      "references": [
+        {
+          "pageUrl": "https://www.kroger.com/p/polar-strawberry-watermelon-seltzer/0007153730389",
+          "imageUrl": "https://www.kroger.com/product/images/large/front/0007153730389",
+          "observations": "Pink can, tall white POLAR and SELTZER, white Strawberry Watermelon band, strawberries and watermelon wedges, polar bear badge.",
+          "inspectedAt": "2026-12-23",
+          "visuallyInspected": true
+        }
+      ],
+      "uncertainty": "Representative package. Brand lettering and decorative details are simplified for tile-size recognition.",
+      "status": "needs-review",
+      "bevId": "5611eaba-0535-4995-a0b2-11df6484936f",
+      "name": "Polar Strawberry Watermelon Seltzer",
+      "brand": "Polar",
+      "isStarter": false,
+      "styleVersion": "bevi-dimensional-v1",
+      "assets": {
+        "svg": "svg/polar-strawberry-watermelon-seltzer.svg",
+        "portableSvg": "portable-svg/polar-strawberry-watermelon-seltzer.svg",
+        "png": "png/polar-strawberry-watermelon-seltzer.png",
+        "svgSha256": "ef032c58251cf71889a1f2147a1ee24413f21fc9cf3f71369b8c0132f1b5ec96",
+        "portableSvgSha256": "f0046ff39b3e1e9af16dbb32830f4555ca38a80caa37051af9e8e86aefe6e859",
+        "pngSha256": "95973e6ca63c7b180d32d08776ad39599a02112138141c945abdda62dfe3c7b7",
+        "pngBytes": 120027
+      },
+      "sourceModule": "scripts/icons/families/packaged-user-drinks.mjs"
+    },
+    {
       "slug": "poppi-cola",
       "family": "poppi-standard-can",
       "packageChoice": "Representative US 12 fl oz / 355mL poppi-cola aluminum can, exact individually inspected package.",
@@ -9874,6 +10587,37 @@
         "pngBytes": 105011
       },
       "sourceModule": "scripts/icons/families/soda-expansion.mjs"
+    },
+    {
+      "slug": "poppi-shirley-temple",
+      "family": "packaged-user-drinks",
+      "packageChoice": "US 12 fl oz can",
+      "references": [
+        {
+          "pageUrl": "https://www.qfc.com/p/poppi-shirley-temple-prebiotic-soda-can/0081006371247",
+          "imageUrl": "https://www.kroger.com/product/images/large/front/0081006371247",
+          "observations": "Red-orange can, white poppi set vertically, large tonal cherries, a white 5g Sugar badge and Shirley Temple at the top.",
+          "inspectedAt": "2026-12-23",
+          "visuallyInspected": true
+        }
+      ],
+      "uncertainty": "Representative package. Brand lettering and decorative details are simplified for tile-size recognition.",
+      "status": "needs-review",
+      "bevId": "b42cdbbb-ee8d-4c59-b98b-01b6942a4d6a",
+      "name": "Poppi Shirley Temple",
+      "brand": "Poppi",
+      "isStarter": false,
+      "styleVersion": "bevi-dimensional-v1",
+      "assets": {
+        "svg": "svg/poppi-shirley-temple.svg",
+        "portableSvg": "portable-svg/poppi-shirley-temple.svg",
+        "png": "png/poppi-shirley-temple.png",
+        "svgSha256": "ad5ecec144b44027bdff53f297e912f262256320609d159a9d4bfc32cf46d747",
+        "portableSvgSha256": "87e3943045757dca70ff301162ade920854507ce534dd247aec70d203077bd59",
+        "pngSha256": "364de03f487d0e57e4dabfda68fdaba7cd2419d13654429e08e5b835c2c1492b",
+        "pngBytes": 113073
+      },
+      "sourceModule": "scripts/icons/families/packaged-user-drinks.mjs"
     },
     {
       "slug": "poppi-strawberry-lemon",
@@ -10934,6 +11678,37 @@
       "sourceModule": "scripts/icons/families/energy-expansion.mjs"
     },
     {
+      "slug": "roar-organic-mango-clementine",
+      "family": "packaged-user-drinks",
+      "packageChoice": "US 18 fl oz bottle",
+      "references": [
+        {
+          "pageUrl": "https://www.kroger.com/p/roar-organic-mango-clementine-flavored-water-bottle/0085194900433",
+          "imageUrl": "https://www.kroger.com/product/images/large/front/0085194900433",
+          "observations": "Orange bottle with yellow sunburst stripes, teal cap and teal Complete Hydration band, white ROAR and Organic script.",
+          "inspectedAt": "2026-12-23",
+          "visuallyInspected": true
+        }
+      ],
+      "uncertainty": "Representative package. Brand lettering and decorative details are simplified for tile-size recognition.",
+      "status": "needs-review",
+      "bevId": "764ca813-d2ca-492d-915a-123c3b802823",
+      "name": "Roar Organic Mango Clementine",
+      "brand": "Roar",
+      "isStarter": false,
+      "styleVersion": "bevi-dimensional-v1",
+      "assets": {
+        "svg": "svg/roar-organic-mango-clementine.svg",
+        "portableSvg": "portable-svg/roar-organic-mango-clementine.svg",
+        "png": "png/roar-organic-mango-clementine.png",
+        "svgSha256": "19d726b492e6e5a6bf55fd6cff87e6a7e09576339af655854f5ba4c22491d19a",
+        "portableSvgSha256": "0d50f04b2085c24e0fbfd76edf9083185398ed62dab4580a27e3bcfb4530f9ef",
+        "pngSha256": "b2248cadd3cfd67d50003148960a56e1d8f748dce5e16270621dfbe3704cf1dc",
+        "pngBytes": 89876
+      },
+      "sourceModule": "scripts/icons/families/packaged-user-drinks.mjs"
+    },
+    {
       "slug": "rockstar-original",
       "family": "rockstar-energy-can",
       "packageChoice": "Representative US 16 fl oz / 473mL Rockstar Original aluminum can, exact inspected package.",
@@ -10994,6 +11769,68 @@
         "pngBytes": 74685
       },
       "sourceModule": "scripts/icons/families/generic-served-wines.mjs"
+    },
+    {
+      "slug": "sambazon-amazon-energy-acai-berry",
+      "family": "packaged-user-drinks",
+      "packageChoice": "US 12 fl oz slim can",
+      "references": [
+        {
+          "pageUrl": "https://www.kroger.com/p/sambazon-amazon-energy-original-acai-berry-energy-drink/0081841100070",
+          "imageUrl": "https://www.kroger.com/product/images/large/front/0081841100070",
+          "observations": "Purple slim can, Organic and Original at the top, masked emblem in a green ring, SAMBAZON band, pink Açaí Berry pill and AMAZON ENERGY.",
+          "inspectedAt": "2026-12-23",
+          "visuallyInspected": true
+        }
+      ],
+      "uncertainty": "Representative package. Brand lettering and decorative details are simplified for tile-size recognition.",
+      "status": "needs-review",
+      "bevId": "a62607f4-fdc5-447b-abad-03e2dd981bb7",
+      "name": "Sambazon Amazon Energy Açaí Berry",
+      "brand": "Sambazon",
+      "isStarter": false,
+      "styleVersion": "bevi-dimensional-v1",
+      "assets": {
+        "svg": "svg/sambazon-amazon-energy-acai-berry.svg",
+        "portableSvg": "portable-svg/sambazon-amazon-energy-acai-berry.svg",
+        "png": "png/sambazon-amazon-energy-acai-berry.png",
+        "svgSha256": "d30400368d72ec45898bf99304bb1b32f154035d357530d53dec1b7c4c9a47f8",
+        "portableSvgSha256": "83ed18b25a03c6536a6e2bef05f74702685b20359f9c4bb8e25135c800661ca4",
+        "pngSha256": "14b043a078972b8a3c84a1548e5727530237a799188e5f64438043ceea5652ce",
+        "pngBytes": 88881
+      },
+      "sourceModule": "scripts/icons/families/packaged-user-drinks.mjs"
+    },
+    {
+      "slug": "samuel-adams-cherry-chocolate-stout",
+      "family": "packaged-user-drinks",
+      "packageChoice": "US 12 fl oz can",
+      "references": [
+        {
+          "pageUrl": "https://www.tastingtable.com/2294885/samuel-adams-cherry-chocolate-stout-review/",
+          "imageUrl": "https://www.tastingtable.com/img/gallery/review-samuel-adams-new-holiday-stout-gives-both-beer-and-chocolate-lovers-a-reason-to-celebrate/intro-1792704293.jpg",
+          "observations": "Dark maroon can, cream SAMUEL ADAMS serif, red CHERRY and cream Chocolate script, Stout.",
+          "inspectedAt": "2026-12-23",
+          "visuallyInspected": true
+        }
+      ],
+      "uncertainty": "Representative package. Brand lettering and decorative details are simplified for tile-size recognition.",
+      "status": "needs-review",
+      "bevId": "43989727-96dc-4e47-a447-2c8a1246d792",
+      "name": "Samuel Adams Cherry Chocolate Stout",
+      "brand": "Samuel Adams",
+      "isStarter": false,
+      "styleVersion": "bevi-dimensional-v1",
+      "assets": {
+        "svg": "svg/samuel-adams-cherry-chocolate-stout.svg",
+        "portableSvg": "portable-svg/samuel-adams-cherry-chocolate-stout.svg",
+        "png": "png/samuel-adams-cherry-chocolate-stout.png",
+        "svgSha256": "4878ab0f675db3a963e3536d74c8a6e2aeb61eb03bb5471a9221a2208e510934",
+        "portableSvgSha256": "87c18e6fb75491ee9e0d0ca305b818aac89d4c5f837fd3a12d31a54cc9828c50",
+        "pngSha256": "676e57eab0044864430f1489fa328efffe460d0d818dd9ee7e06595fa93b8e89",
+        "pngBytes": 131580
+      },
+      "sourceModule": "scripts/icons/families/packaged-user-drinks.mjs"
     },
     {
       "slug": "san-pellegrino-aranciata",
@@ -11087,6 +11924,99 @@
         "pngBytes": 82602
       },
       "sourceModule": "scripts/icons/families/sparkling-starters.mjs"
+    },
+    {
+      "slug": "sapporo-premium-beer",
+      "family": "packaged-user-drinks",
+      "packageChoice": "US 12 fl oz can",
+      "references": [
+        {
+          "pageUrl": "https://www.kroger.com/p/sapporo-premium-beer-cans/0008797503350",
+          "imageUrl": "https://www.kroger.com/product/images/large/front/0008797503350",
+          "observations": "Silver can, gold star, black SAPPORO and red Premium Beer, Since 1876.",
+          "inspectedAt": "2026-12-23",
+          "visuallyInspected": true
+        }
+      ],
+      "uncertainty": "Representative package. Brand lettering and decorative details are simplified for tile-size recognition.",
+      "status": "needs-review",
+      "bevId": "eec826ea-a88c-478b-a527-7ac2fa79caa1",
+      "name": "Sapporo Premium Beer",
+      "brand": "Sapporo",
+      "isStarter": false,
+      "styleVersion": "bevi-dimensional-v1",
+      "assets": {
+        "svg": "svg/sapporo-premium-beer.svg",
+        "portableSvg": "portable-svg/sapporo-premium-beer.svg",
+        "png": "png/sapporo-premium-beer.png",
+        "svgSha256": "df34336f5851f964862b32d316c7bcfffb703d71306dfe85ba4c19bd1dcb3c89",
+        "portableSvgSha256": "9b15714ac6ae0c789d754ebfab92403751d0abe51ea796da561520f7329771e2",
+        "pngSha256": "ea89d144874d49e73b7b49d362bb668e98caf0e05f3b4fd0f8e51f35895df195",
+        "pngBytes": 124703
+      },
+      "sourceModule": "scripts/icons/families/packaged-user-drinks.mjs"
+    },
+    {
+      "slug": "schilling-moon-berries",
+      "family": "packaged-user-drinks",
+      "packageChoice": "US 12 fl oz can",
+      "references": [
+        {
+          "pageUrl": "https://www.kroger.com/p/schilling-moon-berries-blackberry-blueberry-craft-cider/0085679300472",
+          "imageUrl": "https://www.kroger.com/product/images/large/front/0085679300472",
+          "observations": "Purple can, white SCHILLING HARD CIDER, cream crescent moon with a white rabbit, Moon Berries lettering.",
+          "inspectedAt": "2026-12-23",
+          "visuallyInspected": true
+        }
+      ],
+      "uncertainty": "Representative package. Brand lettering and decorative details are simplified for tile-size recognition.",
+      "status": "needs-review",
+      "bevId": "3d372615-9b49-4a3c-ba32-13d5b23e08d1",
+      "name": "Schilling Moon Berries",
+      "brand": "Schilling Hard Cider",
+      "isStarter": false,
+      "styleVersion": "bevi-dimensional-v1",
+      "assets": {
+        "svg": "svg/schilling-moon-berries.svg",
+        "portableSvg": "portable-svg/schilling-moon-berries.svg",
+        "png": "png/schilling-moon-berries.png",
+        "svgSha256": "041badeb39d6b6ae6e45381c88bd741c0766972684b5eabd9e56dc0079049826",
+        "portableSvgSha256": "472b6f62be4bc6cc84a7496b6b8dfcfb209dbf9cc811e6c221acf954916013b4",
+        "pngSha256": "d07b5f97cc9c1ffb0c31af4b2604d536a92f2aa3486923457006ba704129b714",
+        "pngBytes": 115209
+      },
+      "sourceModule": "scripts/icons/families/packaged-user-drinks.mjs"
+    },
+    {
+      "slug": "schweppes-zero-sugar-ginger-ale",
+      "family": "packaged-user-drinks",
+      "packageChoice": "20 fl oz green PET bottle",
+      "references": [
+        {
+          "pageUrl": "https://www.kingsoopers.com/p/schweppes-zero-sugar-ginger-ale-mini-cans/0007800002965",
+          "imageUrl": "https://www.kroger.com/product/images/large/front/0007800002965",
+          "observations": "Zero Sugar Ginger Ale branding: red Schweppes script, red ZERO SUGAR band, green GINGER ALE. The page shows mini cans; the drawing follows the 20 fl oz green bottle with a cream label.",
+          "inspectedAt": "2026-12-23",
+          "visuallyInspected": true
+        }
+      ],
+      "uncertainty": "Representative package. Brand lettering and decorative details are simplified for tile-size recognition.",
+      "status": "needs-review",
+      "bevId": "50624b41-5853-45df-8c9c-fd2acd26c284",
+      "name": "Schweppes Zero Sugar Ginger Ale",
+      "brand": "Schweppes",
+      "isStarter": false,
+      "styleVersion": "bevi-dimensional-v1",
+      "assets": {
+        "svg": "svg/schweppes-zero-sugar-ginger-ale.svg",
+        "portableSvg": "portable-svg/schweppes-zero-sugar-ginger-ale.svg",
+        "png": "png/schweppes-zero-sugar-ginger-ale.png",
+        "svgSha256": "ad7331e27cbc1994ebb1ca82adbaeccea15b9834a688639902d522e843879677",
+        "portableSvgSha256": "348bb8f661fd62281224a516b795b0d4de861556fc9e2055b34916f1282175ee",
+        "pngSha256": "71e1900811f5b197727790639c33469855da605bc4127a8aca2e7433c8ea0823",
+        "pngBytes": 73993
+      },
+      "sourceModule": "scripts/icons/families/packaged-user-drinks.mjs"
     },
     {
       "slug": "seagrams-zero-sugar-ginger-ale",
@@ -11428,6 +12358,37 @@
         "pngBytes": 87335
       },
       "sourceModule": "scripts/icons/families/user-added-alcohol.mjs"
+    },
+    {
+      "slug": "southern-comfort-vanilla-spice-eggnog",
+      "family": "packaged-user-drinks",
+      "packageChoice": "US 1 qt gable-top carton",
+      "references": [
+        {
+          "pageUrl": "https://www.kroger.com/p/southern-comfort-vanilla-spice-flavored-egg-nog/0085225100002",
+          "imageUrl": "https://www.kroger.com/product/images/large/front/0085225100002",
+          "observations": "Gable-top carton, cream upper panel with the boxed SOUTHERN COMFORT mark, maroon lower panel with Vanilla Spice EGGNOG and a glass with a cinnamon stick.",
+          "inspectedAt": "2026-12-23",
+          "visuallyInspected": true
+        }
+      ],
+      "uncertainty": "Representative package. Brand lettering and decorative details are simplified for tile-size recognition.",
+      "status": "needs-review",
+      "bevId": "af10717a-1234-4c17-8c46-bc42d9b8dbfd",
+      "name": "Southern Comfort Vanilla Spice Eggnog",
+      "brand": "Southern Comfort",
+      "isStarter": false,
+      "styleVersion": "bevi-dimensional-v1",
+      "assets": {
+        "svg": "svg/southern-comfort-vanilla-spice-eggnog.svg",
+        "portableSvg": "portable-svg/southern-comfort-vanilla-spice-eggnog.svg",
+        "png": "png/southern-comfort-vanilla-spice-eggnog.png",
+        "svgSha256": "c9bb0771b55761253707e4f8455f52eb6db6a41208eb0b4aef859b1c74a3d7d6",
+        "portableSvgSha256": "f10512e0751500722e870728b6800683b7715c8601d16a4013e10ec49b0e2535",
+        "pngSha256": "0b4dd3114538289d891c7709ec3cd48ccc8205031a38c8fde5a3fd366977be24",
+        "pngBytes": 60658
+      },
+      "sourceModule": "scripts/icons/families/packaged-user-drinks.mjs"
     },
     {
       "slug": "martinellis-sparkling-cider",
@@ -11914,6 +12875,37 @@
         "pngBytes": 170507
       },
       "sourceModule": "scripts/icons/families/redraw-squirt-vernors-crush-sunkist.mjs"
+    },
+    {
+      "slug": "starbucks-nitro-cold-brew-black",
+      "family": "packaged-user-drinks",
+      "packageChoice": "US 9.6 fl oz can",
+      "references": [
+        {
+          "pageUrl": "https://www.kroger.com/p/starbucks-premium-unsweetened-black-nitro-cold-brew-iced-coffee-can/0001200019286",
+          "imageUrl": "https://www.kroger.com/product/images/large/front/0001200019286",
+          "observations": "Black can, gold hexagon outline around the green siren, white NITRO COLD BREW, Unsweetened Black band at the top.",
+          "inspectedAt": "2026-12-23",
+          "visuallyInspected": true
+        }
+      ],
+      "uncertainty": "Representative package. Brand lettering and decorative details are simplified for tile-size recognition.",
+      "status": "needs-review",
+      "bevId": "cbfaddde-f93a-496e-b204-57974138be77",
+      "name": "Starbucks Nitro Cold Brew Black Unsweetened",
+      "brand": "Starbucks",
+      "isStarter": false,
+      "styleVersion": "bevi-dimensional-v1",
+      "assets": {
+        "svg": "svg/starbucks-nitro-cold-brew-black.svg",
+        "portableSvg": "portable-svg/starbucks-nitro-cold-brew-black.svg",
+        "png": "png/starbucks-nitro-cold-brew-black.png",
+        "svgSha256": "b7fb2935e7609af2e045122d1e1066ff82e11782c72e0c47cc2fb30968688e17",
+        "portableSvgSha256": "039db4e944373d49f19a503e7db32251ee0220128b5f51803f3b70613fbe7283",
+        "pngSha256": "c3918a35693d973e6c11e3db1e62685284e3bd15378cd8a636c3090ffbdccc98",
+        "pngBytes": 109334
+      },
+      "sourceModule": "scripts/icons/families/packaged-user-drinks.mjs"
     },
     {
       "slug": "starry-lemon-lime",
@@ -12737,6 +13729,37 @@
       "sourceModule": "scripts/icons/families/sparkling-bottles.mjs"
     },
     {
+      "slug": "trader-joes-very-green-smoothie",
+      "family": "packaged-user-drinks",
+      "packageChoice": "16 fl oz square-shouldered bottle",
+      "references": [
+        {
+          "pageUrl": "https://world.openfoodfacts.org/product/00161954",
+          "imageUrl": "https://images.openfoodfacts.org/images/products/000/000/016/1954/front_en.39.full.jpg",
+          "observations": "Dark green smoothie, green cap, red TRADER JOE’S strip over a yellow-green label reading VERY GREEN 100% Juice Smoothie.",
+          "inspectedAt": "2026-12-23",
+          "visuallyInspected": true
+        }
+      ],
+      "uncertainty": "Representative package. Brand lettering and decorative details are simplified for tile-size recognition.",
+      "status": "needs-review",
+      "bevId": "dd08c234-25af-4fa6-95a0-3c8d60a35e72",
+      "name": "Trader Joe’s Very Green 100% Juice Smoothie",
+      "brand": "Trader Joe’s",
+      "isStarter": false,
+      "styleVersion": "bevi-dimensional-v1",
+      "assets": {
+        "svg": "svg/trader-joes-very-green-smoothie.svg",
+        "portableSvg": "portable-svg/trader-joes-very-green-smoothie.svg",
+        "png": "png/trader-joes-very-green-smoothie.png",
+        "svgSha256": "dec0462d0b25e61a141087faf36c9d73a5b15e35442a9a5f62f57d3bc051c5e5",
+        "portableSvgSha256": "7bbfe1e3afba79e106b6bc211911c231fd088cbcfc14e1455590245f28eb1635",
+        "pngSha256": "3b2d0e113cc4cdea113fe4a7e865f1f3da218208c6ba9ce6abc98e07830a6440",
+        "pngBytes": 67939
+      },
+      "sourceModule": "scripts/icons/families/packaged-user-drinks.mjs"
+    },
+    {
       "slug": "truly-wild-berry",
       "family": "truly-slim-can",
       "packageChoice": "Current US Truly Hard Seltzer Wild Berry 12 fl oz (355 mL) slim can, standard artwork from the manufacturer product page. The image the rejected batch recorded (Gopuff) is a U.S. Soccer co-branded promotional can and was used only as a straight-on check of the shared layout; its crest, stars, blue halftone and sponsor line are not drawn.",
@@ -12797,6 +13820,68 @@
         "pngBytes": 117558
       },
       "sourceModule": "scripts/icons/families/redraw-white-claw-truly.mjs"
+    },
+    {
+      "slug": "turia-marzen",
+      "family": "packaged-user-drinks",
+      "packageChoice": "Brown glass bottle",
+      "references": [
+        {
+          "pageUrl": "https://thedieline.com/turia-marzen-html-2/",
+          "imageUrl": "https://thedieline.com/wp-content/uploads/2018/10/9d0309b9-b76d-43ee-af30-ea67bc7deb25_08_29_13_turiamarzen_1.jpg",
+          "observations": "Brown bottle, black neck foil, cream oval label with a gold castle, black TURIA, red Märzen script and Valencia 1935.",
+          "inspectedAt": "2026-12-23",
+          "visuallyInspected": true
+        }
+      ],
+      "uncertainty": "Representative package. Brand lettering and decorative details are simplified for tile-size recognition.",
+      "status": "needs-review",
+      "bevId": "57e8dfa9-e8ea-43b8-b1b9-5be5d6608a6e",
+      "name": "Turia Märzen",
+      "brand": "Turia Marzen",
+      "isStarter": false,
+      "styleVersion": "bevi-dimensional-v1",
+      "assets": {
+        "svg": "svg/turia-marzen.svg",
+        "portableSvg": "portable-svg/turia-marzen.svg",
+        "png": "png/turia-marzen.png",
+        "svgSha256": "c5c1560521561f9d8fa4f584eb10531227fee3d2c500c0bfdb7a4b76cc2d0361",
+        "portableSvgSha256": "6e696a4cd29c2e61acfaad42f5adde00c63724869e59a14482e54028d391cbcc",
+        "pngSha256": "0c3ba76cbf8ff56030dcec5e9139aa2c17f782877866e1d555f58ecd26d42dc6",
+        "pngBytes": 74512
+      },
+      "sourceModule": "scripts/icons/families/packaged-user-drinks.mjs"
+    },
+    {
+      "slug": "uludag-gazoz-orange",
+      "family": "packaged-user-drinks",
+      "packageChoice": "250 mL glass bottle",
+      "references": [
+        {
+          "pageUrl": "https://world.openfoodfacts.org/product/4262505160023",
+          "imageUrl": "https://images.openfoodfacts.org/images/products/426/250/516/0023/front_de.25.400.jpg",
+          "observations": "Clear glass bottle of orange soda, red crown cap, red oval label with a white mountain and ULUDAĞ. The reference shows the can; the drawing follows the 250 mL bottle.",
+          "inspectedAt": "2026-12-23",
+          "visuallyInspected": true
+        }
+      ],
+      "uncertainty": "Representative package. Brand lettering and decorative details are simplified for tile-size recognition.",
+      "status": "needs-review",
+      "bevId": "3d2bb8db-df43-4a08-be8b-b2022ac11df1",
+      "name": "Uludağ Gazoz Orange",
+      "brand": "ULÚ DAG GAZOZ",
+      "isStarter": false,
+      "styleVersion": "bevi-dimensional-v1",
+      "assets": {
+        "svg": "svg/uludag-gazoz-orange.svg",
+        "portableSvg": "portable-svg/uludag-gazoz-orange.svg",
+        "png": "png/uludag-gazoz-orange.png",
+        "svgSha256": "82d9865347458cfb957f4491e93ac2f18c2eff4edc81c4955ce12995fbb4d4fc",
+        "portableSvgSha256": "db332ce1acaf6ad1be7024076e0017c6b9255417d25059bd9a155b30173c6a8a",
+        "pngSha256": "f9df8c4cf1e44613725a97d85522184ffc0c9f402841cf33adeb958fe3832f95",
+        "pngBytes": 71335
+      },
+      "sourceModule": "scripts/icons/families/packaged-user-drinks.mjs"
     },
     {
       "slug": "v8-v-fusion-strawberry-banana",
@@ -13104,6 +14189,37 @@
         "pngBytes": 130305
       },
       "sourceModule": "scripts/icons/families/sparkling-expansion.mjs"
+    },
+    {
+      "slug": "wet-hydration-peach-pineapple",
+      "family": "packaged-user-drinks",
+      "packageChoice": "US 12 fl oz slim can",
+      "references": [
+        {
+          "pageUrl": "https://www.vitaminshoppe.com/p/wellness-water-peach-pineapple-12-drink-s/wet-16795",
+          "imageUrl": "https://s7d2.scene7.com/is/image/VitaminShoppe/2708576_set",
+          "observations": "Lime-green slim can with a white base, white hydration and black wet set vertically, pineapple and peach slices.",
+          "inspectedAt": "2026-12-23",
+          "visuallyInspected": true
+        }
+      ],
+      "uncertainty": "Representative package. Brand lettering and decorative details are simplified for tile-size recognition.",
+      "status": "needs-review",
+      "bevId": "775b8625-dd69-45a4-a073-7b16623a8333",
+      "name": "Wet Hydration Peach Pineapple",
+      "brand": "Wet Hydration",
+      "isStarter": false,
+      "styleVersion": "bevi-dimensional-v1",
+      "assets": {
+        "svg": "svg/wet-hydration-peach-pineapple.svg",
+        "portableSvg": "portable-svg/wet-hydration-peach-pineapple.svg",
+        "png": "png/wet-hydration-peach-pineapple.png",
+        "svgSha256": "4f82f31416cfeae86c2571b62123a5d519c8629701ff046185915a95b4a9025a",
+        "portableSvgSha256": "5e4211145826fc549a4f6ae29678acdf3b5cc78ecbf7f4a9492b837c56d86f02",
+        "pngSha256": "b697481cb4e37fdce04cbb890e139fc68becd545af961f2f6445116b001dc1e3",
+        "pngBytes": 71204
+      },
+      "sourceModule": "scripts/icons/families/packaged-user-drinks.mjs"
     },
     {
       "slug": "white-claw-black-cherry",
