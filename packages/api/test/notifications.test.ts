@@ -136,7 +136,7 @@ describe('notifications.list', () => {
   it('calls get_notifications with the limit and no cursor on page 1', async () => {
     const log: RpcCall[] = [];
     await createNotificationsApi(fakeClient(log, () => ({ data: [], error: null }))).list({ limit: 5 });
-    expect(log).toEqual([{ fn: 'get_notifications', args: { p_limit: 5, p_before_id: null } }]);
+    expect(log).toEqual([{ fn: 'get_notifications', args: { p_limit: 5, p_before_id: null, p_all_kinds: true } }]);
   });
 
   it('maps a follow row: one actor with isFollowing, no post, no Bev, no comment', async () => {
@@ -208,7 +208,7 @@ describe('notifications.list', () => {
     expect(page.nextCursor).not.toBeNull();
     expect(decodeCursor(page.nextCursor)).toEqual({ beforeId: 50 });
     await api.list({ limit: 2, cursor: page.nextCursor! });
-    expect(log[1]).toEqual({ fn: 'get_notifications', args: { p_limit: 2, p_before_id: 50 } });
+    expect(log[1]).toEqual({ fn: 'get_notifications', args: { p_limit: 2, p_before_id: 50, p_all_kinds: true } });
   });
 
   it('a short page ends the list', async () => {
@@ -222,6 +222,35 @@ describe('notifications.list', () => {
     await api.list({ cursor: 'not-a-cursor' });
     await api.list({ cursor: encodeCursor({ beforeId: 'drop table' }) });
     expect(log.map((c) => c.args?.p_before_id)).toEqual([null, null]);
+  });
+
+  it('a backend from before 3.30.0 is asked again without p_all_kinds (20261222000200)', async () => {
+    const log: RpcCall[] = [];
+    const api = createNotificationsApi(
+      fakeClient(log, (call) => (call.args?.p_all_kinds ? { data: null, error: NO_SUCH_FUNCTION } : { data: [followRow], error: null })),
+    );
+    expect((await api.list()).items).toHaveLength(1);
+    expect(log.map((c) => c.args)).toEqual([
+      { p_limit: 20, p_before_id: null, p_all_kinds: true },
+      { p_limit: 20, p_before_id: null },
+    ]);
+  });
+
+  it('reads a reply and a grouped comment like (3.30.0)', async () => {
+    const api = createNotificationsApi(
+      fakeClient([], () => ({
+        data: [
+          { ...followRow, id: 2, kind: 'reply', feed_event_id: 9, comment_id: 31, comment_body: 'same' },
+          { ...followRow, id: 1, kind: 'comment_like', actor_count: 3, feed_event_id: 9, comment_id: 30, comment_body: 'so good' },
+        ],
+        error: null,
+      })),
+    );
+    const { items } = await api.list();
+    expect(items.map((n) => [n.kind, n.comment, n.postId])).toEqual([
+      ['reply', { id: '31', body: 'same' }, '9'],
+      ['comment_like', { id: '30', body: 'so good' }, '9'],
+    ]);
   });
 
   it('a backend without the inbox answers an empty page', async () => {
@@ -250,7 +279,7 @@ describe('notifications.unreadCount', () => {
     const log: RpcCall[] = [];
     const api = createNotificationsApi(fakeClient(log, () => ({ data: 3, error: null })));
     expect(await api.unreadCount()).toBe(3);
-    expect(log.map((c) => c.fn)).toEqual(['get_unread_notification_count']);
+    expect(log).toEqual([{ fn: 'get_unread_notification_count', args: { p_all_kinds: true } }]);
   });
 
   it('is 0 from a backend without the inbox', async () => {

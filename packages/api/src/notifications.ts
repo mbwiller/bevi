@@ -86,7 +86,12 @@ export function createNotificationsApi(client: SupabaseClient): NotificationsApi
       // `decodeCursor` treats one it cannot even parse.
       const beforeId = cursor && Number.isSafeInteger(cursor.beforeId) && cursor.beforeId > 0 ? cursor.beforeId : null;
 
-      const { data, error } = await client.rpc('get_notifications', { p_limit: limit, p_before_id: beforeId });
+      // 3.30.0: p_all_kinds adds 'reply' and 'comment_like'. A backend from before 20261222000200
+      // has no such parameter (PGRST202), so ask again the old way rather than show nothing.
+      let { data, error } = await client.rpc('get_notifications', { p_limit: limit, p_before_id: beforeId, p_all_kinds: true });
+      if (error && isMissingFunction(error)) {
+        ({ data, error } = await client.rpc('get_notifications', { p_limit: limit, p_before_id: beforeId }));
+      }
       if (error) {
         if (isMissingFunction(error)) return { items: [], nextCursor: null };
         throw mapError(error);
@@ -102,7 +107,9 @@ export function createNotificationsApi(client: SupabaseClient): NotificationsApi
 
     async unreadCount(): Promise<number> {
       await requireUserId(client);
-      const { data, error } = await client.rpc('get_unread_notification_count');
+      // As in `list`: every kind, or the old call on a backend that predates p_all_kinds.
+      let { data, error } = await client.rpc('get_unread_notification_count', { p_all_kinds: true });
+      if (error && isMissingFunction(error)) ({ data, error } = await client.rpc('get_unread_notification_count'));
       if (error) {
         if (isMissingFunction(error)) return 0;
         throw mapError(error);

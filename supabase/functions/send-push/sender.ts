@@ -3,7 +3,7 @@
 // test.ts with an injected `fetch` and env; index.ts is only the Deno.serve
 // shell around `createSender`.
 
-export type PushKind = 'follow' | 'like' | 'comment' | 'post';
+export type PushKind = 'follow' | 'like' | 'comment' | 'post' | 'reply' | 'comment_like';
 
 /** One row of `claim_push_batch()` (20261127000100, section 6a). */
 export interface ClaimedPush {
@@ -97,7 +97,17 @@ function handleOf(row: Pick<ClaimedPush, 'actor_handle'>): string {
 
 /** "a liked your X", "a and b liked your X", "a, b and 1 other liked your X", "a, b and 3 others ...". */
 export function likeSentence(handles: readonly string[], bev: string | null): string {
-  const what = `your ${bev ?? 'post'}`;
+  return likedSentence(handles, `your ${bev ?? 'post'}`);
+}
+
+/** 3.30.0: "a liked your comment: so good", grouped like likeSentence. */
+export function commentLikeSentence(handles: readonly string[], commentBody: string | null): string {
+  const head = likedSentence(handles, 'your comment');
+  const quote = truncate(oneLine(commentBody ?? ''), COMMENT_QUOTE_MAX);
+  return quote ? `${head}: ${quote}` : head;
+}
+
+function likedSentence(handles: readonly string[], what: string): string {
   const [a, b] = handles;
   if (handles.length <= 1) return `${a ?? 'Someone'} liked ${what}`;
   if (handles.length === 2) return `${a} and ${b} liked ${what}`;
@@ -121,8 +131,15 @@ export function sentence(row: ClaimedPush): string {
     }
     case 'post':
       return `${who} Bev'd ${bev ?? 'a Bev'}`;
+    case 'reply': {
+      const quote = truncate(oneLine(row.comment_body ?? ''), COMMENT_QUOTE_MAX);
+      const head = `${who} replied to your comment`;
+      return quote ? `${head}: ${quote}` : head;
+    }
+    case 'comment_like':
+      return commentLikeSentence([who], row.comment_body);
     default:
-      // Unreachable: push_outbox's check allows the four kinds above.
+      // Unreachable: push_outbox's check allows the six kinds above.
       return `${who} has something new for you`;
   }
 }
@@ -133,6 +150,8 @@ export function routeFor(row: Pick<ClaimedPush, 'kind' | 'actor_id' | 'feed_even
     case 'follow':
       return `/user/${row.actor_id}`;
     case 'comment':
+    case 'reply':
+    case 'comment_like':
       return `/post/${row.feed_event_id}?comments=1`;
     case 'like':
     case 'post':
@@ -144,8 +163,8 @@ export function routeFor(row: Pick<ClaimedPush, 'kind' | 'actor_id' | 'feed_even
 
 /**
  * The claimed rows as pushes. Every like on one post for one recipient in this
- * batch is ONE push, newest liker first, and settles all of their rows; every
- * other row is a push of its own. Tokens that are not Expo push tokens are
+ * batch is ONE push, newest liker first, and settles all of their rows, and so
+ * is every like on one comment; every other row is a push of its own. Tokens that are not Expo push tokens are
  * dropped (the table's check makes that unreachable; this keeps a bad row from
  * reaching Expo at all).
  *
@@ -160,7 +179,14 @@ export function planBatch(rows: readonly ClaimedPush[]): { plans: PlannedPush[];
   for (const row of rows) {
     try {
       if (row.kind === 'like' && row.feed_event_id !== null) {
-        const key = `${row.recipient_id}:${row.feed_event_id}`;
+        const key = `${row.recipient_id}:post:${row.feed_event_id}`;
+        const group = likeGroups.get(key);
+        if (group) group.push(row);
+        else likeGroups.set(key, [row]);
+        continue;
+      }
+      if (row.kind === 'comment_like' && row.comment_id !== null) {
+        const key = `${row.recipient_id}:comment:${row.comment_id}`;
         const group = likeGroups.get(key);
         if (group) group.push(row);
         else likeGroups.set(key, [row]);
@@ -190,7 +216,7 @@ export function planBatch(rows: readonly ClaimedPush[]): { plans: PlannedPush[];
         plan: {
           outboxIds: group.map((r) => r.id).sort((x, y) => x - y),
           tokens: validTokens(head.tokens),
-          body: likeSentence(handles, bevDisplayName(head)),
+          body: head.kind === 'comment_like' ? commentLikeSentence(handles, head.comment_body) : likeSentence(handles, bevDisplayName(head)),
           badge: Math.max(...group.map(badgeOf)),
           url: routeFor(head),
         },

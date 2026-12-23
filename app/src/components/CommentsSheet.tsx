@@ -1,20 +1,23 @@
 import type { Comment, Profile } from '@bevi/shared';
 import { FlashList, type FlashListRef } from '@shopify/flash-list';
-import { useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Platform, Pressable, StyleSheet, Text, TextInput, View, type LayoutChangeEvent, type NativeScrollEvent, type NativeSyntheticEvent, type TextStyle } from 'react-native';
-import { useSharedValue } from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSequence, withTiming } from 'react-native-reanimated';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 
 import { Announce } from './Announce';
+import { formatCount } from '@/lib/format';
+import { lightHaptic } from '@/lib/haptics';
 import { formatRelativeTime } from '@/lib/time';
 import { useKeyboardInset } from '@/lib/useKeyboardInset';
-import { radius, size, spacing, type, useTheme } from '@/theme';
+import { MAX_FONT_SCALE_DENSE, motion, radius, size, spacing, type, useTheme } from '@/theme';
 
 import { Avatar } from './Avatar';
 import { EmptyState } from './EmptyState';
 import { ErrorState } from './ErrorState';
 import { IconButton } from './IconButton';
-import { TARGET_MIN } from './HitTarget';
+import { HitTarget, TARGET_MIN } from './HitTarget';
+import { Icon } from './Icon';
 import { Skeleton } from './Skeleton';
 import { Sheet, SheetScrollView } from './Sheet';
 
@@ -32,16 +35,34 @@ const characters = (n: number) => `${n} character${n === 1 ? '' : 's'}`;
 
 export interface CommentsSheetProps {
   open?: boolean;
-  /** The thread, oldest first (the newest sits just above the composer). */
+  /**
+   * The post's top-level comments, oldest first (the newest sits just above the composer). Each one's
+   * replies are hidden behind "View N replies" (its `replyCount`) until it is in `openThreads`.
+   */
   comments?: Comment[];
+  /** The replies of each open thread, by top-level comment id, oldest first. */
+  replies?: Readonly<Record<string, readonly Comment[] | undefined>>;
+  /** The top-level comments whose replies show ("Hide replies" under them). */
+  openThreads?: readonly string[];
+  /** Open threads whose replies are still loading ("Loading replies…"). */
+  loadingThreads?: readonly string[];
+  /** Opens or closes one thread's replies ("View N replies" / "Hide replies"). */
+  onToggleThread?: (commentId: string) => void;
+  /**
+   * Likes or unlikes a comment (the heart at the end of every row). Without it no row has a heart, but
+   * "N likes" still shows.
+   */
+  onLike?: (comment: Comment) => void;
   /** The viewer: the composer's avatar, and "Delete" on their own comments. */
   me?: Pick<Profile, 'id' | 'displayName' | 'avatarUrl'>;
   onClose?: () => void;
   /**
-   * Posts the trimmed draft. The composer clears when it returns or resolves to anything but
-   * `false`; `false` (the post failed) keeps the text to try again.
+   * Posts the trimmed draft: a new comment, or with `replyTo` a reply to that comment (a row's
+   * Reply, shown as "Replying to handle" over the composer). The composer clears, and leaves reply
+   * mode, when it returns or resolves to anything but `false`; `false` (the post failed) keeps the
+   * text and the reply to try again.
    */
-  onPost?: (body: string) => Promise<boolean> | boolean | void;
+  onPost?: (body: string, replyTo?: Comment) => Promise<boolean> | boolean | void;
   /** Deletes one of your comments, after an in-sheet confirm. */
   onDelete?: (id: string) => void;
   /**
@@ -78,6 +99,30 @@ const WRAP = (Platform.OS === 'web' ? { overflowWrap: 'anywhere' } : {}) as Text
 /** Within this far of the last comment, the thread counts as showing its end (pt). */
 const NEAR_END = 24;
 
+/** "1 like", "12 likes", "5k likes". */
+export function likesText(n: number): string {
+  return `${formatCount(n)} ${n === 1 ? 'like' : 'likes'}`;
+}
+
+/** "View 1 reply", "View 3 replies". */
+export function viewRepliesText(n: number): string {
+  return `View ${n} ${n === 1 ? 'reply' : 'replies'}`;
+}
+
+/** The avatar a reply row draws: smaller than a top-level comment's, as on Instagram. */
+const REPLY_AVATAR = 24;
+const COMMENT_AVATAR = 32;
+/** The heart on each row and its pop (LikeButton's, at the meta-line icon size). */
+const HEART = 16;
+const POP_SCALE = 1.2;
+/** A meta-line control's visual height (one caption line); HitTarget grows its tap area to 44pt. */
+const META_HEIGHT = type.caption.lineHeight;
+
+/** One line of the thread: a comment (top-level or a reply), or a thread's "View N replies" / "Hide replies". */
+type ThreadRow =
+  | { kind: 'comment'; key: string; comment: Comment; reply: boolean }
+  | { kind: 'toggle'; key: string; parent: Comment; open: boolean; count: number; loading: boolean };
+
 /**
  * The post's comments in a Sheet titled "Comments", Instagram-clean. It opens at 60% of the screen,
  * a little above the middle; its top drags up to the whole screen and back, and from either height
@@ -85,9 +130,16 @@ const NEAR_END = 24;
  * while it shows its first comment, and a drag up while the sheet is at 60%.
  *
  * The thread reads oldest at the top and newest just above the composer, like a chat. Each comment:
- * Avatar 32, the bold handle and a relative time in `textSecondary`, then the text; your own end in
- * "Delete" (44pt, `textSecondary`), which asks again inside the row, never in a browser dialog. No
- * likes on comments.
+ * Avatar 32, the bold handle and a relative time in `textSecondary`, then the text. Under it a meta line in `textSecondary`: "N likes" (from one), "Reply", and on
+ * your own "Delete", which asks again inside the row, never in a browser dialog; on someone else's,
+ * the More ellipsis. A heart at the row's end likes it: outline `textSecondary`, filled `primary`
+ * once liked, popping like the post's LikeButton.
+ *
+ * Replies (contract 3.30.0) thread one level deep under their top-level comment, indented past its
+ * avatar with a 24pt avatar of their own; a reply that answers someone starts with "@handle" in
+ * `primary`. A thread's replies stay folded behind "—— View N replies" until opened, then end in
+ * "—— Hide replies". Reply on any row puts the composer in reply mode: a "Replying to handle" bar
+ * with a ✕ above it, the placeholder "Reply to @handle…", and the keyboard up.
  *
  * The composer is the Sheet's footer, on the bottom edge of the screen at either height: your
  * Avatar 32, a pill "Add a comment…" and Post in `primary` (`textSecondary` and disabled while empty
@@ -104,6 +156,11 @@ const NEAR_END = 24;
 export function CommentsSheet({
   open = false,
   comments = [],
+  replies = {},
+  openThreads = [],
+  loadingThreads = [],
+  onToggleThread,
+  onLike,
   me,
   onClose,
   onPost,
@@ -124,7 +181,9 @@ export function CommentsSheet({
   const [draft, setDraft] = useState('');
   const [focused, setFocused] = useState(false);
   const [confirming, setConfirming] = useState<string | null>(null);
-  const list = useRef<FlashListRef<Comment>>(null);
+  const [replyTo, setReplyTo] = useState<Comment | null>(null);
+  const input = useRef<TextInput>(null);
+  const list = useRef<FlashListRef<ThreadRow>>(null);
   // Focus follows the delete confirm: into its Cancel when it opens, back to the row's Delete after
   // Cancel, so a keyboard or screen-reader user never drops to the page body.
   const cancelRef = useRef<View>(null);
@@ -151,6 +210,7 @@ export function CommentsSheet({
     if (!open) return;
     setDraft('');
     setConfirming(null);
+    setReplyTo(null);
   }, [open]);
 
   const body = draft.trim();
@@ -208,26 +268,137 @@ export function CommentsSheet({
 
   const post = async () => {
     if (!canPost) return;
-    const result = onPost?.(body);
+    const result = onPost?.(body, replyTo ?? undefined);
     const ok = result instanceof Promise ? await result : result;
-    if (ok !== false) setDraft('');
+    if (ok !== false) {
+      setDraft('');
+      setReplyTo(null);
+    }
   };
 
-  const renderComment = ({ item }: { item: Comment }) => {
+  const startReply = (comment: Comment) => {
+    setReplyTo(comment);
+    input.current?.focus();
+  };
+
+  // The thread as the list draws it: each top-level comment, then (open) its replies and "Hide
+  // replies", or (folded, with replies) "View N replies".
+  const rows = useMemo(() => {
+    const out: ThreadRow[] = [];
+    for (const c of comments) {
+      out.push({ kind: 'comment', key: c.id, comment: c, reply: false });
+      const isOpen = openThreads.includes(c.id);
+      const shown = isOpen ? (replies[c.id] ?? []) : [];
+      for (const r of shown) out.push({ kind: 'comment', key: r.id, comment: r, reply: true });
+      const count = Math.max(c.replyCount, shown.length);
+      if (count > 0) {
+        out.push({ kind: 'toggle', key: `toggle-${c.id}`, parent: c, open: isOpen, count, loading: isOpen && loadingThreads.includes(c.id) });
+      }
+    }
+    return out;
+  }, [comments, replies, openThreads, loadingThreads]);
+
+  const renderToggle = (row: Extract<ThreadRow, { kind: 'toggle' }>) => {
+    const label = row.open ? (row.loading ? 'Loading replies…' : 'Hide replies') : viewRepliesText(row.count);
+    return (
+      <View style={styles.toggleRow}>
+        <Pressable
+          onPress={() => onToggleThread?.(row.parent.id)}
+          disabled={!onToggleThread || row.loading}
+          accessibilityRole="button"
+          accessibilityLabel={row.open ? `Hide replies to @${row.parent.author.handle}` : `${viewRepliesText(row.count)} to @${row.parent.author.handle}`}
+          accessibilityState={{ expanded: row.open, busy: row.loading }}
+          style={styles.toggle}
+          testID={`comment-thread-toggle-${row.parent.id}`}
+        >
+          <HitTarget height={META_HEIGHT} />
+          <View style={[styles.toggleRule, { backgroundColor: colors.borderStrong }]} />
+          <Text {...DENSE} style={[type.caption, styles.strong, { color: colors.textSecondary }]}>
+            {label}
+          </Text>
+        </Pressable>
+      </View>
+    );
+  };
+
+  const renderRow = ({ item: row }: { item: ThreadRow }) => {
+    if (row.kind === 'toggle') return renderToggle(row);
+    const item = row.comment;
     const mine = !!me && item.author.id === me.id;
     const asking = confirming === item.id;
     const busy = deleting.includes(item.id);
+    const meta = [type.caption, styles.strong, { color: colors.textSecondary }];
     return (
-      <View style={styles.row} testID={`comment-row-${item.id}`}>
-        <Avatar name={item.author.displayName || item.author.handle} src={item.author.avatarUrl ?? undefined} size={32} />
+      <View style={[styles.row, row.reply && styles.replyRow]} testID={`comment-row-${item.id}`}>
+        <Avatar
+          name={item.author.displayName || item.author.handle}
+          src={item.author.avatarUrl ?? undefined}
+          size={row.reply ? REPLY_AVATAR : COMMENT_AVATAR}
+        />
         <View style={styles.text}>
           <Text style={[type.body, { color: colors.text }]}>
             <Text style={styles.bold}>{item.author.handle}</Text>
             <Text style={{ color: colors.textSecondary }}>{`  ${formatRelativeTime(item.createdAt)}`}</Text>
           </Text>
           <Text style={[type.body, WRAP, { color: colors.text }]} testID="comment-body">
-            {item.body}
+            {item.replyTo
+              ? [
+                  <Text key="mention" style={[styles.bold, { color: colors.primary }]} testID="comment-mention">
+                    {`@${item.replyTo.handle} `}
+                  </Text>,
+                  item.body,
+                ]
+              : item.body}
           </Text>
+          {!asking ? (
+            <View style={styles.meta}>
+              {item.likeCount > 0 ? (
+                <Text {...DENSE} style={[type.caption, { color: colors.textSecondary }]} testID="comment-likes">
+                  {likesText(item.likeCount)}
+                </Text>
+              ) : null}
+              {onPost ? (
+                <Pressable
+                  onPress={() => startReply(item)}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Reply to @${item.author.handle}`}
+                  style={styles.metaButton}
+                >
+                  <HitTarget height={META_HEIGHT} />
+                  <Text {...DENSE} style={meta}>
+                    Reply
+                  </Text>
+                </Pressable>
+              ) : null}
+              {mine ? (
+                <Pressable
+                  ref={(el) => {
+                    if (el) deleteRefs.current.set(item.id, el);
+                    else deleteRefs.current.delete(item.id);
+                  }}
+                  onPress={() => setConfirming(item.id)}
+                  disabled={busy}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Delete your comment: ${item.body}`}
+                  accessibilityState={{ disabled: busy }}
+                  style={styles.metaButton}
+                >
+                  <HitTarget height={META_HEIGHT} />
+                  <Text {...DENSE} style={meta}>
+                    Delete
+                  </Text>
+                </Pressable>
+              ) : onMore ? (
+                <IconButton
+                  icon="ellipsis"
+                  size={HEART}
+                  label={`More actions, comment by @${item.author.handle}`}
+                  onPress={() => onMore(item)}
+                  style={styles.more}
+                />
+              ) : null}
+            </View>
+          ) : null}
           {asking ? (
             <View style={styles.confirm}>
               <Text style={[type.body, styles.confirmText, { color: colors.text }]} accessibilityLiveRegion="polite">
@@ -259,25 +430,7 @@ export function CommentsSheet({
             </View>
           ) : null}
         </View>
-        {mine && !asking ? (
-          <Pressable
-            ref={(el) => {
-              if (el) deleteRefs.current.set(item.id, el);
-              else deleteRefs.current.delete(item.id);
-            }}
-            onPress={() => setConfirming(item.id)}
-            disabled={busy}
-            accessibilityRole="button"
-            accessibilityLabel={`Delete your comment: ${item.body}`}
-            accessibilityState={{ disabled: busy }}
-            style={styles.textButton}
-          >
-            <Text style={[type.body, { color: colors.textSecondary }]}>Delete</Text>
-          </Pressable>
-        ) : null}
-        {!mine && onMore ? (
-          <IconButton icon="ellipsis" size={size.icon - spacing.xs} label={`More actions, comment by @${item.author.handle}`} onPress={() => onMore(item)} style={styles.more} />
-        ) : null}
+        {onLike ? <CommentHeart comment={item} onPress={() => onLike(item)} /> : null}
       </View>
     );
   };
@@ -313,10 +466,11 @@ export function CommentsSheet({
       <FlashList
         key={listKey}
         ref={list}
-        data={comments}
-        renderItem={renderComment}
-        keyExtractor={(c) => c.id}
-        extraData={`${confirming ?? ''}|${deleting.join(',')}|${me?.id ?? ''}|${onMore ? 'more' : ''}`}
+        data={rows}
+        renderItem={renderRow}
+        keyExtractor={(r) => r.key}
+        getItemType={(r) => (r.kind === 'toggle' ? 'toggle' : r.reply ? 'reply' : 'comment')}
+        extraData={`${confirming ?? ''}|${deleting.join(',')}|${me?.id ?? ''}|${onMore ? 'more' : ''}|${onLike ? 'like' : ''}`}
         ListHeaderComponent={earlier}
         // The first layout is when the end is known; later remounts (earlier comments) stay at the top.
         onLoad={listKey === 0 ? () => list.current?.scrollToEnd({ animated: false }) : undefined}
@@ -334,15 +488,25 @@ export function CommentsSheet({
 
   const composer = (
     <View style={{ paddingBottom: lift }} testID="comment-composer">
-      <View style={[styles.composer, { borderTopColor: colors.border }]}>
+      {replyTo ? (
+        <View style={[styles.replyBar, { backgroundColor: colors.input, borderTopColor: colors.border }]} testID="comment-reply-bar">
+          <Text {...DENSE} style={[type.caption, styles.replyBarText, { color: colors.textSecondary }]} numberOfLines={1}>
+            {'Replying to '}
+            <Text style={[styles.strong, { color: colors.text }]}>{replyTo.author.handle}</Text>
+          </Text>
+          <IconButton icon="x" size={HEART} label="Cancel reply" onPress={() => setReplyTo(null)} style={styles.replyCancel} />
+        </View>
+      ) : null}
+      <View style={[styles.composer, { borderTopColor: colors.border }, replyTo && styles.composerReplying]}>
         {me ? <Avatar name={me.displayName} src={me.avatarUrl ?? undefined} size={32} /> : null}
         <TextInput
+          ref={input}
           value={draft}
           onChangeText={setDraft}
           onSubmitEditing={() => void post()}
-          placeholder="Add a comment…"
+          placeholder={replyTo ? `Reply to @${replyTo.author.handle}…` : 'Add a comment…'}
           placeholderTextColor={colors.textSecondary}
-          accessibilityLabel="Add a comment"
+          accessibilityLabel={replyTo ? `Write a reply to @${replyTo.author.handle}` : 'Add a comment'}
           aria-invalid={left < 0 ? true : undefined}
           enterKeyHint="send"
           submitBehavior="submit"
@@ -394,6 +558,42 @@ export function CommentsSheet({
   );
 }
 
+/**
+ * A comment's like: a 16pt heart in a 44pt target at the row's end, outline `textSecondary` until
+ * liked, then filled `primary`. A press pops it to 1.2× and back in `fast` (transform only; Reduce
+ * Motion drops the pop), with a light haptic on a like.
+ */
+function CommentHeart({ comment, onPress }: { comment: Comment; onPress: () => void }) {
+  const { colors } = useTheme();
+  const reduced = useReducedMotion();
+  const scale = useSharedValue(1);
+  const pop = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
+  const liked = comment.likedByMe;
+  const press = () => {
+    if (!reduced) {
+      scale.value = withSequence(withTiming(POP_SCALE, { duration: motion.fast / 2 }), withTiming(1, { duration: motion.fast / 2 }));
+    }
+    if (!liked) lightHaptic();
+    onPress();
+  };
+  return (
+    <Pressable
+      onPress={press}
+      accessibilityRole="button"
+      accessibilityLabel={`${liked ? 'Unlike' : 'Like'} comment by @${comment.author.handle}${comment.likeCount > 0 ? `, ${likesText(comment.likeCount)}` : ''}`}
+      {...({ 'aria-pressed': liked } as object)}
+      style={styles.heart}
+      testID={`comment-like-${comment.id}`}
+    >
+      <Animated.View style={pop}>
+        <Icon name="heart" size={HEART} strokeWidth={2} filled={liked} color={liked ? colors.primary : colors.textSecondary} />
+      </Animated.View>
+    </Pressable>
+  );
+}
+
+const DENSE = { maxFontSizeMultiplier: MAX_FONT_SCALE_DENSE } as const;
+
 // bundle.css `.bv-comment-*` and `.bv-composer-*`.
 const styles = StyleSheet.create({
   fill: { flex: 1 },
@@ -404,8 +604,27 @@ const styles = StyleSheet.create({
   bold: { fontWeight: '700' },
   strong: { fontWeight: '600' },
   textButton: { ...TARGET_MIN, paddingHorizontal: spacing.xs },
-  // Hangs into the row's end so the glyph lines up with the gutter; the row's own vertical padding makes room.
-  more: { marginRight: -spacing.sm, marginVertical: -spacing.sm },
+  // A reply sits past its top-level comment's avatar and gap, as on Instagram.
+  replyRow: { marginLeft: COMMENT_AVATAR + spacing.md, gap: spacing.sm, paddingVertical: spacing.xs },
+  meta: { flexDirection: 'row', alignItems: 'center', columnGap: spacing.lg, marginTop: spacing.xs, minHeight: META_HEIGHT },
+  metaButton: { height: META_HEIGHT, justifyContent: 'center' },
+  // The ellipsis in the meta line: a 44pt IconButton that takes no more height than the line.
+  more: { marginVertical: -(size.target - META_HEIGHT) / 2, marginLeft: -spacing.md },
+  // Hangs into the row's end so the glyph lines up with the gutter.
+  heart: { ...TARGET_MIN, marginRight: -spacing.md, marginTop: -spacing.sm },
+  toggleRow: { marginLeft: COMMENT_AVATAR + spacing.md, paddingVertical: spacing.xs },
+  toggle: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, height: META_HEIGHT + spacing.sm, alignSelf: 'flex-start' },
+  toggleRule: { width: spacing.xxl, height: 1 },
+  replyBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingLeft: spacing.gutter,
+    borderTopWidth: 1,
+  },
+  replyBarText: { flex: 1, minWidth: 0 },
+  replyCancel: { marginRight: spacing.gutter - spacing.md },
+  composerReplying: { borderTopWidth: 0 },
   confirm: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', columnGap: spacing.sm },
   confirmText: { marginRight: spacing.xs },
   earlier: { minHeight: size.target, alignItems: 'center', justifyContent: 'center' },

@@ -2,7 +2,16 @@ import { useQueryClient } from '@tanstack/react-query';
 import { isApiError, type Comment } from '@bevi/shared';
 import { useEffect, useMemo, useState } from 'react';
 
-import { flattenPages, useAddComment, useComments, useMe, useRemoveComment } from '@/api/hooks';
+import {
+  flattenPages,
+  useAddComment,
+  useAddReply,
+  useCommentReplies,
+  useCommentThreads,
+  useMe,
+  useRemoveComment,
+  useToggleCommentLike,
+} from '@/api/hooks';
 import { keys } from '@/api/keys';
 import { CommentsSheet } from '@/components/CommentsSheet';
 
@@ -21,10 +30,12 @@ export interface PostCommentsSheetProps {
 const isGone = (e: unknown) => isApiError(e) && e.code === 'not_found';
 
 /**
- * CommentsSheet over a feed post's thread. `comments.list` pages come newest first; the sheet reads
- * oldest first, so the pages are flattened and reversed, and "Load earlier comments" at the top
- * fetches the next (older) page. Posting and deleting go through useAddComment / useRemoveComment,
- * which update the thread and the post in the feed.
+ * CommentsSheet over a feed post's comments, Instagram-style (contract 3.30.0). `comments.threads`
+ * pages its top-level comments newest first; the sheet reads oldest first, so the pages are
+ * flattened and reversed, and "Load earlier comments" at the top fetches the next (older) page. A
+ * thread's replies load when it is opened ("View N replies"), and posting a reply opens its thread.
+ * Posting, replying, liking and deleting go through useAddComment / useAddReply /
+ * useToggleCommentLike / useRemoveComment, which keep the threads and the post in the feed in step.
  */
 export function PostCommentsSheet({ eventId, onClose, onGone }: PostCommentsSheetProps) {
   // Keep showing the last post's thread while the sheet animates closed.
@@ -33,17 +44,34 @@ export function PostCommentsSheet({ eventId, onClose, onGone }: PostCommentsShee
   const qc = useQueryClient();
 
   const me = useMe();
-  const thread = useComments(shownId);
+  const thread = useCommentThreads(shownId);
   const add = useAddComment();
+  const addReply = useAddReply();
   const remove = useRemoveComment();
   const [error, setError] = useState<string | null>(null);
+  // The threads opened on this post, in the order they were opened.
+  const [openThreads, setOpenThreads] = useState<string[]>([]);
+  const replyQueries = useCommentReplies(openThreads);
+  const replies = useMemo(() => {
+    const out: Record<string, Comment[] | undefined> = {};
+    openThreads.forEach((id, i) => (out[id] = replyQueries[i]?.data));
+    return out;
+  }, [openThreads, replyQueries]);
+  const loadingThreads = openThreads.filter((_, i) => replyQueries[i]?.isPending);
+  const like = useToggleCommentLike({
+    onFailed: (_vars, e) => {
+      if (!isGone(e)) setError(commentErrorMessage('like', e));
+    },
+  });
   const [deleting, setDeleting] = useState<string[]>([]);
   // Someone else's comment whose More menu is open. Its sheet opens over this one, never in the root layout.
   const safety = useSafetyTarget();
 
-  // Each opening starts without the last one's error.
+  // Each opening starts without the last one's error, and with every thread folded.
   useEffect(() => {
-    if (eventId) setError(null);
+    if (!eventId) return;
+    setError(null);
+    setOpenThreads([]);
   }, [eventId]);
 
   const comments = useMemo(() => {
@@ -61,19 +89,27 @@ export function PostCommentsSheet({ eventId, onClose, onGone }: PostCommentsShee
   useEffect(() => {
     if (!gone || !shownId) return;
     // Drop the failed thread so the error can't greet a later opening.
-    qc.removeQueries({ queryKey: keys.comments(shownId) });
+    qc.removeQueries({ queryKey: keys.commentThreads(shownId) });
     onGone();
   }, [gone, shownId, onGone, qc]);
 
-  const post = async (body: string): Promise<boolean> => {
+  const post = async (body: string, replyTo?: Comment): Promise<boolean> => {
     if (!shownId) return false;
     setError(null);
     try {
-      await add.mutateAsync({ eventId: shownId, body });
+      if (replyTo) {
+        const reply = await addReply.mutateAsync({ eventId: shownId, commentId: replyTo.id, body });
+        const parent = reply.parentId;
+        // The reply shows where it went: its thread opens.
+        if (parent) setOpenThreads((open) => (open.includes(parent) ? open : [...open, parent]));
+      } else {
+        await add.mutateAsync({ eventId: shownId, body });
+      }
       return true;
     } catch (e) {
-      if (isGone(e)) onGone();
-      else setError(commentErrorMessage('post', e));
+      // A reply whose comment has gone is not the post going: say so and keep the draft.
+      if (isGone(e) && !replyTo) onGone();
+      else setError(commentErrorMessage(replyTo ? 'reply' : 'post', e));
       return false;
     }
   };
@@ -96,13 +132,18 @@ export function PostCommentsSheet({ eventId, onClose, onGone }: PostCommentsShee
     <CommentsSheet
       open={!!eventId}
       comments={comments}
+      replies={replies}
+      openThreads={openThreads}
+      loadingThreads={loadingThreads}
+      onToggleThread={(id) => setOpenThreads((open) => (open.includes(id) ? open.filter((x) => x !== id) : [...open, id]))}
+      onLike={(c) => like.mutate({ id: c.id, like: !c.likedByMe })}
       me={me.data}
       onClose={onClose}
       onPost={post}
       onDelete={(id) => void del(id)}
       onMore={(c) => safety.open({ kind: 'comment', id: c.id, author: c.author })}
       error={error}
-      posting={add.isPending}
+      posting={add.isPending || addReply.isPending}
       deleting={deleting}
       loading={thread.isPending && !!shownId}
       loadError={thread.isError && !thread.data && !isGone(thread.error) ? thread.error : undefined}

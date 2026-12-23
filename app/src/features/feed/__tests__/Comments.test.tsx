@@ -235,4 +235,82 @@ describe('comments', () => {
     await waitFor(() => expect(threadBodies()).toEqual(all));
     expect(within(sheet()).queryByRole('button', { name: 'Load earlier comments' })).toBeNull();
   });
+  // 3.30.0: likes and one-level replies, Instagram-style.
+
+  it('likes a comment from its heart: the count shows at once and the server has it; a second tap takes it back', async () => {
+    const post = await friendsPost();
+    await seed(post, 1);
+    await openFromBubble(post, 'Comment, 1 comment');
+    await waitFor(() => expect(threadBodies()).toEqual(['friend comment 1']));
+    const [comment] = (await api.comments.threads(post.id)).items;
+
+    await fireEvent.press(within(sheet()).getByRole('button', { name: `Like comment by @${FRIEND.handle}` }));
+    await waitFor(() => expect(within(sheet()).getByTestId('comment-likes').props.children).toBe('1 like'));
+    expect(within(sheet()).getByRole('button', { name: `Unlike comment by @${FRIEND.handle}, 1 like` })).toBeTruthy();
+    await waitFor(async () => expect((await api.comments.threads(post.id)).items[0]).toMatchObject({ id: comment!.id, likeCount: 1, likedByMe: true }));
+
+    await fireEvent.press(within(sheet()).getByRole('button', { name: `Unlike comment by @${FRIEND.handle}, 1 like` }));
+    await waitFor(() => expect(within(sheet()).queryByTestId('comment-likes')).toBeNull());
+    await waitFor(async () => expect((await api.comments.threads(post.id)).items[0]!.likedByMe).toBe(false));
+  });
+
+  it('replies from Reply: "Replying to" over the composer, then the thread opens with the reply under an @', async () => {
+    const post = await friendsPost();
+    await seed(post, 1);
+    await openFromBubble(post, 'Comment, 1 comment');
+    await waitFor(() => expect(threadBodies()).toEqual(['friend comment 1']));
+
+    await fireEvent.press(within(sheet()).getByRole('button', { name: `Reply to @${FRIEND.handle}` }));
+    expect(within(sheet()).getByTestId('comment-reply-bar')).toBeTruthy();
+    const input = within(sheet()).getByLabelText(`Write a reply to @${FRIEND.handle}`);
+    await fireEvent.changeText(input, 'agreed');
+    await fireEvent.press(within(sheet()).getByRole('button', { name: 'Post' }));
+
+    // The reply lands in its opened thread, answering FRIEND, and the composer is a comment box again.
+    await waitFor(() => expect(within(sheet()).getAllByTestId(/^comment-row-/)).toHaveLength(2));
+    const rows = within(sheet()).getAllByTestId(/^comment-row-/);
+    expect(within(rows[1]!).getByTestId('comment-mention').props.children).toBe(`@${FRIEND.handle} `);
+    expect(within(sheet()).queryByTestId('comment-reply-bar')).toBeNull();
+    expect(within(sheet()).getByLabelText('Add a comment').props.value).toBe('');
+    expect(within(sheet()).getByRole('button', { name: `Hide replies to @${FRIEND.handle}` })).toBeTruthy();
+
+    // The post counts the reply, but its inline list stays top-level, so it offers the whole thread.
+    await waitFor(() => expect(within(card(post)).getByRole('button', { name: 'Comment, 2 comments' })).toBeTruthy());
+    expect(within(card(post)).getByRole('button', { name: 'View all 2 comments' })).toBeTruthy();
+    const [thread] = (await api.comments.threads(post.id)).items;
+    expect(thread!.replyCount).toBe(1);
+    const [reply] = (await api.comments.replies(thread!.id)).items;
+    expect(reply).toMatchObject({ body: 'agreed', parentId: thread!.id, replyTo: { handle: FRIEND.handle } });
+  });
+
+  it('a thread with replies stays folded behind "View N replies" until opened, and folds again', async () => {
+    const post = await friendsPost();
+    await seed(post, 1);
+    const [top] = (await api.comments.threads(post.id)).items;
+    await api.comments.reply(top!.id, 'one');
+    await api.comments.reply(top!.id, 'two');
+
+    await openFromBubble(post, 'Comment, 3 comments');
+    await waitFor(() => expect(threadBodies()).toEqual(['friend comment 1']));
+    await fireEvent.press(within(sheet()).getByRole('button', { name: `View 2 replies to @${FRIEND.handle}` }));
+    await waitFor(() => expect(within(sheet()).getAllByTestId(/^comment-row-/)).toHaveLength(3));
+    await fireEvent.press(within(sheet()).getByRole('button', { name: `Hide replies to @${FRIEND.handle}` }));
+    await waitFor(() => expect(within(sheet()).getAllByTestId(/^comment-row-/)).toHaveLength(1));
+  });
+
+  it('deleting your comment takes its thread with it, on the post as in the sheet', async () => {
+    const post = await friendsPost();
+    const mine = await api.comments.add(post.id, 'my comment');
+    controls.signInAs(FRIEND.handle);
+    await api.comments.reply(mine.id, 'reply to you');
+    controls.signInAs(ME.handle);
+
+    await openFromBubble(post, 'Comment, 2 comments');
+    await waitFor(() => expect(threadBodies()).toEqual(['my comment']));
+    await fireEvent.press(within(sheet()).getByRole('button', { name: 'Delete your comment: my comment' }));
+    await fireEvent.press(within(sheet()).getByRole('button', { name: 'Delete comment' }));
+    await waitFor(() => expect(within(sheet()).queryAllByTestId(/^comment-row-/)).toHaveLength(0));
+    await waitFor(() => expect(within(card(post)).getByRole('button', { name: 'Comment' })).toBeTruthy());
+    expect(await serverCount(post)).toBe(0);
+  });
 });

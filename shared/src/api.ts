@@ -731,8 +731,41 @@ export interface CommentsApi {
    */
   add(eventId: string, body: string): Promise<Comment>;
 
-  /** Own comments only. Idempotent. @throws 'unauthorized', 'not_found'. */
+  /**
+   * Own comments only. Idempotent. Deleting a top-level comment deletes its replies too (3.30.0).
+   * @throws 'unauthorized', 'not_found'.
+   */
   remove(id: string): Promise<void>;
+
+  /**
+   * 3.30.0: a post's top-level comments, newest first, each with its `replyCount`. Unlike `list`,
+   * which returns every comment flat (kept for older builds), replies are left out: page them per
+   * thread with `replies`.
+   * @throws 'unauthorized', 'not_found' — post not visible.
+   */
+  threads(eventId: string, page?: PageParams): Promise<Page<Comment>>;
+
+  /**
+   * 3.30.0: one top-level comment's replies, OLDEST first (the reading order under it); the next
+   * page is newer.
+   * @throws 'unauthorized'; 'not_found' — the comment is gone, hidden, or is itself a reply.
+   */
+  replies(commentId: string, page?: PageParams): Promise<Page<Comment>>;
+
+  /**
+   * 3.30.0: replies to any comment. The reply joins the top-level comment's thread (`parentId`) and
+   * answers the author of the comment replied to (`replyTo`), unless that is the caller. Counts
+   * against the same hourly budget as `add`.
+   * @throws 'unauthorized'; 'not_found' — the comment is gone or hidden; 'validation' — empty or
+   *   over 280 characters; 'rate_limited'.
+   */
+  reply(commentId: string, body: string): Promise<Comment>;
+
+  /** 3.30.0: idempotent. Your own comments can be liked. @throws 'unauthorized', 'not_found', 'rate_limited'. */
+  like(commentId: string): Promise<void>;
+
+  /** 3.30.0: idempotent, and succeeds on a comment that has since gone. @throws 'unauthorized', 'rate_limited'. */
+  unlike(commentId: string): Promise<void>;
 }
 
 export interface LeaderboardApi {

@@ -122,6 +122,8 @@ export const REPORT_NOTE_MAX = 500;
 /**
  * What happened, in one row of the notifications inbox (T-31, contract 3.7.0),
  * mirrored from the check on `notifications.kind`: someone followed the
- * caller, liked one of the caller's posts, or commented on one.
+ * caller, liked one of the caller's posts, or commented on one. Since 3.30.0
+ * also: replied to one of the caller's comments ('reply'), or liked one
+ * ('comment_like').
  */
-export type NotificationKind = 'follow' | 'like' | 'comment';
+export type NotificationKind = 'follow' | 'like' | 'comment' | 'reply' | 'comment_like';

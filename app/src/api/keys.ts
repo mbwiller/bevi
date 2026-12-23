@@ -115,6 +115,14 @@ export const keys = {
   commentsAll: [...root, 'comments'] as const,
   /** A post's thread (`comments.list`, newest-first pages). */
   comments: (eventId: string) => [...root, 'comments', eventId] as const,
+  /** Every post's top-level threads (`comments.threads`, 3.30.0): the like and reply patches walk them all. */
+  commentThreadsAll: [...root, 'comments', 'threads'] as const,
+  /** A post's top-level comments (`comments.threads`, newest-first pages). */
+  commentThreads: (eventId: string) => [...root, 'comments', 'threads', eventId] as const,
+  /** Every expanded thread's replies. */
+  commentRepliesAll: [...root, 'comments', 'replies'] as const,
+  /** One top-level comment's replies (`comments.replies`), oldest first, whole. */
+  commentReplies: (commentId: string) => [...root, 'comments', 'replies', commentId] as const,
   /**
    * `feed.getExplore` (M-04). Not under `feed()`: an ExplorePost is not a FeedItem (no likes or
    * comments to patch), and a follow marks it stale rather than refetching it under the reader.

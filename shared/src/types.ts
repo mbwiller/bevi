@@ -548,6 +548,10 @@ export interface FeedItem {
    * inline without a second call; above seven the app collapses to "View all
    * N comments" (previewing some of these if it likes) and fetches the thread
    * with `comments.list`.
+   *
+   * Since 3.30.0 these are top-level comments only (replies stay in their
+   * thread), while `commentCount` still counts replies. So when it is larger
+   * than this list, some comments are replies the post does not show.
    */
   comments: Comment[];
   /**
@@ -569,11 +573,40 @@ export interface FeedItem {
   venue: Venue | null;
 }
 
+/**
+ * A comment on a post. Since contract 3.30.0 comments thread one level deep, as on Instagram: a
+ * top-level comment (`parentId` null) can have replies, and a reply to a reply joins the same
+ * thread rather than nesting further.
+ */
 export interface Comment {
   id: string;
   author: Profile;
+  /** The text as written. A reply's "@handle" is not in it: draw it from `replyTo`. */
   body: string;
   createdAt: string;
+  /** 3.30.0: the top-level comment this reply sits under; null on a top-level comment. */
+  parentId: string | null;
+  /**
+   * 3.30.0: whom a reply answers, drawn as "@handle" before its body. Null on a top-level comment
+   * and on a reply to the author's own comment. The handle is read live, so it follows a rename.
+   */
+  replyTo: CommentReplyTo | null;
+  /** 3.30.0: likes on this comment. */
+  likeCount: number;
+  /** 3.30.0: whether the caller has liked it. */
+  likedByMe: boolean;
+  /**
+   * 3.30.0: the replies the caller can see under a top-level comment ("View 3 replies"); always 0
+   * on a reply.
+   */
+  replyCount: number;
+}
+
+/** 3.30.0: the person a reply answers (`Comment.replyTo`). */
+export interface CommentReplyTo {
+  /** `Profile.id`. */
+  id: string;
+  handle: string;
 }
 
 export interface FeaturedBev {
@@ -788,22 +821,26 @@ export interface Notification {
   /** Whether any notification in the row is unread. */
   unread: boolean;
   /**
-   * Who did it, newest first: at most two, and exactly one for a follow or a
-   * comment. `isFollowing` is whether the caller follows them, so a follow
+   * Who did it, newest first: at most two, and exactly one for a follow, a
+   * comment or a reply. `isFollowing` is whether the caller follows them, so a follow
    * row can offer "Follow back". Never the caller.
    */
   actors: ProfileRow[];
   /**
    * How many people the row is about, so `actorCount - actors.length` is the
-   * "and N others". Never less than `actors.length`; 1 for a follow or a
-   * comment.
+   * "and N others". Never less than `actors.length`; 1 for a follow, a
+   * comment or a reply. Likes on one post, and (3.30.0) likes on one comment,
+   * are one row.
    */
   actorCount: number;
   /** The post liked or commented on (`FeedItem.id`, for `feed.getPost`); null for a follow. */
   postId: string | null;
   /** That post's Bev; null for a follow. */
   bev: BevSummary | null;
-  /** The comment, on a 'comment' row; null on the others. */
+  /**
+   * The comment: the one written on a 'comment' row, the reply on a 'reply' row, the comment liked
+   * on a 'comment_like' row (3.30.0); null on the others.
+   */
   comment: NotificationComment | null;
 }
 
