@@ -1,22 +1,14 @@
 {
   "summary": {
     "catalog": 390,
-    "authored": 413,
-    "pending": 11,
-    "liveOnlyAuthored": 34,
+    "authored": 449,
+    "pending": 8,
+    "liveOnlyAuthored": 67,
     "starterAuthored": 76,
     "starterTotal": 77,
     "livePostgresReconciled": false
   },
   "pending": [
-    {
-      "bevId": "11f52e23-5357-58c1-94df-02644a5e6f98",
-      "slug": "mountain-dew-spark",
-      "name": "Mountain Dew Spark",
-      "brand": "Mountain Dew",
-      "isStarter": false,
-      "status": "needs-reference"
-    },
     {
       "bevId": "29070fd5-1689-5eef-a7c5-5efec70cfdd9",
       "slug": "olipop-dr-wow",
@@ -42,14 +34,6 @@
       "status": "needs-reference"
     },
     {
-      "bevId": "1a6377c6-429a-5460-a883-03a59c42ae89",
-      "slug": "starbucks-frappuccino-mocha-light",
-      "name": "Frappuccino Mocha Light",
-      "brand": "Starbucks",
-      "isStarter": false,
-      "status": "needs-reference"
-    },
-    {
       "bevId": "b1822179-f0e2-5667-86d2-fa7128a0f78c",
       "slug": "bolthouse-farms-perfectly-protein-chocolate",
       "name": "Perfectly Protein Chocolate",
@@ -63,14 +47,6 @@
       "name": "Lipton Iced Tea",
       "brand": "Lipton",
       "isStarter": true,
-      "status": "needs-reference"
-    },
-    {
-      "bevId": "7fe7a045-cf4c-5673-a7c2-d19741ec8967",
-      "slug": "lipton-diet-green-tea",
-      "name": "Lipton Diet Green Tea",
-      "brand": "Lipton",
-      "isStarter": false,
       "status": "needs-reference"
     },
     {

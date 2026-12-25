@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 260" role="img" aria-labelledby="bev-pepsi-zero-sugar-wild-cherry-cream-title"><title id="bev-pepsi-zero-sugar-wild-cherry-cream-title">Pepsi Zero Sugar Wild Cherry &amp; Cream</title><defs>
+<linearGradient id="bev-pepsi-zero-sugar-wild-cherry-cream-metal"><stop stop-color="#aeb4b3"/><stop offset=".2" stop-color="#f8f8f1"/><stop offset=".48" stop-color="#d3d8d5"/><stop offset=".8" stop-color="#9ba5a1"/><stop offset="1" stop-color="#dce2dd"/></linearGradient>
+<linearGradient id="bev-pepsi-zero-sugar-wild-cherry-cream-glass"><stop stop-color="#fff" stop-opacity=".65"/><stop offset=".18" stop-color="#fff" stop-opacity=".12"/><stop offset=".65" stop-color="#fff" stop-opacity=".02"/><stop offset="1" stop-color="#75867c" stop-opacity=".35"/></linearGradient>
+<linearGradient id="bev-pepsi-zero-sugar-wild-cherry-cream-shade"><stop stop-color="#000" stop-opacity=".12"/><stop offset=".2" stop-color="#fff" stop-opacity=".16"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset=".86" stop-color="#000" stop-opacity=".14"/><stop offset="1" stop-color="#fff" stop-opacity=".09"/></linearGradient>
+<radialGradient id="bev-pepsi-zero-sugar-wild-cherry-cream-shadow"><stop stop-color="#3c372d" stop-opacity=".18"/><stop offset="1" stop-color="#3c372d" stop-opacity="0"/></radialGradient><linearGradient id="bev-pepsi-zero-sugar-wild-cherry-cream-body"><stop offset="0" stop-color="#0c0c10"/><stop offset="0.3333333333333333" stop-color="#3a3a44"/><stop offset="0.6666666666666666" stop-color="#1c1c24"/><stop offset="1" stop-color="#08080b"/></linearGradient><clipPath id="bev-pepsi-zero-sugar-wild-cherry-cream-can-clip"><path d="M56.5 30h87q0 10 6 17v174q-1 12-49.5 12t-49.5-12V47q6-7 6-17Z"/></clipPath></defs><ellipse cx="100" cy="239" rx="62.37" ry="11" fill="url(#bev-pepsi-zero-sugar-wild-cherry-cream-shadow)"/><path d="M56.5 30h87q0 10 6 17v174q-1 12-49.5 12t-49.5-12V47q6-7 6-17Z" fill="url(#bev-pepsi-zero-sugar-wild-cherry-cream-body)" stroke="#666760" stroke-opacity=".54"/>
+<g clip-path="url(#bev-pepsi-zero-sugar-wild-cherry-cream-can-clip)">
+<circle cx="100" cy="88" r="24" fill="#1a4ba8"/><path d="M76 88a24 24 0 0 1 48 0q-24-11-48 0Z" fill="#d7192a"/>
+<path d="M76 88q24-11 48 0-24 6-48 0Z" fill="#ffffff"/>
+<text x="100" y="134" text-anchor="middle" font-family="Arial,sans-serif" font-size="17" fill="#ffffff" font-weight="bold">PEPSI</text>
+<text x="100" y="154" text-anchor="middle" font-family="Arial,sans-serif" font-size="9" fill="#ffffff" font-weight="bold">ZERO SUGAR</text><text x="100" y="166" text-anchor="middle" font-family="Arial,sans-serif" font-size="6.4" fill="#e2283a" font-weight="bold">WILD CHERRY &amp; CREAM</text>
+<g transform="translate(98 184) scale(1.1)">
+<path d="M-9 10Q0 0 6-16q2 12 12 26" fill="none" stroke="#3f5f22" stroke-width="2.2"/>
+<path d="M6-16q15-5 18 6-12 3-18-6Z" fill="#3d7a2c"/>
+<circle cx="-9" cy="13" r="10" fill="#c41f34"/><circle cx="17" cy="14" r="9.5" fill="#8e1426"/>
+<path d="M-15 10q2-4 6-4m20 4q2-4 5-4" stroke="#ffd4dc" stroke-opacity=".7" stroke-width="2" stroke-linecap="round" fill="none"/></g><path d="M56.5 30h87q0 10 6 17v174q-1 12-49.5 12t-49.5-12V47q6-7 6-17Z" fill="url(#bev-pepsi-zero-sugar-wild-cherry-cream-shade)" opacity=".47"/></g>
+<ellipse cx="100" cy="30" rx="43.5" ry="5.4" fill="url(#bev-pepsi-zero-sugar-wild-cherry-cream-metal)" stroke="#8f9791"/>
+<ellipse cx="100" cy="29" rx="39.5" ry="3.5" fill="none" stroke="#f6f7e9"/>
+<ellipse cx="100" cy="29" rx="6" ry="1.8" fill="none" stroke="#777e77"/>
+<path d="M50.5 221q49.5 10 99 0v4q-49.5 15-99 0Z" fill="url(#bev-pepsi-zero-sugar-wild-cherry-cream-metal)"/></svg>

@@ -1,5 +1,11 @@
 # Beverage icon production checkpoint
 
+## Packaged drinks without artwork, 2026-12-23
+
+A read-only production query found 70 active Bevs without an icon. Thirty-six of them are packaged drinks that can be looked up: 33 user submissions (now live-only entries) and three catalog rows (Frappuccino Mocha Light, Mountain Dew Spark, Lipton Diet Green Tea). Each package was checked against the photo attached to its Bev and against the public product page and image in its reference; the photos themselves are not cited, as they are people's own. Where a page shows a different package than the one people drank (Coors Banquet's anniversary bottle, Einstök's bottle, the Uludağ Gazoz Orange can, Schweppes Zero Sugar mini cans), the drawing follows the photographed package and the reference says so. [Review sheet](review/packaged-user-drinks-2026-12-23.png).
+
+Skipped: café drinks and mixed cocktails; Bevs too vague to identify (Wheat Ale, La Colombe with no flavour, a glass of Estrella); VitaLife Gimme The Greens, the KitKat chocolate drink and Nomadica White, which have no product page with a front image this batch could reach; two Bloom Sparkling Energy rows that duplicate catalog Bevs; and three catalog rows whose names match no current product (Bolthouse Perfectly Protein Chocolate, Ghost x FaZe Berry, Monster Energy Juice Peachy Keen). The build has 449 icons; asset validation and the publisher dry run passed.
+
 ## Backlog published onto main, 2026-12-23
 
 The batches drawn from 2026-11-19 to 2026-11-28 were carried from the working checkout onto `main` and rebuilt with `main`'s later icons. Twelve slugs had been drawn on both sides (two Bloom Sparkling Energy flavours, four served wines, six boba drinks); `main`'s published versions stay and the duplicate recipes (`served-wine-and-boba.mjs`, the two Bloom rows of `production-packages.mjs`) are gone. Two live-only rows pointed user-made "Bloom Sparkling Energy" Bevs at those Bloom slugs; they are dropped here because the catalog now has those drinks, so those Bevs are duplicates to merge rather than to draw. The build has 413 icons; every one of the 357 published objects keeps its path, and 56 are new. Asset validation and the publisher dry run passed.

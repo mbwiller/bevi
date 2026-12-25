@@ -236,5 +236,236 @@
   "name": "matcha!!",
   "brand": "alphabet cafe",
   "isStarter": false
+ },
+ {
+  "slug": "founders-all-day-ipa",
+  "bevId": "2cde085b-3d61-4404-9049-6305f77260e8",
+  "name": "Founders All Day IPA",
+  "brand": "Founders",
+  "isStarter": false
+ },
+ {
+  "slug": "sambazon-amazon-energy-acai-berry",
+  "bevId": "a62607f4-fdc5-447b-abad-03e2dd981bb7",
+  "name": "Sambazon Amazon Energy A\u00e7a\u00ed Berry",
+  "brand": "Sambazon",
+  "isStarter": false
+ },
+ {
+  "slug": "bodyarmor-flash-iv-strawberry-kiwi",
+  "bevId": "66d72445-05ae-4e57-b4a8-f3df6c244c8a",
+  "name": "BODYARMOR Flash I.V. Strawberry Kiwi",
+  "brand": "BODYARMOR",
+  "isStarter": false
+ },
+ {
+  "slug": "celsius-sparkling-watermelon-lemonade",
+  "bevId": "d87d8879-cabc-4122-b0c9-9b4930ab68aa",
+  "name": "Celsius Sparkling Watermelon Lemonade",
+  "brand": "Celsius",
+  "isStarter": false
+ },
+ {
+  "slug": "olipop-cherry-vanilla",
+  "bevId": "2ad27bb9-3ead-4128-9785-7510e5c63f38",
+  "name": "Olipop Cherry Vanilla",
+  "brand": "Olipop",
+  "isStarter": false
+ },
+ {
+  "slug": "coors-banquet",
+  "bevId": "ec07cdc2-b3d4-4908-afd7-b53596db2df8",
+  "name": "Coors Banquet",
+  "brand": "Coors",
+  "isStarter": false
+ },
+ {
+  "slug": "core-power-chocolate-26g",
+  "bevId": "88811a0d-9ca3-4c6d-a620-0be7c2834c00",
+  "name": "Core Power Chocolate 26g Protein Shake",
+  "brand": "fairlife",
+  "isStarter": false
+ },
+ {
+  "slug": "roar-organic-mango-clementine",
+  "bevId": "764ca813-d2ca-492d-915a-123c3b802823",
+  "name": "Roar Organic Mango Clementine",
+  "brand": "Roar",
+  "isStarter": false
+ },
+ {
+  "slug": "angry-orchard-green-apple",
+  "bevId": "dfe7316c-523e-4f1f-9ca8-9aeb4e68b7e1",
+  "name": "Angry Orchard Green Apple",
+  "brand": "Angry Orchard",
+  "isStarter": false
+ },
+ {
+  "slug": "chobani-30g-protein-mango",
+  "bevId": "605a778b-2eca-4403-87af-3d939d8e233c",
+  "name": "Chobani 30g Protein Drink Mango",
+  "brand": "Chobani",
+  "isStarter": false
+ },
+ {
+  "slug": "starbucks-nitro-cold-brew-black",
+  "bevId": "cbfaddde-f93a-496e-b204-57974138be77",
+  "name": "Starbucks Nitro Cold Brew Black Unsweetened",
+  "brand": "Starbucks",
+  "isStarter": false
+ },
+ {
+  "slug": "olipop-cherry-cola",
+  "bevId": "6abc37f8-3c76-4d57-92bf-6d347e703121",
+  "name": "Olipop Cherry Cola",
+  "brand": "Olipop",
+  "isStarter": false
+ },
+ {
+  "slug": "olipop-crisp-apple",
+  "bevId": "35518059-c617-41aa-9f1e-c636256f5933",
+  "name": "Olipop Crisp Apple",
+  "brand": "Olipop",
+  "isStarter": false
+ },
+ {
+  "slug": "olipop-peaches-and-cream",
+  "bevId": "6a81fdb8-2ee3-4a49-8f26-3a893dec458f",
+  "name": "Olipop Peaches & Cream",
+  "brand": "Olipop",
+  "isStarter": false
+ },
+ {
+  "slug": "pepsi-zero-sugar-wild-cherry-cream",
+  "bevId": "4bc983e0-208d-4be3-9fbc-5eec89b445e9",
+  "name": "Pepsi Zero Sugar Wild Cherry & Cream",
+  "brand": "Pepsi",
+  "isStarter": false
+ },
+ {
+  "slug": "polar-strawberry-watermelon-seltzer",
+  "bevId": "5611eaba-0535-4995-a0b2-11df6484936f",
+  "name": "Polar Strawberry Watermelon Seltzer",
+  "brand": "Polar",
+  "isStarter": false
+ },
+ {
+  "slug": "mountain-dew-zero-sugar-baja-cabo-citrus",
+  "bevId": "b0e474ee-7b24-405d-84c4-0a9699598efc",
+  "name": "Mountain Dew Zero Sugar Baja Cabo Citrus",
+  "brand": "Mountain Dew",
+  "isStarter": false
+ },
+ {
+  "slug": "schilling-moon-berries",
+  "bevId": "3d372615-9b49-4a3c-ba32-13d5b23e08d1",
+  "name": "Schilling Moon Berries",
+  "brand": "Schilling Hard Cider",
+  "isStarter": false
+ },
+ {
+  "slug": "flrt-sunset-squeeze",
+  "bevId": "de25eed1-c2b6-4643-9ee2-232173e7fa30",
+  "name": "FLRT Sunset Squeeze",
+  "brand": "Flrt",
+  "isStarter": false
+ },
+ {
+  "slug": "poppi-shirley-temple",
+  "bevId": "b42cdbbb-ee8d-4c59-b98b-01b6942a4d6a",
+  "name": "Poppi Shirley Temple",
+  "brand": "Poppi",
+  "isStarter": false
+ },
+ {
+  "slug": "southern-comfort-vanilla-spice-eggnog",
+  "bevId": "af10717a-1234-4c17-8c46-bc42d9b8dbfd",
+  "name": "Southern Comfort Vanilla Spice Eggnog",
+  "brand": "Southern Comfort",
+  "isStarter": false
+ },
+ {
+  "slug": "sapporo-premium-beer",
+  "bevId": "eec826ea-a88c-478b-a527-7ac2fa79caa1",
+  "name": "Sapporo Premium Beer",
+  "brand": "Sapporo",
+  "isStarter": false
+ },
+ {
+  "slug": "gina-mango-nectar",
+  "bevId": "d885e91f-83d3-4da1-872c-93b6c2be89a3",
+  "name": "Gina Mango Nectar",
+  "brand": "Cenmaco Inc.",
+  "isStarter": false
+ },
+ {
+  "slug": "fairlife-strawberry-2-percent-milk",
+  "bevId": "bf98c149-a736-4ec3-9c4e-d30a2d6970fe",
+  "name": "fairlife Strawberry 2% Milk",
+  "brand": "Fairlife",
+  "isStarter": false
+ },
+ {
+  "slug": "schweppes-zero-sugar-ginger-ale",
+  "bevId": "50624b41-5853-45df-8c9c-fd2acd26c284",
+  "name": "Schweppes Zero Sugar Ginger Ale",
+  "brand": "Schweppes",
+  "isStarter": false
+ },
+ {
+  "slug": "fresca-prebiotic-grapefruit-citrus",
+  "bevId": "3c499967-0b46-436f-ae4e-e9d32370d43a",
+  "name": "Fresca Prebiotic Grapefruit Citrus",
+  "brand": "Fresca",
+  "isStarter": false
+ },
+ {
+  "slug": "hiyo-strawberry-guava",
+  "bevId": "ccb6030f-d576-49d6-b2bb-91eebf0150db",
+  "name": "Hiyo Strawberry Guava Social Tonic",
+  "brand": "Hiyo",
+  "isStarter": false
+ },
+ {
+  "slug": "wet-hydration-peach-pineapple",
+  "bevId": "775b8625-dd69-45a4-a073-7b16623a8333",
+  "name": "Wet Hydration Peach Pineapple",
+  "brand": "Wet Hydration",
+  "isStarter": false
+ },
+ {
+  "slug": "trader-joes-very-green-smoothie",
+  "bevId": "dd08c234-25af-4fa6-95a0-3c8d60a35e72",
+  "name": "Trader Joe\u2019s Very Green 100% Juice Smoothie",
+  "brand": "Trader Joe\u2019s",
+  "isStarter": false
+ },
+ {
+  "slug": "samuel-adams-cherry-chocolate-stout",
+  "bevId": "43989727-96dc-4e47-a447-2c8a1246d792",
+  "name": "Samuel Adams Cherry Chocolate Stout",
+  "brand": "Samuel Adams",
+  "isStarter": false
+ },
+ {
+  "slug": "turia-marzen",
+  "bevId": "57e8dfa9-e8ea-43b8-b1b9-5be5d6608a6e",
+  "name": "Turia M\u00e4rzen",
+  "brand": "Turia Marzen",
+  "isStarter": false
+ },
+ {
+  "slug": "uludag-gazoz-orange",
+  "bevId": "3d2bb8db-df43-4a08-be8b-b2022ac11df1",
+  "name": "Uluda\u011f Gazoz Orange",
+  "brand": "UL\u00da DAG GAZOZ",
+  "isStarter": false
+ },
+ {
+  "slug": "einstok-icelandic-white-ale",
+  "bevId": "439f716a-7a25-477b-95b0-33d07c7c7eca",
+  "name": "Einst\u00f6k Icelandic White Ale",
+  "brand": "Einstok Olgerd",
+  "isStarter": false
  }
 ]
